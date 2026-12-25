@@ -87,6 +87,8 @@ fi
 gsettings set org.gnome.desktop.peripherals.keyboard repeat false
 # Moving the mouse must not open GNOME's overview, which hides our bar and dock.
 gsettings set org.gnome.desktop.interface enable-hot-corners false
+# A blinking text cursor would count as "something changed on the screen".
+gsettings set org.gnome.desktop.interface cursor-blink false
 export AQ_POINTS=1204x753              # that screen at 200%
 gnome-shell "${mode[@]}" --headless --wayland --no-x11 --wayland-display aq-0 \
     --virtual-monitor "${SIZE}" > "${OUT}/gnome-shell.log" 2>&1 &
@@ -178,8 +180,22 @@ opens 6-aquarius-menu hands click 18 "${top}"
 hands key Escape; settle
 opens 7-notifications hands click 1160 "${top}"
 hands key Escape; settle
-opens 8-quick-settings hands click 1027 "${top}"
-hands key Escape; settle
+# Small menus that hang from the bar and the dock. Those are a different kind of
+# window from the panels, and GNOME closes them by itself when it sees fit. So
+# look while the mouse is still there, and again after it is unplugged.
+menu() {
+    local name="$1" before; shift
+    settle; before="$(look)"
+    AQ_HOLD=9 hands "$@" & local hand=$!
+    sleep 5; shot "${name}"
+    if [ "$(look)" = "${before}" ]; then bad "${name}: nothing changed on the screen"
+    else ok "${name}: appeared on the screen"; fi
+    wait "${hand}"; sleep 1; shot "${name}-later"
+    hands key Escape; settle
+    if [ "$(look)" = "${before}" ]; then ok "${name}: closed again"; else note "${name}: the screen is not as it was"; fi
+}
+menu 8-quick-settings click 1027 "${top}"
+menu 15-dock-menu rightclick 602 692
 opens 9-app-switcher call switcher next
 call switcher cancel > /dev/null; sleep 1
 

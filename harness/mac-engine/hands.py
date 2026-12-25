@@ -86,5 +86,7 @@ elif what == "cmdtab":
     key(KEYS["Alt"], False)
 else:
     sys.exit(f"hands.py does not know how to {what}")
-time.sleep(0.5)
+# AQ_HOLD keeps the pretend mouse and keyboard plugged in for longer. Pulling them
+# out is not something that happens to a person right after a click.
+time.sleep(float(os.environ.get("AQ_HOLD", "0.5")))
 do("Stop")
