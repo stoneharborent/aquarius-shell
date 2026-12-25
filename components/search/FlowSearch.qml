@@ -79,7 +79,7 @@
 //
 // ⚠️ ASKING FOR THE KEYBOARD IS NOT ENOUGH IF SOMETHING ELSE ALREADY HAS IT
 //   None of the above helps while another shell surface is holding a compositor
-//   INPUT GRAB — which Quick Settings does, being a PopupWindow with
+//   INPUT GRAB — which Quick Settings did, being a PopupWindow with
 //   `grabFocus: true`. Open Quick Settings, then open this palette, and it
 //   draws perfectly and receives nothing. So opening this palette first tells
 //   every other exclusive overlay to close: see `Overlays.claim()` below and
@@ -109,8 +109,8 @@ Scope {
     signal closed()
 
     // ---- one overlay at a time ----------------------------------------------
-    // Quick Settings is a PopupWindow with `grabFocus: true`, which means the
-    // compositor is holding an input grab for it. While that grab is held, this
+    // Quick Settings was a PopupWindow with `grabFocus: true`, which meant the
+    // compositor was holding an input grab for it. While that grab is held, this
     // palette can put a surface on screen, dim the desktop and blink a cursor —
     // and not receive a single keystroke. That is exactly what happened on the
     // bench on 2026-09-01 (defect 1 in docs/first-run-on-hardware.md).

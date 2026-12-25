@@ -122,7 +122,7 @@ shot() {
 }
 # "It was asked to open" is not "it is on the screen". These two compare the
 # picture itself before and after, leaving out the top strip with the clock.
-look()  { grim -g "0,60 1204x690" -t ppm - 2> /dev/null | sha256sum; }
+look()  { grim -g "${1:-0,60 1204x690}" -t ppm - 2> /dev/null | sha256sum; }
 settle() {      # wait until the screen has stopped moving
     local last now
     last="$(look)"
@@ -178,22 +178,24 @@ hands key Escape; settle
 top=15; [ "${PASS}" = "gnome" ] && top=43      # below GNOME's bar, or at the very top
 opens 6-aquarius-menu hands click 18 "${top}"
 hands key Escape; settle
-opens 7-notifications hands click 1160 "${top}"
-hands key Escape; settle
-# Small menus that hang from the bar and the dock. Those are a different kind of
-# window from the panels, and GNOME closes them by itself when it sees fit. So
-# look while the mouse is still there, and again after it is unplugged.
+# Things that open with a click and close with Escape. "It changed" is not enough
+# for the small ones: GNOME once closed two of them the moment they opened. So
+# look right after the click, look again later, and check that Escape works.
 menu() {
-    local name="$1" before; shift
-    settle; before="$(look)"
+    # Not the left side: the text editor's cursor comes and goes there.
+    local name="$1" before open part="500,60 704x690"; shift
+    settle; before="$(look "${part}")"
     AQ_HOLD=9 hands "$@" & local hand=$!
-    sleep 5; shot "${name}"
-    if [ "$(look)" = "${before}" ]; then bad "${name}: nothing changed on the screen"
+    sleep 5; open="$(look "${part}")"; shot "${name}"
+    if [ "${open}" = "${before}" ]; then bad "${name}: nothing changed on the screen"
     else ok "${name}: appeared on the screen"; fi
-    wait "${hand}"; sleep 1; shot "${name}-later"
+    wait "${hand}"; sleep 1
+    if [ "$(look "${part}")" = "${before}" ]; then bad "${name}: gone by itself"; fi
     hands key Escape; settle
-    if [ "$(look)" = "${before}" ]; then ok "${name}: closed again"; else note "${name}: the screen is not as it was"; fi
+    if [ "$(look "${part}")" = "${before}" ]; then ok "${name}: Escape closes it"
+    else bad "${name}: Escape did not close it"; shot "${name}-after-escape"; fi
 }
+menu 7-notifications click 1160 "${top}"
 menu 8-quick-settings click 1027 "${top}"
 menu 15-dock-menu rightclick 602 692
 opens 9-app-switcher call switcher next

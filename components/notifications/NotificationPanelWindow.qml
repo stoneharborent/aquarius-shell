@@ -43,6 +43,7 @@
 import QtQuick
 
 import Quickshell
+import Quickshell.Wayland
 
 import "../../theme"
 
@@ -64,11 +65,15 @@ PanelWindow {
     exclusionMode: ExclusionMode.Normal
     exclusiveZone: 0
 
-    // Keyboard focus is asked for so that Escape closes the panel and so the
-    // inline reply box can be typed into. This is the least-proven line in the
-    // component: what a compositor does with a keyboard-focusable layer surface
-    // varies, and it has never been run. See docs/notifications.md.
+    // The keyboard, so that Escape closes the panel and the inline reply box can
+    // be typed into. It has to be asked for outright: with only `focusable`,
+    // GNOME's engine left the keyboard with the app underneath, and Escape went
+    // there instead (2026-12-25). The panel only holds it while it is open.
     focusable: true
+    Component.onCompleted: {
+        if (this.WlrLayershell !== null)
+            this.WlrLayershell.keyboardFocus = WlrKeyboardFocus.Exclusive;
+    }
 
     // Nothing is painted by the window itself — only the panel inside it. The
     // colour is set before the window is ever shown, which is what Quickshell

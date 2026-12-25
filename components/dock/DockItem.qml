@@ -92,8 +92,8 @@
 //       │  Quit                    │   <- only while windows are open
 //       └──────────────────────────┘
 //
-//   It is drawn the same way the drive menu next to it is — a PopupWindow with
-//   `grabFocus`, hanging above the tile — and out of the same MenuRow the
+//   It is drawn the same way the drive menu next to it is — a HangingWindow
+//   above the tile — and out of the same MenuRow the
 //   Aquarius menu at the top-left of the screen uses, so all three menus in this
 //   shell are one design rather than three. Esc closes it, a click anywhere else
 //   closes it, and opening it closes every other overlay (services/Overlays.qml).
@@ -520,9 +520,14 @@ Item {
                 pointer.draggedThisPress = false;
                 return;
             }
-            if (mouse.button === Qt.RightButton)
+            if (mouse.button === Qt.RightButton) {
                 root.toggleMenu();
-            else if (mouse.button === Qt.MiddleButton)
+                return;
+            }
+            // The dock stays clickable while a menu is open above it, and a
+            // click on it is a click somewhere else like any other.
+            Overlays.closeAll();
+            if (mouse.button === Qt.MiddleButton)
                 root.launch();
             else
                 root.activate();
@@ -594,30 +599,14 @@ Item {
     }
 
     // ---- opening and closing -------------------------------------------------
-    // ⚠️ THE CLICK-THE-TILE-AGAIN-TO-CLOSE PROBLEM, which is not ours and is
-    // well known. `grabFocus: true` asks the compositor to dismiss the popup
-    // when the user clicks anywhere outside it — and the tile that opened it is
-    // "outside". So a second right-click closes the menu (compositor) and then
-    // immediately reopens it (this file), and the menu appears never to close.
-    //
-    // The fix is the one QuickSettingsPopup.qml already uses and documents:
-    // remember when the popup last dismissed itself and ignore an open request
-    // that arrives within a few frames of that. It is a heuristic, not a
-    // protocol, and it is on the unproven list until a real compositor has been
-    // in front of it.
-    property double lastDismissedAt: 0
-    readonly property int reopenGuardMs: 250
-
     function openMenu(): void {
         if (appMenu.visible)
             return;
-        if (Date.now() - root.lastDismissedAt < root.reopenGuardMs)
-            return;
 
         // Before the surface goes up, so anything else holding the keyboard has
-        // already let go by the time this asks the compositor for its grab.
+        // already let go by the time this asks for it.
         Overlays.claim(root);
-        appMenu.visible = true;
+        appMenu.show();
     }
 
     function closeMenu(): void {
@@ -640,39 +629,18 @@ Item {
     Component.onCompleted: Overlays.register(root, () => root.closeMenu())
     Component.onDestruction: Overlays.unregister(root)
 
-    PopupWindow {
+    HangingWindow {
         id: appMenu
 
         // Above the tile, because the dock is at the bottom of the screen —
-        // the same anchor the drive menu at the other end of the dock uses.
-        anchor {
-            item: root
-            edges: Edges.Top
-            gravity: Edges.Top
-            margins.bottom: Theme.logoMenuGapUnderBar
-        }
-
-        implicitWidth: menuCard.implicitWidth
-        implicitHeight: menuCard.implicitHeight
-
-        color: "transparent"
-        visible: false
-
-        // Dismiss on a click anywhere else. See the note above for the wrinkle.
-        grabFocus: true
+        // the same as the drive menu at the other end of the dock.
+        anchorItem: root
+        above: true
+        gap: Theme.logoMenuGapUnderBar
 
         onVisibleChanged: {
-            if (appMenu.visible) {
+            if (appMenu.visible)
                 menuCard.hoveredIndex = -1;
-                // The keyboard, for Esc. A compositor holding a popup grab sends
-                // key events to the grabbing surface, so the card can have them —
-                // but this is the half of the menu NOT PROVEN on hardware, and it
-                // is the half that matters least: a click anywhere else closes
-                // the menu whether or not Esc is ever delivered.
-                Qt.callLater(() => menuCard.forceActiveFocus());
-            } else {
-                root.lastDismissedAt = Date.now();
-            }
         }
 
         Rectangle {
@@ -694,10 +662,6 @@ Item {
             // A stronger hairline stands in for the design's drop shadow — the
             // same call every other card in this shell makes.
             border.color: Theme.lineStrong
-
-            focus: true
-
-            Keys.onEscapePressed: root.closeMenu()
 
             Column {
                 id: menuCol

@@ -14,7 +14,7 @@
 //     cursor. And every single keystroke goes somewhere else — nothing at all
 //     is typed into it, and nothing on screen tells you why.
 //
-//   The reason is not a bug in either component. Quick Settings is a
+//   The reason is not a bug in either component. Quick Settings was then a
 //   `PopupWindow` with `grabFocus: true`, which asks the COMPOSITOR for an
 //   input grab: "send me the next click wherever it lands, so I can dismiss
 //   myself". A grab is exclusive by definition. While the compositor is holding
