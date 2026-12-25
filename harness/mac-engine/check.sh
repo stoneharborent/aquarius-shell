@@ -24,6 +24,15 @@ HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SHELL_DIR="$(cd "${HERE}/../.." && pwd)"
 SIZE="${AQ_TRIAL_SCREEN:-2408x1506}"   # the MacBook Neo's screen
 mkdir -p "${OUT}"
+cd /tmp || exit 1
+
+# Started as the administrator: open the system-wide message bus, which GNOME
+# expects to find, and then carry on as an ordinary person.
+if [ "$(id -u)" = "0" ]; then
+    mkdir -p /run/dbus
+    dbus-daemon --system --fork --nopidfile
+    exec runuser -u tester -- env HOME=/home/tester USER=tester bash "$0" "${OUT}"
+fi
 
 if [ "${AQ_INNER:-0}" != "1" ]; then
     XDG_RUNTIME_DIR="$(mktemp -d /tmp/aq-run.XXXXXX)"
@@ -38,7 +47,7 @@ ok()   { echo "  OK    $*"; }
 bad()  { echo "  FAIL  $*"; failures=$((failures + 1)); }
 note() { echo "  note  $*"; }
 
-export XDG_CURRENT_DESKTOP=GNOME XDG_SESSION_TYPE=wayland NO_COLOR=1
+export LANG=C.UTF-8 XDG_CURRENT_DESKTOP=GNOME XDG_SESSION_TYPE=wayland NO_COLOR=1
 export LIBGL_ALWAYS_SOFTWARE=1 GSK_RENDERER=cairo NO_AT_BRIDGE=1
 engine=""; shell=""
 trap 'kill ${shell} ${engine} 2> /dev/null' EXIT
@@ -60,7 +69,12 @@ if [ ! -S "${XDG_RUNTIME_DIR}/aq-0" ]; then
     exit 1
 fi
 export WAYLAND_DISPLAY=aq-0
-sleep 8
+sleep 12
+if ! kill -0 "${engine}" 2> /dev/null; then
+    bad "GNOME started and then stopped (exit code $(wait "${engine}"; echo $?))"
+    tail -80 "${OUT}/gnome-shell.log"
+    exit 1
+fi
 ok "GNOME is running"
 
 shot() {
