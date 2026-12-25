@@ -16,38 +16,47 @@ Item {
     property bool emptyArtwork: false
     property bool normalized: false
     property bool analysisFailed: false
-    onSourceChanged: {
+    // Where the artwork sits inside its file, and how far it can be enlarged.
+    // Shares of the whole icon, so they hold at any size and any screen scale.
+    property real zoom: 1
+    property real shiftX: 0
+    property real shiftY: 0
+    function reset() {
         normalized = false;
         emptyArtwork = false;
         analysisFailed = false;
-        artwork.loadSource();
+        zoom = 1;
+        shiftX = 0;
+        shiftY = 0;
+        reader.loadSource();
     }
+    onSourceChanged: reset()
 
     Image {
         id: original
-        anchors.fill: parent
+        width: parent.width
+        height: parent.height
+        x: root.shiftX * width
+        y: root.shiftY * height
+        scale: root.zoom
         source: root.source
         sourceSize: Qt.size(192, 192)
         asynchronous: true
         fillMode: Image.PreserveAspectFit
         smooth: true
-        visible: root.ready && (!root.normalized || root.analysisFailed)
-        onStatusChanged: {
-            root.normalized = false;
-            root.emptyArtwork = false;
-            root.analysisFailed = false;
-            artwork.loadSource();
-        }
+        visible: root.ready
+        onStatusChanged: root.reset()
     }
 
+    // Reads the icon's own pixels, once per source and never on hover frames.
+    // It draws nothing. Drawing the icon here and reading that back went wrong
+    // on sharp screens: at 200% the drawing had two pixels for every point, and
+    // icons from the theme were drawn at half size on top of that.
     Canvas {
-        id: artwork
-        // Scan a fixed, detailed image once per source, never on hover frames.
-        width: 192
-        height: 192
-        anchors.centerIn: parent
-        scale: Math.min(root.width, root.height) / 192
-        opacity: root.normalized && !root.analysisFailed ? 1 : 0
+        id: reader
+        width: 1
+        height: 1
+        opacity: 0
         renderTarget: Canvas.Image
         property url loadedSource
         function loadSource() {
@@ -61,33 +70,21 @@ Item {
         onAvailableChanged: loadSource()
         onImageLoaded: requestPaint()
         onPaint: {
-            if (!available)
-                return;
-            const ctx = getContext("2d");
-            ctx.clearRect(0, 0, 192, 192);
-            if (!root.ready || root.analysisFailed || !isImageLoaded(root.source))
+            if (!available || root.normalized || original.status !== Image.Ready || !isImageLoaded(root.source))
                 return;
             try {
+                const pixels = getContext("2d").createImageData(root.source.toString()).data;
                 const ratio = original.implicitWidth / original.implicitHeight;
-                if (!isFinite(ratio) || ratio <= 0)
+                const wide = Math.round(Math.sqrt(pixels.length / 4 * ratio));
+                const high = Math.round(pixels.length / 4 / wide);
+                if (!(wide > 0) || !(high > 0) || wide * high * 4 !== pixels.length)
                     throw new Error("Icon dimensions unavailable");
-                const w = ratio >= 1 ? 192 : 192 * ratio;
-                const h = ratio >= 1 ? 192 / ratio : 192;
-                const x = (192 - w) / 2;
-                const y = (192 - h) / 2;
-                ctx.drawImage(root.source, x, y, w, h);
-                // DRAWING IS IN POINTS, READING IS IN PIXELS. On a sharp screen
-                // (200% on a Mac) this canvas has two pixels for every point, so
-                // asking for 192 x 192 reads only the top left quarter of the
-                // icon. Read all of it, and look at one pixel per point.
-                const dense = Math.max(1, Screen.devicePixelRatio);
-                const side = Math.floor(192 * dense);
-                const pixels = ctx.getImageData(0, 0, side, side).data;
-                let left = 192, top = 192, right = -1, bottom = -1;
-                for (let py = 0; py < 192; ++py) {
-                    for (let px = 0; px < 192; ++px) {
-                        const at = Math.floor(py * dense) * side + Math.floor(px * dense);
-                        if (pixels[at * 4 + 3] > 8) {
+                // About 192 looks along the longer side, however big the file is.
+                const step = Math.max(1, Math.floor(Math.max(wide, high) / 192));
+                let left = wide, top = high, right = -1, bottom = -1;
+                for (let py = 0; py < high; py += step) {
+                    for (let px = 0; px < wide; px += step) {
+                        if (pixels[(py * wide + px) * 4 + 3] > 8) {
                             left = Math.min(left, px);
                             right = Math.max(right, px);
                             top = Math.min(top, py);
@@ -97,24 +94,22 @@ Item {
                 }
                 if (right < left) {
                     root.emptyArtwork = true;
-                    throw new Error("Icon has no visible artwork");
+                    return;
                 }
                 // Keep a pixel around the sampled silhouette for antialiasing.
-                left = Math.max(0, left - 1);
-                top = Math.max(0, top - 1);
-                right = Math.min(191, right + 1);
-                bottom = Math.min(191, bottom + 1);
-                const zoom = Math.min(1.6, 192 / Math.max(right - left + 1, bottom - top + 1));
-                const centerX = (left + right + 1) / 2;
-                const centerY = (top + bottom + 1) / 2;
-                ctx.clearRect(0, 0, 192, 192);
-                ctx.drawImage(root.source, 96 + (x - centerX) * zoom,
-                              96 + (y - centerY) * zoom, w * zoom, h * zoom);
+                left = Math.max(0, left - step);
+                top = Math.max(0, top - step);
+                right = Math.min(wide, right + 2 * step);
+                bottom = Math.min(high, bottom + 2 * step);
+                const whole = Math.max(wide, high);
+                const zoom = Math.min(1.6, whole / Math.max(right - left, bottom - top));
+                root.shiftX = (wide - left - right) / 2 / whole * zoom;
+                root.shiftY = (high - top - bottom) / 2 / whole * zoom;
+                root.zoom = zoom;
                 root.normalized = true;
             } catch (e) {
-                // An unsupported image provider still gets the ordinary icon.
+                // An icon that cannot be read is shown as it is.
                 root.analysisFailed = true;
-                root.normalized = false;
             }
         }
     }

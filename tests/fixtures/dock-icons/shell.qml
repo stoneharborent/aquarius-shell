@@ -17,6 +17,10 @@ Window {
         ["square", "square.svg", 64],
         ["padded", "padded.svg", 64],
         ["wide", "wide.svg", 64],
+        // The same artwork the way apps' icons arrive: through Quickshell's icon
+        // provider and not as a file. Qt marks those with the screen's own
+        // sharpness, which once made them half size at 200%.
+        ["themed", "image://icon/padded-large.svg?path=" + Quickshell.env("AQ_ICON_TEST_OUTPUT") + "/config", 64],
         ["transparent", "transparent.svg", 64],
         ["missing", "missing.svg", 64],
         ["changed", "padded.svg", 64],
@@ -43,7 +47,7 @@ Window {
         const item = cases[step];
         attempts = 0;
         icon.width = item[2];
-        icon.source = Qt.resolvedUrl(item[1]);
+        icon.source = item[1].startsWith("image:") ? item[1] : Qt.resolvedUrl(item[1]);
         capturing = false;
     }
     Timer {

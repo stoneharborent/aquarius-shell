@@ -82,6 +82,8 @@ fi
 # Nobody is really holding a key down here, but this machine is slow enough that
 # GNOME thinks so and repeats every letter.
 gsettings set org.gnome.desktop.peripherals.keyboard repeat false
+# Moving the mouse must not open GNOME's overview, which hides our bar and dock.
+gsettings set org.gnome.desktop.interface enable-hot-corners false
 export AQ_POINTS=1204x753              # that screen at 200%
 gnome-shell "${mode[@]}" --headless --wayland --no-x11 --wayland-display aq-0 \
     --virtual-monitor "${SIZE}" > "${OUT}/gnome-shell.log" 2>&1 &
@@ -110,7 +112,7 @@ fi
 sleep 3
 
 shot() {
-    if grim "${OUT}/$1.png" 2>> "${OUT}/grim.log"; then ok "picture: $1.png"
+    if grim -c "${OUT}/$1.png" 2>> "${OUT}/grim.log"; then ok "picture: $1.png"
     else bad "no picture for $1: $(tail -1 "${OUT}/grim.log")"; fi
 }
 # "It was asked to open" is not "it is on the screen". These two compare the
@@ -145,7 +147,9 @@ shot 1-before
 
 # -----------------------------------------------------------------------------
 say "Our shell"
-export QT_QPA_PLATFORM=wayland
+# Painted by the processor directly. Going through a pretend graphics card also
+# works (run 51857292723), but is so slow here that typing arrives seconds late.
+export QT_QPA_PLATFORM=wayland QT_QUICK_BACKEND=software
 qs_start() {
     "${QS}" --no-color --log-times -p "${SHELL_DIR}" >> "${OUT}/quickshell.log" 2>&1 &
     shell=$!
@@ -165,14 +169,14 @@ apps() { gnome-calculator > /dev/null 2>&1 & gnome-text-editor > /dev/null 2>&1 
 opens 3-apps-open apps
 opens 4-search-opens call search open
 opens 5-search-typing hands type "calc"
-hands key Escape; sleep 1
+hands key Escape; settle
 top=15; [ "${PASS}" = "gnome" ] && top=43      # below GNOME's bar, or at the very top
 opens 6-aquarius-menu hands click 18 "${top}"
-hands key Escape; sleep 1
+hands key Escape; settle
 opens 7-notifications hands click 1160 "${top}"
-hands key Escape; sleep 1
+hands key Escape; settle
 opens 8-quick-settings hands click 1027 "${top}"
-hands key Escape; sleep 1
+hands key Escape; settle
 opens 9-app-switcher call switcher next
 call switcher cancel > /dev/null; sleep 1
 
@@ -188,10 +192,11 @@ PY
 say "Lock screen"
 opens 10-locked call lock lock
 if [ "$(call lock isLocked)" = "true" ]; then ok "locked"; else bad "it did not lock"; fi
-hands type "wrong"; hands key Return; sleep 5
+hands type "wrong"; sleep 3; hands key Return; sleep 8
 if [ "$(call lock isLocked)" = "true" ]; then ok "a wrong password does not open it"; else bad "a WRONG password opened it"; fi
 shot 11-wrong-password
-hands type "${PASSWORD}"; hands key Return; sleep 5
+hands type "${PASSWORD}"; sleep 3; hands key Return
+for _ in $(seq 20); do [ "$(call lock isLocked)" = "false" ] && break; sleep 1; done
 if [ "$(call lock isLocked)" = "false" ]; then ok "the right password opens it"; else bad "the right password did not open it"; fi
 shot 12-unlocked
 

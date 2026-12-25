@@ -41,19 +41,22 @@ def bounds(name):
         kind, payload = raw[pos + 4:pos + 8], raw[pos + 8:pos + 8 + length]
         if kind == b'IHDR':
             width, height, depth, color, _, _, interlace = struct.unpack('>IIBBBBB', payload)
-            assert (depth, color, interlace) == (8, 6, 0), 'Expected Qt RGBA PNG'
+            # Qt leaves transparency out when all the artwork is solid, and
+            # saves the empty part as black. No artwork here is black.
+            assert depth == 8 and color in (2, 6) and interlace == 0, 'Expected Qt PNG'
+            size = 4 if color == 6 else 3
         elif kind == b'IDAT':
             compressed.extend(payload)
         pos += length + 12
     pixels = zlib.decompress(compressed)
-    stride, prior, points = width * 4, bytearray(width * 4), []
+    stride, prior, points = width * size, bytearray(width * size), []
     for y in range(height):
         start = y * (stride + 1)
         mode = pixels[start]
         row = bytearray(pixels[start + 1:start + 1 + stride])
         for x in range(stride):
-            left, above = row[x - 4] if x >= 4 else 0, prior[x]
-            corner = prior[x - 4] if x >= 4 else 0
+            left, above = row[x - size] if x >= size else 0, prior[x]
+            corner = prior[x - size] if x >= size else 0
             if mode == 0:
                 add = 0
             elif mode == 1:
@@ -68,7 +71,8 @@ def bounds(name):
                 distances = [abs(estimate - value) for value in (left, above, corner)]
                 add = (left, above, corner)[distances.index(min(distances))]
             row[x] = (row[x] + add) & 255
-        points.extend((x, y) for x in range(width) if row[x * 4 + 3] > 32)
+        points.extend((x, y) for x in range(width)
+                      if (row[x * 4 + 3] if size == 4 else max(row[x * 3:x * 3 + 3])) > 32)
         prior = row
     if not points:
         return None
@@ -85,6 +89,8 @@ assert all(abs(side - 64) < 0.7 for side in square[2:]), square
 assert all(abs(a - b) <= 2 for a, b in zip(square, padded)), (square, padded)
 assert abs(wide[2] / wide[3] - 2) < 0.12, wide
 assert abs(wide[2] - 64) <= 2, wide
+assert all(abs(a - b) <= 2 for a, b in zip(bounds('themed'), padded)), \
+    'An app icon came out at another size than the same picture as a file'
 assert bounds('transparent') is None, 'Transparent icon leaked previous artwork'
 assert bounds('missing') is None, 'Missing icon leaked previous artwork'
 assert bounds('changed') == padded, 'Source change retained a previous icon'

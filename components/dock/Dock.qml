@@ -127,6 +127,14 @@ Scope {
                 bottom: Theme.dockScreenMargin
             }
 
+            // Shown once there is something in it, and not before. The first
+            // moment there are no tiles yet, so the slab is only its own
+            // padding, 40 points wide. On GNOME's engine a dock shown at that
+            // size and widened straight after stayed cut off at 40 points until
+            // an app was opened.
+            visible: dockModel.items.length > 0
+                || (drivesLoader.item !== null && drivesLoader.item.hasDrives)
+
             // The window is the slab and nothing more.
             implicitWidth: slab.implicitWidth
             implicitHeight: slab.implicitHeight
