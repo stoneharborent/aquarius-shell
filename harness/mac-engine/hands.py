@@ -1,0 +1,80 @@
+#!/usr/bin/env python3
+"""hands.py — a pretend mouse and keyboard, for a desktop nobody sits at.
+
+GNOME has a doorway for remote desktops, and anything it is told there arrives
+exactly as if a real mouse had moved. So a click made here tests the same path
+a person's click takes, which calling into our shell directly would not.
+
+    hands.py click X Y          left click, in the desktop's own points
+    hands.py rightclick X Y
+    hands.py move X Y
+    hands.py key NAME           Escape, Return, Tab, ...
+    hands.py type "some text"
+    hands.py cmdtab             hold Alt, press Tab twice, let go
+"""
+import sys
+import time
+
+from gi.repository import Gio, GLib
+
+KEYS = {"Escape": 0xff1b, "Return": 0xff0d, "Tab": 0xff09, "Alt": 0xffe9, "Super": 0xffeb}
+NAME = "org.gnome.Mutter.RemoteDesktop"
+bus = Gio.bus_get_sync(Gio.BusType.SESSION)
+
+
+def call(path, interface, method, args=None):
+    return bus.call_sync(NAME, path, interface, method, args, None,
+                         Gio.DBusCallFlags.NONE, 10000, None)
+
+
+session = call("/org/gnome/Mutter/RemoteDesktop", NAME, "CreateSession").unpack()[0]
+
+
+def do(method, signature=None, *values):
+    args = GLib.Variant(signature, values) if signature else None
+    call(session, NAME + ".Session", method, args)
+    time.sleep(0.05)
+
+
+def move(x, y):
+    # There is no "go to" without a video stream, so go to the corner first.
+    do("NotifyPointerMotionRelative", "(dd)", -20000.0, -20000.0)
+    do("NotifyPointerMotionRelative", "(dd)", float(x), float(y))
+    time.sleep(0.3)
+
+
+def click(button):
+    do("NotifyPointerButton", "(ib)", button, True)
+    do("NotifyPointerButton", "(ib)", button, False)
+
+
+def key(symbol, down):
+    do("NotifyKeyboardKeysym", "(ub)", symbol, down)
+
+
+def tap(symbol):
+    key(symbol, True)
+    key(symbol, False)
+
+
+do("Start")
+time.sleep(0.3)
+what, rest = sys.argv[1], sys.argv[2:]
+if what in ("click", "rightclick", "move"):
+    move(*rest[:2])
+    if what != "move":
+        click(0x110 if what == "click" else 0x111)
+elif what == "key":
+    tap(KEYS[rest[0]])
+elif what == "type":
+    for letter in rest[0]:
+        tap(ord(letter))
+elif what == "cmdtab":
+    key(KEYS["Alt"], True)
+    tap(KEYS["Tab"])
+    tap(KEYS["Tab"])
+    key(KEYS["Alt"], False)
+else:
+    sys.exit(f"hands.py does not know how to {what}")
+time.sleep(0.5)
+do("Stop")

@@ -1,0 +1,8 @@
+{
+    "uuid": "aquarius-engine@stoneharborent.github.io",
+    "name": "Aquarius engine",
+    "description": "Hides GNOME's own top bar, so the Aquarius Shell can be the only one.",
+    "shell-version": ["51"],
+    "session-modes": ["aquarius"],
+    "url": "https://github.com/stoneharborent/aquarius-shell"
+}

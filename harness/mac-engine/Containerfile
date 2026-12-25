@@ -50,7 +50,7 @@ COPY --from=build /var/tmp/stage /var/tmp/stage
 COPY harness/mac-engine/make-bundle.sh /var/tmp/make-bundle.sh
 RUN bash /var/tmp/make-bundle.sh
 # Only for the check itself. Added after the list was written, so never bundled.
-RUN dnf install -y --setopt=install_weak_deps=False grim wayland-utils wtype \
+RUN dnf install -y --setopt=install_weak_deps=False grim wayland-utils python3-gobject \
         dbus-daemon procps-ng python3 util-linux \
     && cp -a /var/tmp/stage/. / \
     && printf 'auth include login\n' > /etc/pam.d/aquarius-lock \

@@ -1,0 +1,16 @@
+{
+    "parentMode": "user",
+    "hasOverview": false,
+    "hasNotifications": false,
+    "hasWorkspaces": true,
+    "hasWindows": true,
+    "hasRunDialog": true,
+    "hasWmMenus": true,
+    "allowSettings": true,
+    "allowScreencast": true,
+    "showCalendarEvents": false,
+    "showWelcomeDialog": false,
+    "enabledExtensions": ["aquarius-engine@stoneharborent.github.io"],
+    "components": ["polkitAgent", "keyring", "networkAgent", "autorunManager", "automountManager"],
+    "panel": { "left": [], "center": [], "right": [] }
+}

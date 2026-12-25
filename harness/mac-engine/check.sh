@@ -4,14 +4,21 @@
 # =============================================================================
 # Runs INSIDE the container built from the Containerfile next to this. It starts
 # a full GNOME session with no screen attached, starts our shell on top of it,
-# opens a couple of apps, and takes a picture at each step.
+# uses it with a pretend mouse and keyboard, and takes a picture at each step.
 #
 #   check.sh OUTPUT_FOLDER
 #
+# It does that twice:
+#
+#   gnome      GNOME as it is, our bar and dock added on top. What a person sees
+#              when they try our shell without changing anything.
+#   aquarius   GNOME told to draw nothing (session/gnome/). Only our desktop is
+#              on screen, and GNOME is the hidden engine. Stage 1 of the plan.
+#
 # WHAT IT SHOWS
 #   Whether GNOME's engine, with Aurora's additions, really lets our bar, dock,
-#   panels and lock screen attach; whether the dock sees open apps; how much
-#   memory the shell uses.
+#   panels and lock screen attach, be seen and be clicked, and how much memory
+#   the shell uses.
 #
 # WHAT IT CANNOT SHOW
 #   Anything about Apple's graphics, smoothness, battery, or how it feels.
@@ -20,10 +27,11 @@
 set -uo pipefail
 
 OUT="${1:?which folder should the results go in?}"
+PASS="${2:-both}"
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SHELL_DIR="$(cd "${HERE}/../.." && pwd)"
 SIZE="${AQ_TRIAL_SCREEN:-2408x1506}"   # the MacBook Neo's screen
-mkdir -p "${OUT}"
+PASSWORD="aquarius-trial"              # of the pretend person, in the container
 cd /tmp || exit 1
 
 # Started as the administrator: open the system-wide message bus, which GNOME
@@ -31,18 +39,24 @@ cd /tmp || exit 1
 if [ "$(id -u)" = "0" ]; then
     mkdir -p /run/dbus
     dbus-daemon --system --fork --nopidfile
+    echo "tester:${PASSWORD}" | chpasswd
     exec runuser -l tester -c "bash '${HERE}/check.sh' '${OUT}'"
 fi
 
-if [ "${AQ_INNER:-0}" != "1" ]; then
-    XDG_RUNTIME_DIR="$(mktemp -d /tmp/aq-run.XXXXXX)"
-    chmod 700 "${XDG_RUNTIME_DIR}"
-    export XDG_RUNTIME_DIR AQ_INNER=1
-    exec dbus-run-session -- bash "$0" "${OUT}"
+if [ "${PASS}" = "both" ]; then
+    worst=0
+    for pass in gnome aquarius; do
+        run="$(mktemp -d /tmp/aq-run.XXXXXX)"
+        chmod 700 "${run}"
+        XDG_RUNTIME_DIR="${run}" dbus-run-session -- \
+            bash "${HERE}/check.sh" "${OUT}/${pass}" "${pass}" || worst=1
+    done
+    exit "${worst}"
 fi
 
+mkdir -p "${OUT}"
 failures=0
-say()  { echo ""; echo "== $*"; }
+say()  { echo ""; echo "== [${PASS}] $*"; }
 ok()   { echo "  OK    $*"; }
 bad()  { echo "  FAIL  $*"; failures=$((failures + 1)); }
 note() { echo "  note  $*"; }
@@ -54,8 +68,15 @@ trap 'kill ${shell} ${engine} 2> /dev/null' EXIT
 
 # -----------------------------------------------------------------------------
 say "GNOME, with no screen attached"
-rpm -q gnome-shell mutter qt6-qtbase
-gnome-shell --headless --wayland --no-x11 --wayland-display aq-0 \
+mode=()
+if [ "${PASS}" = "aquarius" ]; then
+    export XDG_DATA_DIRS="${SHELL_DIR}/session/gnome:/usr/local/share:/usr/share"
+    mode=(--mode=aquarius)
+else
+    # GNOME's own dock would sit on top of ours.
+    gsettings set org.gnome.shell disabled-extensions "['dash-to-dock@micxgx.gmail.com']"
+fi
+gnome-shell "${mode[@]}" --headless --wayland --no-x11 --wayland-display aq-0 \
     --virtual-monitor "${SIZE}" > "${OUT}/gnome-shell.log" 2>&1 &
 engine=$!
 for _ in $(seq 60); do
@@ -63,72 +84,84 @@ for _ in $(seq 60); do
     kill -0 "${engine}" 2> /dev/null || break
     sleep 1
 done
-if [ ! -S "${XDG_RUNTIME_DIR}/aq-0" ]; then
-    bad "GNOME did not start"
-    tail -60 "${OUT}/gnome-shell.log"
-    exit 1
-fi
 export WAYLAND_DISPLAY=aq-0
 sleep 12
 if ! kill -0 "${engine}" 2> /dev/null; then
-    bad "GNOME started and then stopped (exit code $(wait "${engine}"; echo $?))"
+    bad "GNOME did not stay up"
     tail -80 "${OUT}/gnome-shell.log"
     exit 1
 fi
 ok "GNOME is running"
 
+# 200%, which is what a person picks on a Mac's screen.
+gdctl set --logical-monitor --primary --monitor Meta-0 --scale 2 2>&1 | sed 's/^/  /'
+# GNOME opens in its overview, and hides every bar and dock but its own there.
+if [ "${PASS}" = "gnome" ]; then
+    gdbus call --session --dest org.gnome.Shell --object-path /org/gnome/Shell \
+        --method org.freedesktop.DBus.Properties.Set org.gnome.Shell OverviewActive "<false>" > /dev/null
+fi
+sleep 3
+
 shot() {
-    if grim "${OUT}/$1.png" 2>> "${OUT}/grim.log"; then
-        ok "picture: $1.png"
-    else
-        bad "no picture for $1: $(tail -1 "${OUT}/grim.log")"
-    fi
+    if grim "${OUT}/$1.png" 2>> "${OUT}/grim.log"; then ok "picture: $1.png"
+    else bad "no picture for $1: $(tail -1 "${OUT}/grim.log")"; fi
 }
+# "It was asked to open" is not "it is on the screen". These two compare the
+# picture itself before and after, leaving out the top strip with the clock.
+look()  { grim -g "0,60 1204x690" -t ppm - 2> /dev/null | sha256sum; }
+opens() {
+    local name="$1" before; shift
+    before="$(look)"
+    "$@" 2>&1 | sed 's/^/  /'
+    sleep 3
+    if [ "$(look)" = "${before}" ]; then bad "${name}: nothing changed on the screen"
+    else ok "${name}: appeared on the screen"; fi
+    shot "${name}"
+}
+hands() { python3 "${HERE}/hands.py" "$@"; }
 
 # -----------------------------------------------------------------------------
 say "What the engine offers"
 wayland-info > "${OUT}/protocols.txt" 2>&1
 for protocol in zwlr_layer_shell_v1 zwlr_foreign_toplevel_manager_v1 \
                 ext_session_lock_manager_v1 zwlr_screencopy_manager_v1; do
-    if grep -q "'${protocol}'" "${OUT}/protocols.txt"; then
-        ok "${protocol}"
-    else
-        bad "${protocol} is missing"
-    fi
+    if grep -q "'${protocol}'" "${OUT}/protocols.txt"; then ok "${protocol}"
+    else bad "${protocol} is missing"; fi
 done
-for protocol in ext_idle_notifier_v1 ext_workspace_manager_v1; do
-    grep -q "'${protocol}'" "${OUT}/protocols.txt" \
-        && note "${protocol} is there" || note "${protocol} is missing, as expected"
-done
-shot 1-gnome-alone
+shot 1-before
 
 # -----------------------------------------------------------------------------
-say "Our shell on top"
-export QT_QPA_PLATFORM=wayland QT_QUICK_BACKEND=software QS_ICON_THEME=Adwaita
-qs --no-color --log-times -p "${SHELL_DIR}" > "${OUT}/quickshell.log" 2>&1 &
-shell=$!
-sleep 15
-if kill -0 "${shell}" 2> /dev/null; then
-    ok "still running after 15 seconds"
-else
-    bad "our shell stopped"
+say "Our shell"
+export QT_QPA_PLATFORM=wayland QT_QUICK_BACKEND=software
+qs_start() {
+    qs --no-color --log-times -p "${SHELL_DIR}" >> "${OUT}/quickshell.log" 2>&1 &
+    shell=$!
+    sleep 12
+}
+opens 2-bar-and-dock qs_start
+shell="$(pgrep -n -x -u "$(id -u)" 'qs|quickshell')"
+if [ -z "${shell}" ]; then
+    bad "our shell is not running"
     tail -60 "${OUT}/quickshell.log"
     exit 1
 fi
-shot 2-bar-and-dock
-
 call() { qs ipc --pid "${shell}" call "$@" 2>&1; }
 
-say "Open apps"
-gnome-calculator > /dev/null 2>&1 &
-gnome-text-editor > /dev/null 2>&1 &
-sleep 10
-shot 3-with-apps
-
-say "Panels"
-call search open;     sleep 3; shot 4-search;       call search toggle > /dev/null; sleep 1
-call logomenu open;   sleep 3; shot 5-aquarius-menu; call logomenu close; sleep 1
-call switcher next;   sleep 2; shot 6-app-switcher;  wtype -k Escape 2> /dev/null; sleep 1
+say "Using it"
+apps() { gnome-calculator > /dev/null 2>&1 & gnome-text-editor > /dev/null 2>&1 & sleep 8; }
+opens 3-apps-open apps
+opens 4-search-opens call search open
+opens 5-search-typing hands type "calc"
+hands key Escape; sleep 1
+top=15; [ "${PASS}" = "gnome" ] && top=43      # below GNOME's bar, or at the very top
+opens 6-aquarius-menu hands click 18 "${top}"
+hands key Escape; sleep 1
+opens 7-notifications hands click 1160 "${top}"
+hands key Escape; sleep 1
+opens 8-quick-settings hands click 1080 "${top}"
+hands key Escape; sleep 1
+opens 9-app-switcher call switcher next
+call switcher cancel > /dev/null; sleep 1
 
 say "Memory"
 python3 - "${shell}" "${engine}" <<'PY' | tee "${OUT}/memory.txt"
@@ -140,9 +173,14 @@ for name, pid in (("our shell", sys.argv[1]), ("GNOME Shell", sys.argv[2])):
 PY
 
 say "Lock screen"
-call lock lock; sleep 4
-if [ "$(call lock isLocked)" = "true" ]; then ok "our lock screen says it is locked"; else bad "it did not lock"; fi
-shot 7-locked
+opens 10-locked call lock lock
+if [ "$(call lock isLocked)" = "true" ]; then ok "locked"; else bad "it did not lock"; fi
+hands type "wrong"; hands key Return; sleep 5
+if [ "$(call lock isLocked)" = "true" ]; then ok "a wrong password does not open it"; else bad "a WRONG password opened it"; fi
+shot 11-wrong-password
+hands type "${PASSWORD}"; hands key Return; sleep 5
+if [ "$(call lock isLocked)" = "false" ]; then ok "the right password opens it"; else bad "the right password did not open it"; fi
+shot 12-unlocked
 
 # -----------------------------------------------------------------------------
 say "What our shell complained about"
@@ -151,9 +189,10 @@ grep -E 'WARN|ERROR|is not a type|TypeError|ReferenceError' "${OUT}/quickshell.l
 if grep -qE 'Failed to load|is not a type|TypeError|ReferenceError' "${OUT}/quickshell.log"; then
     bad "part of the shell did not load"
 fi
-kill -0 "${shell}" 2> /dev/null && ok "our shell survived to the end" || bad "our shell died along the way"
-kill -0 "${engine}" 2> /dev/null && ok "GNOME survived to the end" || bad "GNOME died along the way"
+grep -iE 'JS ERROR|extension|critical' "${OUT}/gnome-shell.log" | head -20
+if kill -0 "${shell}" 2> /dev/null; then ok "our shell survived to the end"; else bad "our shell died along the way"; fi
+if kill -0 "${engine}" 2> /dev/null; then ok "GNOME survived to the end"; else bad "GNOME died along the way"; fi
 
 echo ""
-echo "${failures} problem(s)"
+echo "[${PASS}] ${failures} problem(s)"
 [ "${failures}" -eq 0 ]
