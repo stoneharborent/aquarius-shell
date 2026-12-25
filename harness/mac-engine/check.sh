@@ -31,7 +31,7 @@ cd /tmp || exit 1
 if [ "$(id -u)" = "0" ]; then
     mkdir -p /run/dbus
     dbus-daemon --system --fork --nopidfile
-    exec runuser -u tester -- env HOME=/home/tester USER=tester bash "$0" "${OUT}"
+    exec runuser -l tester -c "bash '${HERE}/check.sh' '${OUT}'"
 fi
 
 if [ "${AQ_INNER:-0}" != "1" ]; then
