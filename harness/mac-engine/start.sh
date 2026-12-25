@@ -3,6 +3,7 @@
 # start.sh — try the Aquarius bar and dock on a Mac running AquariusOS
 # =============================================================================
 #     bash start.sh            start the trial. Ctrl-C in this window ends it.
+#     bash start.sh search     open our search, while the trial is running
 #     bash start.sh remove     delete everything the trial put on the Mac
 #
 # WHAT IT CHANGES
@@ -33,6 +34,11 @@ tidy() {
 
 case "${1:-start}" in
     tidy)   tidy; exit 0 ;;
+    search)
+        running="$(pgrep -n -u "$(id -u)" -x quickshell || true)"
+        [ -n "${running}" ] || { echo "Start the trial first: bash start.sh"; exit 1; }
+        exec "${home}/qs-from-folder" ipc --pid "${running}" call search toggle
+        ;;
     remove)
         tidy
         # Folders our shell made for itself, and only those that weren't there
@@ -45,7 +51,7 @@ case "${1:-start}" in
         exit 0
         ;;
     start)  ;;
-    *)      echo "Use: bash start.sh   or   bash start.sh remove"; exit 1 ;;
+    *)      echo "Use: bash start.sh, then bash start.sh search, or bash start.sh remove"; exit 1 ;;
 esac
 
 stop() { echo ""; echo "The trial can't start: $*"; exit 1; }

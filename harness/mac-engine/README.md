@@ -11,8 +11,16 @@ This folder checks that claim by running it.
 | `Containerfile` | Takes the finished Mac image and adds what our shell needs, in a throwaway copy |
 | `make-bundle.sh` | Works out exactly which files a Mac is missing, and puts them in one folder |
 | `check.sh` | Starts GNOME with no screen, starts our shell on top, and takes pictures |
+| `hands.py` | A pretend mouse and keyboard, so the check can click and type |
+| `start.sh` | What a person runs on a real Mac: starts the trial, ends it, removes it |
 | `quickshell-pin.env` | Which Quickshell is compiled for the trial |
 
-GitHub runs it on every push to a `feat/mac-…` branch. The pictures are on the
-run's page, under **Artifacts**. It shows whether the pieces attach and load. It
-cannot show Apple's graphics, smoothness or battery life.
+The check runs twice. First with our bar and dock on top of GNOME as it is, then
+with GNOME told to draw nothing (`session/gnome/`), so only our desktop shows.
+
+GitHub runs it on every push to a `feat/mac-…` branch. The newest pictures and
+logs are in the `mac-engine-results` branch. When everything passes, the run's
+page has `aquarius-mac-trial` under **Artifacts**: the folder to try on a Mac.
+
+It shows whether the pieces attach, open and can be used. It cannot show Apple's
+graphics, smoothness or battery life.

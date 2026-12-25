@@ -8,6 +8,9 @@
 #
 #   check.sh OUTPUT_FOLDER
 #
+# /trial, if it is there, is the folder a person downloads. The first pass ends
+# by starting it, using it and removing it with its own start.sh.
+#
 # It does that twice:
 #
 #   gnome      GNOME as it is, our bar and dock added on top. What a person sees
@@ -199,6 +202,36 @@ hands type "${PASSWORD}"; sleep 3; hands key Return
 for _ in $(seq 20); do [ "$(call lock isLocked)" = "false" ] && break; sleep 1; done
 if [ "$(call lock isLocked)" = "false" ]; then ok "the right password opens it"; else bad "the right password did not open it"; fi
 shot 12-unlocked
+survived=no; kill -0 "${shell}" 2> /dev/null && survived=yes
+
+# -----------------------------------------------------------------------------
+if [ "${PASS}" = "gnome" ] && [ -f /trial/start.sh ]; then
+    say "The folder a person downloads"
+    kill "${shell}"; sleep 3
+    # As on a Mac that never had our shell.
+    rm -rf "${HOME}"/.config/{aquarius-shell,quickshell} "${HOME}"/.cache/quickshell \
+        "${HOME}"/.local/{share,state}/quickshell
+    ours() { find "${HOME}" -iname '*aquarius*' -o -iname '*quickshell*' 2> /dev/null | sort; }
+    first="$(ours)"
+    was="$(gsettings get org.gnome.shell disabled-extensions)"
+    gsettings set org.gnome.shell disabled-extensions "['caffeine@patapon.info']"
+    download_start() { setsid bash /trial/start.sh > "${OUT}/start.log" 2>&1 & sleep 20; }
+    opens 13-download-started download_start
+    opens 14-download-search bash "${HOME}/.local/share/aquarius-trial/start.sh" search
+    if gsettings get org.gnome.shell disabled-extensions | grep -q dash-to-dock
+    then ok "GNOME's dock is off during the trial"; else bad "GNOME's dock is still on"; fi
+    kill -TERM -- "-$(pgrep -f 'bash /trial/start.sh' | head -1)"; sleep 4
+    if pgrep -x quickshell > /dev/null; then bad "our shell is still running after the end"
+    else ok "ending it closes our shell"; fi
+    if [ "$(gsettings get org.gnome.shell disabled-extensions)" = "['caffeine@patapon.info']" ]
+    then ok "the dock setting is back as it was"; else bad "the dock setting was not put back"; fi
+    bash /trial/start.sh remove | sed 's/^/  /'
+    left="$(comm -13 <(echo "${first}") <(ours))"
+    if [ -z "${left}" ]; then ok "removing it leaves nothing"; else bad "left behind: ${left}"; fi
+    gsettings set org.gnome.shell disabled-extensions "${was}"
+    cat "${OUT}/start.log" | sed 's/^/  | /'
+    shell=""
+fi
 
 # -----------------------------------------------------------------------------
 say "What our shell complained about"
@@ -208,7 +241,7 @@ if grep -qE 'Failed to load|is not a type|TypeError|ReferenceError' "${OUT}/quic
     bad "part of the shell did not load"
 fi
 grep -iE 'JS ERROR|extension|critical' "${OUT}/gnome-shell.log" | head -20
-if kill -0 "${shell}" 2> /dev/null; then ok "our shell survived to the end"; else bad "our shell died along the way"; fi
+if [ "${survived}" = "yes" ]; then ok "our shell survived to the end"; else bad "our shell died along the way"; fi
 if kill -0 "${engine}" 2> /dev/null; then ok "GNOME survived to the end"; else bad "GNOME died along the way"; fi
 
 echo ""

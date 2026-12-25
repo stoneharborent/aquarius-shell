@@ -18,7 +18,8 @@ import time
 
 from gi.repository import Gio, GLib
 
-KEYS = {"Escape": 0xff1b, "Return": 0xff0d, "Tab": 0xff09, "Alt": 0xffe9, "Super": 0xffeb}
+KEYS = {"Escape": 0xff1b, "Return": 0xff0d, "Tab": 0xff09, "Alt": 0xffe9, "Super": 0xffeb,
+        "Shift": 0xffe1}
 NAME = "org.gnome.Mutter.RemoteDesktop"
 bus = Gio.bus_get_sync(Gio.BusType.SESSION)
 
@@ -62,7 +63,12 @@ def tap(symbol):
 
 
 do("Start")
+# GNOME makes the pretend keyboard and mouse at their first touch, and that
+# first touch gets lost. So spend it on something that does nothing.
 time.sleep(0.3)
+tap(KEYS["Shift"])
+do("NotifyPointerMotionRelative", "(dd)", 1.0, 1.0)
+time.sleep(0.7)
 what, rest = sys.argv[1], sys.argv[2:]
 if what in ("click", "rightclick", "move"):
     move(*rest[:2])

@@ -44,15 +44,7 @@ jobs:
             --build-arg "QUICKSHELL_COMMIT=${QUICKSHELL_COMMIT}" \
             -t localhost/aquarius-mac-trial .
 
-      - name: Start GNOME, then our shell on top of it
-        run: |
-          mkdir -p results && chmod 777 results
-          podman run --rm --user root \
-            -v "${PWD}:/shell:ro" -v "${PWD}/results:/results" \
-            --entrypoint /usr/bin/bash localhost/aquarius-mac-trial \
-            /shell/harness/mac-engine/check.sh /results
-
-      # What a person downloads to try it on a real Mac. Only when it all worked.
+      # What a person downloads to try it on a real Mac.
       - name: Pack the folder for a Mac
         run: |
           set -euo pipefail
@@ -65,6 +57,16 @@ jobs:
           cp harness/mac-engine/start.sh pack/out/
           ls -lh pack/out
 
+      - name: Start GNOME, then our shell on top of it
+        run: |
+          mkdir -p results && chmod 777 results
+          podman run --rm --user root \
+            -v "${PWD}:/shell:ro" -v "${PWD}/results:/results" \
+            -v "${PWD}/pack/out:/trial:ro" \
+            --entrypoint /usr/bin/bash localhost/aquarius-mac-trial \
+            /shell/harness/mac-engine/check.sh /results
+
+      # Only when it all worked.
       - name: Keep the folder for a Mac
         uses: actions/upload-artifact@v4
         with:
