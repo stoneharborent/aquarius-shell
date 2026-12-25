@@ -221,7 +221,8 @@ if [ "${PASS}" = "gnome" ] && [ -f /trial/start.sh ]; then
     if gsettings get org.gnome.shell disabled-extensions | grep -q dash-to-dock
     then ok "GNOME's dock is off during the trial"; else bad "GNOME's dock is still on"; fi
     kill -TERM -- "-$(pgrep -f 'bash /trial/start.sh' | head -1)"; sleep 4
-    if pgrep -x quickshell > /dev/null; then bad "our shell is still running after the end"
+    # Leaving out "Z": ended, and only waiting for the container to notice.
+    if ps -C quickshell -o stat=,ppid=,args= | grep -v '^Z'; then bad "our shell is still running after the end"
     else ok "ending it closes our shell"; fi
     if [ "$(gsettings get org.gnome.shell disabled-extensions)" = "['caffeine@patapon.info']" ]
     then ok "the dock setting is back as it was"; else bad "the dock setting was not put back"; fi

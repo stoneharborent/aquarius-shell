@@ -60,7 +60,7 @@ jobs:
       - name: Start GNOME, then our shell on top of it
         run: |
           mkdir -p results && chmod 777 results
-          podman run --rm --user root \
+          podman run --rm --init --user root \
             -v "${PWD}:/shell:ro" -v "${PWD}/results:/results" \
             -v "${PWD}/pack/out:/trial:ro" \
             --entrypoint /usr/bin/bash localhost/aquarius-mac-trial \
