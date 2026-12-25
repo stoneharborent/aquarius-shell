@@ -12,6 +12,7 @@ a person's click takes, which calling into our shell directly would not.
     hands.py type "some text"
     hands.py cmdtab             hold Alt, press Tab twice, let go
 """
+import os
 import sys
 import time
 
@@ -37,9 +38,12 @@ def do(method, signature=None, *values):
 
 
 def move(x, y):
-    # There is no "go to" without a video stream, so go to the corner first.
-    do("NotifyPointerMotionRelative", "(dd)", -20000.0, -20000.0)
-    do("NotifyPointerMotionRelative", "(dd)", float(x), float(y))
+    # There is no "go to" without a video stream, so go to a corner first and
+    # count back from it. The bottom right one, because GNOME opens its overview
+    # when the mouse touches the top left.
+    width, height = (float(n) for n in os.environ["AQ_POINTS"].split("x"))
+    do("NotifyPointerMotionRelative", "(dd)", 20000.0, 20000.0)
+    do("NotifyPointerMotionRelative", "(dd)", float(x) - width, float(y) - height)
     time.sleep(0.3)
 
 

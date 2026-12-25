@@ -76,11 +76,18 @@ Item {
                 const x = (192 - w) / 2;
                 const y = (192 - h) / 2;
                 ctx.drawImage(root.source, x, y, w, h);
-                const pixels = ctx.getImageData(0, 0, 192, 192).data;
+                // DRAWING IS IN POINTS, READING IS IN PIXELS. On a sharp screen
+                // (200% on a Mac) this canvas has two pixels for every point, so
+                // asking for 192 x 192 reads only the top left quarter of the
+                // icon. Read all of it, and look at one pixel per point.
+                const dense = Math.max(1, Screen.devicePixelRatio);
+                const side = Math.floor(192 * dense);
+                const pixels = ctx.getImageData(0, 0, side, side).data;
                 let left = 192, top = 192, right = -1, bottom = -1;
                 for (let py = 0; py < 192; ++py) {
                     for (let px = 0; px < 192; ++px) {
-                        if (pixels[(py * 192 + px) * 4 + 3] > 8) {
+                        const at = Math.floor(py * dense) * side + Math.floor(px * dense);
+                        if (pixels[at * 4 + 3] > 8) {
                             left = Math.min(left, px);
                             right = Math.max(right, px);
                             top = Math.min(top, py);

@@ -45,13 +45,20 @@ RUN cd /var/tmp/quickshell \
 # -----------------------------------------------------------------------------
 # make-bundle.sh writes down exactly which packages were added, because that
 # list is what a Mac needs to be handed as well.
-FROM ${BASE} AS trial
+FROM ${BASE} AS bundle
 COPY --from=build /var/tmp/stage /var/tmp/stage
-COPY harness/mac-engine/make-bundle.sh /var/tmp/make-bundle.sh
+COPY harness/mac-engine/make-bundle.sh harness/mac-engine/qs-from-folder /var/tmp/
 RUN bash /var/tmp/make-bundle.sh
-# Only for the check itself. Added after the list was written, so never bundled.
+
+# -----------------------------------------------------------------------------
+# The image as it is, with that folder next to it
+# -----------------------------------------------------------------------------
+# Qt is deliberately NOT installed here. The check has to run our shell the way
+# a Mac will, out of the folder and nothing else.
+FROM ${BASE} AS trial
+COPY --from=bundle /var/tmp/bundle /opt/aquarius-trial
+# These are only for the check: taking pictures, and pretending to be a person.
 RUN dnf install -y --setopt=install_weak_deps=False grim wayland-utils python3-gobject \
         dbus-daemon procps-ng python3 util-linux \
-    && cp -a /var/tmp/stage/. / \
     && printf 'auth include login\n' > /etc/pam.d/aquarius-lock \
     && useradd --create-home tester

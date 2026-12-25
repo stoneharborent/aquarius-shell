@@ -52,6 +52,26 @@ jobs:
             --entrypoint /usr/bin/bash localhost/aquarius-mac-trial \
             /shell/harness/mac-engine/check.sh /results
 
+      # What a person downloads to try it on a real Mac. Only when it all worked.
+      - name: Pack the folder for a Mac
+        run: |
+          set -euo pipefail
+          mkdir -p pack/root/shell pack/out
+          podman create --name packing localhost/aquarius-mac-trial true
+          podman cp packing:/opt/aquarius-trial/. pack/root/
+          podman rm packing > /dev/null
+          git archive HEAD | tar -x -C pack/root/shell
+          tar -czf pack/out/aquarius-trial.tar.gz -C pack/root .
+          cp harness/mac-engine/start.sh pack/out/
+          ls -lh pack/out
+
+      - name: Keep the folder for a Mac
+        uses: actions/upload-artifact@v4
+        with:
+          name: aquarius-mac-trial
+          path: pack/out/
+          compression-level: 0
+
       - name: Keep the pictures and logs
         if: always()
         uses: actions/upload-artifact@v4

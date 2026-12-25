@@ -47,4 +47,5 @@ if [ -s /var/tmp/added.txt ]; then
 fi
 cp -a /var/tmp/stage/. /var/tmp/bundle/
 cp /var/tmp/added.txt /var/tmp/bundle/PACKAGES.txt
+install -m 755 /var/tmp/qs-from-folder /var/tmp/bundle/qs-from-folder
 du -sh /var/tmp/bundle

@@ -455,6 +455,8 @@ Scope {
                     Text {
                         id: emptyLabel
                         anchors.centerIn: parent
+                        width: Math.min(emptyLabel.implicitWidth, parent.width - Theme.searchRowPaddingV * 2)
+                        elide: Text.ElideRight
                         text: qsTr("Nothing matched “%1”").arg(field.text)
                         font.family: Theme.fontBody
                         font.pixelSize: Theme.fsSmall

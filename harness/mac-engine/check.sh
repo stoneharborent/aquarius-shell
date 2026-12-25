@@ -31,6 +31,7 @@ PASS="${2:-both}"
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SHELL_DIR="$(cd "${HERE}/../.." && pwd)"
 SIZE="${AQ_TRIAL_SCREEN:-2408x1506}"   # the MacBook Neo's screen
+QS=/opt/aquarius-trial/qs-from-folder
 PASSWORD="aquarius-trial"              # of the pretend person, in the container
 cd /tmp || exit 1
 
@@ -72,10 +73,16 @@ mode=()
 if [ "${PASS}" = "aquarius" ]; then
     export XDG_DATA_DIRS="${SHELL_DIR}/session/gnome:/usr/local/share:/usr/share"
     mode=(--mode=aquarius)
+    # These add buttons to GNOME's bar, and there isn't one.
+    gsettings set org.gnome.shell disabled-extensions "['dash-to-dock@micxgx.gmail.com', 'caffeine@patapon.info', 'gsconnect@andyholmes.github.io', 'appindicatorsupport@rgcjonas.gmail.com']"
 else
     # GNOME's own dock would sit on top of ours.
     gsettings set org.gnome.shell disabled-extensions "['dash-to-dock@micxgx.gmail.com']"
 fi
+# Nobody is really holding a key down here, but this machine is slow enough that
+# GNOME thinks so and repeats every letter.
+gsettings set org.gnome.desktop.peripherals.keyboard repeat false
+export AQ_POINTS=1204x753              # that screen at 200%
 gnome-shell "${mode[@]}" --headless --wayland --no-x11 --wayland-display aq-0 \
     --virtual-monitor "${SIZE}" > "${OUT}/gnome-shell.log" 2>&1 &
 engine=$!
@@ -109,8 +116,14 @@ shot() {
 # "It was asked to open" is not "it is on the screen". These two compare the
 # picture itself before and after, leaving out the top strip with the clock.
 look()  { grim -g "0,60 1204x690" -t ppm - 2> /dev/null | sha256sum; }
+settle() {      # wait until the screen has stopped moving
+    local last now
+    last="$(look)"
+    for _ in $(seq 10); do sleep 1; now="$(look)"; [ "${now}" = "${last}" ] && return; last="${now}"; done
+}
 opens() {
     local name="$1" before; shift
+    settle
     before="$(look)"
     "$@" 2>&1 | sed 's/^/  /'
     sleep 3
@@ -132,9 +145,9 @@ shot 1-before
 
 # -----------------------------------------------------------------------------
 say "Our shell"
-export QT_QPA_PLATFORM=wayland QT_QUICK_BACKEND=software
+export QT_QPA_PLATFORM=wayland
 qs_start() {
-    qs --no-color --log-times -p "${SHELL_DIR}" >> "${OUT}/quickshell.log" 2>&1 &
+    "${QS}" --no-color --log-times -p "${SHELL_DIR}" >> "${OUT}/quickshell.log" 2>&1 &
     shell=$!
     sleep 12
 }
@@ -145,7 +158,7 @@ if [ -z "${shell}" ]; then
     tail -60 "${OUT}/quickshell.log"
     exit 1
 fi
-call() { qs ipc --pid "${shell}" call "$@" 2>&1; }
+call() { "${QS}" ipc --pid "${shell}" call "$@" 2>&1; }
 
 say "Using it"
 apps() { gnome-calculator > /dev/null 2>&1 & gnome-text-editor > /dev/null 2>&1 & sleep 8; }
@@ -158,7 +171,7 @@ opens 6-aquarius-menu hands click 18 "${top}"
 hands key Escape; sleep 1
 opens 7-notifications hands click 1160 "${top}"
 hands key Escape; sleep 1
-opens 8-quick-settings hands click 1080 "${top}"
+opens 8-quick-settings hands click 1027 "${top}"
 hands key Escape; sleep 1
 opens 9-app-switcher call switcher next
 call switcher cancel > /dev/null; sleep 1
