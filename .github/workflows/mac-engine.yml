@@ -1,0 +1,60 @@
+# =============================================================================
+# Does the Aquarius Shell run on the Mac's window engine?
+# =============================================================================
+# Starts our shell on top of GNOME inside the finished AquariusOS Mac image, on
+# one of GitHub's ARM machines, and keeps the pictures. No Mac is involved and
+# nothing is published. harness/mac-engine/README.md explains it.
+# =============================================================================
+name: Mac engine
+
+on:
+  push:
+    branches: ['feat/mac-*']
+  workflow_dispatch:
+
+concurrency:
+  group: mac-engine-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  trial:
+    name: Our shell on GNOME's engine (Mac image)
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 60
+    steps:
+      - name: Get the code
+        uses: actions/checkout@v4
+
+      - name: Make room on the build machine
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc \
+            /usr/local/.ghcup /usr/share/swift /opt/hostedtoolcache
+          df -h /
+
+      - name: Add our shell's needs to a throwaway copy of the Mac image
+        run: |
+          set -euo pipefail
+          # shellcheck source=harness/mac-engine/quickshell-pin.env
+          . ./harness/mac-engine/quickshell-pin.env
+          podman build -f harness/mac-engine/Containerfile \
+            --build-arg "QUICKSHELL_VERSION=${QUICKSHELL_VERSION}" \
+            --build-arg "QUICKSHELL_COMMIT=${QUICKSHELL_COMMIT}" \
+            -t localhost/aquarius-mac-trial .
+
+      - name: Start GNOME, then our shell on top of it
+        run: |
+          mkdir -p results && chmod 777 results
+          podman run --rm --user tester \
+            -v "${PWD}:/shell:ro" -v "${PWD}/results:/results" \
+            --entrypoint /usr/bin/bash localhost/aquarius-mac-trial \
+            /shell/harness/mac-engine/check.sh /results
+
+      - name: Keep the pictures and logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mac-engine-results
+          path: results/

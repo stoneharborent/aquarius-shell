@@ -1,0 +1,57 @@
+# =============================================================================
+# The Mac image, plus what the Aquarius Shell needs in order to run on it
+# =============================================================================
+# Nothing built from this file is ever published or installed. It exists so that
+# GitHub's machines can start our shell on the SAME window engine a Mac runs:
+# Aurora's version of GNOME's Mutter, taken from our own finished Mac image
+# rather than from a recipe that might differ. See README.md next to this file.
+# =============================================================================
+ARG BASE=ghcr.io/stoneharborent/aquarius-os-mac:45-testing
+
+# -----------------------------------------------------------------------------
+# Compile Quickshell against the Qt this image will really use
+# -----------------------------------------------------------------------------
+FROM ${BASE} AS build
+ARG QUICKSHELL_VERSION
+ARG QUICKSHELL_COMMIT
+RUN dnf install -y --setopt=install_weak_deps=False \
+        git cmake ninja-build gcc-c++ pkgconf-pkg-config spirv-tools \
+        qt6-qtbase-devel qt6-qtbase-private-devel qt6-qtdeclarative-devel \
+        qt6-qtwayland-devel qt6-qtshadertools-devel qt6-qtsvg-devel \
+        wayland-devel wayland-protocols-devel libdrm-devel \
+        mesa-libgbm-devel vulkan-headers pipewire-devel pam-devel \
+        polkit-devel glib2-devel cli11-devel jemalloc-devel
+RUN git clone --depth 1 --branch "${QUICKSHELL_VERSION}" \
+        https://github.com/quickshell-mirror/quickshell.git /var/tmp/quickshell \
+    && test "$(git -C /var/tmp/quickshell rev-parse HEAD)" = "${QUICKSHELL_COMMIT}"
+# The same switches as .github/workflows/lint.yml, for the same reason.
+RUN cd /var/tmp/quickshell \
+    && cmake -GNinja -B build \
+        -DCMAKE_BUILD_TYPE=Release \
+        -DCMAKE_INSTALL_PREFIX=/usr \
+        -DCMAKE_INSTALL_LIBDIR=lib64 \
+        -DDISTRIBUTOR="AquariusOS Mac trial" \
+        -DDISTRIBUTOR_DEBUGINFO_AVAILABLE=OFF \
+        -DCRASH_HANDLER=OFF \
+        -DHYPRLAND=OFF -DHYPRLAND_IPC=OFF -DHYPRLAND_GLOBAL_SHORTCUTS=OFF \
+        -DHYPRLAND_FOCUS_GRAB=OFF -DHYPRLAND_SURFACE_EXTENSIONS=OFF \
+        -DSCREENCOPY_HYPRLAND_TOPLEVEL=OFF \
+        -DI3=OFF -DI3_IPC=OFF -DX11=OFF -DBUILD_TESTING=OFF \
+    && cmake --build build \
+    && DESTDIR=/var/tmp/stage cmake --install build
+
+# -----------------------------------------------------------------------------
+# The image as it is, plus the parts of Qt it does not have
+# -----------------------------------------------------------------------------
+# make-bundle.sh writes down exactly which packages were added, because that
+# list is what a Mac needs to be handed as well.
+FROM ${BASE} AS trial
+COPY --from=build /var/tmp/stage /var/tmp/stage
+COPY harness/mac-engine/make-bundle.sh /var/tmp/make-bundle.sh
+RUN bash /var/tmp/make-bundle.sh
+# Only for the check itself. Added after the list was written, so never bundled.
+RUN dnf install -y --setopt=install_weak_deps=False grim wayland-utils wtype \
+        dbus-daemon procps-ng python3 util-linux \
+    && cp -a /var/tmp/stage/. / \
+    && printf 'auth include login\n' > /etc/pam.d/aquarius-lock \
+    && useradd --create-home tester
