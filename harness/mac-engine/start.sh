@@ -33,7 +33,17 @@ tidy() {
 
 case "${1:-start}" in
     tidy)   tidy; exit 0 ;;
-    remove) tidy; rm -rf "${home}" "${state}"; echo "The Aquarius trial is gone."; exit 0 ;;
+    remove)
+        tidy
+        # Folders our shell made for itself, and only those that weren't there
+        # before the trial.
+        if [ -f "${state}/made" ]; then
+            while IFS= read -r made; do rm -rf "${made}"; done < "${state}/made"
+        fi
+        rm -rf "${home}" "${state}"
+        echo "The Aquarius trial is gone."
+        exit 0
+        ;;
     start)  ;;
     *)      echo "Use: bash start.sh   or   bash start.sh remove"; exit 1 ;;
 esac
@@ -54,6 +64,15 @@ fi
 "${home}/qs-from-folder" --version || stop "the program that draws our desktop doesn't run on this system."
 
 mkdir -p "${state}" "$(dirname "${login}")"
+if [ ! -f "${state}/made" ]; then
+    for folder in "${XDG_CONFIG_HOME:-${HOME}/.config}/aquarius-shell" \
+                  "${XDG_CONFIG_HOME:-${HOME}/.config}/quickshell" \
+                  "${XDG_STATE_HOME:-${HOME}/.local/state}/quickshell" \
+                  "${XDG_DATA_HOME:-${HOME}/.local/share}/quickshell" \
+                  "${XDG_CACHE_HOME:-${HOME}/.cache}/quickshell"; do
+        if [ ! -e "${folder}" ]; then echo "${folder}"; fi
+    done > "${state}/made"
+fi
 if [ ! -f "${state}/dock-setting" ]; then
     gsettings get org.gnome.shell disabled-extensions > "${state}/dock-setting"
 fi
