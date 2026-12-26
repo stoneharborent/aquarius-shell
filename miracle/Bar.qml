@@ -18,6 +18,8 @@ import QtQuick
 import Quickshell
 import Quickshell.Wayland
 
+import "notch.js" as Notch
+
 PanelWindow {
     id: root
 
@@ -119,33 +121,44 @@ PanelWindow {
             Repeater {
                 model: ProjectApps.items
 
-                AppTile {
+                Item {
+                    id: place
                     required property var modelData
-                    app: modelData
+                    required property int index
+                    width: Look.tile + (place.index === root.skip.at ? root.skip.by : 0)
+                    height: Look.tile
+                    AppTile { anchors.right: parent.right; app: place.modelData }
                 }
             }
 
-            Rectangle {
-                id: plus
-
-                readonly property bool open: Panels.open === "plus" && Panels.screen === root.screen
-                function use(): void {
-                    Panels.toggle("plus", root.screen);
-                }
-
-                width: Look.tile
+            Item {
+                id: last
+                width: Look.tile + (ProjectApps.items.length === root.skip.at ? root.skip.by : 0)
                 height: Look.tile
-                radius: Look.tileRadius
-                color: plus.open ? Look.opened : "transparent"
-                border.width: plus.open ? 1 : 0
-                border.color: Look.openedEdge
+                Rectangle {
+                    id: plus
 
-                Accessible.role: Accessible.Button
-                Accessible.name: qsTr("Open another app")
-                Accessible.onPressAction: plus.use()
+                    anchors.right: parent.right
 
-                Glyph { anchors.centerIn: parent; name: "plus" }
-                Tap { onTapped: plus.use() }
+                    readonly property bool open: Panels.open === "plus" && Panels.screen === root.screen
+                    function use(): void {
+                        Panels.toggle("plus", root.screen);
+                    }
+
+                    width: Look.tile
+                    height: Look.tile
+                    radius: Look.tileRadius
+                    color: plus.open ? Look.opened : "transparent"
+                    border.width: plus.open ? 1 : 0
+                    border.color: Look.openedEdge
+
+                    Accessible.role: Accessible.Button
+                    Accessible.name: qsTr("Open another app")
+                    Accessible.onPressAction: plus.use()
+
+                    Glyph { anchors.centerIn: parent; name: "plus" }
+                    Tap { onTapped: plus.use() }
+                }
             }
         }
     }
@@ -164,7 +177,9 @@ PanelWindow {
 
     // What the panels hang from.
     readonly property real firstTile: left.x + apps.x + apps.leftPadding
-    readonly property real plusLeft: left.x + apps.x + plus.x
+    readonly property real plusLeft: left.x + apps.x + last.x + plus.x
+    // On a MacBook with a notch no icon stands under it.
+    readonly property var skip: Notch.skip(notch.notch, root.firstTile, Look.tile + Look.tileGap, Look.tile, 10)
 
     LazyLoader {
         active: Panels.shown === "plus" && Panels.screen === root.screen
@@ -172,6 +187,7 @@ PanelWindow {
             screen: root.screen
             from: root.plusLeft
             firstTile: root.firstTile
+            skip: root.skip
         }
     }
 
@@ -207,11 +223,27 @@ PanelWindow {
     }
 
     LazyLoader {
+        active: First.shown
+        FirstStart { screen: root.screen }
+    }
+
+    LazyLoader {
         active: Ask.shown
         Question { screen: root.screen }
     }
 
+    // Over the others.
+    NotchPiece {
+        id: notch
+        z: 1
+        screen: root.screen
+        from: left.x + left.width
+        to: right.x
+    }
+
     Row {
+        id: right
+
         anchors.right: parent.right
         anchors.rightMargin: Look.barPadding
         anchors.verticalCenter: parent.verticalCenter
@@ -219,10 +251,13 @@ PanelWindow {
 
         NoticePill {
             anchors.verticalCenter: parent.verticalCenter
-            room: Math.min(460, root.width * 0.36)
+            // Never under the notch, nor over the icons.
+            room: Math.min(460, root.width * 0.36, !notch.notch ? 460
+                : root.width - right.anchors.rightMargin - (right.width - width) - 14 - Math.max(left.x + left.width, notch.notch.x + notch.notch.width))
+            elsewhere: notch.on
         }
         // After the notification, so that Stop stays where it is when one arrives.
-        RecordPill { anchors.verticalCenter: parent.verticalCenter }
+        RecordPill { anchors.verticalCenter: parent.verticalCenter; elsewhere: notch.on }
         BarButton {
             panel: "search"
             label: qsTr("Search")

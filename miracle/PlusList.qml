@@ -12,12 +12,15 @@
 import QtQuick
 
 import "../components/search/fuzzy.js" as Fuzzy
+import "notch.js" as Notch
 
 Sheet {
     id: root
 
     // Where the project's first icon stands in the bar.
     property real firstTile: 0
+    property var skip: ({ at: 0, by: 0 })
+    readonly property int apart: Look.tile + Look.tileGap
 
     readonly property int columns: 4
     readonly property int cell: 99
@@ -92,8 +95,7 @@ Sheet {
     property point hand
     readonly property int own: ProjectApps.items.filter(item => item.own && (!root.held || item.key !== root.held.key)).length
     readonly property bool overBar: root.held !== null && root.hand.y < Look.barHeight
-    readonly property int slot: Math.max(0, Math.min(root.own,
-        Math.round((root.hand.x - root.firstTile + Look.tileGap / 2) / (Look.tile + Look.tileGap))))
+    readonly property int slot: Notch.slotAt(root.hand.x + Look.tileGap / 2, root.own, root.firstTile, root.apart, root.skip)
 
     function drop(): void {
         const app = root.held, over = root.overBar, slot = root.slot;
@@ -108,7 +110,7 @@ Sheet {
     above: [
         Rectangle {
             visible: root.overBar
-            x: Math.round(root.firstTile + root.slot * (Look.tile + Look.tileGap) - Look.tileGap / 2 - 1)
+            x: Math.round(Notch.placeOf(root.slot, root.firstTile, root.apart, root.skip) - Look.tileGap / 2 - 1)
             y: (Look.barHeight - height) / 2
             width: 2
             height: Look.tile

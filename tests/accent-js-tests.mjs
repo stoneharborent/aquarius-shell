@@ -57,5 +57,18 @@ for (const [hex, name] of [["#19B5A5", "teal"], ["#FF8650", "orange"], ["#0060FF
     ["#FFD400", "yellow"], ["#00C000", "green"], ["#A020F0", "purple"], ["#FF69B4", "pink"], ["#808080", "slate"], ["#000000", "slate"]])
     check(`${hex} for GNOME's apps`, accent.gnomeName(hex) === name, accent.gnomeName(hex));
 
+// The colors to choose from. Each one has to be told apart from the others.
+const offered = accent.swatches();
+check("teal comes first", offered[0][1] === "#19B5A5", offered[0]);
+check("all are colors", offered.every(([name, hex]) => name && accent.chosen(hex) === hex), offered);
+for (const [i, [name, hex]] of offered.entries()) for (const [other, hex2] of offered.slice(i + 1)) {
+    const turn = Math.abs(accent.hueOf(hex) - accent.hueOf(hex2));
+    check(`${name} and ${other} are different`, Math.min(turn, 360 - turn) > 25, turn);
+}
+for (let hue = 0; hue < 360; hue += 15) {
+    const turn = Math.abs(accent.hueOf(accent.ofHue(hue)) - hue);
+    check(`the band at ${hue}`, Math.min(turn, 360 - turn) < 4, accent.hueOf(accent.ofHue(hue)));
+}
+
 console.log(failed ? `  ${failed} accent check(s) failed` : `  the accent stands out in all ${tried} cases tried`);
 process.exit(failed ? 1 : 0);

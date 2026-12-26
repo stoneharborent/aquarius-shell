@@ -49,6 +49,8 @@ Singleton {
         onLoaded: root.zones = table.text()
     }
 
+    function look(): void { whichZone.running = true; }
+
     // Which time zone this is, asked again every hour in case of travelling.
     Process {
         id: whichZone

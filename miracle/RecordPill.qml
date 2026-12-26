@@ -8,7 +8,10 @@ import QtQuick
 Rectangle {
     id: root
 
-    width: Shots.recording ? inside.width + 14 + 4 : 0
+    // The notch shows it instead.
+    property bool elsewhere: false
+
+    width: Shots.recording && !root.elsewhere ? inside.width + 14 + 4 : 0
     height: Look.tile
     radius: height / 2
     clip: true

@@ -20,6 +20,8 @@ FocusScope {
     property string title: ""
     property bool on: false
     property bool there: true
+    // There is nothing to go back to.
+    property bool alone: false
     // Shown in place of the list.
     property string instead: ""
     property var items: []
@@ -58,10 +60,16 @@ FocusScope {
     Component.onCompleted: root.forceActiveFocus()
     Keys.onDownPressed: if (!root.unfolded) root.step(1)
     Keys.onUpPressed: if (!root.unfolded) root.step(-1)
-    Keys.onReturnPressed: if (rows.itemAt(root.at)) rows.itemAt(root.at).use()
+    Keys.onReturnPressed: event => {
+        const row = rows.itemAt(root.at);
+        event.accepted = row !== null;
+        if (row)
+            row.use();
+    }
     Keys.onLeftPressed: if (!root.unfolded) root.back()
 
     Rectangle {
+        visible: !root.alone
         x: 12
         y: 14
         width: 40
@@ -76,7 +84,7 @@ FocusScope {
         Tap { onTapped: root.back() }
     }
     Text {
-        x: 54
+        x: root.alone ? 24 : 54
         y: 23
         text: root.title
         color: Look.ink
@@ -109,7 +117,7 @@ FocusScope {
         x: 16
         y: 70
         width: parent.width - 32
-        height: root.instead !== "" ? 46 : Math.min(column.height, root.tallest - 86 - feet.childrenRect.height)
+        height: root.instead !== "" ? 46 : Math.max(0, Math.min(column.height, root.tallest - 86 - feet.childrenRect.height))
         contentHeight: column.height
         boundsBehavior: Flickable.StopAtBounds
         interactive: contentHeight > height

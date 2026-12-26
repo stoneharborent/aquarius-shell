@@ -1793,6 +1793,18 @@ if command -v node > /dev/null 2>&1; then
         fail "opening or saving a file would go wrong (listed above)."
     fi
 
+    if node tests/first-plan-tests.mjs; then
+        pass "the first start understands what people type"
+    else
+        fail "somebody would get stuck in the first start (listed above)."
+    fi
+
+    if node tests/notch-tests.mjs; then
+        pass "nothing in the bar is under the notch"
+    else
+        fail "something in the bar would be under the notch (listed above)."
+    fi
+
     if node tests/notices-js-tests.mjs; then
         pass "every notification finds its project"
     else
@@ -1824,7 +1836,8 @@ aq_js_ok=1
 for aq_js in components/search/fuzzy.js components/search/calc.js \
              components/notifications/progress.js \
              components/switcher/switcher-keys.js \
-             miracle/sun.js miracle/accent.js miracle/desk.js miracle/notices.js; do
+             miracle/sun.js miracle/accent.js miracle/desk.js miracle/notices.js \
+             miracle/first-plan.js miracle/notch.js; do
     if ! grep -q '^\.pragma library' "${aq_js}"; then
         fail "${aq_js} is missing its '.pragma library' line." \
              "Without it QML gives every importer its own copy, and the" \
@@ -2197,7 +2210,7 @@ echo "=== 28. every enum namespace is one the shipped build actually has ==="
 # Quickshell build.
 aq_ns_ours="Theme FocusState Overlays SettingsLauncher SystemAppearance Fuzzy
 Calc Progress GreeterState LockState AppIdentity KeyProfile MountTable
-Ask SwitcherKeys SwitcherTrace Look Sun SunMath AccentMath DeskFile Desk ProjectApps Panels Projects Notices NoticeText Levels Shots FileAsk RecordPlan StandardPaths"
+Ask SwitcherKeys SwitcherTrace Look Sun SunMath AccentMath DeskFile Desk ProjectApps Panels Projects Notices NoticeText Levels Shots FileAsk RecordPlan First Plan Notch StandardPaths"
 
 # Names Qt itself provides — globals, value types and attached types.
 aq_ns_qt="GraphicsInfo Binding Qt Math JSON Date Object Array Locale Accessible Component Keys Easing

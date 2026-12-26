@@ -19,6 +19,19 @@ function chosen(value) {
     return typeof value === "string" && /^#[0-9a-f]{6}$/i.test(value) ? value : TEAL;
 }
 
+// The colours to choose from, as [name, colour]. The names are English here and
+// translated where they are shown.
+var HUES = [["Sky", 232], ["Violet", 296], ["Pink", 350], ["Coral", 38], ["Gold", 82], ["Green", 148]];
+function ofHue(degrees) {
+    return fromOklch(0.70, 0.115, degrees * Math.PI / 180);
+}
+function hueOf(hex) {
+    return (toOklch(hex)[2] * 180 / Math.PI + 360) % 360;
+}
+function swatches() {
+    return [["Teal", TEAL]].concat(HUES.map(function (one) { return [one[0], ofHue(one[1])]; }));
+}
+
 function linear(hex) {
     return [1, 3, 5].map(function (i) {
         var c = parseInt(hex.slice(i, i + 2), 16) / 255;

@@ -56,6 +56,12 @@ check("used now comes first", desk.usedNow(["a", "b", "c"], "c"), ["c", "a", "b"
 check("used for the first time", desk.usedNow(undefined, "a"), ["a"]);
 check("not endlessly many", desk.usedNow(Array.from({ length: 40 }, (_, i) => "app" + i), "a").length, 24);
 
+// --- the first start
+check("nobody was here yet", [{}, { accent: "#B48CFF" }, { projects: {} }].map(desk.isFresh), [true, true, true]);
+check("somebody was", [saved, { projects: { film: { away: true } } }].map(desk.isFresh), [false, false]);
+check("the first project, and the color that was chosen before it", desk.firstProject({ accent: "#B48CFF" }, "Short film", ["editor"], "edge", 5),
+    { accent: "#B48CFF", projects: { "short-film": { name: "Short film", apps: ["editor"], wall: "edge", last: 5 } }, project: "short-film" });
+
 // --- projects
 const list = from => desk.projectList(from).map(p => p.key + (p.open ? "*" : "") + (p.away ? "-" : ""));
 check("the list keeps its order", list(saved), ["film*", "novel"]);

@@ -3,11 +3,11 @@
 // =============================================================================
 // miracle.qml: the new MiracleOS desktop
 // =============================================================================
-// Built step by step from docs/miracleos-design-2026-12-26.md. So far: the
-// look and the bar (one bar on top, the wallpaper that follows the sun, the
-// icons, light and dark), and the panels: the list behind the plus,
-// the wall of projects, notifications, quick controls, volume and search. It stands beside the old desktop
-// (shell.qml), which is untouched, and nothing starts it by itself yet.
+// Built step by step from docs/miracleos-design-2026-12-26.md. So far: the bar
+// (with the notch of a MacBook), the wallpaper that follows the sun, all the
+// panels, questions, pictures and videos of the screen, opening and saving
+// files, and the first start. It stands beside the old desktop (shell.qml),
+// which is untouched, and nothing starts it by itself yet.
 //
 //   qs -p miracle.qml
 // =============================================================================
@@ -60,6 +60,7 @@ ShellRoot {
                 camera: !Shots.withCamera ? "" : Shots.layout + (Shots.frame !== "" ? ", seen" : ""),
                 files: !FileAsk.open ? {} : { kind: FileAsk.ask.kind, title: FileAsk.ask.title, folder: FileAsk.folder, more: FileAsk.more, away: FileAsk.away, name: FileAsk.name + (FileAsk.end ? "." + FileAsk.end : ""),
                     places: FileAsk.likely.map(one => one.name), names: FileAsk.files.map(file => file.name), chosen: FileAsk.pictures.map(file => file.name), pictures: Object.values(FileAsk.facts).filter(fact => fact.picture).length },
+                first: !First.open ? {} : { at: First.at, language: First.set.language, keyboard: First.set.keyboard, zone: First.set.zone, name: First.name, wrong: First.wrong },
                 asks: Ask.open ? Ask.about.title : "",
                 networks: Networking.devices.values.filter(d => d.type === DeviceType.Wifi).reduce((all, d) => all.concat(Array.from(d.networks.values).filter(n => n.known || n.connected).map(n => ({ name: n.name, connected: n.connected }))), []),
                 bluetooth: Bluetooth.devices.values.filter(d => d.paired).map(d => ({ name: d.name, connected: d.connected })),

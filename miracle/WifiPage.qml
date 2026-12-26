@@ -8,7 +8,8 @@
 // wrong is asked for again, in the same place.
 //
 // Networks at work or at a school want a name, a certificate and more. Those
-// open the settings, and so do the very old ones with a WEP key.
+// open the settings, and so do the very old ones with a WEP key. In the first
+// start there are no settings yet, so there they are left out.
 // =============================================================================
 import QtQuick
 
@@ -33,7 +34,7 @@ RadioPage {
     // --- which ones, and in what order -----------------------------------------------
     // A network that comes and goes must not move the others around under the
     // mouse, so how well they reach you only counts in steps, like the arcs.
-    readonly property var around: !root.on ? [] : root.device.networks.values.filter(n => n.name !== "" && (n.signalStrength > 0 || n.connected || n.stateChanging))
+    readonly property var around: !root.on ? [] : root.device.networks.values.filter(n => n.name !== "" && !(First.open && root.kind(n) === "more") && (n.signalStrength > 0 || n.connected || n.stateChanging))
     onAroundChanged: root.sort()
     function sort(): void {
         if (root.asked !== null) {

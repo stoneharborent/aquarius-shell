@@ -9,6 +9,7 @@
 // LIGHT BY DAY, DARK AFTER SUNSET
 //   `day` decides, and every colour below follows it. The rest of the apps are
 //   told through GNOME's own light or dark setting, which they already obey.
+//   The first start lies on a dark sky, so it is dark whatever the time is.
 //
 // ONE ACCENT COLOUR, AND PEOPLE CAN CHANGE IT
 //   Everything that stands out uses `accent`, or `accentOnSky` on the wallpaper.
@@ -28,7 +29,7 @@ import "accent.js" as AccentMath
 Singleton {
     id: root
 
-    readonly property bool day: Desk.look === "light" || Desk.look === "sun" && Sun.up
+    readonly property bool day: !First.open && (Desk.look === "light" || Desk.look === "sun" && Sun.up)
 
     // --- colours -------------------------------------------------------------
     readonly property color ink: root.day ? "#14212A" : "#EAF1F4"
@@ -70,6 +71,9 @@ Singleton {
     readonly property color cardEdge: "#40EAF4F8"
     readonly property color dusk: root.day ? "#800C1217" : "#590C1217"
     readonly property color space: "#05080C"
+    // As black as the notch of a MacBook, and the red light on it.
+    readonly property color notch: "#000000"
+    readonly property color recording: "#FF8650"
     // The pane that asks something, and what dims the rest of the screen.
     readonly property color asking: root.day ? "#FAF3F7F9" : "#F51C262E"
     readonly property color dim: "#85080D11"

@@ -39,6 +39,9 @@ Singleton {
 
     property var saved: ({})
     property bool broken: false
+    // Whether the file has been looked for, and whether anybody used it yet.
+    property bool known: false
+    readonly property bool fresh: root.known && !root.broken && DeskFile.isFresh(root.saved)
 
     readonly property string look: ["light", "dark"].includes(root.saved.look) ? root.saved.look : "sun"
     readonly property string accent: AccentMath.chosen(root.saved.accent)
@@ -66,11 +69,19 @@ Singleton {
     function keep(id: string, before: string): void {
         root.save(DeskFile.keepApp(root.saved, id, before));
     }
+    function paint(accent: string): void {
+        root.save(Object.assign({}, root.saved, { accent: accent }));
+    }
     function use(id: string): void {
         if (id === "" || root.used[0] === id)
             return;
         root.used = DeskFile.usedNow(root.used, id);
         usedFile.setText(JSON.stringify(root.used) + "\n");
+    }
+
+    // The star at startup and the login screen take the colour from the system.
+    function tellStart(): void {
+        Quickshell.execDetached(["sh", "-c", 'command -v aq > /dev/null && exec aq accent "$1"', "sh", root.accent]);
     }
 
     function read(text: string): void {
@@ -91,7 +102,11 @@ Singleton {
         printErrors: false
         watchChanges: true
         onFileChanged: file.reload()
-        onLoaded: root.read(file.text())
+        onLoaded: {
+            root.read(file.text());
+            root.known = true;
+        }
+        onLoadFailed: root.known = true
     }
 
     FileView {

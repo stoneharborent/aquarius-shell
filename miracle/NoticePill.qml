@@ -13,7 +13,9 @@ Item {
     property int room: 460
     // What it still shows while it goes away.
     property var item: null
-    readonly property bool here: Notices.shown !== null
+    // The notch shows it instead.
+    property bool elsewhere: false
+    readonly property bool here: Notices.shown !== null && !root.elsewhere
     readonly property var n: root.item ? root.item.n : null
 
     Connections {

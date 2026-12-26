@@ -111,6 +111,20 @@ function projectList(saved) {
     });
 }
 
+// Nobody has used this desktop yet.
+function isFresh(saved) {
+    return Object.keys(isObject(saved.projects) ? saved.projects : {}).length === 0;
+}
+// The one somebody begins with. Until then there is none, so "My project" must
+// not appear beside it.
+function firstProject(saved, name, apps, wall, now) {
+    var out = copyOf(saved);
+    out.projects = {};
+    out.project = freeKey(out, name);
+    out.projects[out.project] = { name: name, apps: apps, wall: wall, last: now };
+    return out;
+}
+
 function addProject(saved, name, apps, wall, now) {
     var out = settled(saved);
     var key = freeKey(out, name);

@@ -1,4 +1,4 @@
-# The new MiracleOS desktop. The eleven singletons are the only shared state.
+# The new MiracleOS desktop. The twelve singletons are the only shared state.
 # See theme/qmldir for why they have to be named here as well as in the file.
 singleton Look 1.0 Look.qml
 singleton Sun 1.0 Sun.qml
@@ -6,6 +6,7 @@ singleton Ask 1.0 Ask.qml
 singleton Desk 1.0 Desk.qml
 singleton ProjectApps 1.0 ProjectApps.qml
 singleton FileAsk 1.0 FileAsk.qml
+singleton First 1.0 First.qml
 singleton Levels 1.0 Levels.qml
 singleton Notices 1.0 Notices.qml
 singleton Panels 1.0 Panels.qml
@@ -23,14 +24,26 @@ BarButton 1.0 BarButton.qml
 BluetoothPage 1.0 BluetoothPage.qml
 CameraView 1.0 CameraView.qml
 Choice 1.0 Choice.qml
+ColorDots 1.0 ColorDots.qml
 FilePanel 1.0 FilePanel.qml
 FileTile 1.0 FileTile.qml
+FirstColor 1.0 FirstColor.qml
+FirstLanguage 1.0 FirstLanguage.qml
+FirstPage 1.0 FirstPage.qml
+FirstProject 1.0 FirstProject.qml
+FirstReady 1.0 FirstReady.qml
+FirstStart 1.0 FirstStart.qml
+FirstSteps 1.0 FirstSteps.qml
+FirstWifi 1.0 FirstWifi.qml
+FirstYou 1.0 FirstYou.qml
 Glyph 1.0 Glyph.qml
+HorizonScale 1.0 HorizonScale.qml
 LayoutButton 1.0 LayoutButton.qml
 LevelEdge 1.0 LevelEdge.qml
 Mark 1.0 Mark.qml
 Menu 1.0 Menu.qml
 NewProject 1.0 NewProject.qml
+NotchPiece 1.0 NotchPiece.qml
 NoticeList 1.0 NoticeList.qml
 NoticePill 1.0 NoticePill.qml
 NoticeRow 1.0 NoticeRow.qml
@@ -44,6 +57,7 @@ QuickTile 1.0 QuickTile.qml
 RadioPage 1.0 RadioPage.qml
 RadioRow 1.0 RadioRow.qml
 RecordPill 1.0 RecordPill.qml
+Ring 1.0 Ring.qml
 Rounded 1.0 Rounded.qml
 Search 1.0 Search.qml
 Sheet 1.0 Sheet.qml

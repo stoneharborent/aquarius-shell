@@ -18,9 +18,10 @@
 #   aquarius   GNOME told to draw nothing (session/gnome/). Only our desktop is
 #              on screen, and GNOME is the hidden engine. Stage 1 of the plan.
 #
-#   miracle-desk, miracle-panels, miracle-computer, miracle-record, miracle-files
+#   miracle-desk, miracle-panels, miracle-computer, miracle-record, miracle-files,
+#   miracle-first
 #              The new MiracleOS desktop (miracle.qml) in place of the old one,
-#              also with GNOME drawing nothing. Five passes, because there is a
+#              also with GNOME drawing nothing. Six passes, because there is a
 #              lot to try: each has its own file, and miracle.sh is what they share.
 #
 # WHAT IT SHOWS
@@ -35,7 +36,7 @@
 set -uo pipefail
 
 OUT="${1:?which folder should the results go in?}"
-PASS="${2:-gnome aquarius miracle-desk miracle-panels miracle-computer miracle-record miracle-files}"
+PASS="${2:-gnome aquarius miracle-desk miracle-panels miracle-computer miracle-record miracle-files miracle-first}"
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SHELL_DIR="$(cd "${HERE}/../.." && pwd)"
 SIZE="${AQ_TRIAL_SCREEN:-2408x1506}"   # the MacBook Neo's screen
@@ -68,6 +69,23 @@ BUS
     # administrator may answer under those names.
     ( until [ -e /tmp/radios.please ]; do sleep 1; done
       exec python3 "${HERE}/radios.py" > /tmp/radios.log 2>&1 ) &
+    # The parts of the computer that the first start talks to, once miracle-first.sh
+    # asks for them. In here nobody sits at the computer, so the pretend person is
+    # allowed everything. The second half is a computer without any account, which
+    # the login screen will have: there it isn't a person who asks for one.
+    ( until [ -e /tmp/first.please ]; do sleep 1; done
+      printf 'polkit.addRule(function(action, subject) { if (subject.user == "tester") return polkit.Result.YES; });\n' \
+          > /etc/polkit-1/rules.d/00-pretend.rules
+      /usr/lib/polkit-1/polkitd --no-debug > /tmp/first.log 2>&1 & sleep 2
+      /usr/libexec/accounts-daemon >> /tmp/first.log 2>&1 &
+      /usr/lib/systemd/systemd-localed >> /tmp/first.log 2>&1 &
+      /usr/lib/systemd/systemd-timedated >> /tmp/first.log 2>&1 & sleep 2
+      touch /tmp/first.ready
+      until [ -e /tmp/account.please ]; do sleep 1; done
+      ( sleep 5; echo '{"make": {"name": "Mara Quinn", "user": "mara", "password": "correct horse", "language": "de_DE.UTF-8"}}'; sleep 8 ) \
+          | dbus-run-session -- gjs -m "${SHELL_DIR}/miracle/first.js" > /tmp/account.txt 2>&1
+      { id -nG mara; getent shadow mara | cut -d: -f2 | cut -c1-3; } > /tmp/account.made 2>&1
+      chmod a+r /tmp/account.* /tmp/first.log ) &
     exec runuser -l tester -c "bash '${HERE}/check.sh' '${OUT}' '${PASS}'"
 fi
 
