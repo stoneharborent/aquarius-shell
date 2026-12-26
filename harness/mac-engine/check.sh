@@ -6,7 +6,7 @@
 # a full GNOME session with no screen attached, starts our shell on top of it,
 # uses it with a pretend mouse and keyboard, and takes a picture at each step.
 #
-#   check.sh OUTPUT_FOLDER
+#   check.sh OUTPUT_FOLDER ["PASS PASS ..."]
 #
 # /trial, if it is there, is the folder a person downloads. The first pass ends
 # by starting it, using it and removing it with its own start.sh.
@@ -33,7 +33,7 @@
 set -uo pipefail
 
 OUT="${1:?which folder should the results go in?}"
-PASS="${2:-both}"
+PASS="${2:-gnome aquarius miracle}"
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SHELL_DIR="$(cd "${HERE}/../.." && pwd)"
 SIZE="${AQ_TRIAL_SCREEN:-2408x1506}"   # the MacBook Neo's screen
@@ -49,12 +49,12 @@ if [ "$(id -u)" = "0" ]; then
     echo "tester:${PASSWORD}" | chpasswd
     # The new desktop turns dark at sunset, so it needs to be somewhere.
     ln -sf ../usr/share/zoneinfo/America/Los_Angeles /etc/localtime
-    exec runuser -l tester -c "bash '${HERE}/check.sh' '${OUT}'"
+    exec runuser -l tester -c "bash '${HERE}/check.sh' '${OUT}' '${PASS}'"
 fi
 
-if [ "${PASS}" = "both" ]; then
+if [ -z "${DBUS_SESSION_BUS_ADDRESS:-}" ]; then
     worst=0
-    for pass in gnome aquarius miracle; do
+    for pass in ${PASS}; do
         run="$(mktemp -d /tmp/aq-run.XXXXXX)"
         chmod 700 "${run}"
         XDG_RUNTIME_DIR="${run}" dbus-run-session -- \

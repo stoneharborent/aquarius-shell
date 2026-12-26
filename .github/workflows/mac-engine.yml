@@ -21,9 +21,20 @@ permissions:
 
 jobs:
   trial:
-    name: Our shell on GNOME's engine (Mac image)
+    name: ${{ matrix.name }}
     runs-on: ubuntu-24.04-arm
-    timeout-minutes: 60
+    timeout-minutes: 45
+    # Two machines at the same time, because each pass takes minutes.
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Our shell on GNOME's engine (Mac image)
+            key: aquarius
+            passes: gnome aquarius
+          - name: The new MiracleOS desktop on GNOME's engine (Mac image)
+            key: miracle
+            passes: miracle
     steps:
       - name: Get the code
         uses: actions/checkout@v4
@@ -64,10 +75,11 @@ jobs:
             -v "${PWD}:/shell:ro" -v "${PWD}/results:/results" \
             -v "${PWD}/pack/out:/trial:ro" \
             --entrypoint /usr/bin/bash localhost/aquarius-mac-trial \
-            /shell/harness/mac-engine/check.sh /results
+            /shell/harness/mac-engine/check.sh /results "${{ matrix.passes }}"
 
       # Only when it all worked.
       - name: Keep the folder for a Mac
+        if: matrix.key == 'aquarius'
         uses: actions/upload-artifact@v4
         with:
           name: aquarius-mac-trial
@@ -78,7 +90,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: mac-engine-results
+          name: mac-engine-results-${{ matrix.key }}
           path: results/
 
   # The same pictures and logs as a branch, so they can be looked at in the
@@ -95,7 +107,8 @@ jobs:
       - name: Fetch the pictures and logs
         uses: actions/download-artifact@v4
         with:
-          name: mac-engine-results
+          pattern: mac-engine-results-*
+          merge-multiple: true
           path: results
       - name: Replace the mac-engine-results branch with them
         env:

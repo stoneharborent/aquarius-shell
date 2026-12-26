@@ -49,7 +49,7 @@ start_at() {        # start_at 2026-12-26T18:40, or start_at "" for the real tim
         exit 1
     fi
 }
-status() { "${QS}" ipc --pid "${shell}" call miracle status 2>&1; }
+status() { timeout 10 "${QS}" ipc --pid "${shell}" call miracle status 2>&1; }
 # is "what it should be" 'a question about the status, in Python, as s'
 is() {
     local now; now="$(status)"
@@ -60,7 +60,10 @@ scheme() { gsettings get org.gnome.desktop.interface color-scheme | tr -d "'"; }
 other_apps() { if [ "$(scheme)" = "$1" ]; then ok "the other apps are told: $1"; else bad "the other apps are told $(scheme), not $1"; fi; }
 
 say "After sunset, nothing open"
-opens 2-evening start_at 2026-12-26T18:40
+settle; empty="$(look)"
+start_at 2026-12-26T18:40; settle     # not through "opens", which would forget ${shell}
+if [ "$(look)" = "${empty}" ]; then bad "the wallpaper is not on the screen"; else ok "the wallpaper is on the screen"; fi
+shot 2-evening
 is "it knows where it is" 's["zone"] == "America/Los_Angeles" and round(s["place"][0]) == 34'
 is "it is dark" 's["look"] == "dark"'
 is "the project and its four apps are there" 's["project"] == "Short film" and len(s["apps"]) == 4'
