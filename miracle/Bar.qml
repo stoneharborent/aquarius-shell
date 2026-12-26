@@ -79,7 +79,7 @@ PanelWindow {
             Accessible.role: Accessible.Button
             Accessible.name: qsTr("Project: %1").arg(Desk.projectName)
             Accessible.onPressAction: pill.use()
-            TapHandler { gesturePolicy: TapHandler.ReleaseWithinBounds; onTapped: pill.use() }
+            Tap { onTapped: pill.use() }
 
             Row {
                 id: project
@@ -145,7 +145,7 @@ PanelWindow {
                 Accessible.onPressAction: plus.use()
 
                 Glyph { anchors.centerIn: parent; name: "plus" }
-                TapHandler { gesturePolicy: TapHandler.ReleaseWithinBounds; onTapped: plus.use() }
+                Tap { onTapped: plus.use() }
             }
         }
     }

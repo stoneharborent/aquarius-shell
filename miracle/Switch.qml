@@ -32,5 +32,5 @@ Rectangle {
         color: root.on ? Look.chosenInk : Look.knob
         Behavior on x { NumberAnimation { duration: Look.fade } }
     }
-    TapHandler { gesturePolicy: TapHandler.ReleaseWithinBounds; onTapped: root.use() }
+    Tap { onTapped: root.use() }
 }

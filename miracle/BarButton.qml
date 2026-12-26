@@ -33,7 +33,7 @@ Item {
         color: root.open ? Look.opened : "transparent"
         border.width: root.open ? 1 : 0
         border.color: Look.openedEdge
-        TapHandler { gesturePolicy: TapHandler.ReleaseWithinBounds; onTapped: root.use() }
+        Tap { onTapped: root.use() }
     }
     Row {
         id: row

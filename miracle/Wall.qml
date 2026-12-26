@@ -324,7 +324,7 @@ PanelWindow {
                         font { family: Look.words; pixelSize: Look.text; weight: Font.Medium }
                     }
                 }
-                TapHandler { gesturePolicy: TapHandler.ReleaseWithinBounds; onTapped: away.use() }
+                Tap { onTapped: away.use() }
             }
         }
 

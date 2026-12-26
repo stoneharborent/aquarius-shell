@@ -36,6 +36,7 @@ StatusBattery 1.0 StatusBattery.qml
 StatusSound 1.0 StatusSound.qml
 StatusWifi 1.0 StatusWifi.qml
 Switch 1.0 Switch.qml
+Tap 1.0 Tap.qml
 TimeScale 1.0 TimeScale.qml
 Wall 1.0 Wall.qml
 Wallpaper 1.0 Wallpaper.qml

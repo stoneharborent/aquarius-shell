@@ -31,6 +31,9 @@ Item {
         field.text = root.project.name;
         field.selectAll();
         field.forceActiveFocus();
+    } else {
+        // Or the field keeps catching the keys while nobody sees it.
+        field.focus = false;
     }
 
     Accessible.role: Accessible.Button
@@ -116,7 +119,7 @@ Item {
             Accessible.name: qsTr("What you can do with %1").arg(root.project.name)
             Accessible.onPressAction: root.menu()
             Glyph { anchors.centerIn: parent; name: "dots"; size: 22; line: 3; color: Look.chosenInk }
-            TapHandler { gesturePolicy: TapHandler.ReleaseWithinBounds; onTapped: root.menu() }
+            Tap { onTapped: root.menu() }
         }
     }
 

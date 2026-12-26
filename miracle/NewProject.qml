@@ -127,8 +127,7 @@ FocusScope {
                     border.color: Look.sheetEdge
                     Glyph { anchors.centerIn: parent; name: "plus" }
                 }
-                TapHandler {
-                    gesturePolicy: TapHandler.ReleaseWithinBounds
+                Tap {
                     onTapped: {
                         root.at = kind.index;
                         field.forceActiveFocus();
@@ -208,7 +207,7 @@ FocusScope {
                 color: Look.chosenInk
                 font { family: Look.words; pixelSize: 16; weight: Font.DemiBold }
             }
-            TapHandler { id: press; gesturePolicy: TapHandler.ReleaseWithinBounds; onTapped: root.make() }
+            Tap { id: press; onTapped: root.make() }
         }
     }
 }

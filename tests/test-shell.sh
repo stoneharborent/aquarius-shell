@@ -5094,6 +5094,12 @@ for path, text in texts.items():
     for name in set(re.findall(r'\bLook\.(\w+)', text)) - look:
         bad.append(f'{path} uses Look.{name}, which does not exist.')
 
+for path, text in texts.items():
+    if path.name != 'Tap.qml' and re.search(r'\bTapHandler \{', text):
+        bad.append(f'{path} uses TapHandler, which ignores a slow click. Use Tap.')
+    if re.search(r'^( *)(?:Text|TextInput) \{\n(?:\1 .*\n)*?\1    Tap \{', text, re.M):
+        bad.append(f'{path} has a Tap in a Text, where it does nothing. Use a MouseArea.')
+
 for kind in ('day', 'night'):
     for hour in range(24):
         if not (folder / f'art/wallpaper/{kind}-{hour:02d}.jpg').is_file():

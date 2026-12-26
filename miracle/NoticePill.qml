@@ -100,7 +100,7 @@ Item {
                 color: Look.knob
                 font { family: Look.words; pixelSize: Look.small; weight: Font.DemiBold }
             }
-            TapHandler { gesturePolicy: TapHandler.ReleaseWithinBounds; onTapped: if (root.here) Notices.show(root.item) }
+            Tap { onTapped: if (root.here) Notices.show(root.item) }
         }
     }
 }

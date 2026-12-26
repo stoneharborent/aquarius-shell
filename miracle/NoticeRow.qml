@@ -26,7 +26,7 @@ Rectangle {
     Accessible.onPressAction: Notices.show(root.item)
 
     HoverHandler { id: hover }
-    TapHandler { gesturePolicy: TapHandler.ReleaseWithinBounds; onTapped: Notices.show(root.item) }
+    Tap { onTapped: Notices.show(root.item) }
 
     AppPicture {
         x: 13

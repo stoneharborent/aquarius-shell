@@ -51,5 +51,5 @@ Rectangle {
         color: root.on ? Qt.alpha(Look.chosenInk, 0.78) : Look.quiet
         font { family: Look.words; pixelSize: Look.small }
     }
-    TapHandler { id: tap; enabled: root.there; gesturePolicy: TapHandler.ReleaseWithinBounds; onTapped: root.use() }
+    Tap { id: tap; enabled: root.there; onTapped: root.use() }
 }

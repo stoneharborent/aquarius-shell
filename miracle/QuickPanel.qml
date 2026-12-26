@@ -153,7 +153,7 @@ Sheet {
                         Accessible.role: Accessible.Button
                         Accessible.name: root.player && root.player.isPlaying ? qsTr("Pause") : qsTr("Play")
                         Accessible.onPressAction: root.player.togglePlaying()
-                        TapHandler { margin: 8; onTapped: root.player.togglePlaying() }
+                        Tap { margin: 8; onTapped: root.player.togglePlaying() }
                     }
                     Glyph {
                         size: 22
@@ -162,7 +162,7 @@ Sheet {
                         Accessible.role: Accessible.Button
                         Accessible.name: qsTr("Next")
                         Accessible.onPressAction: root.player.next()
-                        TapHandler { margin: 8; onTapped: if (root.player.canGoNext) root.player.next() }
+                        Tap { margin: 8; onTapped: if (root.player.canGoNext) root.player.next() }
                     }
                 }
             }

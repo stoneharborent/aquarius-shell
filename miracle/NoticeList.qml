@@ -40,7 +40,8 @@ Sheet {
         Accessible.role: Accessible.Button
         Accessible.name: clear.text
         Accessible.onPressAction: Notices.clearAll()
-        TapHandler { margin: 10; gesturePolicy: TapHandler.ReleaseWithinBounds; onTapped: Notices.clearAll() }
+        // Not a Tap: a Text lets the click through to what is behind it.
+        MouseArea { anchors.fill: parent; anchors.margins: -10; onClicked: Notices.clearAll() }
     }
 
     Rectangle {

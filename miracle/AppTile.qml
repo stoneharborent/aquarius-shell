@@ -67,9 +67,8 @@ Item {
         visible: root.open
     }
 
-    TapHandler {
+    Tap {
         id: tap
-        gesturePolicy: TapHandler.ReleaseWithinBounds
         onTapped: root.use()
     }
 }
