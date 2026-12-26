@@ -1,0 +1,6 @@
+  at rest, before our desktop starts: our desktop 0%, the engine 0%
+  at rest, one blurred panel and nothing else: our desktop 0%, the engine 0%
+  at rest, nothing open: our desktop 0%, the engine 0%
+  at rest, three apps open: our desktop 0%, the engine 0%
+  at rest, the clock running: our desktop 0%, the engine 0%
+  at rest, our desktop and one blurred panel: our desktop 0%, the engine 0%

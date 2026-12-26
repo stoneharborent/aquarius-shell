@@ -1,0 +1,30 @@
+2026-12-26 01:08:56.546  INFO: Launching config: "/shell/miracle.qml"
+2026-12-26 01:08:56.546  INFO: Shell ID: "942c29fad6edcf58cd000aa6a043e051" Path ID "942c29fad6edcf58cd000aa6a043e051"
+2026-12-26 01:08:56.586  INFO: Saving logs to "/tmp/aq-run.2FlhXR/quickshell/by-id/5cwqanqt/log.qslog"
+2026-12-26 01:08:56.617 ERROR quickshell.service.pipewire.loop: Failed to connect pipewire context. Errno: 112
+2026-12-26 01:08:56.618 ERROR quickshell.network: Network will not work. Could not find an available backend.
+2026-12-26 01:08:56.632  INFO: Configuration Loaded
+2026-12-26 01:08:56.653  WARN qt.qpa.services: Failed to register with host portal QDBusError("org.freedesktop.portal.Error.Failed", "Could not register app ID: Connection already associated with an application ID")
+2026-12-26 01:10:15.116  INFO: Launching config: "/shell/miracle.qml"
+2026-12-26 01:10:15.116  INFO: Shell ID: "942c29fad6edcf58cd000aa6a043e051" Path ID "942c29fad6edcf58cd000aa6a043e051"
+2026-12-26 01:10:15.156  INFO: Saving logs to "/tmp/aq-run.2FlhXR/quickshell/by-id/dl3tanqt/log.qslog"
+2026-12-26 01:10:15.183 ERROR quickshell.service.pipewire.loop: Failed to connect pipewire context. Errno: 112
+2026-12-26 01:10:15.184 ERROR quickshell.network: Network will not work. Could not find an available backend.
+2026-12-26 01:10:15.198  INFO: Configuration Loaded
+2026-12-26 01:10:15.217  WARN qt.qpa.services: Failed to register with host portal QDBusError("org.freedesktop.portal.Error.Failed", "Could not register app ID: Connection already associated with an application ID")
+2026-12-26 01:10:29.659  INFO: Launching config: "/shell/miracle.qml"
+2026-12-26 01:10:29.659  INFO: Shell ID: "942c29fad6edcf58cd000aa6a043e051" Path ID "942c29fad6edcf58cd000aa6a043e051"
+2026-12-26 01:10:29.699  INFO: Saving logs to "/tmp/aq-run.2FlhXR/quickshell/by-id/omhtanqt/log.qslog"
+2026-12-26 01:10:29.726 ERROR quickshell.service.pipewire.loop: Failed to connect pipewire context. Errno: 112
+2026-12-26 01:10:29.727 ERROR quickshell.network: Network will not work. Could not find an available backend.
+2026-12-26 01:10:29.741  INFO: Configuration Loaded
+2026-12-26 01:10:29.760  WARN qt.qpa.services: Failed to register with host portal QDBusError("org.freedesktop.portal.Error.Failed", "Could not register app ID: Connection already associated with an application ID")
+2026-12-26 01:11:09.865  WARN qml: desktop.json could not be read: JSON.parse: Parse error
+2026-12-26 01:11:14.948  INFO: Launching config: "/shell/miracle.qml"
+2026-12-26 01:11:14.948  INFO: Shell ID: "942c29fad6edcf58cd000aa6a043e051" Path ID "942c29fad6edcf58cd000aa6a043e051"
+2026-12-26 01:11:14.989  INFO: Saving logs to "/tmp/aq-run.2FlhXR/quickshell/by-id/nrquanqt/log.qslog"
+2026-12-26 01:11:15.015 ERROR quickshell.service.pipewire.loop: Failed to connect pipewire context. Errno: 112
+2026-12-26 01:11:15.016 ERROR quickshell.network: Network will not work. Could not find an available backend.
+2026-12-26 01:11:15.030  INFO: Configuration Loaded
+2026-12-26 01:11:15.031  WARN qml: desktop.json could not be read: JSON.parse: Parse error
+2026-12-26 01:11:15.046  WARN qt.qpa.services: Failed to register with host portal QDBusError("org.freedesktop.portal.Error.Failed", "Could not register app ID: Connection already associated with an application ID")
