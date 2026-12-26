@@ -6,9 +6,11 @@
 // Our desktop draws what a person uses to take a picture (miracle/ShotPanel.qml).
 // Two things only the engine can do: say where every window is, and make a
 // picture of one window by itself, whatever lies on top of it, with its round
-// corners cut out. Apps in a sandbox can't reach this. Apps outside of one could
+// corners cut out. It also says what is under the mouse, because a drag that
+// ends on an app that doesn't listen tells nobody where that was. Apps in a sandbox can't reach this. Apps outside of one could
 // always take pictures by the same way the desktop's own small pictures use.
 
+import Clutter from 'gi://Clutter';
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 import Meta from 'gi://Meta';
@@ -19,6 +21,7 @@ const PLACE = `
 <node>
   <interface name="io.github.stoneharborent.Miracle.Pictures">
     <method name="Windows"><arg type="s" direction="out" name="windows"/></method>
+    <method name="Under"><arg type="s" direction="out" name="under"/></method>
     <method name="Take">
       <arg type="s" direction="in" name="file"/>
       <arg type="t" direction="in" name="window"/>
@@ -54,6 +57,16 @@ export class Pictures {
             const {x, y, width, height} = window.get_frame_rect();
             return {id: window.get_id(), title: window.get_title() ?? '', app: window.get_wm_class() ?? '', x, y, width, height};
         }));
+    }
+
+    // The app under the mouse, and whether a button is still held.
+    Under() {
+        const [x, y, keys] = global.get_pointer();
+        const window = this._windows().find(one => {
+            const area = one.get_frame_rect();
+            return x >= area.x && x < area.x + area.width && y >= area.y && y < area.y + area.height;
+        });
+        return JSON.stringify({app: window?.get_wm_class() ?? '', held: (keys & Clutter.ModifierType.BUTTON1_MASK) !== 0});
     }
 
     async TakeAsync([file, id, area], invocation) {

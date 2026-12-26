@@ -1,5 +1,7 @@
 // A small app that wants a file, the way every app does it. For miracle-files.sh.
 //   gjs -m want.js open       two clips or more      gjs -m want.js save      a script as PDF
+//   gjs -m want.js beside     as open, but it goes on listening while it waits
+// Most apps, like "open", hear nothing until they have their file: GTK sees to that.
 // Its window has a line to type in, and files can be dropped on it. It says what
 // it got: "files: ...", "dropped: ...", "typed: ...", "nothing: why".
 import Gdk from "gi://Gdk?version=4.0";
@@ -35,7 +37,7 @@ app.connect("activate", () => {
         return one;
     };
     const filters = new Gio.ListStore({ item_type: Gtk.FileFilter.$gtype });
-    const dialog = new Gtk.FileDialog({ filters });
+    const dialog = new Gtk.FileDialog({ filters, modal: what !== "beside" });
     const done = (method, finish) => dialog[method](window, null, (_dialog, result) => {
         try {
             const got = dialog[finish](result);
@@ -48,7 +50,7 @@ app.connect("activate", () => {
         }
     });
     GLib.timeout_add(GLib.PRIORITY_DEFAULT, 1500, () => {
-        if (what === "open") {
+        if (what !== "save") {
             filters.append(filter("Video", "video/*"));
             filters.append(filter("Everything", "*.*"));
             dialog.set_title("Add clips to scene 4");

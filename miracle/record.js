@@ -109,6 +109,8 @@ class Video {
         const { ask } = this;
         const holds = "queue leaky=downstream max-size-buffers=4 max-size-bytes=0 max-size-time=0";
         const wait = "queue max-size-buffers=0 max-size-bytes=0 max-size-time=3000000000";
+        // Sound is small, so a lot of it can wait for pictures that are late.
+        const long = "queue max-size-buffers=0 max-size-bytes=0 max-size-time=60000000000";
         // When the computer can't keep up, pictures are left out here. Otherwise the
         // file would fall further and further behind, and saving would take forever.
         const skips = "queue leaky=downstream max-size-buffers=12 max-size-bytes=0 max-size-time=0";
@@ -159,7 +161,7 @@ class Video {
             // Silence underneath. A microphone can say nothing for a while, or at
             // all, and the file would wait for it, pictures and everything.
             const heard = "audio/x-raw,format=F32LE,rate=48000,channels=2";
-            words += `audiomixer name=ears latency=100000000 ${always} ! ${heard} ! ${gate("audio")} ! ${wait} ! audioconvert ! ${sound} ! ${wait} ! file0. ` +
+            words += `audiomixer name=ears latency=100000000 ${always} ! ${heard} ! ${gate("audio")} ! ${long} ! audioconvert ! ${sound} ! ${long} ! file0. ` +
                 `audiotestsrc is-live=true wave=silence ! ${heard} ! ears. ${EAR} ! audio/x-raw ! audioconvert ! audioresample ! ${heard} ! ${holds} ! ears. `;
         }
         return words;
@@ -283,7 +285,9 @@ class Video {
             GLib.source_remove(this.soon);
         if (this.late)
             GLib.source_remove(this.late);
-        this.late = 0;
+        if (this.waits)
+            GLib.source_remove(this.waits);
+        this.late = this.waits = 0;
         const bus = this.line.get_bus();
         bus.disconnect(this.heard);
         bus.remove_signal_watch();
@@ -297,9 +301,9 @@ class Video {
         this.start();
     }
     over(why) {
+        say({ wrong: why });
         if (this.playing)
             this.close();
-        say({ wrong: why });
         code = 1;
         loop.quit();
     }
@@ -308,11 +312,29 @@ class Video {
         if (this.playing)
             this.turn(true, () => {
                 // Straight into the files. From the start of the line the end would
-                // never get here if a camera or a microphone hangs.
-                for (const name of this.gates.reverse())
+                // never get here if a camera or a microphone hangs. The pictures
+                // first: where they are late, the sound can be waiting for them, and
+                // then its end has to wait as well.
+                for (const name of this.gates)
                     this.line.get_by_name(name).get_static_pad("src").push_event(Gst.Event.new_eos());
-                this.line.send_event(Gst.Event.new_eos());
+                this.patience();
             });
+    }
+
+    // A slow computer may need a while for what is left. But when nothing has been
+    // written for half a minute, nothing will be, and that is better said.
+    patience() {
+        let size = -1, still = 0;
+        this.waits = GLib.timeout_add_seconds(GLib.PRIORITY_DEFAULT, 1, () => {
+            const now = this.files.reduce((all, file) => all + Gio.File.new_for_path(file).query_info("standard::size", Gio.FileQueryInfoFlags.NONE, null).get_size(), 0);
+            still = now === size ? still + 1 : 0;
+            size = now;
+            if (still < 30)
+                return GLib.SOURCE_CONTINUE;
+            this.waits = 0;
+            this.over("the end of it could not be written");
+            return GLib.SOURCE_REMOVE;
+        });
     }
 }
 

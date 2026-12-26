@@ -565,11 +565,15 @@ PanelWindow {
         Drag.supportedActions: Qt.CopyAction
         Drag.hotSpot: Qt.point(70, 44)
         Drag.mimeData: ({ "text/uri-list": root.carried.map(file => "file://" + file.path.split("/").map(encodeURIComponent).join("/")).join("\r\n") + "\r\n" })
-        // It arrived somewhere, so nobody has to press a button any more.
+        // It arrived somewhere, so nobody has to press a button any more. Many
+        // apps listen to nothing while they wait for a file, so nobody took it
+        // there. Letting go on such an app is the answer it waits for.
         Drag.onDragFinished: action => {
             Drag.active = false;
             if (action !== Qt.IgnoreAction)
                 FileAsk.cancel();
+            else
+                FileAsk.drop(root.carried);
         }
     }
     // What hangs from the pointer: the first two next to each other, and how many.

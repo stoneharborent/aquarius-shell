@@ -21,6 +21,7 @@
 //         {"about": [path]}                         a picture and a length, please
 //         {"make": name, "in": folder}
 //         {"answer": id, "files": [path], "choices": [[id, value]]}
+//         {"drop": id, "app": name, "files", "choices"}   let go there with the mouse
 //         {"save": id, "folder", "name", "sure": true once asked, "choices"}
 //         {"cancel": id}
 //
@@ -362,6 +363,14 @@ const orders = {
         // Files an app wants to put somewhere keep their names. None is replaced.
         answer(ask, ask.names ? ask.names.map(name => free(all.files[0], name)) : all.files, all.choices);
     },
+    // One file for an app that wants one. Only the engine knows where the mouse is.
+    drop: async (id, all) => {
+        const [found] = (await later(Gio.DBus.session, "call", "org.gnome.Shell", "/io/github/stoneharborent/Miracle/Pictures",
+            "io.github.stoneharborent.Miracle.Pictures", "Under", null, null, Gio.DBusCallFlags.NO_AUTO_START, 2000, null)).deepUnpack();
+        const { app, held } = JSON.parse(found), ask = find(id);
+        if (ask?.kind === "open" && !held && app.toLowerCase() === all.app.toLowerCase())
+            answer(ask, ask.show.many ? all.files : all.files.slice(0, 1), all.choices);
+    },
     save: (id, all) => {
         const ask = find(id), name = places.fileName(all.name, all.end ?? "");
         if (!ask || name === "")
@@ -390,7 +399,7 @@ async function hear() {
         try {
             const all = JSON.parse(new TextDecoder().decode(line));
             const what = Object.keys(orders).find(name => name in all);
-            orders[what](all[what], all);
+            await orders[what](all[what], all);
         } catch (error) {
             printerr(`${error.message}\n${error.stack}`);
         }

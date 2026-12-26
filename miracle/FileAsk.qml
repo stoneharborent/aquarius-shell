@@ -22,6 +22,7 @@ Singleton {
     property bool open: false
     property bool shown: false
     property var screen: null
+    property string app: ""             // the one that asks
     readonly property bool saving: root.ask.kind === "save"
     readonly property bool wantsFolder: root.ask.kind === "folder"
 
@@ -99,6 +100,11 @@ Singleton {
         else
             root.tell({ answer: root.ask.id, files: root.wantsFolder ? [root.folder] : root.chosen, choices: choices });
     }
+    // Files that were let go somewhere. Only counts on the app that asked.
+    function drop(files: var): void {
+        if (root.open && root.app !== "" && files.length > 0)
+            root.tell({ drop: root.ask.id, app: root.app, files: files.map(file => file.path), choices: root.choices.map(one => [one.id, one.value]) });
+    }
     function cancel(): void {
         if (root.open)
             root.tell({ cancel: root.ask.id });
@@ -120,6 +126,7 @@ Singleton {
         root.end = ask.end;
         root.wrong = "";
         const front = ToplevelManager.activeToplevel;
+        root.app = front ? front.appId : "";
         root.screen = front && front.screens.length > 0 ? front.screens[0] : Panels.screen || Quickshell.screens[0];
         Panels.close();
         root.shown = true;

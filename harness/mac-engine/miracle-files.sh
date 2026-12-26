@@ -17,10 +17,11 @@ clip() { ffmpeg -v error -f lavfi -i "$3" -t "$2" -r 10 -pix_fmt yuv420p "${HOME
 clip "Tower, wide" 42 "gradients=s=640x360:c0=0x9cc4d8:c1=0xf4e6d0:x0=320:y0=0:x1=320:y1=360:speed=0.00001" "2026-12-24"
 clip "Tower, close" 18 "gradients=s=640x360:c0=0x20303c:c1=0xd98a5a:x0=320:y0=0:x1=320:y1=360:speed=0.00001" "2026-12-25"
 clip "Hands" 9 "testsrc2=s=640x360" "2026-12-26"
+echo "  small pictures are made by: $(basename -s .thumbnailer -a /usr/share/thumbnailers/*.thumbnailer | tr '\n' ' '). Its sandbox: $(bwrap --ro-bind / / --proc /proc --unshare-all echo works 2>&1 | tail -1)"
 echo "not a clip" > "${HOME}/Videos/notes.txt"
 
 app=""
-want() {            # want open, or want save
+want() {            # want open, want beside, or want save
     [ -n "${app}" ] && kill "${app}" 2> /dev/null && sleep 1
     : > /tmp/want.txt
     gjs -m "${HERE}/want.js" "$1" > /tmp/want.txt 2> "${OUT}/want.log" & app=$!
@@ -45,8 +46,6 @@ is "it shows folders, and only what the app can use, the newest first" 's["files
 is "with a picture of each clip" 's["files"]["pictures"] == 3'
 read -r x y w _ < <(where)
 if [ "$((x + w))" -le 761 ]; then ok "the window of the app makes room"; else bad "the window lies under the panel: ${x} to $((x + w))"; fi
-press "$((x + w / 2))" "$((y + 70))"; AQ_HOLD=2 hands type "still working"; sleep 1
-says "you can go on working beside it" "typed: still working"
 press 977 210; press 1110 210; sleep 1; settle; shot 15-open-chosen
 is "a click chooses a clip, and another one too" 's["files"]["chosen"] == ["Hands.mp4", "Tower, close.mp4"]'
 effort "the panel for files" 10
@@ -56,11 +55,19 @@ is "and the panel is gone" 's["files"] == {}'
 read -r x2 _ w2 _ < <(where); sleep 1
 if [ "$((x2 + w2))" -gt 900 ]; then ok "the window is back where it was"; else bad "the window did not come back: ${x2} to $((x2 + w2))"; fi
 
-want open
+want beside
 read -r x y w h < <(where)
+press "$((x + w / 2))" "$((y + 70))"; AQ_HOLD=2 hands type "still working"; sleep 1
+says "an app that goes on listening can be used beside it" "typed: still working"
 AQ_HOLD=4 AQ_BEFORE_DROP=2 hands drag 977 210 "$((x + w / 2))" "$((y + h * 2 / 3))"; sleep 3
-says "a clip can be dragged straight into the app" "dropped: ${V}/Hands.mp4"
+says "a clip can be dragged straight into it" "dropped: ${V}/Hands.mp4"
 is "after that nobody has to press a button" 's["files"] == {}'
+want open
+AQ_HOLD=4 AQ_BEFORE_DROP=2 hands drag 977 210 950 730; sleep 2
+is "letting go anywhere else changes nothing" 's["files"]["kind"] == "open"'
+AQ_HOLD=4 AQ_BEFORE_DROP=2 hands drag 977 210 "$((x + w / 2))" "$((y + h * 2 / 3))"; sleep 3
+says "an app that waits for its file gets it by letting go on it" "files: ${V}/Hands.mp4"
+is "and then too the panel is gone" 's["files"] == {}'
 want open; press 844 210; sleep 2
 is "a click opens a folder" 's["files"]["folder"].endswith("/Videos/B-roll")'
 shot 15-open-empty

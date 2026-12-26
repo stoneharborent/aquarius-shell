@@ -47,6 +47,22 @@ Item {
         Behavior on opacity { NumberAnimation { duration: 160 } }
     }
 
+    // An app that brings no icon is at least there to press.
+    Rectangle {
+        anchors.fill: parent
+        visible: root.app.picture === ""
+        radius: Look.tileRadius
+        color: Look.pill
+        border.width: 1
+        border.color: Look.pillEdge
+        Text {
+            anchors.centerIn: parent
+            text: (root.app.name || "?").split(".").pop().charAt(0).toUpperCase()
+            color: Look.ink
+            font { family: Look.words; pixelSize: Look.text + 2; weight: Font.DemiBold }
+        }
+    }
+
     Image {
         anchors.fill: parent
         source: root.app.picture

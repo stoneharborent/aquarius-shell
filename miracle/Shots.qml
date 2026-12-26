@@ -228,6 +228,7 @@ Singleton {
         command: ["gjs", "-m", root.here("record.js")]
         stdinEnabled: true
         onStarted: maker.write(JSON.stringify(Object.assign({ file: root.wish.file, area: root.wish.area, window: root.wish.window, size: root.wish.size, microphone: root.microphone && root.canHear }, root.wish.you)) + "\n")
+        stderr: SplitParser { onRead: line => console.warn("the video:", line) }
         stdout: SplitParser {
             onRead: line => {
                 const told = JSON.parse(line);

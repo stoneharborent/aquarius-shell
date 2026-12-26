@@ -90,7 +90,10 @@ jobs:
         timeout-minutes: 20
         run: |
           mkdir -p results && chmod 777 results
+          # The small pictures of clips are made in a sandbox of their own, and
+          # a sandbox inside a container needs these two.
           podman run --rm --init --user root \
+            --security-opt seccomp=unconfined --security-opt unmask=ALL \
             -v "${PWD}:/shell:ro" -v "${PWD}/results:/results" \
             -v "${PWD}/pack/out:/trial:ro" \
             --entrypoint /usr/bin/bash localhost/aquarius-mac-trial \

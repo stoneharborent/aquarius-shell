@@ -81,7 +81,10 @@ elif what == "drag":
     do("NotifyPointerButton", "(ib)", 0x110, True)
     for _ in range(12):
         do("NotifyPointerMotionRelative", "(dd)", (x2 - x) / 12, (y2 - y) / 12)
+        time.sleep(0.04)
     time.sleep(float(os.environ.get("AQ_BEFORE_DROP", "0.5")))
+    # No hand is ever quite still.
+    do("NotifyPointerMotionRelative", "(dd)", 1.0, 0.0)
     do("NotifyPointerButton", "(ib)", 0x110, False)
 elif what == "key":
     tap(KEYS[rest[0]])
