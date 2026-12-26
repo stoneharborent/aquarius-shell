@@ -69,6 +69,7 @@ jobs:
           ls -lh pack/out
 
       - name: Start GNOME, then our shell on top of it
+        timeout-minutes: 20
         run: |
           mkdir -p results && chmod 777 results
           podman run --rm --init --user root \

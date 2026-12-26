@@ -12,8 +12,10 @@
 // some of it has not been drawn.
 //
 // THE GLASS
-//   The bar is see-through and asks the window engine to blur what is behind
-//   it. An engine that can't blur just shows the wallpaper through it.
+//   The bar is see-through, and only ever has the sky of the wallpaper behind
+//   it, which is smooth already. So it does not ask the window engine for blur:
+//   nobody would see it, and the engine would pay for it at every change.
+//   Panels that open over windows are another matter.
 // =============================================================================
 import QtQuick
 
@@ -34,10 +36,7 @@ PanelWindow {
     WlrLayershell.namespace: "miracle-bar"
     WlrLayershell.layer: WlrLayer.Top
 
-    BackgroundEffect.blurRegion: Region { item: glass }
-
     Rectangle {
-        id: glass
         anchors.fill: parent
         color: Look.bar
 

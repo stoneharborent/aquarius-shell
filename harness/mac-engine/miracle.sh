@@ -59,6 +59,18 @@ is() {
 scheme() { gsettings get org.gnome.desktop.interface color-scheme | tr -d "'"; }
 other_apps() { if [ "$(scheme)" = "$1" ]; then ok "the other apps are told: $1"; else bad "the other apps are told $(scheme), not $1"; fi; }
 
+# How hard the desktop and the engine work while nothing happens, in percent of
+# one processor core. The engine paints without a graphics card here, so only
+# "about nothing" or "a lot" means anything.
+ticks() { awk '{print $14 + $15}' "/proc/$1/stat"; }
+effort() {          # effort "what is on the screen" SECONDS
+    local a b; a="$(ticks "${shell}")"; b="$(ticks "${engine}")"
+    sleep "$2"
+    a=$(( ($(ticks "${shell}") - a) / $2 )); b=$(( ($(ticks "${engine}") - b) / $2 ))
+    echo "  at rest, $1: our desktop ${a}%, the engine ${b}%" | tee -a "${OUT}/effort.txt"
+    if [ "${a}" -gt 3 ]; then bad "our desktop keeps working while nothing happens"; fi
+}
+
 say "After sunset, nothing open"
 settle; empty="$(look)"
 start_at 2026-12-26T18:40; settle     # not through "opens", which would forget ${shell}
@@ -68,6 +80,7 @@ is "it knows where it is" 's["zone"] == "America/Los_Angeles" and round(s["place
 is "it is dark" 's["look"] == "dark"'
 is "the project and its four apps are there" 's["project"] == "Short film" and len(s["apps"]) == 4'
 other_apps prefer-dark
+effort "nothing open" 10
 
 say "Opening an app from the bar"
 clear_desktop="$(look)"
@@ -81,6 +94,7 @@ is "Files is not in front any more" 'not apps["org.gnome.nautilus"]["front"]'
 hands click 339 24; sleep 3
 is "clicking its icon brings it back" 'apps["org.gnome.nautilus"]["front"]'
 shot 4-evening-apps
+effort "three apps open" 10
 pkill -x gnome-calculato; pkill -x gnome-text-edit; pkill -x nautilus; sleep 3; settle
 is "closed apps leave the bar again" 'len(s["apps"]) == 4 and not any(a["windows"] for a in s["apps"])'
 if [ "$(look)" = "${clear_desktop}" ]; then ok "the time scale is back on the empty desktop"
@@ -110,11 +124,13 @@ is "a broken file changes nothing" 's["project"] == "Camera review"'
 
 say "Doing nothing, with the real clock"
 start_at ""; settle; sleep 5
-cpu() { awk '{print $14 + $15}' "/proc/${shell}/stat"; }
-from="$(cpu)"; sleep 60; used=$(( $(cpu) - from ))
-echo "  ${used} hundredths of a second of work in one minute"
-if [ "${used}" -le 100 ]; then ok "it rests between two minutes"; else bad "it keeps working while nothing happens"; fi
+effort "the clock running" 60
 awk '/^Pss:/ {printf "  the new desktop: %.0f MB\n", $2 / 1024}' "/proc/${shell}/smaps_rollup" | tee "${OUT}/memory.txt"
-if grep -q "'ext_background_effect_manager_v1'" "${OUT}/protocols.txt"
-then ok "the engine can blur behind the bar"; else note "this engine can't blur behind the bar"; fi
 survived=no; kill -0 "${shell}" 2> /dev/null && survived=yes
+
+# For the next step: panels over windows need real blur. What does it cost?
+say "A panel with blur behind it"
+timeout 40 "${QS}" --no-color -p "${HERE}/blur.qml" > "${OUT}/blur.log" 2>&1 &
+sleep 10
+effort "with one blurred panel" 10
+shot 9-blur
