@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Stone Harbor Entertainment
 // SPDX-License-Identifier: Apache-2.0
 // =============================================================================
-// StatusBattery: up to four bars. Orange when it is nearly empty.
+// StatusBattery: up to four bars. In the warning colour when it is nearly empty.
 // =============================================================================
 import QtQuick
 
@@ -17,7 +17,7 @@ Glyph {
 
     visible: root.present
     name: "battery"
-    color: root.low ? Look.orange : Look.ink
+    color: root.low ? Look.warning : Look.ink
 
     Accessible.role: Accessible.StaticText
     Accessible.name: qsTr("Battery %1%").arg(Math.round(root.level * 100))

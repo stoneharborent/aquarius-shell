@@ -57,6 +57,7 @@ is() {
     then ok "$1"; else bad "$1. It says: ${now}"; fi
 }
 scheme() { gsettings get org.gnome.desktop.interface color-scheme | tr -d "'"; }
+told_accent() { local now; now="$(gsettings get org.gnome.desktop.interface accent-color | tr -d "'")"; if [ "${now}" = "$1" ]; then ok "the other apps get the accent $1"; else bad "the other apps have the accent ${now}, not $1"; fi; }
 other_apps() { if [ "$(scheme)" = "$1" ]; then ok "the other apps are told: $1"; else bad "the other apps are told $(scheme), not $1"; fi; }
 
 # Two empty desktops are the same if no spot differs by more than a shade or
@@ -84,6 +85,8 @@ is "it knows where it is" 's["zone"] == "America/Los_Angeles" and round(s["place
 is "it is dark" 's["look"] == "dark"'
 is "the project and its four apps are there" 's["project"] == "Short film" and len(s["apps"]) == 4'
 other_apps prefer-dark
+is "the accent is teal" 's["accent"] == "#19b5a5"'
+told_accent teal
 effort "nothing open" 10
 
 say "Opening an app from the bar"
@@ -114,6 +117,7 @@ say "By day"
 start_at 2026-12-26T10:20; settle
 is "it is light" 's["look"] == "light"'
 other_apps default
+is "the accent is a deeper teal" 's["accent"] == "#087c70"'
 shot 6-day
 opens 7-day-files press 339 24
 gnome-text-editor > /dev/null 2>&1 & sleep 6; settle
@@ -124,6 +128,11 @@ say "Changing the project's file while it runs"
 sed -i 's/"Short film"/"Camera review"/; s/"project"/"look": "dark", "project"/' "${HOME}/.config/miracleos/desktop.json"
 sleep 4
 is "the new name and the dark look arrive by themselves" 's["project"] == "Camera review" and s["look"] == "dark"'
+sed -i 's/"look"/"accent": "#B48CFF", "look"/' "${HOME}/.config/miracleos/desktop.json"
+sleep 4
+is "another accent colour arrives by itself" 's["accent"] == "#b48cff"'
+told_accent purple
+shot 8-other-accent
 echo "{ broken" > "${HOME}/.config/miracleos/desktop.json"; sleep 3
 is "a broken file changes nothing" 's["project"] == "Camera review"'
 

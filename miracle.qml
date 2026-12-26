@@ -42,6 +42,7 @@ ShellRoot {
                 place: Sun.place,
                 sun: Math.round(Sun.altitude * 10) / 10,
                 look: Look.day ? "light" : "dark",
+                accent: String(Look.accent),
                 project: Desk.projectName,
                 apps: ProjectApps.items.map(app => ({
                     id: app.key,

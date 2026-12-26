@@ -3,7 +3,7 @@
 // =============================================================================
 // AppTile: one app in the bar
 // =============================================================================
-// A dot means it is open. The one you are working in has an orange dot and a
+// A dot means it is open. The one you are working in has an accent dot and a
 // ring. Clicking opens the app, or brings its window to the front, or goes to
 // its next window if it already is in front.
 // =============================================================================
@@ -63,7 +63,7 @@ Item {
         width: 4
         height: 4
         radius: 2
-        color: root.front ? Look.orange : Look.quiet
+        color: root.front ? Look.accent : Look.quiet
         visible: root.open
     }
 

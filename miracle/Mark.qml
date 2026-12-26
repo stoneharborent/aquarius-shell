@@ -3,6 +3,8 @@
 // =============================================================================
 // Mark: the MiracleOS mark, two peaks that cross and make an M
 // =============================================================================
+// A PLACEHOLDER: the final symbol is still being drawn. One part of it will be
+// in the accent colour too.
 // The small, flat version for the bar. The glass one is for start-up.
 // =============================================================================
 import QtQuick
@@ -35,7 +37,7 @@ Item {
             PathSvg { path: "M12 80L34 24L56 80" }
         }
         ShapePath {
-            strokeColor: Qt.alpha(Look.orange, 0.8)
+            strokeColor: Look.accent
             strokeWidth: 17
             fillColor: "transparent"
             capStyle: ShapePath.RoundCap

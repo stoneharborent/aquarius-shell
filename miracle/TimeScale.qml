@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Stone Harbor Entertainment
 // SPDX-License-Identifier: Apache-2.0
 // =============================================================================
-// TimeScale: the fine scale above the edge of the world, with now in orange
+// TimeScale: the fine scale above the edge of the world, with now in the accent
 // =============================================================================
 // Its own middle is the centre of the world, so everything on it is turned to
 // its place. A short line is a quarter of an hour, a long one an hour.
@@ -85,6 +85,6 @@ Item {
         turn: root.degrees
         length: 34
         thick: 3
-        ink: Look.orange
+        ink: Look.accentOnSky
     }
 }

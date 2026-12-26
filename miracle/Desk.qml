@@ -8,6 +8,7 @@
 //
 //   {
 //     "look": "sun",                         "sun", "light" or "dark"
+//     "accent": "#19B5A5",                   the colour of all that stands out
 //     "place": [34.05, -118.24],             only if the time zone isn't enough
 //     "project": "short-film",               the one that is open
 //     "projects": {
@@ -28,12 +29,15 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 
+import "accent.js" as AccentMath
+
 Singleton {
     id: root
 
     property var saved: ({})
 
     readonly property string look: ["light", "dark"].includes(root.saved.look) ? root.saved.look : "sun"
+    readonly property string accent: AccentMath.chosen(root.saved.accent)
     readonly property var place: {
         const p = root.saved.place;
         return Array.isArray(p) && p.length === 2 && p.every(n => typeof n === "number") ? p : null;

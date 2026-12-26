@@ -84,7 +84,7 @@ PanelWindow {
                     width: 8
                     height: 8
                     radius: 4
-                    color: Look.orange
+                    color: Look.accent
                 }
                 Text {
                     anchors.verticalCenter: parent.verticalCenter

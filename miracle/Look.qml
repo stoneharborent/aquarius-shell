@@ -9,12 +9,20 @@
 // LIGHT BY DAY, DARK AFTER SUNSET
 //   `day` decides, and every colour below follows it. The rest of the apps are
 //   told through GNOME's own light or dark setting, which they already obey.
+//
+// ONE ACCENT COLOUR, AND PEOPLE CAN CHANGE IT
+//   Everything that stands out uses `accent`, or `accentOnSky` on the wallpaper.
+//   Both are worked out from the one colour in desktop.json (see accent.js).
+//   `warning` is not the accent: a battery that is nearly empty has to look
+//   like a warning whatever colour somebody likes.
 // =============================================================================
 pragma Singleton
 
 import QtQuick
 
 import Quickshell
+
+import "accent.js" as AccentMath
 
 Singleton {
     id: root
@@ -24,7 +32,9 @@ Singleton {
     // --- colours -------------------------------------------------------------
     readonly property color ink: root.day ? "#14212A" : "#EAF1F4"
     readonly property color quiet: root.day ? "#4C616D" : "#A9BAC4"
-    readonly property color orange: "#FF8650"
+    readonly property string ground: root.day ? "#EDF3F5" : "#181F25"
+    readonly property color accent: AccentMath.readable(Desk.accent, root.ground)
+    readonly property color warning: root.day ? "#B8420F" : "#FF8650"
     readonly property color bar: root.day ? "#DBEEF4F7" : "#A81C262E"
     readonly property color barEdge: root.day ? "#2616303E" : "#29EAF4F8"
     readonly property color pill: root.day ? "#1816303E" : "#1AEAF4F8"
@@ -34,6 +44,7 @@ Singleton {
     // On the wallpaper itself, which is dark at the top day and night.
     readonly property color scaleInk: "#C6E2EE"
     readonly property color scaleText: root.day ? "#EAF1F4" : "#A9BAC4"
+    readonly property color accentOnSky: AccentMath.readable(Desk.accent, "#0A141D")
     readonly property color space: "#05080C"
 
     // --- sizes, in points ----------------------------------------------------
@@ -67,12 +78,17 @@ Singleton {
     // Waits a moment, because at the very start the place and the choice are
     // still being read and the first answer can be the wrong one.
     onDayChanged: tell.restart()
+    onGnomeAccentChanged: tell.restart()
+    readonly property string gnomeAccent: AccentMath.gnomeName(Desk.accent)
 
     Timer {
         id: tell
         interval: 1500
         running: true
-        onTriggered: Quickshell.execDetached(["gsettings", "set", "org.gnome.desktop.interface",
-            "color-scheme", root.day ? "default" : "prefer-dark"])
+        onTriggered: {
+            const set = ["gsettings", "set", "org.gnome.desktop.interface"];
+            Quickshell.execDetached([...set, "color-scheme", root.day ? "default" : "prefer-dark"]);
+            Quickshell.execDetached([...set, "accent-color", root.gnomeAccent]);
+        }
     }
 }
