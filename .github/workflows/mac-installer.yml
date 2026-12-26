@@ -1,0 +1,91 @@
+# =============================================================================
+# MiracleOS Installer: does it build, and what does it look like?
+# =============================================================================
+# The app that puts MiracleOS on a Mac is itself a Mac app, so only a Mac can
+# build it. This one is GitHub's. The app starts in a simulation: it never looks
+# at a disk, nothing is installed and nothing is published. Its pictures go to
+# the branch `mac-installer-results`, where they can be seen.
+# =============================================================================
+name: Mac installer
+
+on:
+  push:
+    paths:
+      - "installer/**"
+      - "miracle/art/fonts/**"
+      - ".github/workflows/mac-installer.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mac-installer-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: MiracleOS Installer, as a Mac app
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build it
+        run: |
+          set -o pipefail
+          sw_vers; xcrun swift --version
+          installer/build.sh "${RUNNER_TEMP}/out" 2>&1 | tee "${RUNNER_TEMP}/build.log"
+      - name: Take pictures of every page
+        run: |
+          mkdir -p "${RUNNER_TEMP}/pictures"
+          "${RUNNER_TEMP}/out/MiracleOS Installer.app/Contents/MacOS/MiracleOSInstallerPreview" \
+              --simulate "--render-flow=${RUNNER_TEMP}/pictures" > "${RUNNER_TEMP}/pictures.log" 2>&1 &
+          app=$!
+          for _ in $(seq 120); do kill -0 "${app}" 2> /dev/null || break; sleep 1; done
+          if kill -0 "${app}" 2> /dev/null; then
+              echo "::error::The app did not finish its pictures in two minutes."
+              kill "${app}"; cat "${RUNNER_TEMP}/pictures.log"; exit 1
+          fi
+          cat "${RUNNER_TEMP}/pictures.log"
+          for page in looking choosing careful password installing recovery ready; do
+              found=("${RUNNER_TEMP}/pictures/"*"-${page}.png")
+              if [ ! -s "${found[0]}" ]; then echo "::error::No picture of: ${page}"; missing=1; fi
+          done
+          exit "${missing:-0}"
+      - name: Keep what there is
+        if: always()
+        run: |
+          mkdir -p "${RUNNER_TEMP}/keep"
+          cp -R "${RUNNER_TEMP}/pictures" "${RUNNER_TEMP}"/*.log "${RUNNER_TEMP}/keep/" || true
+          if [ -d "${RUNNER_TEMP}/out/MiracleOS Installer.app" ]; then
+              ditto -c -k --keepParent "${RUNNER_TEMP}/out/MiracleOS Installer.app" "${RUNNER_TEMP}/keep/MiracleOS-Installer-preview.zip"
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mac-installer
+          path: ${{ runner.temp }}/keep
+
+  show:
+    name: Put the pictures where they can be seen
+    needs: build
+    if: always()
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: mac-installer
+          path: results
+      - name: Push them to their own branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd results
+          rm -f ./*.zip
+          git init -q -b mac-installer-results
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Pictures of MiracleOS Installer, from ${GITHUB_SHA}"
+          git push -q --force "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" mac-installer-results
