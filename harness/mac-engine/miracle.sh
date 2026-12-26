@@ -216,7 +216,11 @@ is "the tile for Quiet works" 's["quiet"]'
 press 904 184; AQ_HOLD=2 hands key Escape; sleep 1
 wpctl set-volume @DEFAULT_AUDIO_SINK@ 0.62; sleep 0.7
 is "a change by a key shows at the edge" 's["level"] == "sound" and s["sound"] == 62'
-wpctl set-volume @DEFAULT_AUDIO_SINK@ 0.7; sleep 0.8; shot 4-volume; sleep 3
+sleep 3; edge="1104,190 90x330"; without="$(look "${edge}")"
+# Pressed again and again, because painting it takes longer here than it stays.
+( for level in 0.5 0.55 0.6 0.65 0.7 0.75 0.7 0.75 0.7 0.75; do wpctl set-volume @DEFAULT_AUDIO_SINK@ "${level}"; sleep 0.8; done ) &
+sleep 5; if [ "$(look "${edge}")" != "${without}" ]; then ok "and is on the screen"; else bad "but it is not on the screen"; fi
+shot 4-volume; wait $!; sleep 4
 is "and goes away again" 's["level"] == ""'
 
 say "Search"
@@ -243,6 +247,12 @@ is "it is light" 's["look"] == "light"'
 other_apps default
 is "the accent is a deeper teal" 's["accent"] == "#087c70"'
 shot 6-day
+notify org.gnome.Nautilus "Footage copied" "38 clips from the card"; sleep 8
+opens 6-day-notices press 1082 24; AQ_HOLD=2 hands key Escape; sleep 1
+opens 6-day-quick press 1047 24; AQ_HOLD=2 hands key Escape; sleep 1
+opens 6-day-plus press 382 24; AQ_HOLD=2 hands key Escape; sleep 1
+opens 6-day-search press 1013 24; AQ_HOLD=2 hands type files; settle; shot 6-day-search
+AQ_HOLD=2 hands key Escape; AQ_HOLD=2 hands key Escape; sleep 2
 opens 7-day-files press 339 24
 gnome-text-editor > /dev/null 2>&1 & sleep 6; settle
 shot 8-day-apps
