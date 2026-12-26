@@ -213,6 +213,12 @@ say "Our shell"
 # Painted by the processor directly. Going through a pretend graphics card also
 # works (run 51857292723), but is so slow here that typing arrives seconds late.
 export QT_QPA_PLATFORM=wayland QT_QUICK_BACKEND=software
+# Always the same five icons, so that the middle one is where the test clicks.
+# Which of our own apps are in the image changes from time to time.
+mkdir -p "${HOME}/.config/aquarius-shell" "${HOME}/.local/share/applications"
+printf '[Desktop Entry]\nType=Application\nName=Stand-in\nExec=true\n' > "${HOME}/.local/share/applications/stand-in.desktop"
+echo '{"pinned": ["org.gnome.Nautilus.desktop", "stand-in.desktop", "org.gnome.Settings.desktop"]}' \
+    > "${HOME}/.config/aquarius-shell/dock.json"
 qs_start() {
     "${QS}" --no-color --log-times -p "${SHELL_DIR}" >> "${OUT}/quickshell.log" 2>&1 &
     shell=$!
