@@ -182,8 +182,9 @@ hands key Escape; settle
 # for the small ones: GNOME once closed two of them the moment they opened. So
 # look right after the click, look again later, and check that Escape works.
 menu() {
-    # Not the left side: the text editor's cursor comes and goes there.
-    local name="$1" before open part="500,60 704x690"; shift
+    # Only a piece of the screen the card covers and nothing else changes in.
+    # Windows change colour as they lose and regain the keyboard.
+    local name="$1" part="$2" before open; shift 2
     settle; before="$(look "${part}")"
     AQ_HOLD=9 hands "$@" & local hand=$!
     sleep 5; open="$(look "${part}")"; shot "${name}"
@@ -195,9 +196,9 @@ menu() {
     if [ "$(look "${part}")" = "${before}" ]; then ok "${name}: Escape closes it"
     else bad "${name}: Escape did not close it"; shot "${name}-after-escape"; fi
 }
-menu 7-notifications click 1160 "${top}"
-menu 8-quick-settings click 1027 "${top}"
-menu 15-dock-menu rightclick 602 692
+menu 7-notifications "960,80 80x100" click 1160 "${top}"
+menu 8-quick-settings "960,80 80x100" click 1027 "${top}"
+menu 15-dock-menu "500,500 200x90" rightclick 602 692
 opens 9-app-switcher call switcher next
 call switcher cancel > /dev/null; sleep 1
 
