@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Stone Harbor Entertainment
 // SPDX-License-Identifier: Apache-2.0
 // =============================================================================
-// Backdrop: the window behind all others, with the open project's wallpaper
+// Backdrop: the window behind all others, with the wallpaper of its screen's project
 // =============================================================================
 import QtQuick
 
@@ -25,7 +25,7 @@ PanelWindow {
 
     Wallpaper {
         anchors.fill: parent
-        wall: Projects.current.wall
-        clear: !ToplevelManager.toplevels.values.some(w => !w.minimized)
+        wall: Projects.whose(root.screen).wall
+        clear: !ToplevelManager.toplevels.values.some(w => !w.minimized && Projects.windowOn(w, root.screen))
     }
 }

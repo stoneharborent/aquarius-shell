@@ -127,7 +127,7 @@ Singleton {
         root.wrong = "";
         const front = ToplevelManager.activeToplevel;
         root.app = front ? front.appId : "";
-        root.screen = front && front.screens.length > 0 ? front.screens[0] : Panels.screen || Quickshell.screens[0];
+        root.screen = front && front.screens.length > 0 ? front.screens[0] : Projects.hereScreen;
         Panels.close();
         root.shown = true;
         root.open = true;

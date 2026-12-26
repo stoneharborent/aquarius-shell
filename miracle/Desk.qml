@@ -15,6 +15,7 @@
 //     "hush": ["firefox"],                   apps that only tell things in the list
 //     "place": [34.05, -118.24],             only if the time zone isn't enough
 //     "project": "short-film",               the one that is open
+//     "screens": {"eDP-1": "short-film"},    what each showed, once there were two
 //     "projects": {
 //       "short-film": {
 //         "name": "Short film",
@@ -57,11 +58,6 @@ Singleton {
         return Array.isArray(p) && p.length === 2 && p.every(n => typeof n === "number") ? p : null;
     }
 
-    readonly property var project: DeskFile.openProject(root.saved) || ({})
-    readonly property string projectName: typeof root.project.name === "string" && root.project.name !== ""
-        ? root.project.name : qsTr("My project")
-    readonly property var projectApps: DeskFile.appsOf(root.project)
-
     // The apps used lately, the last one first.
     property var used: []
 
@@ -73,8 +69,8 @@ Singleton {
         root.saved = changed;
         file.setText(JSON.stringify(changed, null, 2) + "\n");
     }
-    function keep(id: string, before: string): void {
-        root.save(DeskFile.keepApp(root.saved, id, before));
+    function keep(id: string, before: string, project: string): void {
+        root.save(DeskFile.keepApp(root.saved, id, before, project));
     }
     function set(name: string, value: var): void {
         root.save(Object.assign({}, root.saved, { [name]: value }));

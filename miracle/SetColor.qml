@@ -33,7 +33,7 @@ SettingPage {
         onUse: key => Desk.set("look", key)
     }
 
-    SettingWords { text: qsTr("Wallpaper of %1").arg(Desk.projectName); textFormat: Text.PlainText }
+    SettingWords { text: qsTr("Wallpaper of %1").arg(Projects.current.name); textFormat: Text.PlainText }
     Row {
         id: walls
         spacing: 16

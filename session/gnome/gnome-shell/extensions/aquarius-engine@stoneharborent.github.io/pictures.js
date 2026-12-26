@@ -4,10 +4,11 @@
 // Where the windows are, and still pictures of the screen.
 //
 // Our desktop draws what a person uses to take a picture (miracle/ShotPanel.qml).
-// Two things only the engine can do: say where every window is, and make a
+// Some things only the engine can do: say where every window is, and make a
 // picture of one window by itself, whatever lies on top of it, with its round
-// corners cut out. It also says what is under the mouse, because a drag that
-// ends on an app that doesn't listen tells nobody where that was. Apps in a sandbox can't reach this. Apps outside of one could
+// corners cut out. Put windows on another screen. And say what is under the
+// mouse, because a drag that ends on an app that doesn't listen tells nobody
+// where that was. Apps in a sandbox can't reach this. Apps outside of one could
 // always take pictures by the same way the desktop's own small pictures use.
 
 import Clutter from 'gi://Clutter';
@@ -21,6 +22,7 @@ const PLACE = `
 <node>
   <interface name="io.github.stoneharborent.Miracle.Pictures">
     <method name="Windows"><arg type="s" direction="out" name="windows"/></method>
+    <method name="Move"><arg type="s" direction="in" name="windows"/></method>
     <method name="Under"><arg type="s" direction="out" name="under"/></method>
     <method name="Take">
       <arg type="s" direction="in" name="file"/>
@@ -57,6 +59,24 @@ export class Pictures {
             const {x, y, width, height} = window.get_frame_rect();
             return {id: window.get_id(), title: window.get_title() ?? '', app: window.get_wm_class() ?? '', x, y, width, height};
         }));
+    }
+
+    // Puts windows on another screen: [{app, title, hidden, to: "HDMI-A-1"}]. Our
+    // desktop can't name a window, only describe it. Where two look the same, the
+    // one that isn't there yet is meant.
+    Move(json) {
+        const all = global.get_window_actors().map(actor => actor.metaWindow).filter(window => !window.is_override_redirect());
+        for (const {app, title, hidden, to} of JSON.parse(json)) {
+            const monitor = global.backend.get_monitor_manager().get_monitor_for_connector(to);
+            if (monitor < 0)
+                continue;
+            const fits = all.filter(window => (window.get_wm_class() ?? '') === app && (window.get_title() ?? '') === title && window.get_monitor() !== monitor);
+            const window = fits.find(one => one.minimized === hidden) ?? fits[0];
+            if (!window)
+                continue;
+            all.splice(all.indexOf(window), 1);
+            window.move_to_monitor(monitor);
+        }
     }
 
     // The app under the mouse, and whether a button is still held.

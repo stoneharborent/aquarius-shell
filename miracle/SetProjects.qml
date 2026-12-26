@@ -15,7 +15,7 @@ SettingPage {
     readonly property int many: Projects.shown.length
 
     title: root.many === 1 ? qsTr("You have one project") : qsTr("You have %1 projects").arg(root.many)
-    about: qsTr("%1 is open.").arg(Desk.projectName)
+    about: qsTr("%1 is open.").arg(Projects.current.name)
     note: qsTr("Every project keeps its own windows, apps and wallpaper.")
     picture: Item {
         Repeater {
@@ -46,7 +46,7 @@ SettingPage {
         first: true
         title: qsTr("All projects")
         about: qsTr("Rename them, put them away, or start a new one")
-        PushButton { label: qsTr("Open the wall"); onUse: Panels.toggle("wall", Panels.screen || Quickshell.screens[0]) }
+        PushButton { label: qsTr("Open the wall"); onUse: Panels.toggle("wall", Projects.hereScreen) }
     }
     SettingWords { text: qsTr("What opens with what"); bottomPadding: 6 }
     Repeater {

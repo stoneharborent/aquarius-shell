@@ -103,7 +103,7 @@ Sheet {
         if (!over)
             return;
         const own = ProjectApps.items.filter(item => item.own && item.key !== app.key);
-        Desk.keep(app.entry.id, slot < own.length ? own[slot].key : "");
+        Desk.keep(app.entry.id, slot < own.length ? own[slot].key : "", Projects.current.key);
         Panels.close();
     }
 

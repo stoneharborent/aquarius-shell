@@ -7,14 +7,20 @@
 // another project hides the windows of this one and brings back the other's, in
 // the state they were left in: one that you had hidden yourself stays hidden.
 //
+// Every screen shows a project of its own. A window belongs to the project of the
+// screen it is on, so dragging it to the other screen takes it along. Fetching a
+// project from the other screen makes the two trade places, windows and all.
+//
 // The window engine knows nothing about projects. It is only asked to hide and
-// show windows, which is something every engine can do.
+// show windows, which is something every engine can do, and to put some of them
+// on another screen (`Move` in pictures.js of our part inside the engine).
 // =============================================================================
 pragma Singleton
 
 import QtQuick
 
 import Quickshell
+import Quickshell.Io
 import Quickshell.Wayland
 
 import "../services"
@@ -23,10 +29,49 @@ import "desk.js" as DeskFile
 Singleton {
     id: root
 
-    readonly property var all: DeskFile.projectList(Desk.saved).map(p => Object.assign(p, {
-        name: p.name || qsTr("My project")
-    }))
-    readonly property var current: root.all.find(p => p.open)
+    // --- which screen shows what -----------------------------------------------
+    readonly property var screens: Array.from(Quickshell.screens).map(screen => screen.name)
+    readonly property var places: DeskFile.placed(Desk.saved, root.screens)
+    // The screen somebody is busy on: a window there is in front, or a panel is open.
+    property string busy: ""
+    readonly property string here: root.screens.includes(root.busy) ? root.busy : root.screens[0] || ""
+    readonly property var hereScreen: Array.from(Quickshell.screens).find(screen => screen.name === root.here) || null
+
+    // `open` on one of the screens, `here` on the one somebody is busy on.
+    readonly property var all: {
+        const shown = Object.values(root.places);
+        return DeskFile.projectList(Desk.saved).map(p => Object.assign(p, {
+            name: p.name || qsTr("My project"),
+            here: root.here === "" ? p.open : p.key === root.places[root.here],
+            open: shown.length === 0 ? p.open : shown.includes(p.key)
+        }));
+    }
+    readonly property var current: root.all.find(p => p.here)
+    function whose(screen: var): var {
+        const key = screen ? root.places[screen.name] : undefined;
+        return root.all.find(p => p.key === key) || root.current;
+    }
+    function windowOn(window: var, screen: var): bool {
+        return root.screens.length < 2 || Array.from(window.screens).some(one => one.name === screen.name);
+    }
+
+    readonly property var front: ToplevelManager.activeToplevel
+    onFrontChanged: root.lookBusy()
+    function lookBusy(): void {
+        // While projects change places, or a panel is open, the engine picks
+        // another window by itself. That is nobody being busy there.
+        const at = root.front && !root.changing && Panels.open === "" ? root.screenOf(root.front) : "";
+        if (at === "")
+            return;
+        root.busy = at;
+        root.lately = Object.assign({}, root.lately, { [root.ownerOf(root.front)]: root.front });
+    }
+    property var lately: ({})           // { project: the window that was last in front }
+    Connections {
+        target: Panels
+        function onScreenChanged(): void { if (Panels.screen) root.busy = Panels.screen.name; }
+        function onOpenChanged(): void { if (Panels.open !== "" && Panels.screen) root.busy = Panels.screen.name; }
+    }
     readonly property var shown: root.all.filter(p => !p.away)
     readonly property var away: root.all.filter(p => p.away)
 
@@ -58,9 +103,14 @@ Singleton {
     property var owners: []
     property var hidden: []
 
+    // The name of the screen it is on, or "" while it is on none.
+    function screenOf(window: var): string {
+        const names = Array.from(window.screens).map(screen => screen.name).filter(name => root.screens.includes(name));
+        return names.includes(root.here) ? root.here : names[0] || "";
+    }
     function ownerOf(window: var): string {
         const found = root.owners.find(pair => pair[0] === window);
-        return found ? found[1] : root.current.key;
+        return found ? found[1] : root.places[root.screenOf(window)] || root.current.key;
     }
     function windowsOf(key: string): var {
         return ToplevelManager.toplevels.values.filter(window => root.ownerOf(window) === key);
@@ -71,7 +121,7 @@ Singleton {
         const known = root.owners.filter(pair => open.includes(pair[0]));
         for (const window of open)
             if (!known.some(pair => pair[0] === window))
-                known.push([window, root.current.key]);
+                known.push([window, root.ownerOf(window)]);
         root.owners = known;
         root.hidden = root.hidden.filter(window => open.includes(window));
     }
@@ -81,27 +131,125 @@ Singleton {
         function onValuesChanged(): void { root.look(); }
     }
 
-    // Hides and shows what has to be, after the open project has changed.
+    // One that somebody has moved to another screen belongs to the project there.
+    // As long as a part of it is on its own screen it stays.
+    function follow(window: var): void {
+        if (root.changing || root.screens.length < 2 || window.minimized || root.hidden.includes(window))
+            return;
+        const there = Array.from(window.screens).map(screen => root.places[screen.name]).filter(key => key);
+        if (there.length > 0 && !there.includes(root.ownerOf(window)))
+            root.owners = root.owners.map(pair => pair[0] === window ? [window, there[0]] : pair);
+    }
+    // A moment later, because a screen that is unplugged also moves windows, and
+    // sometimes before we hear that it is gone.
+    Timer {
+        id: moved
+        property bool front: false
+        interval: 400
+        onTriggered: {
+            ToplevelManager.toplevels.values.forEach(window => root.follow(window));
+            if (moved.front)
+                root.lookBusy();
+            moved.front = false;
+        }
+    }
+    Instantiator {
+        model: ToplevelManager.toplevels
+        delegate: Connections {
+            required property var modelData
+            target: modelData
+            function onScreensChanged(): void {
+                if (root.changing)
+                    return;
+                moved.front = moved.front || modelData === root.front;
+                moved.restart();
+            }
+        }
+    }
+
+    // --- hiding, showing and moving ----------------------------------------------
+    // From the moment projects change places until every window is where it should
+    // be. What the engine does with windows meanwhile means nothing.
+    property bool changing: false
+    property bool twice: false
+    Timer {
+        id: settled
+        interval: 600
+        onTriggered: {
+            root.changing = false;
+            ToplevelManager.toplevels.values.forEach(window => root.follow(window));
+            // What you type goes to the project you went to, not to the other screen.
+            const key = root.current.key, mine = root.windowsOf(key).filter(window => !window.minimized);
+            if (mine.length > 0 && !mine.includes(root.front) && Panels.open === "")
+                (mine.find(window => window === root.lately[key]) || mine[0]).activate();
+        }
+    }
+    // A screen was plugged in or out. The engine moves windows first, then we look.
+    onScreensChanged: {
+        root.changing = true;
+        settled.stop();
+        moved.stop();
+        plugged.restart();
+    }
+    Timer { id: plugged; interval: 800; onTriggered: root.arrange() }
+
+    // Hides what no screen shows, and brings back what one shows again.
     function arrange(): void {
-        const here = root.current.key;
-        const hidden = root.hidden.slice();
+        const shown = Object.values(root.places), hidden = root.hidden.slice(), astray = [];
         for (const window of ToplevelManager.toplevels.values) {
-            const mine = root.ownerOf(window) === here, at = hidden.indexOf(window);
-            if (mine && at >= 0) {
-                hidden.splice(at, 1);
-                window.minimized = false;
-            } else if (!mine && at < 0 && !window.minimized) {
-                hidden.push(window);
-                window.minimized = true;
+            const owner = root.ownerOf(window);
+            if (!shown.includes(owner)) {
+                if (!hidden.includes(window) && !window.minimized) {
+                    hidden.push(window);
+                    window.minimized = true;
+                }
+            } else if (root.screens.length > 1) {
+                const at = Array.from(window.screens).map(screen => screen.name);
+                const right = root.screens.filter(name => root.places[name] === owner);
+                if (at.length === 0 || !at.some(name => right.includes(name)))
+                    astray.push({ app: window.appId, title: window.title, hidden: window.minimized, to: right.includes(root.here) ? root.here : right[0] });
             }
         }
         root.hidden = hidden;
+        if (astray.length === 0) {
+            root.reveal();
+        } else if (mover.running) {
+            root.twice = true;
+        } else {
+            root.changing = true;
+            settled.stop();
+            mover.command = [...root.door, "Move", "s", JSON.stringify(astray)];
+            mover.running = true;
+        }
     }
+    function reveal(): void {
+        const shown = Object.values(root.places);
+        const back = root.hidden.filter(window => shown.includes(root.ownerOf(window)));
+        root.hidden = root.hidden.filter(window => !back.includes(window));
+        back.forEach(window => window.minimized = false);
+        if (root.changing)
+            settled.restart();
+    }
+    readonly property var door: ["busctl", "--user", "call", "org.gnome.Shell",
+        "/io/github/stoneharborent/Miracle/Pictures", "io.github.stoneharborent.Miracle.Pictures"]
+    Process {
+        id: mover
+        onExited: {
+            const again = root.twice;
+            root.twice = false;
+            if (again)
+                root.arrange();
+            else
+                root.reveal();
+        }
+    }
+
     // Fetches a window from whichever project it is in, and puts it in front.
     function bring(window: var): void {
-        root.owners = root.owners.filter(pair => pair[0] !== window).concat([[window, root.current.key]]);
-        root.hidden = root.hidden.filter(one => one !== window);
-        window.minimized = false;
+        if (!root.places || !Object.values(root.places).includes(root.ownerOf(window))) {
+            root.owners = root.owners.filter(pair => pair[0] !== window).concat([[window, root.current.key]]);
+            root.arrange();
+        }
         window.activate();
     }
     // A window of a project that is gone comes along to the one that is open.
@@ -113,12 +261,25 @@ Singleton {
     }
 
     // --- what a person can do --------------------------------------------------
+    // Goes to where it is, or else fetches it to the screen somebody is busy on.
     function open(key: string): void {
+        const at = root.screens.find(name => root.places[name] === key);
+        if (at === undefined) {
+            root.fetch(key);
+        } else if (at !== root.here) {
+            root.busy = at;
+            const window = root.windowsOf(key).find(one => !one.minimized);
+            if (window)
+                window.activate();
+        }
+    }
+    // Always to this screen. That is what the wall of projects does.
+    function fetch(key: string): void {
         if (key !== root.current.key)
-            root.change(DeskFile.goTo(Desk.saved, key, Date.now()));
+            root.change(DeskFile.goTo(Desk.saved, key, Date.now(), root.here, root.screens));
     }
     function make(kind: var, name: string): void {
-        root.change(DeskFile.addProject(Desk.saved, name.trim() || kind.name, root.appsFor(kind), kind.wall, Date.now()));
+        root.change(DeskFile.addProject(Desk.saved, name.trim() || kind.name, root.appsFor(kind), kind.wall, Date.now(), root.here, root.screens));
     }
     function rename(key: string, name: string): void {
         if (name.trim() !== "")
@@ -146,15 +307,17 @@ Singleton {
     // --- its picture on the wall -------------------------------------------------
     // Taken as you leave a project, so it shows what you left. { key: picture }
     property var pictures: ({})
-    function keepPicture(picture: var): void {
+    function keepPicture(key: string, picture: var): void {
         const all = Object.assign({}, root.pictures);
-        all[root.current.key] = picture;
+        all[key] = picture;
         root.pictures = all;
     }
 
     function when(project: var): string {
-        if (project.open)
+        if (project.here)
             return qsTr("open now");
+        if (project.open)
+            return root.screens.length > 2 ? qsTr("on another screen") : qsTr("on your other screen");
         if (project.last === 0)
             return "";
         const then = new Date(project.last), now = new Date(Sun.now);

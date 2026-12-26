@@ -52,7 +52,7 @@ Singleton {
     // The last order that failed.
     property string wrong: ""
     // And the last that worked, for the checks.
-    property string right: ""
+    property string worked: ""
     signal did(what: string)
 
     function set(name: string, value: var): void {
@@ -71,7 +71,7 @@ Singleton {
             if (told[what])
                 root[what] = told[what];
         if (told.done) {
-            root.right = told.done;
+            root.worked = told.done;
             root.did(told.done);
         }
         if (told.wrong) {

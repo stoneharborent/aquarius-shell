@@ -53,6 +53,9 @@ jobs:
           - name: The new MiracleOS desktop, Settings (Mac image)
             key: miracle-settings
             passes: miracle-settings
+          - name: The new MiracleOS desktop, a project on each of two screens (Mac image)
+            key: miracle-screens
+            passes: miracle-screens
     steps:
       - name: Get the code
         uses: actions/checkout@v4

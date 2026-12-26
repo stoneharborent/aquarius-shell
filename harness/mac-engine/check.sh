@@ -19,9 +19,9 @@
 #              on screen, and GNOME is the hidden engine. Stage 1 of the plan.
 #
 #   miracle-desk, miracle-panels, miracle-computer, miracle-record, miracle-files,
-#   miracle-first, miracle-settings
+#   miracle-first, miracle-settings, miracle-screens
 #              The new MiracleOS desktop (miracle.qml) in place of the old one,
-#              also with GNOME drawing nothing. Seven passes, because there is a
+#              also with GNOME drawing nothing. Eight passes, because there is a
 #              lot to try: each has its own file, and miracle.sh is what they share.
 #
 # WHAT IT SHOWS
@@ -36,7 +36,7 @@
 set -uo pipefail
 
 OUT="${1:?which folder should the results go in?}"
-PASS="${2:-gnome aquarius miracle-desk miracle-panels miracle-computer miracle-record miracle-files miracle-first miracle-settings}"
+PASS="${2:-gnome aquarius miracle-desk miracle-panels miracle-computer miracle-record miracle-files miracle-first miracle-settings miracle-screens}"
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SHELL_DIR="$(cd "${HERE}/../.." && pwd)"
 SIZE="${AQ_TRIAL_SCREEN:-2408x1506}"   # the MacBook Neo's screen
@@ -143,8 +143,13 @@ gsettings set org.gnome.desktop.interface enable-hot-corners false
 # A blinking text cursor would count as "something changed on the screen".
 gsettings set org.gnome.desktop.interface cursor-blink false
 export AQ_POINTS=1204x753              # that screen at 200%
+second=()
+if [ "${PASS}" = "miracle-screens" ]; then
+    second=(--virtual-monitor "${SIZE}")
+    export AQ_POINTS=2408x753          # two of them next to each other
+fi
 gnome-shell "${mode[@]}" --headless --wayland --no-x11 --wayland-display aq-0 \
-    --virtual-monitor "${SIZE}" > "${OUT}/gnome-shell.log" 2>&1 &
+    --virtual-monitor "${SIZE}" "${second[@]}" > "${OUT}/gnome-shell.log" 2>&1 &
 engine=$!
 for _ in $(seq 60); do
     [ -S "${XDG_RUNTIME_DIR}/aq-0" ] && break
@@ -163,7 +168,12 @@ fi
 ok "GNOME is running"
 
 # 200%, which is what a person picks on a Mac's screen.
-gdctl set --logical-monitor --primary --monitor Meta-0 --scale 2 2>&1 | sed 's/^/  /'
+screens() {         # screens 1, or screens 2
+    local more=()
+    [ "$1" = 2 ] && more=(--logical-monitor --monitor Meta-1 --scale 2 --right-of Meta-0)
+    gdctl set --logical-monitor --primary --monitor Meta-0 --scale 2 "${more[@]}" 2>&1 | sed 's/^/  /'
+}
+if [ "${PASS}" = "miracle-screens" ]; then screens 2; else screens 1; fi
 # GNOME opens in its overview, and hides every bar and dock but its own there.
 if [ "${PASS}" = "gnome" ]; then
     gdbus call --session --dest org.gnome.Shell --object-path /org/gnome/Shell \

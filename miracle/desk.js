@@ -34,10 +34,10 @@ function appsOf(project) {
         ? project.apps.filter(function (id) { return typeof id === "string"; }) : FIRST_APPS.slice();
 }
 
-// Puts an app in the open project, in front of the app `before`, or at the end.
-// An app that is already there moves.
-function keepApp(saved, id, before) {
-    var out = settled(saved), project = out.projects[out.project];
+// Puts an app in a project, in front of the app `before`, or at the end. An app
+// that is already there moves. Without `key` it is the open project.
+function keepApp(saved, id, before, key) {
+    var out = settled(saved), project = out.projects[key] || out.projects[out.project];
     if (before && same(id, before))
         return out;
     var apps = appsOf(project).filter(function (app) { return !same(app, id); });
@@ -125,12 +125,11 @@ function firstProject(saved, name, apps, wall, now) {
     return out;
 }
 
-function addProject(saved, name, apps, wall, now) {
+function addProject(saved, name, apps, wall, now, screen, screens) {
     var out = settled(saved);
     var key = freeKey(out, name);
     out.projects[key] = { name: name, apps: apps, wall: wall, last: now };
-    out.project = key;
-    return out;
+    return goTo(out, key, now, screen, screens);
 }
 
 // Changes one project with `how`, a function that is given it.
@@ -141,11 +140,61 @@ function changeProject(saved, key, how) {
     return out;
 }
 
-function goTo(saved, key, now) {
+// --- a project on each screen ------------------------------------------------
+// `screens` in the file remembers what every screen showed, also one that is not
+// plugged in right now. It is only written once there has been a second one.
+
+// Which project each of these screens shows: { screen: key }. A screen that has
+// nothing of its own gets the one that was used last, and only when there are
+// fewer projects than screens do two of them show the same one.
+function placed(saved, screens) {
+    var from = settled(saved), out = {}, kept = isObject(from.screens) ? from.screens : {};
+    var free = Object.keys(from.projects).filter(function (key) {
+        return isObject(from.projects[key]) && (key === from.project || from.projects[key].away !== true);
+    });
+    var take = function (screen, key) {
+        out[screen] = key;
+        free.splice(free.indexOf(key), 1);
+    };
+    screens.forEach(function (screen) {
+        if (free.indexOf(kept[screen]) >= 0)
+            take(screen, kept[screen]);
+    });
+    screens.forEach(function (screen) {
+        if (out[screen] !== undefined)
+            return;
+        var next = free.slice().sort(function (a, b) {
+            return (b === from.project) - (a === from.project) || (from.projects[b].last || 0) - (from.projects[a].last || 0);
+        })[0];
+        if (next !== undefined)
+            take(screen, next);
+        else
+            out[screen] = out[screens[0]] || from.project;
+    });
+    return out;
+}
+
+// Shows a project on one screen. If another screen has it, the two trade places.
+function goTo(saved, key, now, screen, screens) {
     var out = settled(saved);
     if (!isObject(out.projects[key]))
         return out;
-    out.projects[out.project].last = now;
+    var all = screens || [""], here = screen || all[0];
+    var shown = placed(out, all), before = shown[here] || out.project;
+    var other = all.find(function (one) { return one !== here && shown[one] === key; });
+    if (other !== undefined && shown[here] !== key)
+        shown[other] = before;
+    shown[here] = key;
+    if (all.length > 1 || isObject(out.screens)) {
+        var kept = isObject(out.screens) ? out.screens : {};
+        // A screen that is gone has no claim to what is shown here now.
+        Object.keys(kept).forEach(function (one) {
+            if (kept[one] === key || all.indexOf(one) >= 0)
+                delete kept[one];
+        });
+        out.screens = Object.assign(kept, shown);
+    }
+    out.projects[before].last = now;
     out.project = key;
     out.projects[key].last = now;
     delete out.projects[key].away;

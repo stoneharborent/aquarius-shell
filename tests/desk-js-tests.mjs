@@ -86,6 +86,33 @@ const twin = desk.copyProject(saved, "film", "Film 2", 9);
 check("a copy", [list(twin), twin.projects["film-2"].apps], [["film*", "novel", "film-2"], saved.projects.film.apps]);
 check("the copy keeps the wallpaper", desk.projectList(twin)[2].wall, "silk");
 check("a wallpaper nobody has", desk.projectList({ project: "a", projects: { a: { wall: "beach" } } })[0].wall, "edge");
+
+// --- a project on each screen
+const both = ["eDP-1", "HDMI-A-1"];
+const three = { project: "film", projects: { film: { last: 9 }, novel: { last: 3 }, channel: { last: 5 }, old: { last: 8, away: true } } };
+const on = (from, screens = both) => screens.map(screen => desk.placed(from, screens)[screen]);
+check("one screen shows the open project", on(three, ["eDP-1"]), ["film"]);
+check("a second one gets the one that was used last", on(three), ["film", "channel"]);
+check("with a single project both show it", on({ project: "film", projects: { film: {} } }), ["film", "film"]);
+check("without any project too", on({}), ["my-project", "my-project"]);
+check("on one screen nothing is written about screens", "screens" in desk.goTo(three, "novel", 10, "eDP-1", ["eDP-1"]), false);
+const there = desk.goTo(three, "novel", 10, "HDMI-A-1", both);
+check("another project on the second screen", [on(there), there.project], [["film", "novel"], "novel"]);
+check("the first one stays as it is", there.projects.film.last, 9);
+check("the one that left remembers when", there.projects.channel.last, 10);
+const traded = desk.goTo(there, "film", 11, "HDMI-A-1", both);
+check("one that is open on the other screen: they trade places", on(traded), ["novel", "film"]);
+check("going to the one that is there already", on(desk.goTo(traded, "film", 12, "HDMI-A-1", both)), ["novel", "film"]);
+check("unplugged, the first screen keeps its own", on(traded, ["eDP-1"]), ["novel"]);
+check("plugged in again, both are back", on(desk.goTo(traded, "channel", 13, "eDP-1", ["eDP-1"])), ["channel", "film"]);
+check("what was fetched from the unplugged one stays here", on(desk.goTo(traded, "film", 13, "eDP-1", ["eDP-1"])), ["film", "novel"]);
+check("a new project appears where it was made", on(desk.addProject(there, "Reel", [], "edge", 14, "eDP-1", both)), ["reel", "novel"]);
+check("putting one away gives its screen another", on(desk.putAway(there, "novel")), ["film", "channel"]);
+check("deleting does too", on(desk.removeProject(there, "film")), ["channel", "novel"]);
+check("three screens and three projects", on(there, [...both, "DP-2"]), ["film", "novel", "channel"]);
+check("an app goes into the project of its screen", desk.keepApp(there, "clock", "", "film").projects.film.apps.at(-1), "clock");
+check("nonsense about screens", on({ ...three, screens: { "eDP-1": 7, "HDMI-A-1": "gone" } }), ["film", "channel"]);
+
 check("everything else in the file survives", [away.accent, away.later], [saved.accent, saved.later]);
 check("the original is still untouched", JSON.stringify(saved), before);
 

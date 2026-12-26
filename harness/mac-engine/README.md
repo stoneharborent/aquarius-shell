@@ -27,8 +27,9 @@ and doing nothing. `miracle-panels.sh` tries notifications, quick controls, sear
 sunset and day. `miracle-computer.sh` tries passwords, permissions, Wi-Fi and
 Bluetooth, `miracle-record.sh` pictures and videos of the screen,
 `miracle-files.sh` opening and saving a file from an app (`want.js`),
-`miracle-first.sh` the first start and the notch of a MacBook, and
-`miracle-settings.sh` Settings.
+`miracle-first.sh` the first start and the notch of a MacBook,
+`miracle-settings.sh` Settings, and `miracle-screens.sh` two screens with a
+project on each.
 
 GitHub runs it on every push to a `feat/mac-…` branch. The newest pictures and
 logs are in the `mac-engine-results` branch. When everything passes, the run's

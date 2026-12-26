@@ -41,7 +41,7 @@ PanelWindow {
     readonly property int row: Math.round(root.card / 1.6) + 92
     readonly property int side: Math.round((root.width - root.columns * root.card - 2 * root.gap) / 2)
     readonly property var projects: Projects.shown
-    property int at: Math.max(0, root.projects.findIndex(p => p.open))
+    property int at: Math.max(0, root.projects.findIndex(p => p.here))
 
     function placeX(index: int): real { return root.side + index % root.columns * (root.card + root.gap); }
     function placeY(index: int): real { return 74 + Math.floor(index / root.columns) * root.row; }
@@ -49,7 +49,7 @@ PanelWindow {
     // --- the camera ----------------------------------------------------------------
     // 0 is right in front of project `into`, 1 is far enough to see them all.
     property real far: 0
-    property int into: Math.max(0, root.projects.findIndex(p => p.open))
+    property int into: Math.max(0, root.projects.findIndex(p => p.here))
     readonly property real near: root.width / root.card
     readonly property real zoom: Math.pow(root.near, 1 - root.far)
     readonly property real part: root.near === 1 ? 0 : (root.zoom - 1) / (root.near - 1)
@@ -98,13 +98,13 @@ PanelWindow {
             return;
         }
         root.into = index;
-        Projects.open(project.key);
+        Projects.fetch(project.key);
         root.fly(0);
         leaving.start();
     }
     // The way back to where you were.
     function leave(): void {
-        root.go(root.projects.findIndex(p => p.open));
+        root.go(root.projects.findIndex(p => p.here));
     }
     Timer { id: leaving; interval: Look.glide - Look.fade; onTriggered: Panels.close() }
 
@@ -143,7 +143,7 @@ PanelWindow {
                 menu.offered = menu.offered.concat([id]);
             Projects.setApp(p.key, id, !p.apps.includes(id));
         } })).concat([null, { text: qsTr("Add another"), does: () => {
-            Projects.open(p.key);
+            Projects.fetch(p.key);
             Panels.toggle("plus", root.screen);
         } }]);
     }

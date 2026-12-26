@@ -48,11 +48,22 @@ Singleton {
         return ours ? Qt.resolvedUrl("art/icons/" + ours + ".png") : AppIdentity.iconPath(entry, appId);
     }
 
-    readonly property var items: {
+    // For every project that a screen shows: { project: items }.
+    readonly property var shown: {
         void DesktopEntries.applications.values.length;
+        const out = {};
+        Projects.all.filter(p => p.open).forEach(p => out[p.key] = root.itemsFor(p));
+        return out;
+    }
+    function itemsOf(project: var): var {
+        return root.shown[project.key] || [];
+    }
+    // In the project somebody is busy in.
+    readonly property var items: root.itemsOf(Projects.current)
 
+    function itemsFor(project: var): var {
         const open = new Map();
-        for (const window of Projects.windowsOf(Projects.current.key)) {
+        for (const window of Projects.windowsOf(project.key)) {
             const entry = AppIdentity.lookup(window.appId);
             const key = AppIdentity.keyFor(window.appId || "", entry);
             if (key === "")
@@ -72,7 +83,7 @@ Singleton {
             own: own
         });
 
-        for (const id of Desk.projectApps) {
+        for (const id of project.apps) {
             const entry = AppIdentity.lookupPinned(id);
             const key = AppIdentity.normaliseId(entry ? entry.id : id);
             const found = open.get(key);
@@ -113,12 +124,12 @@ Singleton {
             .sort((a, b) => a.name.localeCompare(b.name));
     }
     function isOwn(key: string): bool {
-        return Desk.projectApps.some(id => DeskFile.same(id, key));
+        return Projects.current.apps.some(id => DeskFile.same(id, key));
     }
 
     // The app in front is the one that was used last.
     readonly property string front: {
-        const app = root.items.find(item => item.windows.some(w => w.activated));
+        const app = Object.values(root.shown).reduce((all, items) => all.concat(items), []).find(item => item.windows.some(w => w.activated));
         return app ? app.key : "";
     }
     onFrontChanged: Desk.use(root.front)

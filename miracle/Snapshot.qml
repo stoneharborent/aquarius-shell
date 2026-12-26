@@ -31,7 +31,7 @@ Item {
         root.then = null;
         tooLate.stop();
         if (picture)
-            Projects.keepPicture(picture);
+            Projects.keepPicture(Projects.whose(root.source).key, picture);
         view.captureSource = null;
         then();
     }

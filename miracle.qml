@@ -47,7 +47,7 @@ ShellRoot {
         target: "miracle"
 
         function toggle(panel: string): void {
-            Panels.toggle(panel, Panels.screen || Quickshell.screens[0]);
+            Panels.toggle(panel, Projects.hereScreen);
         }
         function settings(page: string): void {
             Settings.show(page);
@@ -60,8 +60,9 @@ ShellRoot {
                 sun: Math.round(Sun.altitude * 10) / 10,
                 look: Look.day ? "light" : "dark",
                 accent: String(Look.accent),
-                project: Desk.projectName,
+                project: Projects.current.name,
                 projects: Projects.all.map(p => ({ key: p.key, name: p.name, wall: p.wall, away: p.away, open: p.open, windows: Projects.windowsOf(p.key).length, picture: p.key in Projects.pictures })),
+                screens: Projects.screens.map(name => ({ name: name, here: name === Projects.here, project: Projects.places[name], apps: ProjectApps.itemsOf(Projects.whose({ name: name })).filter(app => app.windows.length > 0).map(app => app.key) })),
                 part: Panels.part,
                 hidden: Projects.hidden.length,
                 panel: Panels.open,
@@ -70,7 +71,7 @@ ShellRoot {
                 files: !FileAsk.open ? {} : { kind: FileAsk.ask.kind, title: FileAsk.ask.title, folder: FileAsk.folder, more: FileAsk.more, away: FileAsk.away, name: FileAsk.name + (FileAsk.end ? "." + FileAsk.end : ""),
                     places: FileAsk.likely.map(one => one.name), names: FileAsk.files.map(file => file.name), chosen: FileAsk.pictures.map(file => file.name), pictures: Object.values(FileAsk.facts).filter(fact => fact.picture).length },
                 first: !First.open ? {} : { at: First.at, language: First.set.language, keyboard: First.set.keyboard, zone: First.set.zone, name: First.name, wrong: First.wrong },
-                settings: !Settings.open ? {} : { page: Settings.page, values: Settings.values, screen: Settings.screen, opens: Object.keys(Settings.opens), computer: Settings.computer.name || "", keyboard: Settings.chosen.keyboard, name: Settings.you.name, right: Settings.right, wrong: Settings.wrong },
+                settings: !Settings.open ? {} : { page: Settings.page, values: Settings.values, screen: Settings.screen, opens: Object.keys(Settings.opens), computer: Settings.computer.name || "", keyboard: Settings.chosen.keyboard, name: Settings.you.name, right: Settings.worked, wrong: Settings.wrong },
                 strong: Look.strong,
                 hush: Desk.hush,
                 asks: Ask.open ? Ask.about.title : "",

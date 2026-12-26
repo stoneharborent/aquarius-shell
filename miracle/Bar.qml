@@ -31,6 +31,9 @@ PanelWindow {
     implicitHeight: Look.barHeight
     color: "transparent"
 
+    // Every screen has its own project, and a bar to go with it.
+    readonly property var whose: Projects.whose(root.screen)
+
     WlrLayershell.namespace: "miracle-bar"
     WlrLayershell.layer: WlrLayer.Top
 
@@ -100,7 +103,7 @@ PanelWindow {
             border.color: pill.open ? Look.openedEdge : Look.pillEdge
 
             Accessible.role: Accessible.Button
-            Accessible.name: qsTr("Project: %1").arg(Desk.projectName)
+            Accessible.name: qsTr("Project: %1").arg(root.whose.name)
             Accessible.onPressAction: pill.use()
             Tap { onTapped: pill.use() }
 
@@ -122,7 +125,7 @@ PanelWindow {
                     anchors.verticalCenter: parent.verticalCenter
                     width: Math.min(implicitWidth, 220)
                     elide: Text.ElideRight
-                    text: Desk.projectName
+                    text: root.whose.name
                     color: Look.ink
                     font { family: Look.words; pixelSize: Look.text; weight: Font.DemiBold }
                 }
@@ -140,7 +143,7 @@ PanelWindow {
             spacing: Look.tileGap
 
             Repeater {
-                model: ProjectApps.items
+                model: ProjectApps.itemsOf(root.whose)
 
                 Item {
                     id: place
@@ -154,7 +157,7 @@ PanelWindow {
 
             Item {
                 id: last
-                width: Look.tile + (ProjectApps.items.length === root.skip.at ? root.skip.by : 0)
+                width: Look.tile + (ProjectApps.itemsOf(root.whose).length === root.skip.at ? root.skip.by : 0)
                 height: Look.tile
                 Rectangle {
                     id: plus
