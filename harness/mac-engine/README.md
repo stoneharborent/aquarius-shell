@@ -15,8 +15,10 @@ This folder checks that claim by running it.
 | `start.sh` | What a person runs on a real Mac: starts the trial, ends it, removes it |
 | `quickshell-pin.env` | Which Quickshell is compiled for the trial |
 
-The check runs twice. First with our bar and dock on top of GNOME as it is, then
+The check runs three times. First with our bar and dock on top of GNOME as it is, then
 with GNOME told to draw nothing (`session/gnome/`), so only our desktop shows.
+The third time it does the same with the new MiracleOS desktop (`miracle.qml`),
+and `miracle.sh` holds the steps: evening, sunset, day, apps, and doing nothing.
 
 GitHub runs it on every push to a `feat/mac-…` branch. The newest pictures and
 logs are in the `mac-engine-results` branch. When everything passes, the run's

@@ -1,0 +1,141 @@
+# shellcheck shell=bash
+# shellcheck disable=SC2034,SC2154  # shares its variables with check.sh
+# =============================================================================
+# miracle.sh: what check.sh does with the new MiracleOS desktop
+# =============================================================================
+# Read in by check.sh, which has already started the engine and has the helpers
+# used here (say, ok, bad, shot, opens, settle, hands).
+#
+# The clock is stopped at a chosen moment for most of it, so that the pictures
+# show an evening and a morning whatever the time is. The last part lets it run.
+# =============================================================================
+say "The new desktop"
+export QT_QPA_PLATFORM=wayland QT_QUICK_BACKEND=software
+
+# A project to show. Our own apps are not in the Mac image yet, so for their
+# icons there are stand-ins that open nothing.
+apps_folder="${HOME}/.local/share/applications"
+mkdir -p "${apps_folder}" "${HOME}/.config/miracleos"
+for stand_in in aquarius-editor:Editor aquarius-writer:Writer; do
+    printf '[Desktop Entry]\nType=Application\nName=%s\nExec=true\n' "${stand_in#*:}" \
+        > "${apps_folder}/${stand_in%:*}.desktop"
+done
+if ! ls /usr/share/applications/{firefox,org.mozilla.firefox}.desktop > /dev/null 2>&1; then
+    note "Firefox is not in this image, so its icon is a stand-in too"
+    printf '[Desktop Entry]\nType=Application\nName=Web\nExec=true\n' > "${apps_folder}/firefox.desktop"
+fi
+cat > "${HOME}/.config/miracleos/desktop.json" <<'JSON'
+{
+  "project": "short-film",
+  "projects": {
+    "short-film": {
+      "name": "Short film",
+      "apps": ["aquarius-editor", "aquarius-writer", "firefox", "org.gnome.Nautilus"]
+    }
+  }
+}
+JSON
+
+began=no
+start_at() {        # start_at 2026-12-26T18:40, or start_at "" for the real time
+    if [ "${began}" = "yes" ]; then kill "${shell}"; sleep 2; fi
+    began=yes
+    MIRACLE_NOW="$1" "${QS}" --no-color --log-times -p "${SHELL_DIR}/miracle.qml" >> "${OUT}/quickshell.log" 2>&1 &
+    sleep 10
+    shell="$(pgrep -n -x -u "$(id -u)" 'qs|quickshell')"
+    if [ -z "${shell}" ]; then
+        bad "the new desktop is not running"
+        tail -60 "${OUT}/quickshell.log"
+        exit 1
+    fi
+}
+status() { timeout 10 "${QS}" ipc --pid "${shell}" call miracle status 2>&1; }
+# is "what it should be" 'a question about the status, in Python, as s'
+is() {
+    local now; now="$(status)"
+    if python3 -c 'import json,sys; s=json.loads(sys.argv[1]); apps={a["id"]: a for a in s["apps"]}; sys.exit(not eval(sys.argv[2]))' "${now}" "$2" 2> /dev/null
+    then ok "$1"; else bad "$1. It says: ${now}"; fi
+}
+scheme() { gsettings get org.gnome.desktop.interface color-scheme | tr -d "'"; }
+other_apps() { if [ "$(scheme)" = "$1" ]; then ok "the other apps are told: $1"; else bad "the other apps are told $(scheme), not $1"; fi; }
+
+# Two empty desktops are the same if no spot differs by more than a shade or
+# two. Fading back in can leave that much behind.
+picture() { grim -g "0,60 1204x690" -t ppm "$1" 2> /dev/null; }
+same() {
+    python3 - "$1" "$2" <<'PY'
+import sys
+a, b = (open(f, "rb").read() for f in sys.argv[1:])
+sys.exit(len(a) != len(b) or max(abs(x - y) for x, y in zip(a[::7], b[::7])) > 4)
+PY
+}
+# A person moves the mouse to a thing and doesn't unplug it right after.
+press() { hands move 600 500; AQ_HOLD=3 hands click "$1" "$2"; }
+
+say "After sunset, nothing open"
+# Is it our desktop that keeps the engine busy, or any window at all?
+timeout 25 "${QS}" --no-color -p "${HERE}/blur.qml" > "${OUT}/blur.log" 2>&1 &
+sleep 10; effort "one blurred panel and nothing else" 10; sleep 6
+settle; empty="$(look)"
+start_at 2026-12-26T18:40; settle     # not through "opens", which would forget ${shell}
+if [ "$(look)" = "${empty}" ]; then bad "the wallpaper is not on the screen"; else ok "the wallpaper is on the screen"; fi
+shot 2-evening
+is "it knows where it is" 's["zone"] == "America/Los_Angeles" and round(s["place"][0]) == 34'
+is "it is dark" 's["look"] == "dark"'
+is "the project and its four apps are there" 's["project"] == "Short film" and len(s["apps"]) == 4'
+other_apps prefer-dark
+effort "nothing open" 10
+
+say "Opening an app from the bar"
+picture /tmp/clear.ppm
+opens 3-evening-files press 339 24
+sleep 4
+is "Files opened and is in front" 'apps["org.gnome.nautilus"]["windows"] == 1 and apps["org.gnome.nautilus"]["front"]'
+gnome-text-editor > /dev/null 2>&1 & gnome-calculator > /dev/null 2>&1 &
+sleep 8; settle
+is "apps outside the project come after it" '[a["id"] for a in s["apps"]][3] == "org.gnome.nautilus" and len(s["apps"]) == 6'
+is "Files is not in front any more" 'not apps["org.gnome.nautilus"]["front"]'
+press 339 24; sleep 3
+is "clicking its icon brings it back" 'apps["org.gnome.nautilus"]["front"]'
+shot 4-evening-apps
+effort "three apps open" 10
+pkill -x gnome-calculato; pkill -x gnome-text-edit; pkill -x nautilus; sleep 3; settle
+is "closed apps leave the bar again" 'len(s["apps"]) == 4 and not any(a["windows"] for a in s["apps"])'
+picture /tmp/again.ppm
+if same /tmp/clear.ppm /tmp/again.ppm; then ok "the time scale is back on the empty desktop"
+else bad "the empty desktop does not look as it did"; shot 4-evening-again; fi
+
+say "Sunset"
+start_at 2026-12-26T16:52; settle
+is "three minutes after sunset it is dark" 's["look"] == "dark"'
+shot 5-sunset
+
+say "By day"
+start_at 2026-12-26T10:20; settle
+is "it is light" 's["look"] == "light"'
+other_apps default
+shot 6-day
+opens 7-day-files press 339 24
+gnome-text-editor > /dev/null 2>&1 & sleep 6; settle
+shot 8-day-apps
+pkill -x gnome-text-edit; pkill -x nautilus; sleep 2
+
+say "Changing the project's file while it runs"
+sed -i 's/"Short film"/"Camera review"/; s/"project"/"look": "dark", "project"/' "${HOME}/.config/miracleos/desktop.json"
+sleep 4
+is "the new name and the dark look arrive by themselves" 's["project"] == "Camera review" and s["look"] == "dark"'
+echo "{ broken" > "${HOME}/.config/miracleos/desktop.json"; sleep 3
+is "a broken file changes nothing" 's["project"] == "Camera review"'
+
+say "Doing nothing, with the real clock"
+start_at ""; settle; sleep 5
+effort "the clock running" 60
+awk '/^Pss:/ {printf "  the new desktop: %.0f MB\n", $2 / 1024}' "/proc/${shell}/smaps_rollup" | tee "${OUT}/memory.txt"
+survived=no; kill -0 "${shell}" 2> /dev/null && survived=yes
+
+# For the next step: panels over windows need real blur.
+say "A panel with blur behind it"
+timeout 30 "${QS}" --no-color -p "${HERE}/blur.qml" >> "${OUT}/blur.log" 2>&1 &
+sleep 10
+effort "our desktop and one blurred panel" 10
+shot 9-blur

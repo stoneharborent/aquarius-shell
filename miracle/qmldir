@@ -1,0 +1,16 @@
+# The new MiracleOS desktop. The four singletons are the only shared state.
+# See theme/qmldir for why they have to be named here as well as in the file.
+singleton Look 1.0 Look.qml
+singleton Sun 1.0 Sun.qml
+singleton Desk 1.0 Desk.qml
+singleton ProjectApps 1.0 ProjectApps.qml
+
+AppTile 1.0 AppTile.qml
+Backdrop 1.0 Backdrop.qml
+Bar 1.0 Bar.qml
+Glyph 1.0 Glyph.qml
+Mark 1.0 Mark.qml
+StatusBattery 1.0 StatusBattery.qml
+StatusSound 1.0 StatusSound.qml
+StatusWifi 1.0 StatusWifi.qml
+TimeScale 1.0 TimeScale.qml

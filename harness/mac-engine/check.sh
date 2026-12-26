@@ -6,17 +6,20 @@
 # a full GNOME session with no screen attached, starts our shell on top of it,
 # uses it with a pretend mouse and keyboard, and takes a picture at each step.
 #
-#   check.sh OUTPUT_FOLDER
+#   check.sh OUTPUT_FOLDER ["PASS PASS ..."]
 #
 # /trial, if it is there, is the folder a person downloads. The first pass ends
 # by starting it, using it and removing it with its own start.sh.
 #
-# It does that twice:
+# It does that three times:
 #
 #   gnome      GNOME as it is, our bar and dock added on top. What a person sees
 #              when they try our shell without changing anything.
 #   aquarius   GNOME told to draw nothing (session/gnome/). Only our desktop is
 #              on screen, and GNOME is the hidden engine. Stage 1 of the plan.
+#
+#   miracle    The new MiracleOS desktop (miracle.qml) in place of the old one,
+#              also with GNOME drawing nothing. Its steps are in miracle.sh.
 #
 # WHAT IT SHOWS
 #   Whether GNOME's engine, with Aurora's additions, really lets our bar, dock,
@@ -30,7 +33,7 @@
 set -uo pipefail
 
 OUT="${1:?which folder should the results go in?}"
-PASS="${2:-both}"
+PASS="${2:-gnome aquarius miracle}"
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SHELL_DIR="$(cd "${HERE}/../.." && pwd)"
 SIZE="${AQ_TRIAL_SCREEN:-2408x1506}"   # the MacBook Neo's screen
@@ -44,12 +47,14 @@ if [ "$(id -u)" = "0" ]; then
     mkdir -p /run/dbus
     dbus-daemon --system --fork --nopidfile
     echo "tester:${PASSWORD}" | chpasswd
-    exec runuser -l tester -c "bash '${HERE}/check.sh' '${OUT}'"
+    # The new desktop turns dark at sunset, so it needs to be somewhere.
+    ln -sf ../usr/share/zoneinfo/America/Los_Angeles /etc/localtime
+    exec runuser -l tester -c "bash '${HERE}/check.sh' '${OUT}' '${PASS}'"
 fi
 
-if [ "${PASS}" = "both" ]; then
+if [ -z "${DBUS_SESSION_BUS_ADDRESS:-}" ]; then
     worst=0
-    for pass in gnome aquarius; do
+    for pass in ${PASS}; do
         run="$(mktemp -d /tmp/aq-run.XXXXXX)"
         chmod 700 "${run}"
         XDG_RUNTIME_DIR="${run}" dbus-run-session -- \
@@ -73,7 +78,7 @@ trap 'kill ${shell} ${engine} 2> /dev/null' EXIT
 # -----------------------------------------------------------------------------
 say "GNOME, with no screen attached"
 mode=()
-if [ "${PASS}" = "aquarius" ]; then
+if [ "${PASS}" != "gnome" ]; then
     export XDG_DATA_DIRS="${SHELL_DIR}/session/gnome:/usr/local/share:/usr/share"
     mode=(--mode=aquarius)
     # These add buttons to GNOME's bar, and there isn't one.
@@ -138,7 +143,42 @@ opens() {
     else ok "${name}: appeared on the screen"; fi
     shot "${name}"
 }
+# How hard the engine and our desktop work while nothing happens, in percent of
+# one processor core. The engine paints without a graphics card here, so only
+# "about nothing" or "a lot" means anything. Also names its busiest threads.
+ticks() { awk '{print $14 + $15}' "/proc/$1/stat"; }
+threads() { local t; for t in "/proc/${engine}"/task/*; do awk '{print $14 + $15, $2}' "${t}/stat"; done 2> /dev/null; }
+effort() {          # effort "what is on the screen" SECONDS
+    local a=0 b
+    threads > /tmp/threads.before
+    [ -n "${shell}" ] && a="$(ticks "${shell}")"; b="$(ticks "${engine}")"
+    sleep "$2"
+    [ -n "${shell}" ] && a=$(( ($(ticks "${shell}") - a) / $2 )); b=$(( ($(ticks "${engine}") - b) / $2 ))
+    {
+        echo "  at rest, $1: our desktop ${a}%, the engine ${b}%"
+        paste -d ' ' /tmp/threads.before <(threads) | awk -v s="$2" 'NF == 4 && $3 - $1 > s {print "      " $4, ($3 - $1) / s "%"}' | sort -k2 -rn | head -3
+    } | tee -a "${OUT}/effort.txt"
+    if [ "${a}" -gt 3 ]; then bad "our desktop keeps working while nothing happens"; fi
+}
 hands() { python3 "${HERE}/hands.py" "$@"; }
+
+# -----------------------------------------------------------------------------
+# How every pass ends.
+finish() {
+    say "What our shell complained about"
+    grep -E 'WARN|ERROR|is not a type|TypeError|ReferenceError' "${OUT}/quickshell.log" \
+        | sed 's/^[^A-Z]*//' | sort | uniq -c | sort -rn | head -40
+    if grep -qE 'Failed to load|is not a type|TypeError|ReferenceError' "${OUT}/quickshell.log"; then
+        bad "part of the shell did not load"
+    fi
+    grep -iE 'JS ERROR|extension|critical' "${OUT}/gnome-shell.log" | head -20
+    if [ "${survived}" = "yes" ]; then ok "our shell survived to the end"; else bad "our shell died along the way"; fi
+    if kill -0 "${engine}" 2> /dev/null; then ok "GNOME survived to the end"; else bad "GNOME died along the way"; fi
+
+    echo ""
+    echo "[${PASS}] ${failures} problem(s)"
+    [ "${failures}" -eq 0 ]
+}
 
 # -----------------------------------------------------------------------------
 say "What the engine offers"
@@ -149,6 +189,14 @@ for protocol in zwlr_layer_shell_v1 zwlr_foreign_toplevel_manager_v1 \
     else bad "${protocol} is missing"; fi
 done
 shot 1-before
+effort "before our desktop starts" 10
+
+if [ "${PASS}" = "miracle" ]; then
+    # shellcheck source=harness/mac-engine/miracle.sh
+    . "${HERE}/miracle.sh"
+    finish
+    exit
+fi
 
 # -----------------------------------------------------------------------------
 say "Our shell"
@@ -167,6 +215,7 @@ if [ -z "${shell}" ]; then
     tail -60 "${OUT}/quickshell.log"
     exit 1
 fi
+settle; effort "with our bar and dock" 10
 call() { "${QS}" ipc --pid "${shell}" call "$@" 2>&1; }
 
 say "Using it"
@@ -253,17 +302,4 @@ if [ "${PASS}" = "gnome" ] && [ -f /trial/start.sh ]; then
     shell=""
 fi
 
-# -----------------------------------------------------------------------------
-say "What our shell complained about"
-grep -E 'WARN|ERROR|is not a type|TypeError|ReferenceError' "${OUT}/quickshell.log" \
-    | sed 's/^[^A-Z]*//' | sort | uniq -c | sort -rn | head -40
-if grep -qE 'Failed to load|is not a type|TypeError|ReferenceError' "${OUT}/quickshell.log"; then
-    bad "part of the shell did not load"
-fi
-grep -iE 'JS ERROR|extension|critical' "${OUT}/gnome-shell.log" | head -20
-if [ "${survived}" = "yes" ]; then ok "our shell survived to the end"; else bad "our shell died along the way"; fi
-if kill -0 "${engine}" 2> /dev/null; then ok "GNOME survived to the end"; else bad "GNOME died along the way"; fi
-
-echo ""
-echo "[${PASS}] ${failures} problem(s)"
-[ "${failures}" -eq 0 ]
+finish

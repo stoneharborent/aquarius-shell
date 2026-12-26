@@ -1763,6 +1763,12 @@ if command -v node > /dev/null 2>&1; then
     # the app switcher has had was a SEQUENCE of key events arriving in a
     # particular order a few milliseconds apart — the one thing reading the code
     # never catches, and the one thing running it always does.
+    if node tests/miracle-js-tests.mjs; then
+        pass "the sun rises and sets when it should"
+    else
+        fail "the sun's sums are wrong (listed above)."
+    fi
+
     if node tests/switcher-js-tests.mjs; then
         pass "the app switcher's key rules behave"
     else
@@ -1787,7 +1793,8 @@ echo "=== 24. the search JavaScript stays plain JavaScript ==="
 aq_js_ok=1
 for aq_js in components/search/fuzzy.js components/search/calc.js \
              components/notifications/progress.js \
-             components/switcher/switcher-keys.js; do
+             components/switcher/switcher-keys.js \
+             miracle/sun.js; do
     if ! grep -q '^\.pragma library' "${aq_js}"; then
         fail "${aq_js} is missing its '.pragma library' line." \
              "Without it QML gives every importer its own copy, and the" \
@@ -1986,7 +1993,7 @@ while IFS= read -r aq_qml; do
     done < <(sed -E 's,//.*,,' "${aq_qml}" \
                 | grep -oE '^[[:space:]]*id:[[:space:]]*[A-Za-z_][A-Za-z0-9_]*' \
                 | sed -E 's,.*id:[[:space:]]*,,')
-done < <(find components shell.qml theme services -name '*.qml' 2> /dev/null)
+done < <(find components shell.qml theme services miracle miracle.qml -name '*.qml' 2> /dev/null)
 
 if [ "${aq_ids_ok}" -eq 1 ]; then
     pass "no id collides with a built-in property name"
@@ -2160,11 +2167,12 @@ echo "=== 28. every enum namespace is one the shipped build actually has ==="
 # Quickshell build.
 aq_ns_ours="Theme FocusState Overlays SettingsLauncher SystemAppearance Fuzzy
 Calc Progress GreeterState LockState AppIdentity KeyProfile MountTable
-SwitcherKeys SwitcherTrace"
+SwitcherKeys SwitcherTrace Look Sun SunMath Desk ProjectApps"
 
 # Names Qt itself provides — globals, value types and attached types.
 aq_ns_qt="Qt Math JSON Date Object Array Locale Accessible Component Keys Easing
-Font Text TextInput Image Canvas Flickable Loader Layout Screen Shape ShapePath"
+Font Text TextInput Image Canvas Flickable Loader Layout Screen Shape ShapePath
+Item FontLoader TapHandler"
 
 # Quickshell's own. EVERY ONE OF THESE WAS PROBED under 0.2.1 git on 2026-09-02
 # and answered "object". Do not add to this list from the documentation.
@@ -2172,7 +2180,11 @@ aq_ns_quickshell="Quickshell Networking DeviceType Edges DesktopEntries
 SystemClock SystemTray Pipewire UPower UPowerDeviceState PowerProfiles
 PowerProfile PerformanceDegradationReason Bluetooth BluetoothAdapterState
 NotificationUrgency ExclusionMode WlrKeyboardFocus WlrLayershell
-ToplevelManager Greetd GreetdState PamResult PamError"
+ToplevelManager Greetd GreetdState PamResult PamError WlrLayer BackgroundEffect"
+
+# WlrLayer and BackgroundEffect are only used by miracle/, which never runs on
+# the 0.2.1 build. load-check.sh starts miracle.qml on 0.3.1 and the Mac engine
+# check on 0.3.2, and both refuse a name that is not there.
 
 # ⚠️ PamResult and PamError were not probed either, and the reason is the same
 # shape as Greetd's below. They belong to the lock screen, and a lock screen
@@ -2238,9 +2250,9 @@ def strip(text):
 member = re.compile(r'(?:^|[^A-Za-z0-9_.$])([A-Z][A-Za-z0-9_]*)\s*\.\s*[A-Za-z_]')
 bad = 0
 
-for root in ('components', 'services', 'theme', 'greeter', 'lock'):
+for root in ('components', 'services', 'theme', 'greeter', 'lock', 'miracle'):
     paths = sorted(pathlib.Path(root).rglob('*.qml'))
-    for path in paths + ([pathlib.Path('shell.qml')] if root == 'components' else []):
+    for path in paths + ([pathlib.Path('shell.qml'), pathlib.Path('miracle.qml')] if root == 'components' else []):
         code = strip(path.read_text(encoding='utf-8'))
         # `import Quickshell.Services.UPower` is not a member access.
         code = '\n'.join(l for l in code.split('\n')
@@ -5016,6 +5028,67 @@ else
              "$(sed 's/^/  /' "${TMPDIR:-/tmp}/aq-wallpaper-check.log" | tail -20)"
     fi
     rm -f "${TMPDIR:-/tmp}/aq-wallpaper-check.log"
+fi
+
+# ------------------------------------------------------------------------------
+echo ""
+echo "=== 45. the new desktop (miracle/) holds together ==="
+# ------------------------------------------------------------------------------
+# A picture that is missing, or a drawing whose name is misspelt, is not an
+# error in QML. It is just not there.
+
+if python3 - <<'PYTHON'
+import pathlib
+import re
+import sys
+
+bad = []
+folder = pathlib.Path('miracle')
+texts = {p: re.sub(r'//[^\n]*', '', p.read_text(encoding='utf-8')) for p in sorted(folder.glob('*.qml'))}
+
+for path, text in texts.items():
+    if path.name != 'Look.qml' and re.search(r'"#[0-9A-Fa-f]{3,8}"', text):
+        bad.append(f'{path} holds a colour. They live in miracle/Look.qml.')
+    for name in re.findall(r'"(art/[^"]+\.[a-z]+)"', text):
+        if not (folder / name).is_file():
+            bad.append(f'{path} shows {name}, which is not there.')
+
+listed = set(re.findall(r'^(?:singleton )?(\w+) 1\.0', (folder / 'qmldir').read_text(), re.M))
+for path in texts:
+    if path.stem not in listed:
+        bad.append(f'miracle/qmldir does not name {path.stem}.')
+
+drawn = set(re.findall(r'^\s*"([a-z-]+)": "M', texts[folder / 'Glyph.qml'], re.M))
+for path, text in texts.items():
+    if path.name.startswith(('Bar', 'Status')):
+        for line in re.findall(r'\bname: ([^;\n}]+)', text):
+            for name in re.findall(r'"([a-z-]+)"', line):
+                if name not in drawn:
+                    bad.append(f'{path} wants the drawing "{name}". Glyph.qml has {sorted(drawn)}.')
+
+pictures = re.search(r'pictures: \(\{(.*?)\}\)', texts[folder / 'ProjectApps.qml'], re.S).group(1)
+for name in set(re.findall(r': "([a-z]+)"', pictures)):
+    if not (folder / f'art/icons/{name}.png').is_file():
+        bad.append(f'ProjectApps.qml wants the icon {name}.png.')
+
+look = set(re.findall(r'property \w+ (\w+)', texts[folder / 'Look.qml']))
+for path, text in texts.items():
+    for name in set(re.findall(r'\bLook\.(\w+)', text)) - look:
+        bad.append(f'{path} uses Look.{name}, which does not exist.')
+
+for kind in ('day', 'night'):
+    for hour in range(24):
+        if not (folder / f'art/wallpaper/{kind}-{hour:02d}.jpg').is_file():
+            bad.append(f'the {kind} wallpaper for {hour}:00 is missing.')
+
+for line in bad:
+    print('       ' + line)
+sys.exit(1 if bad or not drawn or not look else 0)
+PYTHON
+then
+    pass "every colour, drawing, icon and hour of the wallpaper is there"
+else
+    fail "the new desktop is missing something (listed above)."
 fi
 
 # ------------------------------------------------------------------------------

@@ -1,0 +1,145 @@
+// SPDX-FileCopyrightText: 2026 Stone Harbor Entertainment
+// SPDX-License-Identifier: Apache-2.0
+// =============================================================================
+// Bar: the one bar on top, with the project first
+// =============================================================================
+// From the left: the mark, the project's name, that project's apps, a plus for
+// any other app. On the right: search, Wi-Fi, sound, battery, notifications,
+// and the time.
+//
+// NOT DONE YET, on purpose: the project's name, the plus, search and the icons
+// on the right do nothing when clicked. What they open is the next step, and
+// some of it has not been drawn.
+//
+// THE GLASS
+//   The bar is see-through, and only ever has the sky of the wallpaper behind
+//   it, which is smooth already. So it does not ask the window engine for blur:
+//   nobody would see it, and the engine would pay for it at every change.
+//   Panels that open over windows are another matter.
+// =============================================================================
+import QtQuick
+
+import Quickshell
+import Quickshell.Wayland
+
+PanelWindow {
+    id: root
+
+    anchors {
+        top: true
+        left: true
+        right: true
+    }
+    implicitHeight: Look.barHeight
+    color: "transparent"
+
+    WlrLayershell.namespace: "miracle-bar"
+    WlrLayershell.layer: WlrLayer.Top
+
+    Rectangle {
+        anchors.fill: parent
+        color: Look.bar
+
+        Behavior on color { ColorAnimation { duration: Look.glide } }
+
+        Rectangle {
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.bottom: parent.bottom
+            height: 1
+            color: Look.barEdge
+        }
+    }
+
+    Row {
+        id: left
+
+        anchors.left: parent.left
+        anchors.leftMargin: Look.barPadding
+        anchors.verticalCenter: parent.verticalCenter
+        spacing: 12
+
+        Mark { anchors.verticalCenter: parent.verticalCenter }
+
+        Rectangle {
+            width: project.width + 24
+            height: Look.tile
+            radius: Look.tileRadius
+            color: Look.pill
+            border.width: 1
+            border.color: Look.pillEdge
+
+            Accessible.role: Accessible.StaticText
+            Accessible.name: qsTr("Project: %1").arg(Desk.projectName)
+
+            Row {
+                id: project
+
+                x: 13
+                anchors.verticalCenter: parent.verticalCenter
+                spacing: 9
+
+                Rectangle {
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: 8
+                    height: 8
+                    radius: 4
+                    color: Look.orange
+                }
+                Text {
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: Math.min(implicitWidth, 220)
+                    elide: Text.ElideRight
+                    text: Desk.projectName
+                    color: Look.ink
+                    font { family: Look.words; pixelSize: Look.text; weight: Font.DemiBold }
+                }
+                Glyph {
+                    anchors.verticalCenter: parent.verticalCenter
+                    name: "down"
+                    size: 14
+                }
+            }
+        }
+
+        Row {
+            leftPadding: 4
+            spacing: Look.tileGap
+
+            Repeater {
+                model: ProjectApps.items
+
+                AppTile {
+                    required property var modelData
+                    app: modelData
+                }
+            }
+
+            Item {
+                width: Look.tile
+                height: Look.tile
+                Glyph { anchors.centerIn: parent; name: "plus" }
+            }
+        }
+    }
+
+    Row {
+        anchors.right: parent.right
+        anchors.rightMargin: Look.barPadding
+        anchors.verticalCenter: parent.verticalCenter
+        spacing: Look.glyphGap
+
+        Glyph { anchors.verticalCenter: parent.verticalCenter; name: "search" }
+        StatusWifi { anchors.verticalCenter: parent.verticalCenter }
+        StatusSound { anchors.verticalCenter: parent.verticalCenter }
+        StatusBattery { anchors.verticalCenter: parent.verticalCenter }
+        Glyph { anchors.verticalCenter: parent.verticalCenter; name: "bell" }
+
+        Text {
+            anchors.verticalCenter: parent.verticalCenter
+            text: Qt.formatDateTime(Sun.now, "ddd h:mm AP")
+            color: Look.ink
+            font { family: Look.numbers; pixelSize: Look.text; weight: Font.Medium; features: ({ "tnum": 1 }) }
+        }
+    }
+}
