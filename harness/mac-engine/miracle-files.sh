@@ -35,6 +35,9 @@ where() {           # the window of the app: x y width height
 }
 V="${HOME}/Videos"
 
+# The engine may have started the go-between for apps before there was a screen.
+# It starts again by itself, now that there is one.
+pkill -u "$(id -u)" -f '^/usr/libexec/xdg-desktop-portal'
 start_at 2026-12-26T18:40; settle
 want open; shot 15-open
 is "an app that wants a file gets our panel" 's["files"]["title"] == "Add clips to scene 4" and s["files"]["places"][0] == "Videos"'

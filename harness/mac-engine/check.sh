@@ -97,7 +97,7 @@ if [ -z "${DBUS_SESSION_BUS_ADDRESS:-}" ]; then
         # The message bus reads session/gnome/dbus-1 from here, once, now.
         data="${XDG_DATA_DIRS:-/usr/local/share:/usr/share}"
         if [ "${pass}" != "gnome" ]; then data="${SHELL_DIR}/session/gnome:${data}"; fi
-        XDG_RUNTIME_DIR="${run}" XDG_DATA_DIRS="${data}" dbus-run-session -- \
+        XDG_RUNTIME_DIR="${run}" XDG_DATA_DIRS="${data}" XDG_CURRENT_DESKTOP=GNOME dbus-run-session -- \
             bash "${HERE}/check.sh" "${OUT}/${pass}" "${pass}" || worst=1
     done
     exit "${worst}"
@@ -149,6 +149,8 @@ for _ in $(seq 60); do
     sleep 1
 done
 export WAYLAND_DISPLAY=aq-0
+# A real session tells the helpers it starts later which desktop and screen this is.
+dbus-update-activation-environment WAYLAND_DISPLAY XDG_CURRENT_DESKTOP XDG_SESSION_TYPE
 sleep 12
 if ! kill -0 "${engine}" 2> /dev/null; then
     bad "GNOME did not stay up"

@@ -67,7 +67,8 @@ const ear = Gst.ElementFactory.make("pipewiresrc", null);
 const knows = name => ear && GObject.Object.find_property.call(ear.constructor, name);
 // And it is copied right away. Without that the piece of memory it came in can be
 // gone before it is written.
-const EAR = `pipewiresrc do-timestamp=true ${knows("provide-clock") ? "provide-clock=false" : ""} ${knows("always-copy") ? "always-copy=true" : ""}`;
+// A pretend one for the tests: one that never says anything.
+const EAR = GLib.getenv("MIRACLE_MICROPHONE") || `pipewiresrc do-timestamp=true ${knows("provide-clock") ? "provide-clock=false" : ""} ${knows("always-copy") ? "always-copy=true" : ""}`;
 
 // Pictures a second. Without a chip for it, more than this many dots go at half
 // that, because an even 30 looks better than a 60 that stumbles.
@@ -121,6 +122,7 @@ class Video {
         const up = gl ? "glupload ! glcolorconvert" : `videoconvert n-threads=${threads}`;
         const down = gl ? "gldownload ! " : "";
         const picture = `video/x-raw${gl ? "(memory:GLMemory)" : ""}`;
+        const always = GObject.Object.find_property.call(Gst.ElementFactory.make("audiomixer", null).constructor, "ignore-inactive-pads") ? "ignore-inactive-pads=true" : "";
         const sound = SOUND[kind.end].find(chain => has(chain.split(" ")[0]));
         this.gates = [];
         const files = this.files = [`${ask.file}.${kind.end}`];
@@ -154,7 +156,11 @@ class Video {
         if (ask.microphone) {
             if (!sound)
                 throw new Error(`nothing here can write sound into ${kind.end}`);
-            words += `${EAR} ! audio/x-raw ! audioconvert ! audioresample ! audio/x-raw,rate=48000 ! ${gate("audio")} ! ${wait} ! ${sound} ! ${wait} ! file0. `;
+            // Silence underneath. A microphone can say nothing for a while, or at
+            // all, and the file would wait for it, pictures and everything.
+            const heard = "audio/x-raw,format=F32LE,rate=48000,channels=2";
+            words += `audiomixer name=ears latency=100000000 ${always} ! ${heard} ! ${gate("audio")} ! ${wait} ! audioconvert ! ${sound} ! ${wait} ! file0. ` +
+                `audiotestsrc is-live=true wave=silence ! ${heard} ! ears. ${EAR} ! audio/x-raw ! audioconvert ! audioresample ! ${heard} ! ${holds} ! ears. `;
         }
         return words;
     }
@@ -219,18 +225,17 @@ class Video {
         }
     }
 
-    // Opens or shuts the way into the files. The sound is always on time. Every
-    // mixer turns its own when it has got as far as this moment, so that all files
+    // Opens or shuts the way into the files. Every mixer turns its own when it
+    // has got as far as this moment, so that pictures and sound, and all files,
     // begin and end together, also when one of them has more to do.
     turn(drop, then = () => {}) {
         const at = this.time();
         const set = name => { this.line.get_by_name(name).drop = drop; };
-        this.gates.filter(name => name.startsWith("audio")).forEach(set);
-        let left = this.gates.filter(name => name.startsWith("video"));
+        let left = [...this.gates];
         if (this.soon)
             GLib.source_remove(this.soon);
         this.soon = GLib.timeout_add(GLib.PRIORITY_HIGH, 4, () => {
-            const there = left.filter(name => this.reached(name.replace("video", "mix")) >= at || this.time() > at + 10 * LATENCY);
+            const there = left.filter(name => this.reached(name === "audio" ? "ears" : name.replace("video", "mix")) >= at || this.time() > at + 10 * LATENCY);
             there.forEach(set);
             left = left.filter(name => !there.includes(name));
             if (left.length > 0)
@@ -301,7 +306,13 @@ class Video {
     stop() {
         this.stopping = true;
         if (this.playing)
-            this.turn(true, () => this.line.send_event(Gst.Event.new_eos()));
+            this.turn(true, () => {
+                // Straight into the files. From the start of the line the end would
+                // never get here if a camera or a microphone hangs.
+                for (const name of this.gates.reverse())
+                    this.line.get_by_name(name).get_static_pad("src").push_event(Gst.Event.new_eos());
+                this.line.send_event(Gst.Event.new_eos());
+            });
     }
 }
 
