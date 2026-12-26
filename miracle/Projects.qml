@@ -46,7 +46,8 @@ Singleton {
             open: shown.length === 0 ? p.open : shown.includes(p.key)
         }));
     }
-    readonly property var current: root.all.find(p => p.here)
+    // While a screen is being plugged in or out, for a moment none is.
+    readonly property var current: root.all.find(p => p.here) || root.all.find(p => p.open) || root.all[0]
     function whose(screen: var): var {
         const key = screen ? root.places[screen.name] : undefined;
         return root.all.find(p => p.key === key) || root.current;
@@ -56,8 +57,14 @@ Singleton {
     }
 
     readonly property var front: ToplevelManager.activeToplevel
-    onFrontChanged: root.lookBusy()
+    onFrontChanged: {
+        root.lookBusy();
+        if (root.front && !root.changing && !sure.running)
+            root.before = root.front;
+    }
     function lookBusy(): void {
+        if (sure.running && root.front === root.before)
+            return;
         // While projects change places, or a panel is open, the engine picks
         // another window by itself. That is nobody being busy there.
         const at = root.front && !root.changing && Panels.open === "" ? root.screenOf(root.front) : "";
@@ -178,10 +185,28 @@ Singleton {
         onTriggered: {
             root.changing = false;
             ToplevelManager.toplevels.values.forEach(window => root.follow(window));
-            // What you type goes to the project you went to, not to the other screen.
-            const key = root.current.key, mine = root.windowsOf(key).filter(window => !window.minimized);
-            if (mine.length > 0 && !mine.includes(root.front) && Panels.open === "")
-                (mine.find(window => window === root.lately[key]) || mine[0]).activate();
+            sure.restart();
+            root.stay();
+        }
+    }
+    // What you type goes to the project you went to, not to the other screen.
+    function stay(): void {
+        const key = root.current.key, mine = root.windowsOf(key).filter(window => !window.minimized);
+        if (mine.length > 0 && !mine.includes(root.front) && Panels.open === "")
+            (mine.find(window => window === root.lately[key]) || mine[0]).activate();
+    }
+    // When a panel is gone, the engine goes back to the window that was in front
+    // before it, and that can be after we chose another. So one more look.
+    property var before: null
+    Timer {
+        id: sure
+        interval: 1200
+        onTriggered: {
+            sure.stop();
+            if (root.front === root.before)
+                root.stay();
+            root.lookBusy();
+            root.before = root.front;
         }
     }
     // A screen was plugged in or out. The engine moves windows first, then we look.

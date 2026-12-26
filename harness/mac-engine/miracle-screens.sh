@@ -23,7 +23,7 @@ on() { is "$1" "(lambda o: $2)({x['name']: x for x in s['screens']})"; }
 stands() {
     local x; x="$(busctl --user --json=short call org.gnome.Shell /io/github/stoneharborent/Miracle/Pictures io.github.stoneharborent.Miracle.Pictures Windows \
         | python3 -c 'import json,sys; print(*[w["x"] + w["width"] // 2 for w in json.loads(json.load(sys.stdin)["data"][0]) if sys.argv[1] in w["app"]])' "$2")"
-    if [ -n "${x}" ] && { [ "$3" = first ] && [ "${x}" -lt 1204 ] || [ "$3" = second ] && [ "${x}" -ge 1204 ]; }; then ok "$1"; else bad "$1. Its middle is at '${x}'"; fi
+    if [ "$([ "${x:-0}" -lt 1204 ] && echo first || echo second)" = "$3" ] && [ -n "${x}" ]; then ok "$1"; else bad "$1. Its middle is at '${x}'"; fi
 }
 start_at 2026-12-26T18:40; settle
 on "each screen has its own project" 'o["Meta-0"]["project"] == "short-film" and o["Meta-1"]["project"] == "family-channel"'
