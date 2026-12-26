@@ -21,6 +21,7 @@ pragma Singleton
 import QtQuick
 
 import Quickshell
+import Quickshell.Io
 
 import "accent.js" as AccentMath
 
@@ -69,6 +70,9 @@ Singleton {
     readonly property color cardEdge: "#40EAF4F8"
     readonly property color dusk: root.day ? "#800C1217" : "#590C1217"
     readonly property color space: "#05080C"
+    // The pane that asks something, and what dims the rest of the screen.
+    readonly property color asking: root.day ? "#FAF3F7F9" : "#F51C262E"
+    readonly property color dim: "#85080D11"
 
     // --- sizes, in points ----------------------------------------------------
     readonly property int barHeight: 48
@@ -117,5 +121,25 @@ Singleton {
             Quickshell.execDetached([...set, "color-scheme", root.day ? "default" : "prefer-dark"]);
             Quickshell.execDetached([...set, "accent-color", root.gnomeAccent]);
         }
+    }
+
+    // The engine asks for passwords and permissions itself. It reads here what
+    // that should look like: questions.js in session/gnome.
+    function css(c: color): string {
+        return "rgba(" + [c.r, c.g, c.b].map(part => Math.round(part * 255)).join(",") + "," + c.a.toFixed(2) + ")";
+    }
+    readonly property string clothes: JSON.stringify({
+        ink: root.css(root.ink), quiet: root.css(root.quiet), pane: root.css(root.asking), edge: root.css(root.sheetEdge),
+        field: root.css(root.field), button: root.css(root.pill), lit: root.css(root.lit), accent: root.css(root.accent),
+        chosen: root.css(root.chosen), chosenInk: root.css(root.chosenInk), waiting: root.css(Qt.alpha(root.chosen, 0.45)),
+        warning: root.css(root.warning), behind: root.css(Qt.alpha(root.dim, 1))
+    })
+    onClothesChanged: dress.restart()
+    Timer { id: dress; interval: 200; running: true; onTriggered: clothesFile.setText(root.clothes) }
+    FileView {
+        id: clothesFile
+        path: Quickshell.env("XDG_RUNTIME_DIR") + "/miracleos-look.json"
+        preload: false
+        printErrors: false
     }
 }

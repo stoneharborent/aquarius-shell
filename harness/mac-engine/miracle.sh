@@ -164,6 +164,11 @@ press 80 24; sleep 3; settle; shot 4-wall-two
 press 230 220; sleep 4; settle; shot 4-wall-back
 is "going back brings the window back" 's["panel"] == "" and s["project"] == "Short film" and s["hidden"] == 0 and apps["org.gnome.nautilus"]["windows"] == 1'
 press 100 24; sleep 3; press 362 150; sleep 1; settle; shot 4-wall-menu
+press 376 431; sleep 1; settle; shot 12-delete
+is "deleting a project asks first" 's["asks"].startswith("Delete") and len(s["projects"]) == 2'
+AQ_HOLD=2 hands key Escape; sleep 1; settle
+is "Escape keeps it" 's["asks"] == "" and s["panel"] == "wall" and len(s["projects"]) == 2'
+press 362 150; sleep 1
 AQ_HOLD=2 hands type r; sleep 1; settle; shot 4-wall-rename
 AQ_HOLD=2 hands type "first cut"; AQ_HOLD=2 hands key Return; sleep 1
 is "R renames it" 's["projects"][0]["name"] == "first cut" and s["panel"] == "wall"'
@@ -173,6 +178,9 @@ AQ_HOLD=2 hands key Escape; sleep 2
 is "Escape goes back to where you were" 's["panel"] == "" and s["project"] == "first cut"'
 if python3 -c 'import json,sys; p=json.load(open(sys.argv[1]))["projects"]; sys.exit(not (len(p) == 2 and p["short-film"]["name"] == "first cut" and p["vlog"]["away"]))' "${desk_file}"
 then ok "and all of it is saved"; else bad "it is not saved: $(cat "${desk_file}")"; fi
+press 100 24; sleep 3; press 362 150; sleep 1; press 376 431; sleep 1; settle; AQ_HOLD=2 hands key Return; sleep 2
+is "Return deletes it" 's["asks"] == "" and "first cut" not in [p["name"] for p in s["projects"]]'
+AQ_HOLD=2 hands key Escape; sleep 2
 pkill -x nautilus; sleep 2
 cp /tmp/desktop.json "${desk_file}"; sleep 3
 
@@ -239,8 +247,10 @@ AQ_HOLD=2 hands type tower; sleep 1; settle; shot 4-search-file
 AQ_HOLD=2 hands key Escape; sleep 1
 is "Escape empties it first" 's["panel"] == "search"'
 AQ_HOLD=2 hands type restart; AQ_HOLD=2 hands key Return; sleep 1; settle; shot 4-search-sure
-is "it asks before it restarts the computer" 's["panel"] == "search"'
-AQ_HOLD=2 hands key Escape; AQ_HOLD=2 hands type calc; sleep 1; settle; shot 4-search-app
+is "it asks before it restarts the computer" 's["panel"] == "" and s["asks"] == "Restart the computer?"'
+AQ_HOLD=2 hands key Escape; sleep 1; settle
+is "Escape says no" 's["asks"] == ""'
+press 1013 24; sleep 2; AQ_HOLD=2 hands type calc; sleep 1; settle; shot 4-search-app
 AQ_HOLD=3 hands key Return; sleep 5; settle
 is "Return opens the app" 's["panel"] == "" and apps["org.gnome.calculator"]["windows"] == 1'
 pkill -x gnome-calculato; sleep 2; rm "${HOME}/tower wide, take 3.mov"
@@ -266,6 +276,23 @@ opens 7-day-files press 339 24
 gnome-text-editor > /dev/null 2>&1 & sleep 6; settle
 shot 8-day-apps
 pkill -x gnome-text-edit; pkill -x nautilus; sleep 2
+
+say "Questions the engine asks, by day and in the evening"
+# The rest is dimmed: a spot far away from the pane gets darker, the bar as well.
+bright() { grim -g "$1" -t ppm - | python3 -c 'import sys; d=sys.stdin.buffer.read()[-3000:]; print(sum(d) // 30)'; }
+dimmed() { if [ "$(bright "0,8 60x30")" -lt "$1" ] && [ "$(bright "1000,600 60x30")" -lt "$2" ]; then ok "the screen and the bar are dimmed"; else bad "the screen or the bar is not dimmed"; fi; }
+bar_was="$(bright "0,8 60x30")"; screen_was="$(bright "1000,600 60x30")"
+gjs -m "${HERE}/ask.js" permission > /tmp/permission.txt 2>&1 & sleep 4; settle; shot 12-day-permission
+dimmed "${bar_was}" "${screen_was}"
+AQ_HOLD=2 hands key Escape; sleep 3
+if grep -q "answer: not allowed" /tmp/permission.txt; then ok "Escape does not allow it"; else bad "the permission: $(cat /tmp/permission.txt)"; fi
+start_at 2026-12-26T18:40; settle
+bar_was="$(bright "0,8 60x30")"; screen_was="$(bright "1000,600 60x30")"
+gjs -m "${HERE}/ask.js" password > /tmp/password.txt 2>&1 & sleep 4; settle; shot 12-password
+dimmed "${bar_was}" "${screen_was}"
+AQ_HOLD=2 hands type "correct horse"; sleep 1; shot 12-password-typed; AQ_HOLD=2 hands key Return; sleep 3
+if grep -q "answer: correct horse" /tmp/password.txt; then ok "the password arrives"; else bad "the password: $(cat /tmp/password.txt)"; fi
+if grep -q "keeps its own clothes" "${OUT}/gnome-shell.log"; then bad "a question kept its own clothes"; else ok "nothing went wrong dressing them"; fi
 
 say "Wi-Fi and Bluetooth, with pretend ones"
 # Not from the start, because they add an icon to the bar and move the others.

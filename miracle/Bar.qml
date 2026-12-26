@@ -196,6 +196,11 @@ PanelWindow {
         NoticeList { screen: root.screen }
     }
 
+    LazyLoader {
+        active: Ask.shown
+        Question { screen: root.screen }
+    }
+
     Row {
         anchors.right: parent.right
         anchors.rightMargin: Look.barPadding

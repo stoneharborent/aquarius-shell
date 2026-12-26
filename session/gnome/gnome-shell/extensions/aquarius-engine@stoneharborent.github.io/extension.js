@@ -11,7 +11,10 @@
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 
+import {Extension} from 'resource:///org/gnome/shell/extensions/extension.js';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
+
+import {Questions} from './questions.js';
 
 const PLACE = 'org.freedesktop.Notifications';
 const PATH = '/org/freedesktop/Notifications';
@@ -104,7 +107,7 @@ class PassOn {
     }
 }
 
-export default class AquariusEngine {
+export default class AquariusEngine extends Extension {
     enable() {
         // Hiding the bar is not enough: GNOME would keep its strip of screen
         // reserved, and ours would sit under an empty gap.
@@ -113,6 +116,7 @@ export default class AquariusEngine {
         box.hide();
 
         this._passOn = new PassOn();
+        this._questions = new Questions(this.dir);
 
         // GNOME looks after the keys for volume and brightness, and would show
         // its own sign for them. Ours is drawn by our desktop. It hears about
@@ -135,6 +139,8 @@ export default class AquariusEngine {
     disable() {
         this._passOn.stop();
         this._passOn = null;
+        this._questions.stop();
+        this._questions = null;
         Main.osdWindowManager._showOsdWindow = this._show;
         const box = Main.layoutManager.panelBox;
         box.show();

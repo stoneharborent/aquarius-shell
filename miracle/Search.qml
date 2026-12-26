@@ -28,11 +28,8 @@ PanelWindow {
     readonly property bool open: Panels.open === "search"
     readonly property string typed: typing.text.trim()
     property int at: 0
-    // The row that asked "are you sure?".
-    property string sure: ""
     onTypedChanged: {
         root.at = 0;
-        root.sure = "";
         root.files = [];
         if (root.typed.length >= 2)
             look.restart();
@@ -61,7 +58,7 @@ PanelWindow {
     Component.onCompleted: Qt.callLater(() => typing.forceActiveFocus())
 
     // --- what it finds ---------------------------------------------------------------
-    // Every row is { key, title, about, right, picture, glyph, sure, does }.
+    // Every row is { key, title, about, right, picture, glyph, does }.
     readonly property var rows: {
         const typed = root.typed;
         if (typed === "")
@@ -100,9 +97,15 @@ PanelWindow {
         }
         for (const action of root.actions)
             add(typed.length < 2 ? 0 : Fuzzy.bestScore(action.words.map(word => ({ text: word, weight: 0.9 })), typed), {
-                key: action.words[0], title: root.sure === action.words[0] ? qsTr("%1: press Return again").arg(action.words[0]) : action.words[0],
-                about: action.about, glyph: "power", sure: action.sure,
-                does: () => Quickshell.execDetached(action.command)
+                key: action.words[0], title: action.words[0],
+                about: action.about, glyph: "power",
+                does: () => {
+                    const go = () => Quickshell.execDetached(action.command);
+                    if (action.sure)
+                        Ask.sure(root.screen, { glyph: "power", title: action.sure, about: qsTr("Every app closes first. Save what you are working on."), yes: action.words[0], does: go });
+                    else
+                        go();
+                }
             });
 
         const best = found.sort((a, b) => b.score - a.score || a.title.localeCompare(b.title)).slice(0, 5);
@@ -126,10 +129,10 @@ PanelWindow {
     readonly property var actions: [
         { words: [qsTr("Lock the screen"), "lock"], about: qsTr("Your windows stay open"), command: ["loginctl", "lock-session"].concat(root.session || []) },
         { words: [qsTr("Sleep"), "suspend", "standby"], about: qsTr("Your windows stay open"), command: ["systemctl", "suspend"] },
-        { words: [qsTr("Restart"), "reboot"], about: qsTr("Closes everything first"), sure: true, command: ["systemctl", "reboot"] },
-        { words: [qsTr("Shut down"), "power off", "turn off"], about: qsTr("Closes everything first"), sure: true, command: ["systemctl", "poweroff"] }
+        { words: [qsTr("Restart"), "reboot"], about: qsTr("Closes everything first"), sure: qsTr("Restart the computer?"), command: ["systemctl", "reboot"] },
+        { words: [qsTr("Shut down"), "power off", "turn off"], about: qsTr("Closes everything first"), sure: qsTr("Shut the computer down?"), command: ["systemctl", "poweroff"] }
     ].concat(root.session === "" ? [] : [
-        { words: [qsTr("Log out"), "sign out"], about: qsTr("Closes everything first"), sure: true, command: ["loginctl", "terminate-session", root.session] }
+        { words: [qsTr("Log out"), "sign out"], about: qsTr("Closes everything first"), sure: qsTr("Log out?"), command: ["loginctl", "terminate-session", root.session] }
     ])
 
     // --- files -------------------------------------------------------------------------
@@ -176,10 +179,6 @@ PanelWindow {
     function use(row: var): void {
         if (!row)
             return;
-        if (row.sure && root.sure !== row.key) {
-            root.sure = row.key;
-            return;
-        }
         // Copying only works while this window still has the keyboard.
         row.does();
         Panels.close();

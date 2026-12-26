@@ -106,6 +106,8 @@ gsettings set org.gnome.desktop.peripherals.keyboard repeat false
 gsettings set org.gnome.desktop.interface enable-hot-corners false
 # A blinking text cursor would count as "something changed on the screen".
 gsettings set org.gnome.desktop.interface cursor-blink false
+# The engine writes our questions in our letters, which it can only find here.
+mkdir -p "${HOME}/.local/share/fonts" && cp "${SHELL_DIR}"/miracle/art/fonts/Figtree-*.ttf "${HOME}/.local/share/fonts/"
 export AQ_POINTS=1204x753              # that screen at 200%
 gnome-shell "${mode[@]}" --headless --wayland --no-x11 --wayland-display aq-0 \
     --virtual-monitor "${SIZE}" > "${OUT}/gnome-shell.log" 2>&1 &

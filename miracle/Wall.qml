@@ -32,7 +32,7 @@ PanelWindow {
 
     WlrLayershell.namespace: "miracle-wall"
     WlrLayershell.layer: WlrLayer.Overlay
-    WlrLayershell.keyboardFocus: root.open ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
+    WlrLayershell.keyboardFocus: root.open && !Ask.open ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
 
     // --- where everything stands -------------------------------------------------
     readonly property int columns: 3
@@ -77,6 +77,10 @@ PanelWindow {
             keys.forceActiveFocus();
     }
     onMakingChanged: root.focusRight()
+    Connections {
+        target: Ask
+        function onOpenChanged(): void { if (!Ask.open) root.focusRight(); }
+    }
     Connections {
         target: Panels
         function onPartChanged(): void {
@@ -125,10 +129,10 @@ PanelWindow {
             null,
             { text: qsTr("Make a copy"), hint: "D", does: () => Projects.copy(p.key) },
             { text: qsTr("Put away"), hint: "P", does: () => Projects.putAway(p.key) },
-            { text: qsTr("Delete"), more: [
-                { text: qsTr("Yes, its files stay"), does: () => Projects.remove(p.key) },
-                { text: qsTr("No, keep it"), does: () => {} }
-            ] }
+            { text: qsTr("Delete"), does: () => Ask.sure(root.screen, {
+                glyph: "projects", title: qsTr("Delete \"%1\"?").arg(p.name), about: qsTr("Its files stay where they are. Only the project goes."),
+                no: qsTr("Keep it"), yes: qsTr("Delete"), does: () => Projects.remove(p.key)
+            }) }
         ];
     }
     function appRows(p: var): var {
