@@ -1,0 +1,1407 @@
+== Aurora Installer, 19101ac5a0ddf1fc20ea8ede8fde8ef9adcaf2ec
+MiracleOS Installer: ready to build. 101 lines say MiracleOS now.
+== Building
+[0/6] Write sources
+[0/6] Write AuroraFirmwareRecipeGenerator-tool-entitlement.plist
+[2/6] Write swift-version-7974D3F7F03D5E95.txt
+[4/8] Compiling AuroraFirmwareRecipeGenerator main.swift
+[5/8] Emitting module AuroraFirmwareRecipeGenerator
+[5/8] Write Objects.LinkFileList
+[6/8] Linking AuroraFirmwareRecipeGenerator-tool
+[7/8] Applying AuroraFirmwareRecipeGenerator-tool
+[8/14] Write sources
+[8/14] Write AuroraInstallerIdentityGenerator-tool-entitlement.plist
+[10/14] Write swift-version-7974D3F7F03D5E95.txt
+[12/16] Emitting module AuroraInstallerIdentityGenerator
+[13/16] Compiling AuroraInstallerIdentityGenerator main.swift
+[13/16] Write Objects.LinkFileList
+[14/16] Linking AuroraInstallerIdentityGenerator-tool
+[15/16] Applying AuroraInstallerIdentityGenerator-tool
+Building for debugging...
+[0/27] Write swift-version-7974D3F7F03D5E95.txt
+[1/27] Compiling RecoveryAuthorization Authorization.c
+[2/27] Write sources
+[4/27] Compiling RecoveryAuthorization account-volume.c
+[5/27] Write sources
+[7/27] Compiling AuroraInstallerSystem AuroraInstallerSystem.c
+[8/27] Compiling RecoveryAuthorization account-command.c
+[9/27] Write sources
+[10/27] Write Objects.LinkFileList
+[12/36] Linking AuroraInstallerIdentityGenerator-tool
+[13/36] Linking AuroraFirmwareRecipeGenerator-tool
+[14/36] Generating identity.conf
+[15/36] Embedding speaker tuning restore image recipes
+[16/36] Embedding sealed firmware recipe
+[17/36] Embedding display calibration restore image recipes
+[19/36] Compiling AuroraDesignTokens AuroraDesign.swift
+[20/36] Emitting module AuroraDesignTokens
+[20/36] Embedding camera ANE restore image recipes
+[21/36] Write sources
+[22/36] Write AuroraAppleInstallerApp-entitlement.plist
+[24/36] Embedding Wi-Fi firmware restore image recipes
+[25/36] Write sources
+[27/61] Compiling AuroraFirmware InstallerPackageReaders.swift
+[28/61] Compiling AuroraFirmware KiwiFirmware.swift
+[29/61] Compiling AuroraFirmware MultitouchFirmware.swift
+[30/64] Compiling RecoveryAccountCore RecoveryInstallData.swift
+[31/64] Compiling RecoveryAccountCore RecoveryVersionMetadata.swift
+[32/64] Compiling RecoveryAccountCore StartupKeys.swift
+[33/64] Emitting module RecoveryAccountCore
+[34/64] Compiling AuroraFirmware FirmwarePackage.swift
+[35/64] Compiling AuroraFirmware IPSWArchive.swift
+[36/64] Compiling AuroraFirmware ISPANERestoreImages.swift
+[37/64] Emitting module AuroraFirmware
+[38/64] Compiling AuroraFirmware AppleFullInstallerCatalog.swift
+[39/64] Compiling AuroraFirmware AppleRestoreImageIndex.swift
+[40/64] Compiling AuroraFirmware BroadcomFirmware.swift
+[41/64] Compiling AuroraFirmware CentauriFirmware.swift
+[42/64] Compiling AuroraFirmware ChunkPipeline.swift
+[43/64] Compiling AuroraFirmware Compression.swift
+[44/64] Compiling AuroraFirmware Crypto.swift
+[45/64] Compiling AuroraFirmware DisplayCalibrationFirmware.swift
+[46/64] Compiling AuroraFirmware DisplayCalibrationRestoreImages.swift
+[47/64] Compiling AuroraFirmware FirmwareDER.swift
+[48/64] Compiling AuroraFirmware FirmwareExtractor.swift
+[49/64] Compiling AuroraFirmware FirmwareImage.swift
+[50/76] Compiling AuroraFirmware Ranges.swift
+[51/76] Compiling AuroraFirmware Recipe.swift
+[52/76] Compiling AuroraFirmware SignedSensorInputs.swift
+[53/76] Compiling AuroraFirmware SpeakerTuningRestoreImages.swift
+[54/76] Compiling AuroraFirmware Support.swift
+[55/76] Compiling AuroraFirmware Transport.swift
+[56/76] Compiling AuroraFirmware UpdateArchiveImage.swift
+[57/76] Compiling AuroraFirmware EmbeddedDisplayCalibrationRecipes.swift
+[58/76] Compiling AuroraFirmware EmbeddedFirmwareRecipe.swift
+[59/76] Compiling AuroraFirmware EmbeddedISPANERecipes.swift
+[60/76] Compiling AuroraFirmware EmbeddedRadioFirmwareRecipes.swift
+[61/76] Compiling AuroraFirmware EmbeddedSpeakerTuningRecipes.swift
+[71/76] Compiling AuroraFirmware ProResInitFirmware.swift
+[72/76] Compiling AuroraFirmware RadioFirmwareRestoreImages.swift
+[73/76] Compiling AuroraFirmware RangeCache.swift
+[74/123] Compiling AuroraAppleInstallerTrustCore AcceptedCatalogIdentityStore.swift
+[75/123] Compiling AuroraAppleInstallerTrustCore AppleInstallerTrustCore.swift
+[76/123] Compiling AuroraAppleInstallerTrustCore AuroraRemoval.swift
+[77/123] Compiling AuroraAppleInstallerTrustCore AuroraRemovalDiskOperator.swift
+[78/123] Compiling AuroraAppleInstallerTrustCore AuroraRemovalFATVolume.swift
+[79/123] Compiling AuroraAppleInstallerTrustCore AuroraRemovalRecognition.swift
+[80/123] Compiling AuroraAppleInstallerTrustCore AuthenticatedEngineXPCSubmitter.swift
+[81/123] Compiling AuroraAppleInstallerTrustCore BootLoaderVersion.swift
+[82/123] Compiling AuroraAppleInstallerTrustCore ClosedEngineHandoffProcess.swift
+[83/123] Compiling AuroraAppleInstallerTrustCore ClosedEngineHelperServer.swift
+[84/123] Compiling AuroraAppleInstallerTrustCore ClosedEngineProcessAdapter.swift
+[85/123] Compiling AuroraAppleInstallerTrustCore DeveloperInstallMode.swift
+[86/123] Compiling AuroraAppleInstallerTrustCore DiskLayoutCache.swift
+[87/123] Compiling AuroraAppleInstallerTrustCore Arch.swift
+[88/123] Compiling AuroraAppleInstallerTrustCore Debian.swift
+[89/123] Compiling AuroraAppleInstallerTrustCore Desktops.swift
+[90/123] Compiling AuroraAppleInstallerTrustCore DistributionDescriptor.swift
+[91/123] Compiling AuroraAppleInstallerTrustCore DistributionRegistry.swift
+[92/123] Compiling AuroraAppleInstallerTrustCore Fedora.swift
+[93/123] Compiling AuroraAppleInstallerTrustCore MiracleOS.swift
+[94/123] Compiling AuroraAppleInstallerTrustCore NixOS.swift
+[95/123] Compiling AuroraAppleInstallerTrustCore Omarchy.swift
+[96/123] Compiling AuroraAppleInstallerTrustCore Ubuntu.swift
+[97/123] Emitting module AuroraAppleInstallerTrustCore
+/Users/runner/work/_temp/out/aurora-installer/macOS/Sources/AuroraAppleInstaller/NativeInstallerExecutor.swift:861:70: warning: 'is' test is always true
+ 859 |       let kind = String(describing: type(of: error))
+ 860 |       if let url = error as? URLError { return "URLError \(url.code.rawValue)" }
+ 861 |       guard Mirror(reflecting: error).displayStyle == .enum, !(error is CustomStringConvertible)
+     |                                                                      `- warning: 'is' test is always true
+ 862 |       else {
+ 863 |         if type(of: error) is NSError.Type {
+[98/123] Compiling AuroraAppleInstallerTrustCore EngineContract.swift
+[99/123] Compiling AuroraAppleInstallerTrustCore EngineFailureDiagnostics.swift
+[100/123] Compiling AuroraAppleInstallerTrustCore EngineHandoffPackageImporter.swift
+[101/123] Compiling AuroraAppleInstallerTrustCore EngineJournalProgress.swift
+[102/123] Compiling AuroraAppleInstallerTrustCore EngineJournalTail.swift
+[103/123] Compiling AuroraAppleInstallerTrustCore HelperSelfUninstaller.swift
+[104/123] Compiling AuroraAppleInstallerTrustCore InstallConf.swift
+[105/123] Compiling AuroraAppleInstallerTrustCore InstallConfESP.swift
+[106/123] Compiling AuroraAppleInstallerTrustCore InstallationChannelRecordStore.swift
+[107/123] Compiling AuroraAppleInstallerTrustCore InstallationSelection.swift
+[108/123] Compiling AuroraAppleInstallerTrustCore InstallerAllocationRecommendation.swift
+[109/123] Compiling AuroraAppleInstallerTrustCore InstallerAppInstanceLease.swift
+[110/123] Compiling AuroraAppleInstallerTrustCore InstallerAssetPreparer.swift
+[111/123] Compiling AuroraAppleInstallerTrustCore InstallerDownloadLog.swift
+[112/123] Compiling AuroraAppleInstallerTrustCore InstallerExecutionCoordinator.swift
+[113/123] Compiling AuroraAppleInstallerTrustCore InstallerHelperProvisioner.swift
+[114/123] Compiling AuroraAppleInstallerTrustCore InstallerIdentity.swift
+[115/123] Compiling AuroraAppleInstallerTrustCore InstallerJob.swift
+[116/123] Compiling AuroraAppleInstallerTrustCore InstallerLocalPayloadPolicy.swift
+[117/123] Compiling AuroraAppleInstallerTrustCore InstallerLog.swift
+[118/123] Compiling AuroraAppleInstallerTrustCore InstallerLogRedactor.swift
+[119/123] Compiling AuroraAppleInstallerTrustCore InstallerPerformance.swift
+[120/123] Compiling AuroraAppleInstallerTrustCore InstallerPlanPreparation.swift
+[121/192] Compiling AuroraAppleInstallerTrustCore InstallerPlanReview.swift
+/Users/runner/work/_temp/out/aurora-installer/macOS/Sources/AuroraAppleInstaller/NativeAudioTuningInputs.swift:542:20: warning: 'unsafeBitCast' from 'AnyObject' to 'CFNumber' can be replaced with 'unsafeDowncast'
+540 |       let object = value as AnyObject
+541 |       guard CFGetTypeID(object) == CFNumberGetTypeID() else { return nil }
+542 |       let number = unsafeBitCast(object, to: CFNumber.self)
+    |                    `- warning: 'unsafeBitCast' from 'AnyObject' to 'CFNumber' can be replaced with 'unsafeDowncast'
+543 |       var wide: Int64 = 0
+544 |       guard !CFNumberIsFloatType(number), CFNumberGetValue(number, .sInt64Type, &wide),
+[122/192] Compiling AuroraAppleInstallerTrustCore InstallerProcessLog.swift
+/Users/runner/work/_temp/out/aurora-installer/macOS/Sources/AuroraAppleInstaller/NativeAudioTuningInputs.swift:542:20: warning: 'unsafeBitCast' from 'AnyObject' to 'CFNumber' can be replaced with 'unsafeDowncast'
+540 |       let object = value as AnyObject
+541 |       guard CFGetTypeID(object) == CFNumberGetTypeID() else { return nil }
+542 |       let number = unsafeBitCast(object, to: CFNumber.self)
+    |                    `- warning: 'unsafeBitCast' from 'AnyObject' to 'CFNumber' can be replaced with 'unsafeDowncast'
+543 |       var wide: Int64 = 0
+544 |       guard !CFNumberIsFloatType(number), CFNumberGetValue(number, .sInt64Type, &wide),
+[123/192] Compiling AuroraAppleInstallerTrustCore InstallerProductIdentity.swift
+/Users/runner/work/_temp/out/aurora-installer/macOS/Sources/AuroraAppleInstaller/NativeAudioTuningInputs.swift:542:20: warning: 'unsafeBitCast' from 'AnyObject' to 'CFNumber' can be replaced with 'unsafeDowncast'
+540 |       let object = value as AnyObject
+541 |       guard CFGetTypeID(object) == CFNumberGetTypeID() else { return nil }
+542 |       let number = unsafeBitCast(object, to: CFNumber.self)
+    |                    `- warning: 'unsafeBitCast' from 'AnyObject' to 'CFNumber' can be replaced with 'unsafeDowncast'
+543 |       var wide: Int64 = 0
+544 |       guard !CFNumberIsFloatType(number), CFNumberGetValue(number, .sInt64Type, &wide),
+[124/192] Compiling AuroraAppleInstallerTrustCore InstallerReleaseAssetCoordinator.swift
+/Users/runner/work/_temp/out/aurora-installer/macOS/Sources/AuroraAppleInstaller/NativeAudioTuningInputs.swift:542:20: warning: 'unsafeBitCast' from 'AnyObject' to 'CFNumber' can be replaced with 'unsafeDowncast'
+540 |       let object = value as AnyObject
+541 |       guard CFGetTypeID(object) == CFNumberGetTypeID() else { return nil }
+542 |       let number = unsafeBitCast(object, to: CFNumber.self)
+    |                    `- warning: 'unsafeBitCast' from 'AnyObject' to 'CFNumber' can be replaced with 'unsafeDowncast'
+543 |       var wide: Int64 = 0
+544 |       guard !CFNumberIsFloatType(number), CFNumberGetValue(number, .sInt64Type, &wide),
+[125/192] Compiling AuroraAppleInstallerTrustCore InstallerReleaseConfiguration.swift
+/Users/runner/work/_temp/out/aurora-installer/macOS/Sources/AuroraAppleInstaller/NativeAudioTuningInputs.swift:542:20: warning: 'unsafeBitCast' from 'AnyObject' to 'CFNumber' can be replaced with 'unsafeDowncast'
+540 |       let object = value as AnyObject
+541 |       guard CFGetTypeID(object) == CFNumberGetTypeID() else { return nil }
+542 |       let number = unsafeBitCast(object, to: CFNumber.self)
+    |                    `- warning: 'unsafeBitCast' from 'AnyObject' to 'CFNumber' can be replaced with 'unsafeDowncast'
+543 |       var wide: Int64 = 0
+544 |       guard !CFNumberIsFloatType(number), CFNumberGetValue(number, .sInt64Type, &wide),
+[126/192] Compiling AuroraAppleInstallerTrustCore InstallerTiming.swift
+/Users/runner/work/_temp/out/aurora-installer/macOS/Sources/AuroraAppleInstaller/NativeAudioTuningInputs.swift:542:20: warning: 'unsafeBitCast' from 'AnyObject' to 'CFNumber' can be replaced with 'unsafeDowncast'
+540 |       let object = value as AnyObject
+541 |       guard CFGetTypeID(object) == CFNumberGetTypeID() else { return nil }
+542 |       let number = unsafeBitCast(object, to: CFNumber.self)
+    |                    `- warning: 'unsafeBitCast' from 'AnyObject' to 'CFNumber' can be replaced with 'unsafeDowncast'
+543 |       var wide: Int64 = 0
+544 |       guard !CFNumberIsFloatType(number), CFNumberGetValue(number, .sInt64Type, &wide),
+[127/192] Compiling AuroraAppleInstallerTrustCore InstallerVersion.swift
+/Users/runner/work/_temp/out/aurora-installer/macOS/Sources/AuroraAppleInstaller/NativeAudioTuningInputs.swift:542:20: warning: 'unsafeBitCast' from 'AnyObject' to 'CFNumber' can be replaced with 'unsafeDowncast'
+540 |       let object = value as AnyObject
+541 |       guard CFGetTypeID(object) == CFNumberGetTypeID() else { return nil }
+542 |       let number = unsafeBitCast(object, to: CFNumber.self)
+    |                    `- warning: 'unsafeBitCast' from 'AnyObject' to 'CFNumber' can be replaced with 'unsafeDowncast'
+543 |       var wide: Int64 = 0
+544 |       guard !CFNumberIsFloatType(number), CFNumberGetValue(number, .sInt64Type, &wide),
+[128/192] Compiling AuroraAppleInstallerTrustCore LaunchAuthorization.swift
+/Users/runner/work/_temp/out/aurora-installer/macOS/Sources/AuroraAppleInstaller/NativeAudioTuningInputs.swift:542:20: warning: 'unsafeBitCast' from 'AnyObject' to 'CFNumber' can be replaced with 'unsafeDowncast'
+540 |       let object = value as AnyObject
+541 |       guard CFGetTypeID(object) == CFNumberGetTypeID() else { return nil }
+542 |       let number = unsafeBitCast(object, to: CFNumber.self)
+    |                    `- warning: 'unsafeBitCast' from 'AnyObject' to 'CFNumber' can be replaced with 'unsafeDowncast'
+543 |       var wide: Int64 = 0
+544 |       guard !CFNumberIsFloatType(number), CFNumberGetValue(number, .sInt64Type, &wide),
+[129/192] Compiling AuroraAppleInstallerTrustCore MacHostInspection.swift
+/Users/runner/work/_temp/out/aurora-installer/macOS/Sources/AuroraAppleInstaller/NativeAudioTuningInputs.swift:542:20: warning: 'unsafeBitCast' from 'AnyObject' to 'CFNumber' can be replaced with 'unsafeDowncast'
+540 |       let object = value as AnyObject
+541 |       guard CFGetTypeID(object) == CFNumberGetTypeID() else { return nil }
+542 |       let number = unsafeBitCast(object, to: CFNumber.self)
+    |                    `- warning: 'unsafeBitCast' from 'AnyObject' to 'CFNumber' can be replaced with 'unsafeDowncast'
+543 |       var wide: Int64 = 0
+544 |       guard !CFNumberIsFloatType(number), CFNumberGetValue(number, .sInt64Type, &wide),
+[130/192] Compiling AuroraAppleInstallerTrustCore MacOSRemovalFeature.swift
+/Users/runner/work/_temp/out/aurora-installer/macOS/Sources/AuroraAppleInstaller/NativeAudioTuningInputs.swift:542:20: warning: 'unsafeBitCast' from 'AnyObject' to 'CFNumber' can be replaced with 'unsafeDowncast'
+540 |       let object = value as AnyObject
+541 |       guard CFGetTypeID(object) == CFNumberGetTypeID() else { return nil }
+542 |       let number = unsafeBitCast(object, to: CFNumber.self)
+    |                    `- warning: 'unsafeBitCast' from 'AnyObject' to 'CFNumber' can be replaced with 'unsafeDowncast'
+543 |       var wide: Int64 = 0
+544 |       guard !CFNumberIsFloatType(number), CFNumberGetValue(number, .sInt64Type, &wide),
+[131/192] Compiling AuroraAppleInstallerTrustCore MachOSection.swift
+/Users/runner/work/_temp/out/aurora-installer/macOS/Sources/AuroraAppleInstaller/NativeAudioTuningInputs.swift:542:20: warning: 'unsafeBitCast' from 'AnyObject' to 'CFNumber' can be replaced with 'unsafeDowncast'
+540 |       let object = value as AnyObject
+541 |       guard CFGetTypeID(object) == CFNumberGetTypeID() else { return nil }
+542 |       let number = unsafeBitCast(object, to: CFNumber.self)
+    |                    `- warning: 'unsafeBitCast' from 'AnyObject' to 'CFNumber' can be replaced with 'unsafeDowncast'
+543 |       var wide: Int64 = 0
+544 |       guard !CFNumberIsFloatType(number), CFNumberGetValue(number, .sInt64Type, &wide),
+[132/192] Compiling AuroraAppleInstallerTrustCore MachineOwnerAuthorization.swift
+/Users/runner/work/_temp/out/aurora-installer/macOS/Sources/AuroraAppleInstaller/NativeAudioTuningInputs.swift:542:20: warning: 'unsafeBitCast' from 'AnyObject' to 'CFNumber' can be replaced with 'unsafeDowncast'
+540 |       let object = value as AnyObject
+541 |       guard CFGetTypeID(object) == CFNumberGetTypeID() else { return nil }
+542 |       let number = unsafeBitCast(object, to: CFNumber.self)
+    |                    `- warning: 'unsafeBitCast' from 'AnyObject' to 'CFNumber' can be replaced with 'unsafeDowncast'
+543 |       var wide: Int64 = 0
+544 |       guard !CFNumberIsFloatType(number), CFNumberGetValue(number, .sInt64Type, &wide),
+[133/192] Compiling AuroraAppleInstallerTrustCore NativeAPFSPreparation.swift
+/Users/runner/work/_temp/out/aurora-installer/macOS/Sources/AuroraAppleInstaller/NativeAudioTuningInputs.swift:542:20: warning: 'unsafeBitCast' from 'AnyObject' to 'CFNumber' can be replaced with 'unsafeDowncast'
+540 |       let object = value as AnyObject
+541 |       guard CFGetTypeID(object) == CFNumberGetTypeID() else { return nil }
+542 |       let number = unsafeBitCast(object, to: CFNumber.self)
+    |                    `- warning: 'unsafeBitCast' from 'AnyObject' to 'CFNumber' can be replaced with 'unsafeDowncast'
+543 |       var wide: Int64 = 0
+544 |       guard !CFNumberIsFloatType(number), CFNumberGetValue(number, .sInt64Type, &wide),
+[134/192] Compiling AuroraAppleInstallerTrustCore NativeAPFSStartJournalRetirement.swift
+/Users/runner/work/_temp/out/aurora-installer/macOS/Sources/AuroraAppleInstaller/NativeAudioTuningInputs.swift:542:20: warning: 'unsafeBitCast' from 'AnyObject' to 'CFNumber' can be replaced with 'unsafeDowncast'
+540 |       let object = value as AnyObject
+541 |       guard CFGetTypeID(object) == CFNumberGetTypeID() else { return nil }
+542 |       let number = unsafeBitCast(object, to: CFNumber.self)
+    |                    `- warning: 'unsafeBitCast' from 'AnyObject' to 'CFNumber' can be replaced with 'unsafeDowncast'
+543 |       var wide: Int64 = 0
+544 |       guard !CFNumberIsFloatType(number), CFNumberGetValue(number, .sInt64Type, &wide),
+[135/192] Compiling AuroraAppleInstallerTrustCore NativeAmbientLightInputs.swift
+/Users/runner/work/_temp/out/aurora-installer/macOS/Sources/AuroraAppleInstaller/NativeAudioTuningInputs.swift:542:20: warning: 'unsafeBitCast' from 'AnyObject' to 'CFNumber' can be replaced with 'unsafeDowncast'
+540 |       let object = value as AnyObject
+541 |       guard CFGetTypeID(object) == CFNumberGetTypeID() else { return nil }
+542 |       let number = unsafeBitCast(object, to: CFNumber.self)
+    |                    `- warning: 'unsafeBitCast' from 'AnyObject' to 'CFNumber' can be replaced with 'unsafeDowncast'
+543 |       var wide: Int64 = 0
+544 |       guard !CFNumberIsFloatType(number), CFNumberGetValue(number, .sInt64Type, &wide),
+[136/192] Compiling AuroraAppleInstallerTrustCore NativeAudioTuningInputs.swift
+/Users/runner/work/_temp/out/aurora-installer/macOS/Sources/AuroraAppleInstaller/NativeAudioTuningInputs.swift:542:20: warning: 'unsafeBitCast' from 'AnyObject' to 'CFNumber' can be replaced with 'unsafeDowncast'
+540 |       let object = value as AnyObject
+541 |       guard CFGetTypeID(object) == CFNumberGetTypeID() else { return nil }
+542 |       let number = unsafeBitCast(object, to: CFNumber.self)
+    |                    `- warning: 'unsafeBitCast' from 'AnyObject' to 'CFNumber' can be replaced with 'unsafeDowncast'
+543 |       var wide: Int64 = 0
+544 |       guard !CFNumberIsFloatType(number), CFNumberGetValue(number, .sInt64Type, &wide),
+[137/192] Compiling AuroraAppleInstallerTrustCore NativeBluetoothCalibrationInputs.swift
+/Users/runner/work/_temp/out/aurora-installer/macOS/Sources/AuroraAppleInstaller/NativeAudioTuningInputs.swift:542:20: warning: 'unsafeBitCast' from 'AnyObject' to 'CFNumber' can be replaced with 'unsafeDowncast'
+540 |       let object = value as AnyObject
+541 |       guard CFGetTypeID(object) == CFNumberGetTypeID() else { return nil }
+542 |       let number = unsafeBitCast(object, to: CFNumber.self)
+    |                    `- warning: 'unsafeBitCast' from 'AnyObject' to 'CFNumber' can be replaced with 'unsafeDowncast'
+543 |       var wide: Int64 = 0
+544 |       guard !CFNumberIsFloatType(number), CFNumberGetValue(number, .sInt64Type, &wide),
+[138/192] Compiling AuroraAppleInstallerTrustCore NativeBootChain.swift
+/Users/runner/work/_temp/out/aurora-installer/macOS/Sources/AuroraAppleInstaller/NativeAudioTuningInputs.swift:542:20: warning: 'unsafeBitCast' from 'AnyObject' to 'CFNumber' can be replaced with 'unsafeDowncast'
+540 |       let object = value as AnyObject
+541 |       guard CFGetTypeID(object) == CFNumberGetTypeID() else { return nil }
+542 |       let number = unsafeBitCast(object, to: CFNumber.self)
+    |                    `- warning: 'unsafeBitCast' from 'AnyObject' to 'CFNumber' can be replaced with 'unsafeDowncast'
+543 |       var wide: Int64 = 0
+544 |       guard !CFNumberIsFloatType(number), CFNumberGetValue(number, .sInt64Type, &wide),
+[139/192] Compiling AuroraAppleInstallerTrustCore NativeBtrfsSuperblock.swift
+/Users/runner/work/_temp/out/aurora-installer/macOS/Sources/AuroraAppleInstaller/NativeAudioTuningInputs.swift:542:20: warning: 'unsafeBitCast' from 'AnyObject' to 'CFNumber' can be replaced with 'unsafeDowncast'
+540 |       let object = value as AnyObject
+541 |       guard CFGetTypeID(object) == CFNumberGetTypeID() else { return nil }
+542 |       let number = unsafeBitCast(object, to: CFNumber.self)
+    |                    `- warning: 'unsafeBitCast' from 'AnyObject' to 'CFNumber' can be replaced with 'unsafeDowncast'
+543 |       var wide: Int64 = 0
+544 |       guard !CFNumberIsFloatType(number), CFNumberGetValue(number, .sInt64Type, &wide),
+[140/192] Compiling AuroraAppleInstallerTrustCore NativeCentauriFirmware.swift
+/Users/runner/work/_temp/out/aurora-installer/macOS/Sources/AuroraAppleInstaller/NativeAudioTuningInputs.swift:542:20: warning: 'unsafeBitCast' from 'AnyObject' to 'CFNumber' can be replaced with 'unsafeDowncast'
+540 |       let object = value as AnyObject
+541 |       guard CFGetTypeID(object) == CFNumberGetTypeID() else { return nil }
+542 |       let number = unsafeBitCast(object, to: CFNumber.self)
+    |                    `- warning: 'unsafeBitCast' from 'AnyObject' to 'CFNumber' can be replaced with 'unsafeDowncast'
+543 |       var wide: Int64 = 0
+544 |       guard !CFNumberIsFloatType(number), CFNumberGetValue(number, .sInt64Type, &wide),
+[141/192] Compiling AuroraAppleInstallerTrustCore NativeDeferredPayloadStager.swift
+/Users/runner/work/_temp/out/aurora-installer/macOS/Sources/AuroraAppleInstaller/NativeAudioTuningInputs.swift:542:20: warning: 'unsafeBitCast' from 'AnyObject' to 'CFNumber' can be replaced with 'unsafeDowncast'
+540 |       let object = value as AnyObject
+541 |       guard CFGetTypeID(object) == CFNumberGetTypeID() else { return nil }
+542 |       let number = unsafeBitCast(object, to: CFNumber.self)
+    |                    `- warning: 'unsafeBitCast' from 'AnyObject' to 'CFNumber' can be replaced with 'unsafeDowncast'
+543 |       var wide: Int64 = 0
+544 |       guard !CFNumberIsFloatType(number), CFNumberGetValue(number, .sInt64Type, &wide),
+[142/192] Compiling AuroraAppleInstallerTrustCore NativeDiskDisplayGeometry.swift
+/Users/runner/work/_temp/out/aurora-installer/macOS/Sources/AuroraAppleInstaller/NativeAudioTuningInputs.swift:542:20: warning: 'unsafeBitCast' from 'AnyObject' to 'CFNumber' can be replaced with 'unsafeDowncast'
+540 |       let object = value as AnyObject
+541 |       guard CFGetTypeID(object) == CFNumberGetTypeID() else { return nil }
+542 |       let number = unsafeBitCast(object, to: CFNumber.self)
+    |                    `- warning: 'unsafeBitCast' from 'AnyObject' to 'CFNumber' can be replaced with 'unsafeDowncast'
+543 |       var wide: Int64 = 0
+544 |       guard !CFNumberIsFloatType(number), CFNumberGetValue(number, .sInt64Type, &wide),
+[143/192] Compiling AuroraAppleInstallerTrustCore NativeDiskInventory.swift
+/Users/runner/work/_temp/out/aurora-installer/macOS/Sources/AuroraAppleInstaller/NativeAudioTuningInputs.swift:542:20: warning: 'unsafeBitCast' from 'AnyObject' to 'CFNumber' can be replaced with 'unsafeDowncast'
+540 |       let object = value as AnyObject
+541 |       guard CFGetTypeID(object) == CFNumberGetTypeID() else { return nil }
+542 |       let number = unsafeBitCast(object, to: CFNumber.self)
+    |                    `- warning: 'unsafeBitCast' from 'AnyObject' to 'CFNumber' can be replaced with 'unsafeDowncast'
+543 |       var wide: Int64 = 0
+544 |       guard !CFNumberIsFloatType(number), CFNumberGetValue(number, .sInt64Type, &wide),
+[144/192] Compiling AuroraAppleInstallerTrustCore NativeDiskLayout.swift
+/Users/runner/work/_temp/out/aurora-installer/macOS/Sources/AuroraAppleInstaller/NativeHandoffFiles.swift:342:7: warning: 'defer' statement at end of scope always executes immediately; replace with 'do' statement to silence this warning
+340 |     func createDirectory(_ path: String) throws {
+341 |       let (parent, _) = try writableParent(path + "/.directory-check")
+342 |       defer { close(parent) }
+    |       `- warning: 'defer' statement at end of scope always executes immediately; replace with 'do' statement to silence this warning
+343 |     }
+344 | 
+[145/192] Compiling AuroraAppleInstallerTrustCore NativeDisplayCalibrationInputs.swift
+/Users/runner/work/_temp/out/aurora-installer/macOS/Sources/AuroraAppleInstaller/NativeHandoffFiles.swift:342:7: warning: 'defer' statement at end of scope always executes immediately; replace with 'do' statement to silence this warning
+340 |     func createDirectory(_ path: String) throws {
+341 |       let (parent, _) = try writableParent(path + "/.directory-check")
+342 |       defer { close(parent) }
+    |       `- warning: 'defer' statement at end of scope always executes immediately; replace with 'do' statement to silence this warning
+343 |     }
+344 | 
+[146/192] Compiling AuroraAppleInstallerTrustCore NativeESPFileStore.swift
+/Users/runner/work/_temp/out/aurora-installer/macOS/Sources/AuroraAppleInstaller/NativeHandoffFiles.swift:342:7: warning: 'defer' statement at end of scope always executes immediately; replace with 'do' statement to silence this warning
+340 |     func createDirectory(_ path: String) throws {
+341 |       let (parent, _) = try writableParent(path + "/.directory-check")
+342 |       defer { close(parent) }
+    |       `- warning: 'defer' statement at end of scope always executes immediately; replace with 'do' statement to silence this warning
+343 |     }
+344 | 
+[147/192] Compiling AuroraAppleInstallerTrustCore NativeESPFiles.swift
+/Users/runner/work/_temp/out/aurora-installer/macOS/Sources/AuroraAppleInstaller/NativeHandoffFiles.swift:342:7: warning: 'defer' statement at end of scope always executes immediately; replace with 'do' statement to silence this warning
+340 |     func createDirectory(_ path: String) throws {
+341 |       let (parent, _) = try writableParent(path + "/.directory-check")
+342 |       defer { close(parent) }
+    |       `- warning: 'defer' statement at end of scope always executes immediately; replace with 'do' statement to silence this warning
+343 |     }
+344 | 
+[148/192] Compiling AuroraAppleInstallerTrustCore NativeESPLabelAdmission.swift
+/Users/runner/work/_temp/out/aurora-installer/macOS/Sources/AuroraAppleInstaller/NativeHandoffFiles.swift:342:7: warning: 'defer' statement at end of scope always executes immediately; replace with 'do' statement to silence this warning
+340 |     func createDirectory(_ path: String) throws {
+341 |       let (parent, _) = try writableParent(path + "/.directory-check")
+342 |       defer { close(parent) }
+    |       `- warning: 'defer' statement at end of scope always executes immediately; replace with 'do' statement to silence this warning
+343 |     }
+344 | 
+[149/192] Compiling AuroraAppleInstallerTrustCore NativeFactoryCalibrationInput.swift
+/Users/runner/work/_temp/out/aurora-installer/macOS/Sources/AuroraAppleInstaller/NativeHandoffFiles.swift:342:7: warning: 'defer' statement at end of scope always executes immediately; replace with 'do' statement to silence this warning
+340 |     func createDirectory(_ path: String) throws {
+341 |       let (parent, _) = try writableParent(path + "/.directory-check")
+342 |       defer { close(parent) }
+    |       `- warning: 'defer' statement at end of scope always executes immediately; replace with 'do' statement to silence this warning
+343 |     }
+344 | 
+[150/192] Compiling AuroraAppleInstallerTrustCore NativeFirmwareInputs.swift
+/Users/runner/work/_temp/out/aurora-installer/macOS/Sources/AuroraAppleInstaller/NativeHandoffFiles.swift:342:7: warning: 'defer' statement at end of scope always executes immediately; replace with 'do' statement to silence this warning
+340 |     func createDirectory(_ path: String) throws {
+341 |       let (parent, _) = try writableParent(path + "/.directory-check")
+342 |       defer { close(parent) }
+    |       `- warning: 'defer' statement at end of scope always executes immediately; replace with 'do' statement to silence this warning
+343 |     }
+344 | 
+[151/192] Compiling AuroraAppleInstallerTrustCore NativeFirmwarePreparation.swift
+/Users/runner/work/_temp/out/aurora-installer/macOS/Sources/AuroraAppleInstaller/NativeHandoffFiles.swift:342:7: warning: 'defer' statement at end of scope always executes immediately; replace with 'do' statement to silence this warning
+340 |     func createDirectory(_ path: String) throws {
+341 |       let (parent, _) = try writableParent(path + "/.directory-check")
+342 |       defer { close(parent) }
+    |       `- warning: 'defer' statement at end of scope always executes immediately; replace with 'do' statement to silence this warning
+343 |     }
+344 | 
+[152/192] Compiling AuroraAppleInstallerTrustCore NativeFirmwareSelection.swift
+/Users/runner/work/_temp/out/aurora-installer/macOS/Sources/AuroraAppleInstaller/NativeHandoffFiles.swift:342:7: warning: 'defer' statement at end of scope always executes immediately; replace with 'do' statement to silence this warning
+340 |     func createDirectory(_ path: String) throws {
+341 |       let (parent, _) = try writableParent(path + "/.directory-check")
+342 |       defer { close(parent) }
+    |       `- warning: 'defer' statement at end of scope always executes immediately; replace with 'do' statement to silence this warning
+343 |     }
+344 | 
+[153/192] Compiling AuroraAppleInstallerTrustCore NativeFirmwareSourcePlan.swift
+/Users/runner/work/_temp/out/aurora-installer/macOS/Sources/AuroraAppleInstaller/NativeHandoffFiles.swift:342:7: warning: 'defer' statement at end of scope always executes immediately; replace with 'do' statement to silence this warning
+340 |     func createDirectory(_ path: String) throws {
+341 |       let (parent, _) = try writableParent(path + "/.directory-check")
+342 |       defer { close(parent) }
+    |       `- warning: 'defer' statement at end of scope always executes immediately; replace with 'do' statement to silence this warning
+343 |     }
+344 | 
+[154/192] Compiling AuroraAppleInstallerTrustCore NativeHandoffEvidence.swift
+/Users/runner/work/_temp/out/aurora-installer/macOS/Sources/AuroraAppleInstaller/NativeHandoffFiles.swift:342:7: warning: 'defer' statement at end of scope always executes immediately; replace with 'do' statement to silence this warning
+340 |     func createDirectory(_ path: String) throws {
+341 |       let (parent, _) = try writableParent(path + "/.directory-check")
+342 |       defer { close(parent) }
+    |       `- warning: 'defer' statement at end of scope always executes immediately; replace with 'do' statement to silence this warning
+343 |     }
+344 | 
+[155/192] Compiling AuroraAppleInstallerTrustCore NativeHandoffFiles.swift
+/Users/runner/work/_temp/out/aurora-installer/macOS/Sources/AuroraAppleInstaller/NativeHandoffFiles.swift:342:7: warning: 'defer' statement at end of scope always executes immediately; replace with 'do' statement to silence this warning
+340 |     func createDirectory(_ path: String) throws {
+341 |       let (parent, _) = try writableParent(path + "/.directory-check")
+342 |       defer { close(parent) }
+    |       `- warning: 'defer' statement at end of scope always executes immediately; replace with 'do' statement to silence this warning
+343 |     }
+344 | 
+[156/192] Compiling AuroraAppleInstallerTrustCore NativeISPANEInputs.swift
+/Users/runner/work/_temp/out/aurora-installer/macOS/Sources/AuroraAppleInstaller/NativeHandoffFiles.swift:342:7: warning: 'defer' statement at end of scope always executes immediately; replace with 'do' statement to silence this warning
+340 |     func createDirectory(_ path: String) throws {
+341 |       let (parent, _) = try writableParent(path + "/.directory-check")
+342 |       defer { close(parent) }
+    |       `- warning: 'defer' statement at end of scope always executes immediately; replace with 'do' statement to silence this warning
+343 |     }
+344 | 
+[157/192] Compiling AuroraAppleInstallerTrustCore NativeInspectionCommands.swift
+/Users/runner/work/_temp/out/aurora-installer/macOS/Sources/AuroraAppleInstaller/NativeHandoffFiles.swift:342:7: warning: 'defer' statement at end of scope always executes immediately; replace with 'do' statement to silence this warning
+340 |     func createDirectory(_ path: String) throws {
+341 |       let (parent, _) = try writableParent(path + "/.directory-check")
+342 |       defer { close(parent) }
+    |       `- warning: 'defer' statement at end of scope always executes immediately; replace with 'do' statement to silence this warning
+343 |     }
+344 | 
+[158/192] Compiling AuroraAppleInstallerTrustCore NativeInspectionHardware.swift
+/Users/runner/work/_temp/out/aurora-installer/macOS/Sources/AuroraAppleInstaller/NativeHandoffFiles.swift:342:7: warning: 'defer' statement at end of scope always executes immediately; replace with 'do' statement to silence this warning
+340 |     func createDirectory(_ path: String) throws {
+341 |       let (parent, _) = try writableParent(path + "/.directory-check")
+342 |       defer { close(parent) }
+    |       `- warning: 'defer' statement at end of scope always executes immediately; replace with 'do' statement to silence this warning
+343 |     }
+344 | 
+[159/192] Compiling AuroraAppleInstallerTrustCore NativeInspectionPolicy.swift
+/Users/runner/work/_temp/out/aurora-installer/macOS/Sources/AuroraAppleInstaller/NativeHandoffFiles.swift:342:7: warning: 'defer' statement at end of scope always executes immediately; replace with 'do' statement to silence this warning
+340 |     func createDirectory(_ path: String) throws {
+341 |       let (parent, _) = try writableParent(path + "/.directory-check")
+342 |       defer { close(parent) }
+    |       `- warning: 'defer' statement at end of scope always executes immediately; replace with 'do' statement to silence this warning
+343 |     }
+344 | 
+[160/192] Compiling AuroraAppleInstallerTrustCore NativeInspectionPolicySource.swift
+/Users/runner/work/_temp/out/aurora-installer/macOS/Sources/AuroraAppleInstaller/NativeHandoffFiles.swift:342:7: warning: 'defer' statement at end of scope always executes immediately; replace with 'do' statement to silence this warning
+340 |     func createDirectory(_ path: String) throws {
+341 |       let (parent, _) = try writableParent(path + "/.directory-check")
+342 |       defer { close(parent) }
+    |       `- warning: 'defer' statement at end of scope always executes immediately; replace with 'do' statement to silence this warning
+343 |     }
+344 | 
+[161/192] Compiling AuroraAppleInstallerTrustCore NativeInstallAdmission.swift
+/Users/runner/work/_temp/out/aurora-installer/macOS/Sources/AuroraAppleInstaller/NativeHandoffFiles.swift:342:7: warning: 'defer' statement at end of scope always executes immediately; replace with 'do' statement to silence this warning
+340 |     func createDirectory(_ path: String) throws {
+341 |       let (parent, _) = try writableParent(path + "/.directory-check")
+342 |       defer { close(parent) }
+    |       `- warning: 'defer' statement at end of scope always executes immediately; replace with 'do' statement to silence this warning
+343 |     }
+344 | 
+[162/192] Compiling AuroraAppleInstallerTrustCore NativeInstallIDs.swift
+/Users/runner/work/_temp/out/aurora-installer/macOS/Sources/AuroraAppleInstaller/NativeHandoffFiles.swift:342:7: warning: 'defer' statement at end of scope always executes immediately; replace with 'do' statement to silence this warning
+340 |     func createDirectory(_ path: String) throws {
+341 |       let (parent, _) = try writableParent(path + "/.directory-check")
+342 |       defer { close(parent) }
+    |       `- warning: 'defer' statement at end of scope always executes immediately; replace with 'do' statement to silence this warning
+343 |     }
+344 | 
+[163/192] Compiling AuroraAppleInstallerTrustCore NativeInstallJournalFile.swift
+/Users/runner/work/_temp/out/aurora-installer/macOS/Sources/AuroraAppleInstaller/NativeHandoffFiles.swift:342:7: warning: 'defer' statement at end of scope always executes immediately; replace with 'do' statement to silence this warning
+340 |     func createDirectory(_ path: String) throws {
+341 |       let (parent, _) = try writableParent(path + "/.directory-check")
+342 |       defer { close(parent) }
+    |       `- warning: 'defer' statement at end of scope always executes immediately; replace with 'do' statement to silence this warning
+343 |     }
+344 | 
+[164/192] Compiling AuroraAppleInstallerTrustCore NativeInstallationFinishing.swift
+/Users/runner/work/_temp/out/aurora-installer/macOS/Sources/AuroraAppleInstaller/NativeHandoffFiles.swift:342:7: warning: 'defer' statement at end of scope always executes immediately; replace with 'do' statement to silence this warning
+340 |     func createDirectory(_ path: String) throws {
+341 |       let (parent, _) = try writableParent(path + "/.directory-check")
+342 |       defer { close(parent) }
+    |       `- warning: 'defer' statement at end of scope always executes immediately; replace with 'do' statement to silence this warning
+343 |     }
+344 | 
+[165/192] Compiling AuroraAppleInstallerTrustCore NativeInstallationTarget.swift
+/Users/runner/work/_temp/out/aurora-installer/macOS/Sources/AuroraAppleInstaller/NativeHandoffFiles.swift:342:7: warning: 'defer' statement at end of scope always executes immediately; replace with 'do' statement to silence this warning
+340 |     func createDirectory(_ path: String) throws {
+341 |       let (parent, _) = try writableParent(path + "/.directory-check")
+342 |       defer { close(parent) }
+    |       `- warning: 'defer' statement at end of scope always executes immediately; replace with 'do' statement to silence this warning
+343 |     }
+344 | 
+[166/192] Compiling AuroraAppleInstallerTrustCore NativeInstallerCLI.swift
+/Users/runner/work/_temp/out/aurora-installer/macOS/Sources/AuroraAppleInstaller/NativeHandoffFiles.swift:342:7: warning: 'defer' statement at end of scope always executes immediately; replace with 'do' statement to silence this warning
+340 |     func createDirectory(_ path: String) throws {
+341 |       let (parent, _) = try writableParent(path + "/.directory-check")
+342 |       defer { close(parent) }
+    |       `- warning: 'defer' statement at end of scope always executes immediately; replace with 'do' statement to silence this warning
+343 |     }
+344 | 
+[167/192] Compiling AuroraAppleInstallerTrustCore NativeInstallerDryRun.swift
+/Users/runner/work/_temp/out/aurora-installer/macOS/Sources/AuroraAppleInstaller/NativeInstallerExecutor.swift:861:70: warning: 'is' test is always true
+ 859 |       let kind = String(describing: type(of: error))
+ 860 |       if let url = error as? URLError { return "URLError \(url.code.rawValue)" }
+ 861 |       guard Mirror(reflecting: error).displayStyle == .enum, !(error is CustomStringConvertible)
+     |                                                                      `- warning: 'is' test is always true
+ 862 |       else {
+ 863 |         if type(of: error) is NSError.Type {
+[168/192] Compiling AuroraAppleInstallerTrustCore NativeInstallerExecutor.swift
+/Users/runner/work/_temp/out/aurora-installer/macOS/Sources/AuroraAppleInstaller/NativeInstallerExecutor.swift:861:70: warning: 'is' test is always true
+ 859 |       let kind = String(describing: type(of: error))
+ 860 |       if let url = error as? URLError { return "URLError \(url.code.rawValue)" }
+ 861 |       guard Mirror(reflecting: error).displayStyle == .enum, !(error is CustomStringConvertible)
+     |                                                                      `- warning: 'is' test is always true
+ 862 |       else {
+ 863 |         if type(of: error) is NSError.Type {
+[169/192] Compiling AuroraAppleInstallerTrustCore NativeInstallerInspector.swift
+/Users/runner/work/_temp/out/aurora-installer/macOS/Sources/AuroraAppleInstaller/NativeInstallerExecutor.swift:861:70: warning: 'is' test is always true
+ 859 |       let kind = String(describing: type(of: error))
+ 860 |       if let url = error as? URLError { return "URLError \(url.code.rawValue)" }
+ 861 |       guard Mirror(reflecting: error).displayStyle == .enum, !(error is CustomStringConvertible)
+     |                                                                      `- warning: 'is' test is always true
+ 862 |       else {
+ 863 |         if type(of: error) is NSError.Type {
+[170/192] Compiling AuroraAppleInstallerTrustCore NativeInstallerPlanner.swift
+/Users/runner/work/_temp/out/aurora-installer/macOS/Sources/AuroraAppleInstaller/NativeInstallerExecutor.swift:861:70: warning: 'is' test is always true
+ 859 |       let kind = String(describing: type(of: error))
+ 860 |       if let url = error as? URLError { return "URLError \(url.code.rawValue)" }
+ 861 |       guard Mirror(reflecting: error).displayStyle == .enum, !(error is CustomStringConvertible)
+     |                                                                      `- warning: 'is' test is always true
+ 862 |       else {
+ 863 |         if type(of: error) is NSError.Type {
+[171/192] Compiling AuroraAppleInstallerTrustCore NativeKnownInstallations.swift
+/Users/runner/work/_temp/out/aurora-installer/macOS/Sources/AuroraAppleInstaller/NativeInstallerExecutor.swift:861:70: warning: 'is' test is always true
+ 859 |       let kind = String(describing: type(of: error))
+ 860 |       if let url = error as? URLError { return "URLError \(url.code.rawValue)" }
+ 861 |       guard Mirror(reflecting: error).displayStyle == .enum, !(error is CustomStringConvertible)
+     |                                                                      `- warning: 'is' test is always true
+ 862 |       else {
+ 863 |         if type(of: error) is NSError.Type {
+[172/192] Compiling AuroraAppleInstallerTrustCore NativeLSM2Lattice.swift
+/Users/runner/work/_temp/out/aurora-installer/macOS/Sources/AuroraAppleInstaller/NativeInstallerExecutor.swift:861:70: warning: 'is' test is always true
+ 859 |       let kind = String(describing: type(of: error))
+ 860 |       if let url = error as? URLError { return "URLError \(url.code.rawValue)" }
+ 861 |       guard Mirror(reflecting: error).displayStyle == .enum, !(error is CustomStringConvertible)
+     |                                                                      `- warning: 'is' test is always true
+ 862 |       else {
+ 863 |         if type(of: error) is NSError.Type {
+[173/192] Compiling AuroraAppleInstallerTrustCore NativeLegacyStage1.swift
+/Users/runner/work/_temp/out/aurora-installer/macOS/Sources/AuroraAppleInstaller/NativeInstallerExecutor.swift:861:70: warning: 'is' test is always true
+ 859 |       let kind = String(describing: type(of: error))
+ 860 |       if let url = error as? URLError { return "URLError \(url.code.rawValue)" }
+ 861 |       guard Mirror(reflecting: error).displayStyle == .enum, !(error is CustomStringConvertible)
+     |                                                                      `- warning: 'is' test is always true
+ 862 |       else {
+ 863 |         if type(of: error) is NSError.Type {
+[174/192] Compiling AuroraAppleInstallerTrustCore NativeMachineUnitInputs.swift
+/Users/runner/work/_temp/out/aurora-installer/macOS/Sources/AuroraAppleInstaller/NativeInstallerExecutor.swift:861:70: warning: 'is' test is always true
+ 859 |       let kind = String(describing: type(of: error))
+ 860 |       if let url = error as? URLError { return "URLError \(url.code.rawValue)" }
+ 861 |       guard Mirror(reflecting: error).displayStyle == .enum, !(error is CustomStringConvertible)
+     |                                                                      `- warning: 'is' test is always true
+ 862 |       else {
+ 863 |         if type(of: error) is NSError.Type {
+[175/192] Compiling AuroraAppleInstallerTrustCore NativeNeoPeripheralInputs.swift
+/Users/runner/work/_temp/out/aurora-installer/macOS/Sources/AuroraAppleInstaller/NativeInstallerExecutor.swift:861:70: warning: 'is' test is always true
+ 859 |       let kind = String(describing: type(of: error))
+ 860 |       if let url = error as? URLError { return "URLError \(url.code.rawValue)" }
+ 861 |       guard Mirror(reflecting: error).displayStyle == .enum, !(error is CustomStringConvertible)
+     |                                                                      `- warning: 'is' test is always true
+ 862 |       else {
+ 863 |         if type(of: error) is NSError.Type {
+[176/192] Compiling AuroraAppleInstallerTrustCore NativeOSPartitions.swift
+/Users/runner/work/_temp/out/aurora-installer/macOS/Sources/AuroraAppleInstaller/NativeInstallerExecutor.swift:861:70: warning: 'is' test is always true
+ 859 |       let kind = String(describing: type(of: error))
+ 860 |       if let url = error as? URLError { return "URLError \(url.code.rawValue)" }
+ 861 |       guard Mirror(reflecting: error).displayStyle == .enum, !(error is CustomStringConvertible)
+     |                                                                      `- warning: 'is' test is always true
+ 862 |       else {
+ 863 |         if type(of: error) is NSError.Type {
+[177/192] Compiling AuroraAppleInstallerTrustCore NativePartitionErase.swift
+/Users/runner/work/_temp/out/aurora-installer/macOS/Sources/AuroraAppleInstaller/NativeInstallerExecutor.swift:861:70: warning: 'is' test is always true
+ 859 |       let kind = String(describing: type(of: error))
+ 860 |       if let url = error as? URLError { return "URLError \(url.code.rawValue)" }
+ 861 |       guard Mirror(reflecting: error).displayStyle == .enum, !(error is CustomStringConvertible)
+     |                                                                      `- warning: 'is' test is always true
+ 862 |       else {
+ 863 |         if type(of: error) is NSError.Type {
+[178/192] Compiling AuroraAppleInstallerTrustCore NativePayloadImages.swift
+/Users/runner/work/_temp/out/aurora-installer/macOS/Sources/AuroraAppleInstaller/NativeInstallerExecutor.swift:861:70: warning: 'is' test is always true
+ 859 |       let kind = String(describing: type(of: error))
+ 860 |       if let url = error as? URLError { return "URLError \(url.code.rawValue)" }
+ 861 |       guard Mirror(reflecting: error).displayStyle == .enum, !(error is CustomStringConvertible)
+     |                                                                      `- warning: 'is' test is always true
+ 862 |       else {
+ 863 |         if type(of: error) is NSError.Type {
+[179/192] Compiling AuroraAppleInstallerTrustCore NativePayloadPreflight.swift
+/Users/runner/work/_temp/out/aurora-installer/macOS/Sources/AuroraAppleInstaller/NativeInstallerExecutor.swift:861:70: warning: 'is' test is always true
+ 859 |       let kind = String(describing: type(of: error))
+ 860 |       if let url = error as? URLError { return "URLError \(url.code.rawValue)" }
+ 861 |       guard Mirror(reflecting: error).displayStyle == .enum, !(error is CustomStringConvertible)
+     |                                                                      `- warning: 'is' test is always true
+ 862 |       else {
+ 863 |         if type(of: error) is NSError.Type {
+[180/192] Compiling AuroraAppleInstallerTrustCore NativePeripheralInputPath.swift
+/Users/runner/work/_temp/out/aurora-installer/macOS/Sources/AuroraAppleInstaller/NativeInstallerExecutor.swift:861:70: warning: 'is' test is always true
+ 859 |       let kind = String(describing: type(of: error))
+ 860 |       if let url = error as? URLError { return "URLError \(url.code.rawValue)" }
+ 861 |       guard Mirror(reflecting: error).displayStyle == .enum, !(error is CustomStringConvertible)
+     |                                                                      `- warning: 'is' test is always true
+ 862 |       else {
+ 863 |         if type(of: error) is NSError.Type {
+[181/192] Compiling AuroraAppleInstallerTrustCore NativePlanRequest.swift
+/Users/runner/work/_temp/out/aurora-installer/macOS/Sources/AuroraAppleInstaller/NativeInstallerExecutor.swift:861:70: warning: 'is' test is always true
+ 859 |       let kind = String(describing: type(of: error))
+ 860 |       if let url = error as? URLError { return "URLError \(url.code.rawValue)" }
+ 861 |       guard Mirror(reflecting: error).displayStyle == .enum, !(error is CustomStringConvertible)
+     |                                                                      `- warning: 'is' test is always true
+ 862 |       else {
+ 863 |         if type(of: error) is NSError.Type {
+[182/192] Compiling AuroraAppleInstallerTrustCore NativePreservedBootSelection.swift
+/Users/runner/work/_temp/out/aurora-installer/macOS/Sources/AuroraAppleInstaller/NativeInstallerExecutor.swift:861:70: warning: 'is' test is always true
+ 859 |       let kind = String(describing: type(of: error))
+ 860 |       if let url = error as? URLError { return "URLError \(url.code.rawValue)" }
+ 861 |       guard Mirror(reflecting: error).displayStyle == .enum, !(error is CustomStringConvertible)
+     |                                                                      `- warning: 'is' test is always true
+ 862 |       else {
+ 863 |         if type(of: error) is NSError.Type {
+[183/192] Compiling AuroraAppleInstallerTrustCore NativePreservedESPCapacity.swift
+/Users/runner/work/_temp/out/aurora-installer/macOS/Sources/AuroraAppleInstaller/NativeInstallerExecutor.swift:861:70: warning: 'is' test is always true
+ 859 |       let kind = String(describing: type(of: error))
+ 860 |       if let url = error as? URLError { return "URLError \(url.code.rawValue)" }
+ 861 |       guard Mirror(reflecting: error).displayStyle == .enum, !(error is CustomStringConvertible)
+     |                                                                      `- warning: 'is' test is always true
+ 862 |       else {
+ 863 |         if type(of: error) is NSError.Type {
+[184/192] Compiling AuroraAppleInstallerTrustCore NativePreservedESPExecution.swift
+/Users/runner/work/_temp/out/aurora-installer/macOS/Sources/AuroraAppleInstaller/NativeInstallerExecutor.swift:861:70: warning: 'is' test is always true
+ 859 |       let kind = String(describing: type(of: error))
+ 860 |       if let url = error as? URLError { return "URLError \(url.code.rawValue)" }
+ 861 |       guard Mirror(reflecting: error).displayStyle == .enum, !(error is CustomStringConvertible)
+     |                                                                      `- warning: 'is' test is always true
+ 862 |       else {
+ 863 |         if type(of: error) is NSError.Type {
+[185/192] Compiling AuroraAppleInstallerTrustCore NativePreservedESPVolumeID.swift
+/Users/runner/work/_temp/out/aurora-installer/macOS/Sources/AuroraAppleInstaller/NativeInstallerExecutor.swift:861:70: warning: 'is' test is always true
+ 859 |       let kind = String(describing: type(of: error))
+ 860 |       if let url = error as? URLError { return "URLError \(url.code.rawValue)" }
+ 861 |       guard Mirror(reflecting: error).displayStyle == .enum, !(error is CustomStringConvertible)
+     |                                                                      `- warning: 'is' test is always true
+ 862 |       else {
+ 863 |         if type(of: error) is NSError.Type {
+[186/192] Compiling AuroraAppleInstallerTrustCore NativePreservedInstallAdmission.swift
+/Users/runner/work/_temp/out/aurora-installer/macOS/Sources/AuroraAppleInstaller/NativeInstallerExecutor.swift:861:70: warning: 'is' test is always true
+ 859 |       let kind = String(describing: type(of: error))
+ 860 |       if let url = error as? URLError { return "URLError \(url.code.rawValue)" }
+ 861 |       guard Mirror(reflecting: error).displayStyle == .enum, !(error is CustomStringConvertible)
+     |                                                                      `- warning: 'is' test is always true
+ 862 |       else {
+ 863 |         if type(of: error) is NSError.Type {
+[187/192] Compiling AuroraAppleInstallerTrustCore NativePreservedInstallCompletion.swift
+/Users/runner/work/_temp/out/aurora-installer/macOS/Sources/AuroraAppleInstaller/NativeInstallerExecutor.swift:861:70: warning: 'is' test is always true
+ 859 |       let kind = String(describing: type(of: error))
+ 860 |       if let url = error as? URLError { return "URLError \(url.code.rawValue)" }
+ 861 |       guard Mirror(reflecting: error).displayStyle == .enum, !(error is CustomStringConvertible)
+     |                                                                      `- warning: 'is' test is always true
+ 862 |       else {
+ 863 |         if type(of: error) is NSError.Type {
+[188/192] Compiling AuroraAppleInstallerTrustCore NativePreservedInstallCoordinator.swift
+/Users/runner/work/_temp/out/aurora-installer/macOS/Sources/AuroraAppleInstaller/NativeInstallerExecutor.swift:861:70: warning: 'is' test is always true
+ 859 |       let kind = String(describing: type(of: error))
+ 860 |       if let url = error as? URLError { return "URLError \(url.code.rawValue)" }
+ 861 |       guard Mirror(reflecting: error).displayStyle == .enum, !(error is CustomStringConvertible)
+     |                                                                      `- warning: 'is' test is always true
+ 862 |       else {
+ 863 |         if type(of: error) is NSError.Type {
+[189/192] Compiling AuroraAppleInstallerTrustCore NativePreservedInstallJournal.swift
+/Users/runner/work/_temp/out/aurora-installer/macOS/Sources/AuroraAppleInstaller/NativeInstallerExecutor.swift:861:70: warning: 'is' test is always true
+ 859 |       let kind = String(describing: type(of: error))
+ 860 |       if let url = error as? URLError { return "URLError \(url.code.rawValue)" }
+ 861 |       guard Mirror(reflecting: error).displayStyle == .enum, !(error is CustomStringConvertible)
+     |                                                                      `- warning: 'is' test is always true
+ 862 |       else {
+ 863 |         if type(of: error) is NSError.Type {
+[190/237] Compiling AuroraAppleInstallerTrustCore NativeStubVolumes.swift
+/Users/runner/work/_temp/out/aurora-installer/macOS/Sources/AuroraAppleInstaller/SessionHelperLauncher.swift:449:11: warning: 'SMJobRemove' was deprecated in macOS 10.10 [#DeprecatedDeclaration]
+447 |     func remove(_ label: String) {
+448 |       var error: Unmanaged<CFError>?
+449 |       _ = SMJobRemove(
+    |           `- warning: 'SMJobRemove' was deprecated in macOS 10.10 [#DeprecatedDeclaration]
+450 |         kSMDomainSystemLaunchd, label as CFString, authorization.reference, true, &error)
+451 |       error?.release()
+
+/Users/runner/work/_temp/out/aurora-installer/macOS/Sources/AuroraAppleInstaller/SessionHelperLauncher.swift:462:9: warning: 'SMJobSubmit' was deprecated in macOS 10.10 [#DeprecatedDeclaration]
+460 |       var error: Unmanaged<CFError>?
+461 |       guard
+462 |         SMJobSubmit(kSMDomainSystemLaunchd, job as CFDictionary, authorization.reference, &error)
+    |         `- warning: 'SMJobSubmit' was deprecated in macOS 10.10 [#DeprecatedDeclaration]
+463 |       else {
+464 |         let message = error.map { String(describing: $0.takeRetainedValue()) } ?? "unknown"
+
+[#DeprecatedDeclaration]: <https://docs.swift.org/compiler/documentation/diagnostics/deprecated-declaration>
+[191/237] Compiling AuroraAppleInstallerTrustCore NativeSystemWiFiFirmware.swift
+/Users/runner/work/_temp/out/aurora-installer/macOS/Sources/AuroraAppleInstaller/SessionHelperLauncher.swift:449:11: warning: 'SMJobRemove' was deprecated in macOS 10.10 [#DeprecatedDeclaration]
+447 |     func remove(_ label: String) {
+448 |       var error: Unmanaged<CFError>?
+449 |       _ = SMJobRemove(
+    |           `- warning: 'SMJobRemove' was deprecated in macOS 10.10 [#DeprecatedDeclaration]
+450 |         kSMDomainSystemLaunchd, label as CFString, authorization.reference, true, &error)
+451 |       error?.release()
+
+/Users/runner/work/_temp/out/aurora-installer/macOS/Sources/AuroraAppleInstaller/SessionHelperLauncher.swift:462:9: warning: 'SMJobSubmit' was deprecated in macOS 10.10 [#DeprecatedDeclaration]
+460 |       var error: Unmanaged<CFError>?
+461 |       guard
+462 |         SMJobSubmit(kSMDomainSystemLaunchd, job as CFDictionary, authorization.reference, &error)
+    |         `- warning: 'SMJobSubmit' was deprecated in macOS 10.10 [#DeprecatedDeclaration]
+463 |       else {
+464 |         let message = error.map { String(describing: $0.takeRetainedValue()) } ?? "unknown"
+
+[#DeprecatedDeclaration]: <https://docs.swift.org/compiler/documentation/diagnostics/deprecated-declaration>
+[192/237] Compiling AuroraAppleInstallerTrustCore NativeToolFailure.swift
+/Users/runner/work/_temp/out/aurora-installer/macOS/Sources/AuroraAppleInstaller/SessionHelperLauncher.swift:449:11: warning: 'SMJobRemove' was deprecated in macOS 10.10 [#DeprecatedDeclaration]
+447 |     func remove(_ label: String) {
+448 |       var error: Unmanaged<CFError>?
+449 |       _ = SMJobRemove(
+    |           `- warning: 'SMJobRemove' was deprecated in macOS 10.10 [#DeprecatedDeclaration]
+450 |         kSMDomainSystemLaunchd, label as CFString, authorization.reference, true, &error)
+451 |       error?.release()
+
+/Users/runner/work/_temp/out/aurora-installer/macOS/Sources/AuroraAppleInstaller/SessionHelperLauncher.swift:462:9: warning: 'SMJobSubmit' was deprecated in macOS 10.10 [#DeprecatedDeclaration]
+460 |       var error: Unmanaged<CFError>?
+461 |       guard
+462 |         SMJobSubmit(kSMDomainSystemLaunchd, job as CFDictionary, authorization.reference, &error)
+    |         `- warning: 'SMJobSubmit' was deprecated in macOS 10.10 [#DeprecatedDeclaration]
+463 |       else {
+464 |         let message = error.map { String(describing: $0.takeRetainedValue()) } ?? "unknown"
+
+[#DeprecatedDeclaration]: <https://docs.swift.org/compiler/documentation/diagnostics/deprecated-declaration>
+[193/237] Compiling AuroraAppleInstallerTrustCore NativeUpdateVolumeAdmission.swift
+/Users/runner/work/_temp/out/aurora-installer/macOS/Sources/AuroraAppleInstaller/SessionHelperLauncher.swift:449:11: warning: 'SMJobRemove' was deprecated in macOS 10.10 [#DeprecatedDeclaration]
+447 |     func remove(_ label: String) {
+448 |       var error: Unmanaged<CFError>?
+449 |       _ = SMJobRemove(
+    |           `- warning: 'SMJobRemove' was deprecated in macOS 10.10 [#DeprecatedDeclaration]
+450 |         kSMDomainSystemLaunchd, label as CFString, authorization.reference, true, &error)
+451 |       error?.release()
+
+/Users/runner/work/_temp/out/aurora-installer/macOS/Sources/AuroraAppleInstaller/SessionHelperLauncher.swift:462:9: warning: 'SMJobSubmit' was deprecated in macOS 10.10 [#DeprecatedDeclaration]
+460 |       var error: Unmanaged<CFError>?
+461 |       guard
+462 |         SMJobSubmit(kSMDomainSystemLaunchd, job as CFDictionary, authorization.reference, &error)
+    |         `- warning: 'SMJobSubmit' was deprecated in macOS 10.10 [#DeprecatedDeclaration]
+463 |       else {
+464 |         let message = error.map { String(describing: $0.takeRetainedValue()) } ?? "unknown"
+
+[#DeprecatedDeclaration]: <https://docs.swift.org/compiler/documentation/diagnostics/deprecated-declaration>
+[194/237] Compiling AuroraAppleInstallerTrustCore NativeVendorFirmware.swift
+/Users/runner/work/_temp/out/aurora-installer/macOS/Sources/AuroraAppleInstaller/SessionHelperLauncher.swift:449:11: warning: 'SMJobRemove' was deprecated in macOS 10.10 [#DeprecatedDeclaration]
+447 |     func remove(_ label: String) {
+448 |       var error: Unmanaged<CFError>?
+449 |       _ = SMJobRemove(
+    |           `- warning: 'SMJobRemove' was deprecated in macOS 10.10 [#DeprecatedDeclaration]
+450 |         kSMDomainSystemLaunchd, label as CFString, authorization.reference, true, &error)
+451 |       error?.release()
+
+/Users/runner/work/_temp/out/aurora-installer/macOS/Sources/AuroraAppleInstaller/SessionHelperLauncher.swift:462:9: warning: 'SMJobSubmit' was deprecated in macOS 10.10 [#DeprecatedDeclaration]
+460 |       var error: Unmanaged<CFError>?
+461 |       guard
+462 |         SMJobSubmit(kSMDomainSystemLaunchd, job as CFDictionary, authorization.reference, &error)
+    |         `- warning: 'SMJobSubmit' was deprecated in macOS 10.10 [#DeprecatedDeclaration]
+463 |       else {
+464 |         let message = error.map { String(describing: $0.takeRetainedValue()) } ?? "unknown"
+
+[#DeprecatedDeclaration]: <https://docs.swift.org/compiler/documentation/diagnostics/deprecated-declaration>
+[195/237] Compiling AuroraAppleInstallerTrustCore PackageInstalledAppRetirement.swift
+/Users/runner/work/_temp/out/aurora-installer/macOS/Sources/AuroraAppleInstaller/SessionHelperLauncher.swift:449:11: warning: 'SMJobRemove' was deprecated in macOS 10.10 [#DeprecatedDeclaration]
+447 |     func remove(_ label: String) {
+448 |       var error: Unmanaged<CFError>?
+449 |       _ = SMJobRemove(
+    |           `- warning: 'SMJobRemove' was deprecated in macOS 10.10 [#DeprecatedDeclaration]
+450 |         kSMDomainSystemLaunchd, label as CFString, authorization.reference, true, &error)
+451 |       error?.release()
+
+/Users/runner/work/_temp/out/aurora-installer/macOS/Sources/AuroraAppleInstaller/SessionHelperLauncher.swift:462:9: warning: 'SMJobSubmit' was deprecated in macOS 10.10 [#DeprecatedDeclaration]
+460 |       var error: Unmanaged<CFError>?
+461 |       guard
+462 |         SMJobSubmit(kSMDomainSystemLaunchd, job as CFDictionary, authorization.reference, &error)
+    |         `- warning: 'SMJobSubmit' was deprecated in macOS 10.10 [#DeprecatedDeclaration]
+463 |       else {
+464 |         let message = error.map { String(describing: $0.takeRetainedValue()) } ?? "unknown"
+
+[#DeprecatedDeclaration]: <https://docs.swift.org/compiler/documentation/diagnostics/deprecated-declaration>
+[196/237] Compiling AuroraAppleInstallerTrustCore PayloadPrefetch.swift
+/Users/runner/work/_temp/out/aurora-installer/macOS/Sources/AuroraAppleInstaller/SessionHelperLauncher.swift:449:11: warning: 'SMJobRemove' was deprecated in macOS 10.10 [#DeprecatedDeclaration]
+447 |     func remove(_ label: String) {
+448 |       var error: Unmanaged<CFError>?
+449 |       _ = SMJobRemove(
+    |           `- warning: 'SMJobRemove' was deprecated in macOS 10.10 [#DeprecatedDeclaration]
+450 |         kSMDomainSystemLaunchd, label as CFString, authorization.reference, true, &error)
+451 |       error?.release()
+
+/Users/runner/work/_temp/out/aurora-installer/macOS/Sources/AuroraAppleInstaller/SessionHelperLauncher.swift:462:9: warning: 'SMJobSubmit' was deprecated in macOS 10.10 [#DeprecatedDeclaration]
+460 |       var error: Unmanaged<CFError>?
+461 |       guard
+462 |         SMJobSubmit(kSMDomainSystemLaunchd, job as CFDictionary, authorization.reference, &error)
+    |         `- warning: 'SMJobSubmit' was deprecated in macOS 10.10 [#DeprecatedDeclaration]
+463 |       else {
+464 |         let message = error.map { String(describing: $0.takeRetainedValue()) } ?? "unknown"
+
+[#DeprecatedDeclaration]: <https://docs.swift.org/compiler/documentation/diagnostics/deprecated-declaration>
+[197/237] Compiling AuroraAppleInstallerTrustCore ProgressBytes.swift
+/Users/runner/work/_temp/out/aurora-installer/macOS/Sources/AuroraAppleInstaller/SessionHelperLauncher.swift:449:11: warning: 'SMJobRemove' was deprecated in macOS 10.10 [#DeprecatedDeclaration]
+447 |     func remove(_ label: String) {
+448 |       var error: Unmanaged<CFError>?
+449 |       _ = SMJobRemove(
+    |           `- warning: 'SMJobRemove' was deprecated in macOS 10.10 [#DeprecatedDeclaration]
+450 |         kSMDomainSystemLaunchd, label as CFString, authorization.reference, true, &error)
+451 |       error?.release()
+
+/Users/runner/work/_temp/out/aurora-installer/macOS/Sources/AuroraAppleInstaller/SessionHelperLauncher.swift:462:9: warning: 'SMJobSubmit' was deprecated in macOS 10.10 [#DeprecatedDeclaration]
+460 |       var error: Unmanaged<CFError>?
+461 |       guard
+462 |         SMJobSubmit(kSMDomainSystemLaunchd, job as CFDictionary, authorization.reference, &error)
+    |         `- warning: 'SMJobSubmit' was deprecated in macOS 10.10 [#DeprecatedDeclaration]
+463 |       else {
+464 |         let message = error.map { String(describing: $0.takeRetainedValue()) } ?? "unknown"
+
+[#DeprecatedDeclaration]: <https://docs.swift.org/compiler/documentation/diagnostics/deprecated-declaration>
+[198/237] Compiling AuroraAppleInstallerTrustCore PublishedContractNames.swift
+/Users/runner/work/_temp/out/aurora-installer/macOS/Sources/AuroraAppleInstaller/SessionHelperLauncher.swift:449:11: warning: 'SMJobRemove' was deprecated in macOS 10.10 [#DeprecatedDeclaration]
+447 |     func remove(_ label: String) {
+448 |       var error: Unmanaged<CFError>?
+449 |       _ = SMJobRemove(
+    |           `- warning: 'SMJobRemove' was deprecated in macOS 10.10 [#DeprecatedDeclaration]
+450 |         kSMDomainSystemLaunchd, label as CFString, authorization.reference, true, &error)
+451 |       error?.release()
+
+/Users/runner/work/_temp/out/aurora-installer/macOS/Sources/AuroraAppleInstaller/SessionHelperLauncher.swift:462:9: warning: 'SMJobSubmit' was deprecated in macOS 10.10 [#DeprecatedDeclaration]
+460 |       var error: Unmanaged<CFError>?
+461 |       guard
+462 |         SMJobSubmit(kSMDomainSystemLaunchd, job as CFDictionary, authorization.reference, &error)
+    |         `- warning: 'SMJobSubmit' was deprecated in macOS 10.10 [#DeprecatedDeclaration]
+463 |       else {
+464 |         let message = error.map { String(describing: $0.takeRetainedValue()) } ?? "unknown"
+
+[#DeprecatedDeclaration]: <https://docs.swift.org/compiler/documentation/diagnostics/deprecated-declaration>
+[199/237] Compiling AuroraAppleInstallerTrustCore RecoveryAccountHandoff.swift
+/Users/runner/work/_temp/out/aurora-installer/macOS/Sources/AuroraAppleInstaller/SessionHelperLauncher.swift:449:11: warning: 'SMJobRemove' was deprecated in macOS 10.10 [#DeprecatedDeclaration]
+447 |     func remove(_ label: String) {
+448 |       var error: Unmanaged<CFError>?
+449 |       _ = SMJobRemove(
+    |           `- warning: 'SMJobRemove' was deprecated in macOS 10.10 [#DeprecatedDeclaration]
+450 |         kSMDomainSystemLaunchd, label as CFString, authorization.reference, true, &error)
+451 |       error?.release()
+
+/Users/runner/work/_temp/out/aurora-installer/macOS/Sources/AuroraAppleInstaller/SessionHelperLauncher.swift:462:9: warning: 'SMJobSubmit' was deprecated in macOS 10.10 [#DeprecatedDeclaration]
+460 |       var error: Unmanaged<CFError>?
+461 |       guard
+462 |         SMJobSubmit(kSMDomainSystemLaunchd, job as CFDictionary, authorization.reference, &error)
+    |         `- warning: 'SMJobSubmit' was deprecated in macOS 10.10 [#DeprecatedDeclaration]
+463 |       else {
+464 |         let message = error.map { String(describing: $0.takeRetainedValue()) } ?? "unknown"
+
+[#DeprecatedDeclaration]: <https://docs.swift.org/compiler/documentation/diagnostics/deprecated-declaration>
+[200/237] Compiling AuroraAppleInstallerTrustCore ReleaseCatalogChannelPolicy.swift
+/Users/runner/work/_temp/out/aurora-installer/macOS/Sources/AuroraAppleInstaller/SessionHelperLauncher.swift:449:11: warning: 'SMJobRemove' was deprecated in macOS 10.10 [#DeprecatedDeclaration]
+447 |     func remove(_ label: String) {
+448 |       var error: Unmanaged<CFError>?
+449 |       _ = SMJobRemove(
+    |           `- warning: 'SMJobRemove' was deprecated in macOS 10.10 [#DeprecatedDeclaration]
+450 |         kSMDomainSystemLaunchd, label as CFString, authorization.reference, true, &error)
+451 |       error?.release()
+
+/Users/runner/work/_temp/out/aurora-installer/macOS/Sources/AuroraAppleInstaller/SessionHelperLauncher.swift:462:9: warning: 'SMJobSubmit' was deprecated in macOS 10.10 [#DeprecatedDeclaration]
+460 |       var error: Unmanaged<CFError>?
+461 |       guard
+462 |         SMJobSubmit(kSMDomainSystemLaunchd, job as CFDictionary, authorization.reference, &error)
+    |         `- warning: 'SMJobSubmit' was deprecated in macOS 10.10 [#DeprecatedDeclaration]
+463 |       else {
+464 |         let message = error.map { String(describing: $0.takeRetainedValue()) } ?? "unknown"
+
+[#DeprecatedDeclaration]: <https://docs.swift.org/compiler/documentation/diagnostics/deprecated-declaration>
+[201/237] Compiling AuroraAppleInstallerTrustCore ReleaseChannelAvailability.swift
+/Users/runner/work/_temp/out/aurora-installer/macOS/Sources/AuroraAppleInstaller/SessionHelperLauncher.swift:449:11: warning: 'SMJobRemove' was deprecated in macOS 10.10 [#DeprecatedDeclaration]
+447 |     func remove(_ label: String) {
+448 |       var error: Unmanaged<CFError>?
+449 |       _ = SMJobRemove(
+    |           `- warning: 'SMJobRemove' was deprecated in macOS 10.10 [#DeprecatedDeclaration]
+450 |         kSMDomainSystemLaunchd, label as CFString, authorization.reference, true, &error)
+451 |       error?.release()
+
+/Users/runner/work/_temp/out/aurora-installer/macOS/Sources/AuroraAppleInstaller/SessionHelperLauncher.swift:462:9: warning: 'SMJobSubmit' was deprecated in macOS 10.10 [#DeprecatedDeclaration]
+460 |       var error: Unmanaged<CFError>?
+461 |       guard
+462 |         SMJobSubmit(kSMDomainSystemLaunchd, job as CFDictionary, authorization.reference, &error)
+    |         `- warning: 'SMJobSubmit' was deprecated in macOS 10.10 [#DeprecatedDeclaration]
+463 |       else {
+464 |         let message = error.map { String(describing: $0.takeRetainedValue()) } ?? "unknown"
+
+[#DeprecatedDeclaration]: <https://docs.swift.org/compiler/documentation/diagnostics/deprecated-declaration>
+[202/237] Compiling AuroraAppleInstallerTrustCore RemovalPartialInstallation.swift
+/Users/runner/work/_temp/out/aurora-installer/macOS/Sources/AuroraAppleInstaller/SessionHelperLauncher.swift:449:11: warning: 'SMJobRemove' was deprecated in macOS 10.10 [#DeprecatedDeclaration]
+447 |     func remove(_ label: String) {
+448 |       var error: Unmanaged<CFError>?
+449 |       _ = SMJobRemove(
+    |           `- warning: 'SMJobRemove' was deprecated in macOS 10.10 [#DeprecatedDeclaration]
+450 |         kSMDomainSystemLaunchd, label as CFString, authorization.reference, true, &error)
+451 |       error?.release()
+
+/Users/runner/work/_temp/out/aurora-installer/macOS/Sources/AuroraAppleInstaller/SessionHelperLauncher.swift:462:9: warning: 'SMJobSubmit' was deprecated in macOS 10.10 [#DeprecatedDeclaration]
+460 |       var error: Unmanaged<CFError>?
+461 |       guard
+462 |         SMJobSubmit(kSMDomainSystemLaunchd, job as CFDictionary, authorization.reference, &error)
+    |         `- warning: 'SMJobSubmit' was deprecated in macOS 10.10 [#DeprecatedDeclaration]
+463 |       else {
+464 |         let message = error.map { String(describing: $0.takeRetainedValue()) } ?? "unknown"
+
+[#DeprecatedDeclaration]: <https://docs.swift.org/compiler/documentation/diagnostics/deprecated-declaration>
+[203/237] Compiling AuroraAppleInstallerTrustCore ResolvedReleaseSummary.swift
+/Users/runner/work/_temp/out/aurora-installer/macOS/Sources/AuroraAppleInstaller/SessionHelperLauncher.swift:449:11: warning: 'SMJobRemove' was deprecated in macOS 10.10 [#DeprecatedDeclaration]
+447 |     func remove(_ label: String) {
+448 |       var error: Unmanaged<CFError>?
+449 |       _ = SMJobRemove(
+    |           `- warning: 'SMJobRemove' was deprecated in macOS 10.10 [#DeprecatedDeclaration]
+450 |         kSMDomainSystemLaunchd, label as CFString, authorization.reference, true, &error)
+451 |       error?.release()
+
+/Users/runner/work/_temp/out/aurora-installer/macOS/Sources/AuroraAppleInstaller/SessionHelperLauncher.swift:462:9: warning: 'SMJobSubmit' was deprecated in macOS 10.10 [#DeprecatedDeclaration]
+460 |       var error: Unmanaged<CFError>?
+461 |       guard
+462 |         SMJobSubmit(kSMDomainSystemLaunchd, job as CFDictionary, authorization.reference, &error)
+    |         `- warning: 'SMJobSubmit' was deprecated in macOS 10.10 [#DeprecatedDeclaration]
+463 |       else {
+464 |         let message = error.map { String(describing: $0.takeRetainedValue()) } ?? "unknown"
+
+[#DeprecatedDeclaration]: <https://docs.swift.org/compiler/documentation/diagnostics/deprecated-declaration>
+[204/237] Compiling AuroraAppleInstallerTrustCore RestoreImageHelper.swift
+/Users/runner/work/_temp/out/aurora-installer/macOS/Sources/AuroraAppleInstaller/SessionHelperLauncher.swift:449:11: warning: 'SMJobRemove' was deprecated in macOS 10.10 [#DeprecatedDeclaration]
+447 |     func remove(_ label: String) {
+448 |       var error: Unmanaged<CFError>?
+449 |       _ = SMJobRemove(
+    |           `- warning: 'SMJobRemove' was deprecated in macOS 10.10 [#DeprecatedDeclaration]
+450 |         kSMDomainSystemLaunchd, label as CFString, authorization.reference, true, &error)
+451 |       error?.release()
+
+/Users/runner/work/_temp/out/aurora-installer/macOS/Sources/AuroraAppleInstaller/SessionHelperLauncher.swift:462:9: warning: 'SMJobSubmit' was deprecated in macOS 10.10 [#DeprecatedDeclaration]
+460 |       var error: Unmanaged<CFError>?
+461 |       guard
+462 |         SMJobSubmit(kSMDomainSystemLaunchd, job as CFDictionary, authorization.reference, &error)
+    |         `- warning: 'SMJobSubmit' was deprecated in macOS 10.10 [#DeprecatedDeclaration]
+463 |       else {
+464 |         let message = error.map { String(describing: $0.takeRetainedValue()) } ?? "unknown"
+
+[#DeprecatedDeclaration]: <https://docs.swift.org/compiler/documentation/diagnostics/deprecated-declaration>
+[205/237] Compiling AuroraAppleInstallerTrustCore SHA256Digest.swift
+/Users/runner/work/_temp/out/aurora-installer/macOS/Sources/AuroraAppleInstaller/SessionHelperLauncher.swift:449:11: warning: 'SMJobRemove' was deprecated in macOS 10.10 [#DeprecatedDeclaration]
+447 |     func remove(_ label: String) {
+448 |       var error: Unmanaged<CFError>?
+449 |       _ = SMJobRemove(
+    |           `- warning: 'SMJobRemove' was deprecated in macOS 10.10 [#DeprecatedDeclaration]
+450 |         kSMDomainSystemLaunchd, label as CFString, authorization.reference, true, &error)
+451 |       error?.release()
+
+/Users/runner/work/_temp/out/aurora-installer/macOS/Sources/AuroraAppleInstaller/SessionHelperLauncher.swift:462:9: warning: 'SMJobSubmit' was deprecated in macOS 10.10 [#DeprecatedDeclaration]
+460 |       var error: Unmanaged<CFError>?
+461 |       guard
+462 |         SMJobSubmit(kSMDomainSystemLaunchd, job as CFDictionary, authorization.reference, &error)
+    |         `- warning: 'SMJobSubmit' was deprecated in macOS 10.10 [#DeprecatedDeclaration]
+463 |       else {
+464 |         let message = error.map { String(describing: $0.takeRetainedValue()) } ?? "unknown"
+
+[#DeprecatedDeclaration]: <https://docs.swift.org/compiler/documentation/diagnostics/deprecated-declaration>
+[206/237] Compiling AuroraAppleInstallerTrustCore SessionHelperLauncher.swift
+/Users/runner/work/_temp/out/aurora-installer/macOS/Sources/AuroraAppleInstaller/SessionHelperLauncher.swift:449:11: warning: 'SMJobRemove' was deprecated in macOS 10.10 [#DeprecatedDeclaration]
+447 |     func remove(_ label: String) {
+448 |       var error: Unmanaged<CFError>?
+449 |       _ = SMJobRemove(
+    |           `- warning: 'SMJobRemove' was deprecated in macOS 10.10 [#DeprecatedDeclaration]
+450 |         kSMDomainSystemLaunchd, label as CFString, authorization.reference, true, &error)
+451 |       error?.release()
+
+/Users/runner/work/_temp/out/aurora-installer/macOS/Sources/AuroraAppleInstaller/SessionHelperLauncher.swift:462:9: warning: 'SMJobSubmit' was deprecated in macOS 10.10 [#DeprecatedDeclaration]
+460 |       var error: Unmanaged<CFError>?
+461 |       guard
+462 |         SMJobSubmit(kSMDomainSystemLaunchd, job as CFDictionary, authorization.reference, &error)
+    |         `- warning: 'SMJobSubmit' was deprecated in macOS 10.10 [#DeprecatedDeclaration]
+463 |       else {
+464 |         let message = error.map { String(describing: $0.takeRetainedValue()) } ?? "unknown"
+
+[#DeprecatedDeclaration]: <https://docs.swift.org/compiler/documentation/diagnostics/deprecated-declaration>
+[207/237] Compiling AuroraAppleInstallerTrustCore SignedSupportCatalog.swift
+/Users/runner/work/_temp/out/aurora-installer/macOS/Sources/AuroraAppleInstaller/SessionHelperLauncher.swift:449:11: warning: 'SMJobRemove' was deprecated in macOS 10.10 [#DeprecatedDeclaration]
+447 |     func remove(_ label: String) {
+448 |       var error: Unmanaged<CFError>?
+449 |       _ = SMJobRemove(
+    |           `- warning: 'SMJobRemove' was deprecated in macOS 10.10 [#DeprecatedDeclaration]
+450 |         kSMDomainSystemLaunchd, label as CFString, authorization.reference, true, &error)
+451 |       error?.release()
+
+/Users/runner/work/_temp/out/aurora-installer/macOS/Sources/AuroraAppleInstaller/SessionHelperLauncher.swift:462:9: warning: 'SMJobSubmit' was deprecated in macOS 10.10 [#DeprecatedDeclaration]
+460 |       var error: Unmanaged<CFError>?
+461 |       guard
+462 |         SMJobSubmit(kSMDomainSystemLaunchd, job as CFDictionary, authorization.reference, &error)
+    |         `- warning: 'SMJobSubmit' was deprecated in macOS 10.10 [#DeprecatedDeclaration]
+463 |       else {
+464 |         let message = error.map { String(describing: $0.takeRetainedValue()) } ?? "unknown"
+
+[#DeprecatedDeclaration]: <https://docs.swift.org/compiler/documentation/diagnostics/deprecated-declaration>
+[208/237] Compiling AuroraAppleInstallerTrustCore StubPrefetchOrchestrator.swift
+/Users/runner/work/_temp/out/aurora-installer/macOS/Sources/AuroraAppleInstaller/SessionHelperLauncher.swift:449:11: warning: 'SMJobRemove' was deprecated in macOS 10.10 [#DeprecatedDeclaration]
+447 |     func remove(_ label: String) {
+448 |       var error: Unmanaged<CFError>?
+449 |       _ = SMJobRemove(
+    |           `- warning: 'SMJobRemove' was deprecated in macOS 10.10 [#DeprecatedDeclaration]
+450 |         kSMDomainSystemLaunchd, label as CFString, authorization.reference, true, &error)
+451 |       error?.release()
+
+/Users/runner/work/_temp/out/aurora-installer/macOS/Sources/AuroraAppleInstaller/SessionHelperLauncher.swift:462:9: warning: 'SMJobSubmit' was deprecated in macOS 10.10 [#DeprecatedDeclaration]
+460 |       var error: Unmanaged<CFError>?
+461 |       guard
+462 |         SMJobSubmit(kSMDomainSystemLaunchd, job as CFDictionary, authorization.reference, &error)
+    |         `- warning: 'SMJobSubmit' was deprecated in macOS 10.10 [#DeprecatedDeclaration]
+463 |       else {
+464 |         let message = error.map { String(describing: $0.takeRetainedValue()) } ?? "unknown"
+
+[#DeprecatedDeclaration]: <https://docs.swift.org/compiler/documentation/diagnostics/deprecated-declaration>
+[209/237] Compiling AuroraAppleInstallerTrustCore SystemClockCheck.swift
+/Users/runner/work/_temp/out/aurora-installer/macOS/Sources/AuroraAppleInstaller/SessionHelperLauncher.swift:449:11: warning: 'SMJobRemove' was deprecated in macOS 10.10 [#DeprecatedDeclaration]
+447 |     func remove(_ label: String) {
+448 |       var error: Unmanaged<CFError>?
+449 |       _ = SMJobRemove(
+    |           `- warning: 'SMJobRemove' was deprecated in macOS 10.10 [#DeprecatedDeclaration]
+450 |         kSMDomainSystemLaunchd, label as CFString, authorization.reference, true, &error)
+451 |       error?.release()
+
+/Users/runner/work/_temp/out/aurora-installer/macOS/Sources/AuroraAppleInstaller/SessionHelperLauncher.swift:462:9: warning: 'SMJobSubmit' was deprecated in macOS 10.10 [#DeprecatedDeclaration]
+460 |       var error: Unmanaged<CFError>?
+461 |       guard
+462 |         SMJobSubmit(kSMDomainSystemLaunchd, job as CFDictionary, authorization.reference, &error)
+    |         `- warning: 'SMJobSubmit' was deprecated in macOS 10.10 [#DeprecatedDeclaration]
+463 |       else {
+464 |         let message = error.map { String(describing: $0.takeRetainedValue()) } ?? "unknown"
+
+[#DeprecatedDeclaration]: <https://docs.swift.org/compiler/documentation/diagnostics/deprecated-declaration>
+[210/237] Compiling AuroraAppleInstallerTrustCore VerifiedArtifactStager.swift
+/Users/runner/work/_temp/out/aurora-installer/macOS/Sources/AuroraAppleInstaller/SessionHelperLauncher.swift:449:11: warning: 'SMJobRemove' was deprecated in macOS 10.10 [#DeprecatedDeclaration]
+447 |     func remove(_ label: String) {
+448 |       var error: Unmanaged<CFError>?
+449 |       _ = SMJobRemove(
+    |           `- warning: 'SMJobRemove' was deprecated in macOS 10.10 [#DeprecatedDeclaration]
+450 |         kSMDomainSystemLaunchd, label as CFString, authorization.reference, true, &error)
+451 |       error?.release()
+
+/Users/runner/work/_temp/out/aurora-installer/macOS/Sources/AuroraAppleInstaller/SessionHelperLauncher.swift:462:9: warning: 'SMJobSubmit' was deprecated in macOS 10.10 [#DeprecatedDeclaration]
+460 |       var error: Unmanaged<CFError>?
+461 |       guard
+462 |         SMJobSubmit(kSMDomainSystemLaunchd, job as CFDictionary, authorization.reference, &error)
+    |         `- warning: 'SMJobSubmit' was deprecated in macOS 10.10 [#DeprecatedDeclaration]
+463 |       else {
+464 |         let message = error.map { String(describing: $0.takeRetainedValue()) } ?? "unknown"
+
+[#DeprecatedDeclaration]: <https://docs.swift.org/compiler/documentation/diagnostics/deprecated-declaration>
+[211/237] Compiling AuroraAppleInstallerTrustCore InstallerBuildConfiguration.swift
+/Users/runner/work/_temp/out/aurora-installer/macOS/Sources/AuroraAppleInstaller/SessionHelperLauncher.swift:449:11: warning: 'SMJobRemove' was deprecated in macOS 10.10 [#DeprecatedDeclaration]
+447 |     func remove(_ label: String) {
+448 |       var error: Unmanaged<CFError>?
+449 |       _ = SMJobRemove(
+    |           `- warning: 'SMJobRemove' was deprecated in macOS 10.10 [#DeprecatedDeclaration]
+450 |         kSMDomainSystemLaunchd, label as CFString, authorization.reference, true, &error)
+451 |       error?.release()
+
+/Users/runner/work/_temp/out/aurora-installer/macOS/Sources/AuroraAppleInstaller/SessionHelperLauncher.swift:462:9: warning: 'SMJobSubmit' was deprecated in macOS 10.10 [#DeprecatedDeclaration]
+460 |       var error: Unmanaged<CFError>?
+461 |       guard
+462 |         SMJobSubmit(kSMDomainSystemLaunchd, job as CFDictionary, authorization.reference, &error)
+    |         `- warning: 'SMJobSubmit' was deprecated in macOS 10.10 [#DeprecatedDeclaration]
+463 |       else {
+464 |         let message = error.map { String(describing: $0.takeRetainedValue()) } ?? "unknown"
+
+[#DeprecatedDeclaration]: <https://docs.swift.org/compiler/documentation/diagnostics/deprecated-declaration>
+[212/237] Compiling AuroraAppleInstallerTrustCore NativePreservedInstallTarget.swift
+/Users/runner/work/_temp/out/aurora-installer/macOS/Sources/AuroraAppleInstaller/NativeStubFileStore.swift:334:11: warning: 'init(cString:)' is deprecated: Use String(decoding: array, as: UTF8.self) instead, after truncating the null termination. [#DeprecatedDeclaration]
+332 |         guard fcntl(descriptor, F_GETPATH, &path) == 0 else { throw NativeStubFileError.unsafeFile }
+333 |         resource = open(
+334 |           String(cString: path) + "/..namedfork/rsrc", O_RDWR | O_CREAT | O_CLOEXEC | O_NOFOLLOW,
+    |           `- warning: 'init(cString:)' is deprecated: Use String(decoding: array, as: UTF8.self) instead, after truncating the null termination. [#DeprecatedDeclaration]
+335 |           0o600)
+336 |         var original = stat()
+
+[#DeprecatedDeclaration]: <https://docs.swift.org/compiler/documentation/diagnostics/deprecated-declaration>
+[213/237] Compiling AuroraAppleInstallerTrustCore NativePreservedPayloadImages.swift
+/Users/runner/work/_temp/out/aurora-installer/macOS/Sources/AuroraAppleInstaller/NativeStubFileStore.swift:334:11: warning: 'init(cString:)' is deprecated: Use String(decoding: array, as: UTF8.self) instead, after truncating the null termination. [#DeprecatedDeclaration]
+332 |         guard fcntl(descriptor, F_GETPATH, &path) == 0 else { throw NativeStubFileError.unsafeFile }
+333 |         resource = open(
+334 |           String(cString: path) + "/..namedfork/rsrc", O_RDWR | O_CREAT | O_CLOEXEC | O_NOFOLLOW,
+    |           `- warning: 'init(cString:)' is deprecated: Use String(decoding: array, as: UTF8.self) instead, after truncating the null termination. [#DeprecatedDeclaration]
+335 |           0o600)
+336 |         var original = stat()
+
+[#DeprecatedDeclaration]: <https://docs.swift.org/compiler/documentation/diagnostics/deprecated-declaration>
+[214/237] Compiling AuroraAppleInstallerTrustCore NativePythonEncoding.swift
+/Users/runner/work/_temp/out/aurora-installer/macOS/Sources/AuroraAppleInstaller/NativeStubFileStore.swift:334:11: warning: 'init(cString:)' is deprecated: Use String(decoding: array, as: UTF8.self) instead, after truncating the null termination. [#DeprecatedDeclaration]
+332 |         guard fcntl(descriptor, F_GETPATH, &path) == 0 else { throw NativeStubFileError.unsafeFile }
+333 |         resource = open(
+334 |           String(cString: path) + "/..namedfork/rsrc", O_RDWR | O_CREAT | O_CLOEXEC | O_NOFOLLOW,
+    |           `- warning: 'init(cString:)' is deprecated: Use String(decoding: array, as: UTF8.self) instead, after truncating the null termination. [#DeprecatedDeclaration]
+335 |           0o600)
+336 |         var original = stat()
+
+[#DeprecatedDeclaration]: <https://docs.swift.org/compiler/documentation/diagnostics/deprecated-declaration>
+[215/237] Compiling AuroraAppleInstallerTrustCore NativeRawImageWriter.swift
+/Users/runner/work/_temp/out/aurora-installer/macOS/Sources/AuroraAppleInstaller/NativeStubFileStore.swift:334:11: warning: 'init(cString:)' is deprecated: Use String(decoding: array, as: UTF8.self) instead, after truncating the null termination. [#DeprecatedDeclaration]
+332 |         guard fcntl(descriptor, F_GETPATH, &path) == 0 else { throw NativeStubFileError.unsafeFile }
+333 |         resource = open(
+334 |           String(cString: path) + "/..namedfork/rsrc", O_RDWR | O_CREAT | O_CLOEXEC | O_NOFOLLOW,
+    |           `- warning: 'init(cString:)' is deprecated: Use String(decoding: array, as: UTF8.self) instead, after truncating the null termination. [#DeprecatedDeclaration]
+335 |           0o600)
+336 |         var original = stat()
+
+[#DeprecatedDeclaration]: <https://docs.swift.org/compiler/documentation/diagnostics/deprecated-declaration>
+[216/237] Compiling AuroraAppleInstallerTrustCore NativeRecoveryHandoffExecutor.swift
+/Users/runner/work/_temp/out/aurora-installer/macOS/Sources/AuroraAppleInstaller/NativeStubFileStore.swift:334:11: warning: 'init(cString:)' is deprecated: Use String(decoding: array, as: UTF8.self) instead, after truncating the null termination. [#DeprecatedDeclaration]
+332 |         guard fcntl(descriptor, F_GETPATH, &path) == 0 else { throw NativeStubFileError.unsafeFile }
+333 |         resource = open(
+334 |           String(cString: path) + "/..namedfork/rsrc", O_RDWR | O_CREAT | O_CLOEXEC | O_NOFOLLOW,
+    |           `- warning: 'init(cString:)' is deprecated: Use String(decoding: array, as: UTF8.self) instead, after truncating the null termination. [#DeprecatedDeclaration]
+335 |           0o600)
+336 |         var original = stat()
+
+[#DeprecatedDeclaration]: <https://docs.swift.org/compiler/documentation/diagnostics/deprecated-declaration>
+[217/237] Compiling AuroraAppleInstallerTrustCore NativeRecoveryHandoffPlatform.swift
+/Users/runner/work/_temp/out/aurora-installer/macOS/Sources/AuroraAppleInstaller/NativeStubFileStore.swift:334:11: warning: 'init(cString:)' is deprecated: Use String(decoding: array, as: UTF8.self) instead, after truncating the null termination. [#DeprecatedDeclaration]
+332 |         guard fcntl(descriptor, F_GETPATH, &path) == 0 else { throw NativeStubFileError.unsafeFile }
+333 |         resource = open(
+334 |           String(cString: path) + "/..namedfork/rsrc", O_RDWR | O_CREAT | O_CLOEXEC | O_NOFOLLOW,
+    |           `- warning: 'init(cString:)' is deprecated: Use String(decoding: array, as: UTF8.self) instead, after truncating the null termination. [#DeprecatedDeclaration]
+335 |           0o600)
+336 |         var original = stat()
+
+[#DeprecatedDeclaration]: <https://docs.swift.org/compiler/documentation/diagnostics/deprecated-declaration>
+[218/237] Compiling AuroraAppleInstallerTrustCore NativeRecoveryInstallation.swift
+/Users/runner/work/_temp/out/aurora-installer/macOS/Sources/AuroraAppleInstaller/NativeStubFileStore.swift:334:11: warning: 'init(cString:)' is deprecated: Use String(decoding: array, as: UTF8.self) instead, after truncating the null termination. [#DeprecatedDeclaration]
+332 |         guard fcntl(descriptor, F_GETPATH, &path) == 0 else { throw NativeStubFileError.unsafeFile }
+333 |         resource = open(
+334 |           String(cString: path) + "/..namedfork/rsrc", O_RDWR | O_CREAT | O_CLOEXEC | O_NOFOLLOW,
+    |           `- warning: 'init(cString:)' is deprecated: Use String(decoding: array, as: UTF8.self) instead, after truncating the null termination. [#DeprecatedDeclaration]
+335 |           0o600)
+336 |         var original = stat()
+
+[#DeprecatedDeclaration]: <https://docs.swift.org/compiler/documentation/diagnostics/deprecated-declaration>
+[219/237] Compiling AuroraAppleInstallerTrustCore NativeRecoveryJournal.swift
+/Users/runner/work/_temp/out/aurora-installer/macOS/Sources/AuroraAppleInstaller/NativeStubFileStore.swift:334:11: warning: 'init(cString:)' is deprecated: Use String(decoding: array, as: UTF8.self) instead, after truncating the null termination. [#DeprecatedDeclaration]
+332 |         guard fcntl(descriptor, F_GETPATH, &path) == 0 else { throw NativeStubFileError.unsafeFile }
+333 |         resource = open(
+334 |           String(cString: path) + "/..namedfork/rsrc", O_RDWR | O_CREAT | O_CLOEXEC | O_NOFOLLOW,
+    |           `- warning: 'init(cString:)' is deprecated: Use String(decoding: array, as: UTF8.self) instead, after truncating the null termination. [#DeprecatedDeclaration]
+335 |           0o600)
+336 |         var original = stat()
+
+[#DeprecatedDeclaration]: <https://docs.swift.org/compiler/documentation/diagnostics/deprecated-declaration>
+[220/237] Compiling AuroraAppleInstallerTrustCore NativeRecoveryTemplate.swift
+/Users/runner/work/_temp/out/aurora-installer/macOS/Sources/AuroraAppleInstaller/NativeStubFileStore.swift:334:11: warning: 'init(cString:)' is deprecated: Use String(decoding: array, as: UTF8.self) instead, after truncating the null termination. [#DeprecatedDeclaration]
+332 |         guard fcntl(descriptor, F_GETPATH, &path) == 0 else { throw NativeStubFileError.unsafeFile }
+333 |         resource = open(
+334 |           String(cString: path) + "/..namedfork/rsrc", O_RDWR | O_CREAT | O_CLOEXEC | O_NOFOLLOW,
+    |           `- warning: 'init(cString:)' is deprecated: Use String(decoding: array, as: UTF8.self) instead, after truncating the null termination. [#DeprecatedDeclaration]
+335 |           0o600)
+336 |         var original = stat()
+
+[#DeprecatedDeclaration]: <https://docs.swift.org/compiler/documentation/diagnostics/deprecated-declaration>
+[221/237] Compiling AuroraAppleInstallerTrustCore NativeRemotePayloadReader.swift
+/Users/runner/work/_temp/out/aurora-installer/macOS/Sources/AuroraAppleInstaller/NativeStubFileStore.swift:334:11: warning: 'init(cString:)' is deprecated: Use String(decoding: array, as: UTF8.self) instead, after truncating the null termination. [#DeprecatedDeclaration]
+332 |         guard fcntl(descriptor, F_GETPATH, &path) == 0 else { throw NativeStubFileError.unsafeFile }
+333 |         resource = open(
+334 |           String(cString: path) + "/..namedfork/rsrc", O_RDWR | O_CREAT | O_CLOEXEC | O_NOFOLLOW,
+    |           `- warning: 'init(cString:)' is deprecated: Use String(decoding: array, as: UTF8.self) instead, after truncating the null termination. [#DeprecatedDeclaration]
+335 |           0o600)
+336 |         var original = stat()
+
+[#DeprecatedDeclaration]: <https://docs.swift.org/compiler/documentation/diagnostics/deprecated-declaration>
+[222/237] Compiling AuroraAppleInstallerTrustCore NativeSensorInputs.swift
+/Users/runner/work/_temp/out/aurora-installer/macOS/Sources/AuroraAppleInstaller/NativeStubFileStore.swift:334:11: warning: 'init(cString:)' is deprecated: Use String(decoding: array, as: UTF8.self) instead, after truncating the null termination. [#DeprecatedDeclaration]
+332 |         guard fcntl(descriptor, F_GETPATH, &path) == 0 else { throw NativeStubFileError.unsafeFile }
+333 |         resource = open(
+334 |           String(cString: path) + "/..namedfork/rsrc", O_RDWR | O_CREAT | O_CLOEXEC | O_NOFOLLOW,
+    |           `- warning: 'init(cString:)' is deprecated: Use String(decoding: array, as: UTF8.self) instead, after truncating the null termination. [#DeprecatedDeclaration]
+335 |           0o600)
+336 |         var original = stat()
+
+[#DeprecatedDeclaration]: <https://docs.swift.org/compiler/documentation/diagnostics/deprecated-declaration>
+[223/237] Compiling AuroraAppleInstallerTrustCore NativeSharedImageIDs.swift
+/Users/runner/work/_temp/out/aurora-installer/macOS/Sources/AuroraAppleInstaller/NativeStubFileStore.swift:334:11: warning: 'init(cString:)' is deprecated: Use String(decoding: array, as: UTF8.self) instead, after truncating the null termination. [#DeprecatedDeclaration]
+332 |         guard fcntl(descriptor, F_GETPATH, &path) == 0 else { throw NativeStubFileError.unsafeFile }
+333 |         resource = open(
+334 |           String(cString: path) + "/..namedfork/rsrc", O_RDWR | O_CREAT | O_CLOEXEC | O_NOFOLLOW,
+    |           `- warning: 'init(cString:)' is deprecated: Use String(decoding: array, as: UTF8.self) instead, after truncating the null termination. [#DeprecatedDeclaration]
+335 |           0o600)
+336 |         var original = stat()
+
+[#DeprecatedDeclaration]: <https://docs.swift.org/compiler/documentation/diagnostics/deprecated-declaration>
+[224/237] Compiling AuroraAppleInstallerTrustCore NativeSourceOwnerAdmission.swift
+/Users/runner/work/_temp/out/aurora-installer/macOS/Sources/AuroraAppleInstaller/NativeStubFileStore.swift:334:11: warning: 'init(cString:)' is deprecated: Use String(decoding: array, as: UTF8.self) instead, after truncating the null termination. [#DeprecatedDeclaration]
+332 |         guard fcntl(descriptor, F_GETPATH, &path) == 0 else { throw NativeStubFileError.unsafeFile }
+333 |         resource = open(
+334 |           String(cString: path) + "/..namedfork/rsrc", O_RDWR | O_CREAT | O_CLOEXEC | O_NOFOLLOW,
+    |           `- warning: 'init(cString:)' is deprecated: Use String(decoding: array, as: UTF8.self) instead, after truncating the null termination. [#DeprecatedDeclaration]
+335 |           0o600)
+336 |         var original = stat()
+
+[#DeprecatedDeclaration]: <https://docs.swift.org/compiler/documentation/diagnostics/deprecated-declaration>
+[225/237] Compiling AuroraAppleInstallerTrustCore NativeStage1Update.swift
+/Users/runner/work/_temp/out/aurora-installer/macOS/Sources/AuroraAppleInstaller/NativeStubFileStore.swift:334:11: warning: 'init(cString:)' is deprecated: Use String(decoding: array, as: UTF8.self) instead, after truncating the null termination. [#DeprecatedDeclaration]
+332 |         guard fcntl(descriptor, F_GETPATH, &path) == 0 else { throw NativeStubFileError.unsafeFile }
+333 |         resource = open(
+334 |           String(cString: path) + "/..namedfork/rsrc", O_RDWR | O_CREAT | O_CLOEXEC | O_NOFOLLOW,
+    |           `- warning: 'init(cString:)' is deprecated: Use String(decoding: array, as: UTF8.self) instead, after truncating the null termination. [#DeprecatedDeclaration]
+335 |           0o600)
+336 |         var original = stat()
+
+[#DeprecatedDeclaration]: <https://docs.swift.org/compiler/documentation/diagnostics/deprecated-declaration>
+[226/237] Compiling AuroraAppleInstallerTrustCore NativeStartupFirmwareSlot.swift
+/Users/runner/work/_temp/out/aurora-installer/macOS/Sources/AuroraAppleInstaller/NativeStubFileStore.swift:334:11: warning: 'init(cString:)' is deprecated: Use String(decoding: array, as: UTF8.self) instead, after truncating the null termination. [#DeprecatedDeclaration]
+332 |         guard fcntl(descriptor, F_GETPATH, &path) == 0 else { throw NativeStubFileError.unsafeFile }
+333 |         resource = open(
+334 |           String(cString: path) + "/..namedfork/rsrc", O_RDWR | O_CREAT | O_CLOEXEC | O_NOFOLLOW,
+    |           `- warning: 'init(cString:)' is deprecated: Use String(decoding: array, as: UTF8.self) instead, after truncating the null termination. [#DeprecatedDeclaration]
+335 |           0o600)
+336 |         var original = stat()
+
+[#DeprecatedDeclaration]: <https://docs.swift.org/compiler/documentation/diagnostics/deprecated-declaration>
+[227/237] Compiling AuroraAppleInstallerTrustCore NativeStartupFirmwareSlotExecution.swift
+/Users/runner/work/_temp/out/aurora-installer/macOS/Sources/AuroraAppleInstaller/NativeStubFileStore.swift:334:11: warning: 'init(cString:)' is deprecated: Use String(decoding: array, as: UTF8.self) instead, after truncating the null termination. [#DeprecatedDeclaration]
+332 |         guard fcntl(descriptor, F_GETPATH, &path) == 0 else { throw NativeStubFileError.unsafeFile }
+333 |         resource = open(
+334 |           String(cString: path) + "/..namedfork/rsrc", O_RDWR | O_CREAT | O_CLOEXEC | O_NOFOLLOW,
+    |           `- warning: 'init(cString:)' is deprecated: Use String(decoding: array, as: UTF8.self) instead, after truncating the null termination. [#DeprecatedDeclaration]
+335 |           0o600)
+336 |         var original = stat()
+
+[#DeprecatedDeclaration]: <https://docs.swift.org/compiler/documentation/diagnostics/deprecated-declaration>
+[228/237] Compiling AuroraAppleInstallerTrustCore NativeStubDecoder.swift
+/Users/runner/work/_temp/out/aurora-installer/macOS/Sources/AuroraAppleInstaller/NativeStubFileStore.swift:334:11: warning: 'init(cString:)' is deprecated: Use String(decoding: array, as: UTF8.self) instead, after truncating the null termination. [#DeprecatedDeclaration]
+332 |         guard fcntl(descriptor, F_GETPATH, &path) == 0 else { throw NativeStubFileError.unsafeFile }
+333 |         resource = open(
+334 |           String(cString: path) + "/..namedfork/rsrc", O_RDWR | O_CREAT | O_CLOEXEC | O_NOFOLLOW,
+    |           `- warning: 'init(cString:)' is deprecated: Use String(decoding: array, as: UTF8.self) instead, after truncating the null termination. [#DeprecatedDeclaration]
+335 |           0o600)
+336 |         var original = stat()
+
+[#DeprecatedDeclaration]: <https://docs.swift.org/compiler/documentation/diagnostics/deprecated-declaration>
+[229/237] Compiling AuroraAppleInstallerTrustCore NativeStubFilePlan.swift
+/Users/runner/work/_temp/out/aurora-installer/macOS/Sources/AuroraAppleInstaller/NativeStubFileStore.swift:334:11: warning: 'init(cString:)' is deprecated: Use String(decoding: array, as: UTF8.self) instead, after truncating the null termination. [#DeprecatedDeclaration]
+332 |         guard fcntl(descriptor, F_GETPATH, &path) == 0 else { throw NativeStubFileError.unsafeFile }
+333 |         resource = open(
+334 |           String(cString: path) + "/..namedfork/rsrc", O_RDWR | O_CREAT | O_CLOEXEC | O_NOFOLLOW,
+    |           `- warning: 'init(cString:)' is deprecated: Use String(decoding: array, as: UTF8.self) instead, after truncating the null termination. [#DeprecatedDeclaration]
+335 |           0o600)
+336 |         var original = stat()
+
+[#DeprecatedDeclaration]: <https://docs.swift.org/compiler/documentation/diagnostics/deprecated-declaration>
+[230/237] Compiling AuroraAppleInstallerTrustCore NativeStubFileStore.swift
+/Users/runner/work/_temp/out/aurora-installer/macOS/Sources/AuroraAppleInstaller/NativeStubFileStore.swift:334:11: warning: 'init(cString:)' is deprecated: Use String(decoding: array, as: UTF8.self) instead, after truncating the null termination. [#DeprecatedDeclaration]
+332 |         guard fcntl(descriptor, F_GETPATH, &path) == 0 else { throw NativeStubFileError.unsafeFile }
+333 |         resource = open(
+334 |           String(cString: path) + "/..namedfork/rsrc", O_RDWR | O_CREAT | O_CLOEXEC | O_NOFOLLOW,
+    |           `- warning: 'init(cString:)' is deprecated: Use String(decoding: array, as: UTF8.self) instead, after truncating the null termination. [#DeprecatedDeclaration]
+335 |           0o600)
+336 |         var original = stat()
+
+[#DeprecatedDeclaration]: <https://docs.swift.org/compiler/documentation/diagnostics/deprecated-declaration>
+[231/237] Compiling AuroraAppleInstallerTrustCore NativeStubFiles.swift
+/Users/runner/work/_temp/out/aurora-installer/macOS/Sources/AuroraAppleInstaller/NativeStubFileStore.swift:334:11: warning: 'init(cString:)' is deprecated: Use String(decoding: array, as: UTF8.self) instead, after truncating the null termination. [#DeprecatedDeclaration]
+332 |         guard fcntl(descriptor, F_GETPATH, &path) == 0 else { throw NativeStubFileError.unsafeFile }
+333 |         resource = open(
+334 |           String(cString: path) + "/..namedfork/rsrc", O_RDWR | O_CREAT | O_CLOEXEC | O_NOFOLLOW,
+    |           `- warning: 'init(cString:)' is deprecated: Use String(decoding: array, as: UTF8.self) instead, after truncating the null termination. [#DeprecatedDeclaration]
+335 |           0o600)
+336 |         var original = stat()
+
+[#DeprecatedDeclaration]: <https://docs.swift.org/compiler/documentation/diagnostics/deprecated-declaration>
+[232/237] Compiling AuroraAppleInstallerTrustCore NativeStubOverride.swift
+/Users/runner/work/_temp/out/aurora-installer/macOS/Sources/AuroraAppleInstaller/NativeStubFileStore.swift:334:11: warning: 'init(cString:)' is deprecated: Use String(decoding: array, as: UTF8.self) instead, after truncating the null termination. [#DeprecatedDeclaration]
+332 |         guard fcntl(descriptor, F_GETPATH, &path) == 0 else { throw NativeStubFileError.unsafeFile }
+333 |         resource = open(
+334 |           String(cString: path) + "/..namedfork/rsrc", O_RDWR | O_CREAT | O_CLOEXEC | O_NOFOLLOW,
+    |           `- warning: 'init(cString:)' is deprecated: Use String(decoding: array, as: UTF8.self) instead, after truncating the null termination. [#DeprecatedDeclaration]
+335 |           0o600)
+336 |         var original = stat()
+
+[#DeprecatedDeclaration]: <https://docs.swift.org/compiler/documentation/diagnostics/deprecated-declaration>
+[233/237] Compiling AuroraAppleInstallerTrustCore NativeStubRestoreCache.swift
+/Users/runner/work/_temp/out/aurora-installer/macOS/Sources/AuroraAppleInstaller/NativeStubFileStore.swift:334:11: warning: 'init(cString:)' is deprecated: Use String(decoding: array, as: UTF8.self) instead, after truncating the null termination. [#DeprecatedDeclaration]
+332 |         guard fcntl(descriptor, F_GETPATH, &path) == 0 else { throw NativeStubFileError.unsafeFile }
+333 |         resource = open(
+334 |           String(cString: path) + "/..namedfork/rsrc", O_RDWR | O_CREAT | O_CLOEXEC | O_NOFOLLOW,
+    |           `- warning: 'init(cString:)' is deprecated: Use String(decoding: array, as: UTF8.self) instead, after truncating the null termination. [#DeprecatedDeclaration]
+335 |           0o600)
+336 |         var original = stat()
+
+[#DeprecatedDeclaration]: <https://docs.swift.org/compiler/documentation/diagnostics/deprecated-declaration>
+[234/237] Compiling AuroraAppleInstallerTrustCore NativeStubStagingSpace.swift
+/Users/runner/work/_temp/out/aurora-installer/macOS/Sources/AuroraAppleInstaller/NativeStubFileStore.swift:334:11: warning: 'init(cString:)' is deprecated: Use String(decoding: array, as: UTF8.self) instead, after truncating the null termination. [#DeprecatedDeclaration]
+332 |         guard fcntl(descriptor, F_GETPATH, &path) == 0 else { throw NativeStubFileError.unsafeFile }
+333 |         resource = open(
+334 |           String(cString: path) + "/..namedfork/rsrc", O_RDWR | O_CREAT | O_CLOEXEC | O_NOFOLLOW,
+    |           `- warning: 'init(cString:)' is deprecated: Use String(decoding: array, as: UTF8.self) instead, after truncating the null termination. [#DeprecatedDeclaration]
+335 |           0o600)
+336 |         var original = stat()
+
+[#DeprecatedDeclaration]: <https://docs.swift.org/compiler/documentation/diagnostics/deprecated-declaration>
+[235/254] Compiling AuroraInstallerUXCore InstallerBuildProfile.swift
+[236/254] Compiling AuroraInstallerUXCore InstallerEnvironment.swift
+[237/254] Compiling AuroraInstallerUXCore InstallerLogStore.swift
+[238/254] Compiling AuroraInstallerUXCore InstallerSession.swift
+[239/254] Compiling AuroraInstallerUXCore InstallerSessionLog.swift
+[240/254] Compiling AuroraInstallerUXCore InstallerSimulation.swift
+[241/254] Compiling AuroraInstallerUXCore InstallerSimulationLog.swift
+[242/254] Compiling AuroraInstallerUXCore LiveInstallJournalModel.swift
+[243/254] Emitting module AuroraInstallerUXCore
+[244/254] Compiling AuroraInstallerUXCore CredentialInput.swift
+[245/254] Compiling AuroraInstallerUXCore DeveloperMode.swift
+[246/254] Compiling AuroraInstallerUXCore DiskLayoutDisplay.swift
+[247/254] Compiling AuroraInstallerUXCore DiskSizeInput.swift
+[248/254] Compiling AuroraInstallerUXCore ExperimentalMac.swift
+[249/254] Compiling AuroraInstallerUXCore InstallStatsFailureReason.swift
+[250/254] Compiling AuroraInstallerUXCore InstallStatsReport.swift
+[251/254] Compiling AuroraInstallerUXCore InstallationTimingHistory.swift
+[252/261] Compiling AuroraInstallerUXCore MacModelNames.swift
+[253/261] Compiling AuroraInstallerUXCore MacPowerButtonGuide.swift
+[254/261] Compiling AuroraInstallerUXCore PlainLanguage.swift
+[255/261] Compiling AuroraInstallerUXCore PlainLanguageDeveloperSetup.swift
+[256/261] Compiling AuroraInstallerUXCore PlainLanguageInstallStats.swift
+[257/261] Compiling AuroraInstallerUXCore ReleaseChannelPreference.swift
+[258/261] Compiling AuroraInstallerUXCore RemovalHelperStart.swift
+[259/304] Compiling AuroraAppleInstallerApp OmarchyArtwork.swift
+[260/304] Compiling AuroraAppleInstallerApp OmarchyBranding.swift
+[261/304] Compiling AuroraAppleInstallerApp OmarchyLaserEtch.swift
+[262/304] Compiling AuroraAppleInstallerApp OmarchyLogoAnimation.swift
+[263/304] Compiling AuroraAppleInstallerApp OmarchyPalette.swift
+[264/304] Compiling AuroraAppleInstallerApp OmarchyProgressIcon.swift
+[265/304] Compiling AuroraAppleInstallerApp OmarchyStrings.swift
+[266/304] Compiling AuroraAppleInstallerApp OmarchyWelcome.swift
+[267/304] Compiling AuroraAppleInstallerApp OmarchyWordmark.swift
+[268/304] Compiling AuroraAppleInstallerApp PowerButtonArt.swift
+[269/304] Compiling AuroraAppleInstallerApp DoneView.swift
+[270/304] Compiling AuroraAppleInstallerApp FeaturedTargetCard.swift
+[271/304] Compiling AuroraAppleInstallerApp ReadyToInstallView.swift
+[272/304] Compiling AuroraAppleInstallerApp SpaceSplitCard.swift
+[273/304] Compiling AuroraAppleInstallerApp FlowRenderer.swift
+[274/304] Compiling AuroraAppleInstallerApp InstallStatsSender.swift
+[275/304] Compiling AuroraAppleInstallerApp InstallerAppError.swift
+[276/304] Compiling AuroraAppleInstallerApp InstallerComponents.swift
+[277/304] Compiling AuroraAppleInstallerApp InstallerDetailsButton.swift
+[278/304] Compiling AuroraAppleInstallerApp InstallerHelperSetup.swift
+[279/304] Compiling AuroraAppleInstallerApp InstallerLaunchSelection.swift
+[280/325] Compiling AuroraAppleInstallerApp InstallerAboutView.swift
+[281/325] Compiling AuroraAppleInstallerApp AuroraAppleInstallerApp.swift
+[282/325] Compiling AuroraAppleInstallerApp AuroraRemovalSheet.swift
+[283/325] Compiling AuroraAppleInstallerApp AuroraWelcomeView.swift
+[284/325] Compiling AuroraAppleInstallerApp InstallerButtonStyle.swift
+[285/325] Compiling AuroraAppleInstallerApp InstallerEasterEggs.swift
+[286/325] Compiling AuroraAppleInstallerApp InstallerKit.swift
+[287/325] Compiling AuroraAppleInstallerApp InstallerPage.swift
+[288/325] Compiling AuroraAppleInstallerApp InstallerPalette.swift
+[289/325] Compiling AuroraAppleInstallerApp InstallingCanary.swift
+[290/325] Compiling AuroraAppleInstallerApp StepBar.swift
+[291/325] Compiling AuroraAppleInstallerApp DesktopPreview.swift
+[292/325] Compiling AuroraAppleInstallerApp DeveloperSetupBackend.swift
+[293/325] Compiling AuroraAppleInstallerApp DeveloperSetupView.swift
+[294/325] Compiling AuroraAppleInstallerApp DeveloperModeBadge.swift
+[295/325] Compiling AuroraAppleInstallerApp InstallerFlavour.swift
+[296/325] Compiling AuroraAppleInstallerApp MiracleFlavour.swift
+[297/325] Compiling AuroraAppleInstallerApp MiracleInstallerView.swift
+[298/325] Compiling AuroraAppleInstallerApp MiraclePictures.swift
+[299/325] Compiling AuroraAppleInstallerApp MiracleReadiness.swift
+[300/325] Compiling AuroraAppleInstallerApp MiracleRing.swift
+[301/325] Emitting module AuroraAppleInstallerApp
+[302/325] Compiling AuroraAppleInstallerApp InstallerLogWindow.swift
+[303/325] Compiling AuroraAppleInstallerApp InstallerMasthead.swift
+[304/325] Compiling AuroraAppleInstallerApp InstallerResources.swift
+[305/325] Compiling AuroraAppleInstallerApp InstallerTheme.swift
+[306/325] Compiling AuroraAppleInstallerApp InstallerVisualPreview.swift
+[307/325] Compiling AuroraAppleInstallerApp InstallerWindowChrome.swift
+[308/325] Compiling AuroraAppleInstallerApp KeyboardLayout.swift
+[309/325] Compiling AuroraAppleInstallerApp LiveInstallerEnvironment.swift
+[310/325] Compiling AuroraAppleInstallerApp InstallerMessage.swift
+[311/325] Compiling AuroraAppleInstallerApp InstallerPageLayout.swift
+[312/325] Compiling AuroraAppleInstallerApp OnePageInstallerView.swift
+[313/325] Compiling AuroraAppleInstallerApp PartitionsPanel.swift
+[314/325] Compiling AuroraAppleInstallerApp Playground.swift
+[315/325] Compiling AuroraAppleInstallerApp RemovalOutcomeProbe.swift
+[316/325] Compiling AuroraAppleInstallerApp ConfirmationSheet.swift
+[317/325] Compiling AuroraAppleInstallerApp CredentialSheet.swift
+[318/325] Compiling AuroraAppleInstallerApp InstallStatsSheet.swift
+[319/325] Compiling AuroraAppleInstallerApp RecoveryHandoffView.swift
+[320/325] Compiling AuroraAppleInstallerApp SimulationDashboard.swift
+[321/325] Compiling AuroraAppleInstallerApp TrademarkNotice.swift
+[322/325] Compiling AuroraAppleInstallerApp VolumeIconLocator.swift
+[322/325] Write Objects.LinkFileList
+[323/325] Linking AuroraAppleInstallerApp
+[324/325] Applying AuroraAppleInstallerApp
+Build of product 'AuroraAppleInstallerApp' complete! (152.17s)
+== Putting the app together
+/Users/runner/work/_temp/out/MiracleOS Installer.app: replacing existing signature
+== Ready: /Users/runner/work/_temp/out/MiracleOS Installer.app
