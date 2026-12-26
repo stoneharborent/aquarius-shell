@@ -74,8 +74,8 @@ press() { hands move 600 500; AQ_HOLD=3 hands click "$1" "$2"; }
 
 say "After sunset, nothing open"
 # Is it our desktop that keeps the engine busy, or any window at all?
-timeout 25 "${QS}" --no-color -p "${HERE}/blur.qml" > "${OUT}/blur.log" 2>&1 &
-sleep 10; effort "one blurred panel and nothing else" 10; sleep 6
+timeout 40 "${QS}" --no-color -p "${HERE}/blur.qml" > "${OUT}/blur.log" 2>&1 &
+sleep 8; settle; effort "one blurred panel and nothing else" 10; wait $!
 settle; empty="$(look)"
 start_at 2026-12-26T18:40; settle     # not through "opens", which would forget ${shell}
 if [ "$(look)" = "${empty}" ]; then bad "the wallpaper is not on the screen"; else ok "the wallpaper is on the screen"; fi
@@ -135,7 +135,7 @@ survived=no; kill -0 "${shell}" 2> /dev/null && survived=yes
 
 # For the next step: panels over windows need real blur.
 say "A panel with blur behind it"
-timeout 30 "${QS}" --no-color -p "${HERE}/blur.qml" >> "${OUT}/blur.log" 2>&1 &
-sleep 10
+timeout 45 "${QS}" --no-color -p "${HERE}/blur.qml" >> "${OUT}/blur.log" 2>&1 &
+sleep 8; settle
 effort "our desktop and one blurred panel" 10
 shot 9-blur

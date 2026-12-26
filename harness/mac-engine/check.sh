@@ -72,6 +72,11 @@ note() { echo "  note  $*"; }
 
 export LANG=C.UTF-8 XDG_CURRENT_DESKTOP=GNOME XDG_SESSION_TYPE=wayland NO_COLOR=1
 export LIBGL_ALWAYS_SOFTWARE=1 GSK_RENDERER=cairo NO_AT_BRIDGE=1
+# When the engine takes longer than a tenth of a second to show a picture, Qt
+# decides the window is hidden, and paints all of it again once it is shown. A
+# Mac's graphics never take that long. Here every picture does, so our desktop
+# would paint forever, keep the engine at 100% and make clicks arrive too late.
+export QT_WAYLAND_FRAME_CALLBACK_TIMEOUT=0
 engine=""; shell=""
 trap 'kill ${shell} ${engine} 2> /dev/null' EXIT
 
@@ -144,21 +149,17 @@ opens() {
     shot "${name}"
 }
 # How hard the engine and our desktop work while nothing happens, in percent of
-# one processor core. The engine paints without a graphics card here, so only
-# "about nothing" or "a lot" means anything. Also names its busiest threads.
+# one processor core. Both have to rest, or a Mac's battery pays for it.
 ticks() { awk '{print $14 + $15}' "/proc/$1/stat"; }
-threads() { local t; for t in "/proc/${engine}"/task/*; do awk '{print $14 + $15, $2}' "${t}/stat"; done 2> /dev/null; }
 effort() {          # effort "what is on the screen" SECONDS
     local a=0 b
-    threads > /tmp/threads.before
     [ -n "${shell}" ] && a="$(ticks "${shell}")"; b="$(ticks "${engine}")"
     sleep "$2"
     [ -n "${shell}" ] && a=$(( ($(ticks "${shell}") - a) / $2 )); b=$(( ($(ticks "${engine}") - b) / $2 ))
-    {
-        echo "  at rest, $1: our desktop ${a}%, the engine ${b}%"
-        paste -d ' ' /tmp/threads.before <(threads) | awk -v s="$2" 'NF == 4 && $3 - $1 > s {print "      " $4, ($3 - $1) / s "%"}' | sort -k2 -rn | head -3
-    } | tee -a "${OUT}/effort.txt"
+    echo "  at rest, $1: our desktop ${a}%, the engine ${b}%" | tee -a "${OUT}/effort.txt"
     if [ "${a}" -gt 3 ]; then bad "our desktop keeps working while nothing happens"; fi
+    # Once a minute the clock changes, and painting that takes seconds here.
+    if [ "${b}" -gt 20 ]; then bad "the engine keeps working while nothing happens"; fi
 }
 hands() { python3 "${HERE}/hands.py" "$@"; }
 
