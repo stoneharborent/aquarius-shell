@@ -18,8 +18,10 @@
 #   aquarius   GNOME told to draw nothing (session/gnome/). Only our desktop is
 #              on screen, and GNOME is the hidden engine. Stage 1 of the plan.
 #
-#   miracle    The new MiracleOS desktop (miracle.qml) in place of the old one,
-#              also with GNOME drawing nothing. Its steps are in miracle.sh.
+#   miracle-desk, miracle-panels, miracle-computer
+#              The new MiracleOS desktop (miracle.qml) in place of the old one,
+#              also with GNOME drawing nothing. Three passes, because there is a
+#              lot to try: each has its own file, and miracle.sh is what they share.
 #
 # WHAT IT SHOWS
 #   Whether GNOME's engine, with Aurora's additions, really lets our bar, dock,
@@ -33,7 +35,7 @@
 set -uo pipefail
 
 OUT="${1:?which folder should the results go in?}"
-PASS="${2:-gnome aquarius miracle}"
+PASS="${2:-gnome aquarius miracle-desk miracle-panels miracle-computer}"
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SHELL_DIR="$(cd "${HERE}/../.." && pwd)"
 SIZE="${AQ_TRIAL_SCREEN:-2408x1506}"   # the MacBook Neo's screen
@@ -49,7 +51,7 @@ if [ "$(id -u)" = "0" ]; then
     echo "tester:${PASSWORD}" | chpasswd
     # The new desktop turns dark at sunset, so it needs to be somewhere.
     ln -sf ../usr/share/zoneinfo/America/Los_Angeles /etc/localtime
-    # A pretend Wi-Fi and Bluetooth, once miracle.sh asks for them. Only the
+    # A pretend Wi-Fi and Bluetooth, once miracle-computer.sh asks for them. Only the
     # administrator may answer under those names.
     ( until [ -e /tmp/radios.please ]; do sleep 1; done
       exec python3 "${HERE}/radios.py" > /tmp/radios.log 2>&1 ) &
@@ -201,7 +203,7 @@ done
 shot 1-before
 effort "before our desktop starts" 10
 
-if [ "${PASS}" = "miracle" ]; then
+if [[ "${PASS}" == miracle-* ]]; then
     # shellcheck source=harness/mac-engine/miracle.sh
     . "${HERE}/miracle.sh"
     finish

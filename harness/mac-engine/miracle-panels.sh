@@ -1,0 +1,113 @@
+# shellcheck shell=bash
+# shellcheck disable=SC2034,SC2154  # shares its variables with check.sh
+# =============================================================================
+# miracle-panels.sh: notifications, quick controls, volume, search, sunset and day
+# =============================================================================
+# Read in by miracle.sh, which has the helpers. Everything happens with pretend times.
+# =============================================================================
+start_at 2026-12-26T18:40; settle
+
+say "Notifications"
+notify() {          # notify APP TITLE WORDS
+    gdbus call --session --dest org.freedesktop.Notifications --object-path /org/freedesktop/Notifications \
+        --method org.freedesktop.Notifications.Notify "$1" 0 "" "$2" "$3" "[]" "{'desktop-entry': <'$1'>}" 5000 > /dev/null
+}
+who="$(gdbus call --session --dest org.freedesktop.Notifications --object-path /org/freedesktop/Notifications \
+    --method org.freedesktop.Notifications.GetServerInformation 2>&1)"
+case "${who}" in *quickshell*) ok "they come to our desktop";; *) bad "they go somewhere else: ${who}";; esac
+notify org.gnome.Nautilus "Footage copied" "38 clips from the card"; sleep 2; shot 4-notice
+is "a new one shows itself in the bar" 's["inBar"] == "Footage copied"'
+sleep 7
+is "and leaves by itself" 's["inBar"] == "" and len(s["notices"]) == 1'
+notify aquarius-editor "Export <b>finished</b>" "Scene 4, ready to share"; notify org.gnome.Software "An update is ready" "Installs when you restart"; sleep 8
+opens 4-notices press 1082 24
+is "the list is sorted by project" '[(n["project"], len(n["titles"])) for n in s["notices"]] == [("Short film", 2), ("", 1)]'
+press 1143 145; sleep 1
+is "Quiet can be switched on" 's["quiet"]'
+notify org.gnome.Nautilus "Backup is done" "214 GB copied"; sleep 2
+is "then a new one only waits in the list" 's["inBar"] == "" and len(s["notices"][0]["titles"]) == 3'
+press 1143 145; press 1142 93; sleep 1
+is "Clear all clears all" 'not s["quiet"] and s["notices"] == []'
+AQ_HOLD=2 hands key Escape; sleep 1
+# GNOME's own apps have a way of their own.
+gnome_way() { gdbus call --session --dest org.gtk.Notifications --object-path /org/gtk/Notifications --method "org.gtk.Notifications.$1" org.gnome.Nautilus copying "${@:2}" > /dev/null; }
+gnome_way AddNotification "{'title': <'Copied'>, 'body': <'12 files'>}"; sleep 3
+is "those of GNOME's apps arrive too" 's["inBar"] == "Copied" and s["notices"][0]["project"] == "Short film"'
+gnome_way RemoveNotification; sleep 2
+is "and leave when the app says so" 's["notices"] == []'
+
+say "Quick controls and the volume"
+opens 4-quick press 1047 24
+is "the volume is known" 's["sound"] == 40'
+press 907 256; sleep 1
+is "a click on the slider changes it" '23 <= s["sound"] <= 27 and s["level"] == ""'
+case "$(wpctl get-volume @DEFAULT_AUDIO_SINK@ 2>&1)" in *0.2[3-7]*) ok "for the whole computer";; *) bad "but not for the whole computer";; esac
+press 904 184; sleep 1
+is "the tile for Quiet works" 's["quiet"]'
+press 904 184; AQ_HOLD=2 hands key Escape; sleep 1
+wpctl set-volume @DEFAULT_AUDIO_SINK@ 0.62; sleep 0.7
+is "a change by a key shows at the edge" 's["level"] == "sound" and s["sound"] == 62'
+# Painting it takes longer here than it stays, so the key is pressed again and
+# again, by next to nothing, until a picture shows it.
+edge="1104,190 90x330"; sleep 6; settle; picture /tmp/without.ppm "${edge}"
+( while :; do for level in 0.7 0.703; do wpctl set-volume @DEFAULT_AUDIO_SINK@ "${level}"; sleep 0.7; done; done ) & keys=$!
+seen=no; since=${SECONDS}
+while [ $(( SECONDS - since )) -lt 40 ]; do
+    sleep 1; picture /tmp/with.ppm "${edge}"
+    if [ -s /tmp/without.ppm ] && [ -s /tmp/with.ppm ] && ! same /tmp/without.ppm /tmp/with.ppm; then seen=yes; break; fi
+done
+if [ "${seen}" = "yes" ]; then ok "and is on the screen, after $(( SECONDS - since )) seconds"
+else bad "but it is not on the screen, not even after 40 seconds: $(status)"; fi
+sleep 5; shot 4-volume; kill "${keys}"; wait "${keys}" 2> /dev/null; sleep 6
+picture /tmp/with.ppm "${edge}"
+if same /tmp/without.ppm /tmp/with.ppm; then ok "nothing of it stays behind"; else bad "something of it stays behind"; fi
+is "and goes away again" 's["level"] == ""'
+
+say "Search"
+touch "${HOME}/tower wide, take 3.mov"
+opens 4-search press 1013 24
+AQ_HOLD=2 hands type tower; sleep 1; settle; shot 4-search-file
+AQ_HOLD=2 hands key Escape; sleep 1
+is "Escape empties it first" 's["panel"] == "search"'
+AQ_HOLD=2 hands type restart; AQ_HOLD=2 hands key Return; sleep 1; settle; shot 4-search-sure
+is "it asks before it restarts the computer" 's["panel"] == "" and s["asks"] == "Restart the computer?"'
+AQ_HOLD=2 hands key Escape; sleep 1; settle
+is "Escape says no" 's["asks"] == ""'
+press 1013 24; sleep 2; AQ_HOLD=2 hands type calc; sleep 1; settle; shot 4-search-app
+AQ_HOLD=3 hands key Return; sleep 5; settle
+is "Return opens the app" 's["panel"] == "" and apps["org.gnome.calculator"]["windows"] == 1'
+pkill -x gnome-calculato; sleep 2; rm "${HOME}/tower wide, take 3.mov"
+
+say "Sunset"
+start_at 2026-12-26T16:52; settle
+is "three minutes after sunset it is dark" 's["look"] == "dark"'
+shot 5-sunset
+
+say "By day"
+start_at 2026-12-26T10:20; settle
+is "it is light" 's["look"] == "light"'
+other_apps default
+is "the accent is a deeper teal" 's["accent"] == "#087c70"'
+shot 6-day
+notify org.gnome.Nautilus "Footage copied" "38 clips from the card"; sleep 8
+opens 6-day-notices press 1082 24; AQ_HOLD=2 hands key Escape; sleep 1
+opens 6-day-quick press 1047 24; AQ_HOLD=2 hands key Escape; sleep 1
+opens 6-day-plus press 382 24; AQ_HOLD=2 hands key Escape; sleep 1
+opens 6-day-search press 1013 24; AQ_HOLD=2 hands type files; settle; shot 6-day-search
+AQ_HOLD=2 hands key Escape; AQ_HOLD=2 hands key Escape; sleep 2
+opens 7-day-files press 339 24
+gnome-text-editor > /dev/null 2>&1 & sleep 6; settle
+shot 8-day-apps
+pkill -x gnome-text-edit; pkill -x nautilus; sleep 2
+
+say "Changing the project's file while it runs"
+sed -i 's/"Short film"/"Camera review"/; s/"project"/"look": "dark", "project"/' "${HOME}/.config/miracleos/desktop.json"
+sleep 4
+is "the new name and the dark look arrive by themselves" 's["project"] == "Camera review" and s["look"] == "dark"'
+sed -i 's/"look"/"accent": "#B48CFF", "look"/' "${HOME}/.config/miracleos/desktop.json"
+sleep 4
+is "another accent colour arrives by itself" 's["accent"] == "#b48cff"'
+told_accent purple
+shot 8-other-accent
+echo "{ broken" > "${HOME}/.config/miracleos/desktop.json"; sleep 3
+is "a broken file changes nothing" 's["project"] == "Camera review"'
