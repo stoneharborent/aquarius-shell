@@ -192,7 +192,7 @@ class Video {
         const bus = this.line.get_bus();
         bus.add_signal_watch();
         this.heard = bus.connect("message", (_bus, message) => this.hear(message));
-        this.open = false;
+        this.open = this.opening = false;
         this.clock = Gst.SystemClock.obtain();
         this.line.use_clock(this.clock);
         this.line.set_state(Gst.State.PLAYING);
@@ -212,7 +212,7 @@ class Video {
     // This tells it to go on with the picture of now, and leave out the rest.
     keepUp() {
         for (const name of this.gates.filter(gate => gate.startsWith("video")).map(gate => gate.replace("video", "mix"))) {
-            const at = this.reached(name), behind = at ? this.time() - LATENCY - at : 0;
+            const at = this.reached(name), behind = at > 0 ? this.time() - LATENCY - at : 0;
             if (behind > LATENCY)
                 this.line.get_by_name(name).get_static_pad("src").send_event(Gst.Event.new_qos(Gst.QOSType.UNDERFLOW, 1.5, Math.round(behind / 2), at));
         }
@@ -222,8 +222,14 @@ class Video {
         const mix = this.line.get_by_name("mix0");
         const seen = (this.plan.camera ? ["sink_0", "sink_1"] : ["sink_0"]).every(name => mix.get_static_pad(name).get_current_caps());
         if (seen) {
-            this.open = true;
-            this.turn(false);
+            this.open = this.opening = true;
+            this.turn(false, () => {
+                this.opening = false;
+                if (this.stopping)
+                    this.stop();
+            });
+        } else if (this.stopping && this.time() > this.asked + 25 * LATENCY) {
+            this.over("no picture came in");
         }
     }
 
@@ -231,13 +237,15 @@ class Video {
     // has got as far as this moment, so that pictures and sound, and all files,
     // begin and end together, also when one of them has more to do.
     turn(drop, then = () => {}) {
-        const at = this.time();
+        // One that is stuck may not hold up the end. The beginning can wait longer,
+        // because a mixer that has not even begun would only give black.
+        const at = this.time(), last = at + (drop ? 10 : 50) * LATENCY;
         const set = name => { this.line.get_by_name(name).drop = drop; };
         let left = [...this.gates];
         if (this.soon)
             GLib.source_remove(this.soon);
         this.soon = GLib.timeout_add(GLib.PRIORITY_HIGH, 4, () => {
-            const there = left.filter(name => this.reached(name === "audio" ? "ears" : name.replace("video", "mix")) >= at || this.time() > at + 10 * LATENCY);
+            const there = left.filter(name => this.reached(name === "audio" ? "ears" : name.replace("video", "mix")) >= at || this.time() > last);
             there.forEach(set);
             left = left.filter(name => !there.includes(name));
             if (left.length > 0)
@@ -252,7 +260,8 @@ class Video {
     }
     reached(name) {
         const [known, at] = this.line.get_by_name(name).query_position(Gst.Format.TIME);
-        return known ? at : 0;
+        // Minus one before its first picture.
+        return known ? Math.max(0, at) : 0;
     }
 
     hear(message) {
@@ -309,7 +318,11 @@ class Video {
     }
     stop() {
         this.stopping = true;
-        if (this.playing)
+        if (!this.playing)
+            return;
+        // Nothing is in it yet. A file without a picture is none, so first it begins.
+        this.asked = this.time();
+        if (this.open && !this.opening)
             this.turn(true, () => {
                 // Straight into the files. From the start of the line the end would
                 // never get here if a camera or a microphone hangs. The pictures

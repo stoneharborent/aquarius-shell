@@ -74,6 +74,23 @@ function languages() {
 const xkb = new GnomeDesktop.XkbInfo();
 const sources = new Gio.Settings({ schema_id: "org.gnome.desktop.input-sources" });
 const keyboards = () => xkb.get_all_layouts().map(id => ({ id, name: xkb.get_layout_info(id)[1], about: "", find: id.replace("+", " ") })).sort(byName);
+// GNOME's own list knows about eighty languages, but not German in Austria, say.
+// Then it is the keyboard with the country's name if that is one for this language,
+// and otherwise the one that the language has at home (de_DE, fr_FR).
+function keyboardOf(language) {
+    const [, spoken, country] = /^([a-z]+)_([A-Z]+)/.exec(language) ?? [];
+    if (!spoken)
+        return "";
+    const listed = id => {
+        const [known, kind, keyboard] = GnomeDesktop.get_input_source_from_locale(id);
+        return known && kind === "xkb" ? keyboard : "";
+    };
+    // Two lists of languages: "Bokmål, Norwegian" in one is "Norwegian Bokmål" in the other.
+    const name = id => GnomeDesktop.get_language_from_code(id, null)?.replace(/ \(.*\)/, "").split(/[ ,]+/).sort().join(" ");
+    const national = country.toLowerCase();
+    const speaks = xkb.get_languages_for_layout(national).some(id => name(id) && name(id) === name(spoken));
+    return listed(language) || (speaks ? national : "") || listed(`${spoken}_${spoken.toUpperCase()}.UTF-8`);
+}
 function setKeyboard(id) {
     const rest = sources.get_value("sources").deepUnpack().filter(([kind, other]) => kind !== "xkb" || other !== id);
     sources.set_value("sources", new GLib.Variant("a(ss)", [["xkb", id], ...rest]));
@@ -127,8 +144,8 @@ const orders = {
             myself.set_language(id);
         else
             await ask("locale1", "SetLocale", "(asb)", [`LANG=${id}`], true);
-        const [known, kind, keyboard] = GnomeDesktop.get_input_source_from_locale(id);
-        if (known && kind === "xkb") {
+        const keyboard = keyboardOf(id);
+        if (keyboard) {
             setKeyboard(keyboard);
             say({ now: { keyboard } });
         }

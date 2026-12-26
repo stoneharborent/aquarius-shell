@@ -81,7 +81,10 @@ BUS
       # These two stop when nobody has asked them anything for a while, and in here
       # there is no systemd to start them again.
       for service in localed timedated; do
-          while sleep 0.2; do "/usr/lib/systemd/systemd-${service}" >> /tmp/first.log 2>&1; done &
+          while sleep 0.2; do
+              "/usr/lib/systemd/systemd-${service}" >> /tmp/first.log 2>&1
+              echo "systemd-${service} stopped, code $?" >> /tmp/first.log
+          done &
       done; sleep 2
       touch /tmp/first.ready
       until [ -e /tmp/account.please ]; do sleep 1; done
