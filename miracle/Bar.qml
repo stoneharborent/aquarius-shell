@@ -212,11 +212,12 @@ PanelWindow {
         anchors.verticalCenter: parent.verticalCenter
         spacing: Look.glyphGap
 
-        RecordPill { anchors.verticalCenter: parent.verticalCenter }
         NoticePill {
             anchors.verticalCenter: parent.verticalCenter
             room: Math.min(460, root.width * 0.36)
         }
+        // After the notification, so that Stop stays where it is when one arrives.
+        RecordPill { anchors.verticalCenter: parent.verticalCenter }
         BarButton {
             panel: "search"
             label: qsTr("Search")

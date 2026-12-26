@@ -73,6 +73,9 @@ is "and that is saved too" 's["video"] == "" and str(s["notices"]).count("Video 
 newest="$(find "${HOME}/Videos" -name '*, camera.*' | head -1)"; both="${newest/, camera/}"
 if [ -s "${newest}" ] && [ -s "${newest/, camera/, screen}" ] && [ "$(ffprobe -v error -select_streams v -show_entries stream=width,height -of csv=p=0 "${both}")" = "1080,1920" ]
 then ok "a tall video, and the screen and the camera apart"; cp "${both}" "${OUT}/14-video-with-camera.${both##*.}"
+    # The screen is in the lower half. In the very first picture too.
+    light="$(ffmpeg -v error -i "${both}" -frames:v 1 -vf crop=iw:ih/2:0:ih/2,scale=1:1 -pix_fmt gray -f rawvideo - | od -An -tu1 | tr -d ' ')"
+    if [ "${light:-0}" -gt 24 ]; then ok "it does not begin in black"; else bad "it begins in black (${light:-nothing})"; fi
 else bad "not all three videos are there: $(ls -la "${HOME}/Videos/Screen videos")"; fi
 pkill -x gnome-calculato; sleep 2
 
@@ -102,7 +105,7 @@ is "Escape goes back to the tiles" 's["panel"] == "quick" and s["part"] == ""'
 press 1080 110; sleep 1; settle; shot 10-bluetooth
 is "Bluetooth has a page too" 's["part"] == "bluetooth"'
 press 900 335; sleep 6; settle
-is "a new speaker pairs and connects in one click" "$(on bluetooth) == [\"Headphones\", \"Living room speaker\"]"
+is "a new speaker pairs and connects in one click" "sorted($(on bluetooth)) == [\"Headphones\", \"Living room speaker\"]"
 press 900 335; sleep 5; settle; shot 10-bluetooth-refused
 is "a keyboard that refuses is not paired" '"Keyboard K3" not in [n["name"] for n in s["bluetooth"]]'
 AQ_HOLD=2 hands key Escape; AQ_HOLD=2 hands key Escape; AQ_HOLD=2 hands key Escape; sleep 2

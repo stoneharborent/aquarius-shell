@@ -64,12 +64,18 @@ void main () {
 // The sound must not set the pace, or the pictures would stop with it. Older
 // versions never do, and don't know the word.
 const ear = Gst.ElementFactory.make("pipewiresrc", null);
-const clockless = ear && GObject.Object.find_property.call(ear.constructor, "provide-clock") ? "provide-clock=false" : "";
+const knows = name => ear && GObject.Object.find_property.call(ear.constructor, name);
+// And it is copied right away. Without that the piece of memory it came in can be
+// gone before it is written.
+const EAR = `pipewiresrc do-timestamp=true ${knows("provide-clock") ? "provide-clock=false" : ""} ${knows("always-copy") ? "always-copy=true" : ""}`;
 
 // Pictures a second. Without a chip for it, more than this many dots go at half
 // that, because an even 30 looks better than a 60 that stumbles.
 const RATE = 60;
 const SOFT = 1920 * 1200;
+// How long a picture may be on its way before it goes into the video, in
+// billionths of a second. One that comes later is left out.
+const LATENCY = 300000000;
 const threads = Math.min(16, GLib.get_num_processors());
 
 // The best one first. The next is tried when one won't start.
@@ -79,10 +85,10 @@ const ENCODERS = [
     { needs: "v4l2h264enc", end: "mp4", mux: MP4, enc: (kbps, rate) => `v4l2h264enc extra-controls="controls,video_bitrate=${kbps * 1000}" ! video/x-h264,level=(string)5.1 ! h264parse` },
     { needs: "x264enc", end: "mp4", mux: MP4, soft: true, enc: (kbps, rate) => `x264enc speed-preset=superfast bitrate=${kbps} threads=${threads} key-int-max=${rate * 2} ! video/x-h264,profile=high ! h264parse` },
     { needs: "openh264enc", end: "mp4", mux: MP4, soft: true, enc: (kbps, rate) => `openh264enc rate-control=bitrate bitrate=${kbps * 1000} complexity=low multi-thread=${threads} slice-mode=auto gop-size=${rate * 2} ! h264parse` },
-    { needs: "vp8enc", end: "webm", mux: "webmmux", soft: true, enc: (kbps, rate) => `vp8enc cpu-used=8 deadline=1 target-bitrate=${kbps * 1000} threads=${threads} keyframe-max-dist=${rate * 2}` }
+    { needs: "vp8enc", end: "webm", mux: "webmmux offset-to-zero=true", soft: true, enc: (kbps, rate) => `vp8enc cpu-used=8 deadline=1 target-bitrate=${kbps * 1000} threads=${threads} keyframe-max-dist=${rate * 2}` }
 ].filter(kind => has(kind.needs));
 const SOUND = {
-    mp4: ["fdkaacenc bitrate=192000 ! aacparse", "avenc_aac bitrate=192000 ! aacparse", "voaacenc bitrate=192000 ! aacparse"],
+    mp4: ["fdkaacenc bitrate=192000 ! aacparse", "avenc_aac bitrate=192000 ! aacparse"],
     webm: ["opusenc bitrate=160000", "vorbisenc"]
 };
 // About what YouTube asks for: 1080p60 gets 12 million a second.
@@ -106,39 +112,49 @@ class Video {
         // file would fall further and further behind, and saving would take forever.
         const skips = "queue leaky=downstream max-size-buffers=12 max-size-bytes=0 max-size-time=0";
         const few = "queue max-size-buffers=3 max-size-bytes=0 max-size-time=0";
+        // Shut until there is something to see, or the video would begin in black.
+        const gate = name => {
+            this.gates.push(name);
+            return `valve name=${name} drop=true drop-mode=forward-sticky-events`;
+        };
         const rate = kind.soft && canvas.width * canvas.height > SOFT ? RATE / 2 : RATE;
         const up = gl ? "glupload ! glcolorconvert" : `videoconvert n-threads=${threads}`;
         const down = gl ? "gldownload ! " : "";
         const picture = `video/x-raw${gl ? "(memory:GLMemory)" : ""}`;
         const sound = SOUND[kind.end].find(chain => has(chain.split(" ")[0]));
+        this.gates = [];
         const files = this.files = [`${ask.file}.${kind.end}`];
         const places = [[0, screen], ...camera ? [[1, camera]] : []]
             .map(([n, r]) => `sink_${n}::xpos=${r.x} sink_${n}::ypos=${r.y} sink_${n}::width=${r.width} sink_${n}::height=${r.height} sink_${n}::zorder=${n}`).join(" ");
-        const write = (n, size) => `${skips} ! videoconvert n-threads=${threads} ! ${few} ! ${kind.enc(kbpsFor(size, rate), rate)} ! ${wait} ! ${kind.mux} name=file${n} ! filesink name=out${n} `;
-        // A copy of a picture as a file of its own, always at the same rate.
+        const write = (n, size) => `${gate(`video${n}`)} ! ${skips} ! videoconvert n-threads=${threads} ! ${few} ! ${kind.enc(kbpsFor(size, rate), rate)} ! ${wait} ! ${kind.mux} name=file${n} ! filesink name=out${n} `;
+        // A copy of a picture as a file of its own. It goes through a mixer too,
+        // because that keeps the rate, also when a still screen sends nothing, and
+        // because all files then begin at the same moment.
         const apart = (tee, n, what, size) => {
             files.push(`${ask.file}, ${what}.${kind.end}`);
-            return `${tee}. ! ${holds} ! ${gl && tee === "s" ? "glupload ! glcolorconvert ! gldownload ! " : ""}videorate ! videoconvertscale add-borders=true ! video/x-raw,width=${even(size.width)},height=${even(size.height)},pixel-aspect-ratio=1/1,framerate=${rate}/1 ! ${write(n, size)}`;
+            const shape = `video/x-raw,width=${even(size.width)},height=${even(size.height)},pixel-aspect-ratio=1/1`;
+            return `${tee}. ! ${holds} ! ${gl && tee === "s" ? "glupload ! glcolorconvert ! gldownload ! " : ""}videoconvertscale add-borders=true ! ${shape} ! ` +
+                `compositor name=mix${n} latency=${LATENCY} background=black ! ${shape},framerate=${rate}/1 ! ${write(n, size)}`;
         };
         const even = value => Math.max(2, Math.round(value / 2) * 2);
 
-        let words = `${gl ? "glvideomixer" : "compositor"} name=mix background=black ${places} ` +
+        let words = `${gl ? "glvideomixer" : "compositor"} name=mix0 latency=${LATENCY} background=black ${places} ` +
             `! ${picture},width=${canvas.width},height=${canvas.height},framerate=${rate}/1 ! ${down}${write(0, canvas)}` +
             `pipewiresrc name=screen ${this.node} do-timestamp=true keepalive-time=1000 resend-last=true ! tee name=s ` +
-            `s. ! ${holds} ! ${up} ! mix.sink_0 `;
+            `s. ! ${holds} ! ${up} ! mix0.sink_0 `;
         if (camera) {
             const shape = gl && camera.radius > 0 ? "! video/x-raw(memory:GLMemory),format=RGBA ! glshader name=shape " : "";
             // A pretend camera for the tests, because there is none in there.
             const lens = GLib.getenv("MIRACLE_CAMERA") || `pipewiresrc target-object="${ask.camera.replace(/["\\]/g, "")}" do-timestamp=true`;
             words += `${lens} ! decodebin ! videoconvert ! videoflip method=horizontal-flip ! tee name=c ` +
-                `c. ! ${holds} ! aspectratiocrop aspect-ratio=${Math.round(camera.width)}/${Math.round(camera.height)} ! ${up} ${shape}! mix.sink_1 `;
+                `c. ! ${holds} ! aspectratiocrop aspect-ratio=${Math.round(camera.width)}/${Math.round(camera.height)} ! ${up} ${shape}! mix0.sink_1 `;
             if (ask.apart)
                 words += apart("s", 1, "screen", { width: ask.size[0], height: ask.size[1] }) + apart("c", 2, "camera", { width: 1920, height: 1080 });
         }
         if (ask.microphone) {
             if (!sound)
                 throw new Error(`nothing here can write sound into ${kind.end}`);
-            words += `pipewiresrc ${clockless} do-timestamp=true ! audio/x-raw ! audioconvert ! audioresample ! audio/x-raw,rate=48000 ! ${wait} ! ${sound} ! ${wait} ! file0. `;
+            words += `${EAR} ! audio/x-raw ! audioconvert ! audioresample ! audio/x-raw,rate=48000 ! ${gate("audio")} ! ${wait} ! ${sound} ! ${wait} ! file0. `;
         }
         return words;
     }
@@ -168,13 +184,68 @@ class Video {
         const bus = this.line.get_bus();
         bus.add_signal_watch();
         this.heard = bus.connect("message", (_bus, message) => this.hear(message));
+        this.open = false;
+        this.clock = Gst.SystemClock.obtain();
+        this.line.use_clock(this.clock);
         this.line.set_state(Gst.State.PLAYING);
         // "Playing" only says that nothing stands in the way. This is the proof.
+        this.pace = GLib.timeout_add(GLib.PRIORITY_DEFAULT, 200, () => {
+            this.keepUp();
+            return GLib.SOURCE_CONTINUE;
+        });
         this.late = GLib.timeout_add(GLib.PRIORITY_DEFAULT, 8000, () => {
             this.late = 0;
             this.next("it did not begin");
             return GLib.SOURCE_REMOVE;
         });
+    }
+
+    // On a slow computer putting the pictures together takes longer than they last.
+    // This tells it to go on with the picture of now, and leave out the rest.
+    keepUp() {
+        for (const name of this.gates.filter(gate => gate.startsWith("video")).map(gate => gate.replace("video", "mix"))) {
+            const at = this.reached(name), behind = at ? this.time() - LATENCY - at : 0;
+            if (behind > LATENCY)
+                this.line.get_by_name(name).get_static_pad("src").send_event(Gst.Event.new_qos(Gst.QOSType.UNDERFLOW, 1.5, Math.round(behind / 2), at));
+        }
+        if (this.open)
+            return;
+        // Everything that should be in it has come in.
+        const mix = this.line.get_by_name("mix0");
+        const seen = (this.plan.camera ? ["sink_0", "sink_1"] : ["sink_0"]).every(name => mix.get_static_pad(name).get_current_caps());
+        if (seen) {
+            this.open = true;
+            this.turn(false);
+        }
+    }
+
+    // Opens or shuts the way into the files. The sound is always on time. Every
+    // mixer turns its own when it has got as far as this moment, so that all files
+    // begin and end together, also when one of them has more to do.
+    turn(drop, then = () => {}) {
+        const at = this.time();
+        const set = name => { this.line.get_by_name(name).drop = drop; };
+        this.gates.filter(name => name.startsWith("audio")).forEach(set);
+        let left = this.gates.filter(name => name.startsWith("video"));
+        if (this.soon)
+            GLib.source_remove(this.soon);
+        this.soon = GLib.timeout_add(GLib.PRIORITY_HIGH, 4, () => {
+            const there = left.filter(name => this.reached(name.replace("video", "mix")) >= at || this.time() > at + 10 * LATENCY);
+            there.forEach(set);
+            left = left.filter(name => !there.includes(name));
+            if (left.length > 0)
+                return GLib.SOURCE_CONTINUE;
+            this.soon = 0;
+            then();
+            return GLib.SOURCE_REMOVE;
+        });
+    }
+    time() {
+        return this.clock.get_time() - this.line.get_base_time();
+    }
+    reached(name) {
+        const [known, at] = this.line.get_by_name(name).query_position(Gst.Format.TIME);
+        return known ? at : 0;
     }
 
     hear(message) {
@@ -202,6 +273,9 @@ class Video {
     }
 
     close() {
+        GLib.source_remove(this.pace);
+        if (this.soon)
+            GLib.source_remove(this.soon);
         if (this.late)
             GLib.source_remove(this.late);
         this.late = 0;
@@ -227,7 +301,7 @@ class Video {
     stop() {
         this.stopping = true;
         if (this.playing)
-            this.line.send_event(Gst.Event.new_eos());
+            this.turn(true, () => this.line.send_event(Gst.Event.new_eos()));
     }
 }
 

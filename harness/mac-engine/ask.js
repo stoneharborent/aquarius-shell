@@ -17,17 +17,21 @@ if (System.programArgs[0] === "password") {
     print(`answer: ${ask.password(null)}`);
     ask.close(null);
 } else {
-    // GNOME only listens to the program that owns this name. If the real one is
-    // running it has to make room first; it starts again when somebody needs it.
+    // GNOME only listens to the programs that own these names: newer versions to
+    // the first two, older ones to the last. If a real one is running it has to
+    // make room first; it starts again when somebody needs it.
     const bus = Gio.DBus.session;
-    const NAME = "org.freedesktop.portal.Desktop";
-    const daemon = (what, kind) => bus.call_sync("org.freedesktop.DBus", "/org/freedesktop/DBus", "org.freedesktop.DBus", what,
-        new GLib.Variant("(s)", [NAME]), new GLib.VariantType(kind), Gio.DBusCallFlags.NONE, -1, null).deepUnpack()[0];
+    const NAMES = ["gnome", "gtk"].map(kind => `org.freedesktop.impl.portal.desktop.${kind}`).concat("org.freedesktop.portal.Desktop");
+    const daemon = (what, name, kind) => bus.call_sync("org.freedesktop.DBus", "/org/freedesktop/DBus", "org.freedesktop.DBus", what,
+        new GLib.Variant("(s)", [name]), new GLib.VariantType(kind), Gio.DBusCallFlags.NONE, -1, null).deepUnpack()[0];
     const loop = new GLib.MainLoop(null, false);
-    const real = daemon("NameHasOwner", "(b)") ? daemon("GetConnectionUnixProcessID", "(u)") : 0;
-    Gio.bus_own_name_on_connection(bus, NAME, Gio.BusNameOwnerFlags.NONE, () => loop.quit(), null);
-    if (real)
-        GLib.spawn_command_line_sync(`kill ${real}`);
+    let owned = 0;
+    for (const name of NAMES) {
+        const real = daemon("NameHasOwner", name, "(b)") ? daemon("GetConnectionUnixProcessID", name, "(u)") : 0;
+        Gio.bus_own_name_on_connection(bus, name, Gio.BusNameOwnerFlags.NONE, () => { owned += 1; if (owned === NAMES.length) loop.quit(); }, null);
+        if (real)
+            GLib.spawn_command_line_sync(`kill ${real}`);
+    }
     GLib.timeout_add_seconds(GLib.PRIORITY_DEFAULT, 10, () => { loop.quit(); return GLib.SOURCE_REMOVE; });
     loop.run();
     GLib.usleep(1000000);      // GNOME hears about the new owner a moment later
