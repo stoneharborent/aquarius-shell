@@ -25,6 +25,7 @@ if grep -q "answer: correct horse" /tmp/password.txt; then ok "the password arri
 if grep -q "keeps its own clothes" "${OUT}/gnome-shell.log"; then bad "a question kept its own clothes"; else ok "nothing went wrong dressing them"; fi
 
 say "Pictures and videos of the screen"
+echo "  this image can make video with: $(gjs -c 'const Gst = imports.gi.Gst; Gst.init(null); print(Gst.ElementFactory.list_get_elements(Gst.ELEMENT_FACTORY_TYPE_ENCODER | Gst.ELEMENT_FACTORY_TYPE_MEDIA_VIDEO, Gst.Rank.NONE).map(e => e.get_name()).join(" "))' 2>&1 | tail -1)"
 # A pretend camera too, with a ball that moves. It is only used once it is asked for.
 export MIRACLE_CAMERA="videotestsrc is-live=true pattern=ball background-color=0xff8a5a3c ! video/x-raw,width=1280,height=720,framerate=30/1"
 start_at 2026-12-26T18:40; settle
@@ -38,7 +39,7 @@ read -r x y < <(busctl --user --json=short call org.gnome.Shell /io/github/stone
     | python3 -c 'import json,sys; w=json.loads(json.load(sys.stdin)["data"][0])[0]; print(w["x"] + w["width"] // 2, w["y"] + w["height"] // 3)')
 press "${x:-600}" "${y:-300}"; sleep 1; settle; shot 13-window
 AQ_HOLD=2 hands key Return; sleep 4; shot 13-saved
-is "Return takes the picture and says so" 's["panel"] == "" and s["inBar"] == "Picture saved"'
+is "Return takes the picture and says so" 's["panel"] == "" and "Picture saved" in str(s["notices"])'
 found="$(find "${HOME}/Pictures" -name '*.png' | head -1)"
 if [ -n "${found}" ]; then ok "it is in $(dirname "${found#"${HOME}"/}")"; cp "${found}" "${OUT}/13-picture-of-a-window.png"
 else bad "there is no picture. $(grep -A3 'a picture of the screen' "${OUT}/gnome-shell.log" | head -5)"; fi
@@ -48,7 +49,7 @@ for _ in $(seq 45); do sleep 1; status | grep -q '"video":"[0-9]' && break; done
 is "it records" 's["video"] not in ("", "starting") and s["panel"] == ""'
 sleep 5; shot 13-recording
 press 950 24; for _ in $(seq 20); do sleep 1; status | grep -q '"video":""' && break; done; shot 13-stopped
-is "Stop ends it and it is saved" 's["video"] == "" and s["inBar"] == "Video saved"'
+is "Stop ends it and it is saved" 's["video"] == "" and str(s["notices"]).count("Video saved") == 1'
 found="$(find "${HOME}/Videos" -name '*.mp4' -o -name '*.webm' | head -1)"
 if [ -n "${found}" ]; then
     about="$(ffprobe -v error -show_entries stream=codec_name,width,height,duration -of csv "${found}" | tr '\n' ' ')"
@@ -68,7 +69,7 @@ is "it records with you in it" 's["video"] not in ("", "starting")'
 if [ -z "$(ls -A "${XDG_RUNTIME_DIR}/miracleos-camera" 2> /dev/null)" ]; then ok "nothing of the small pictures stays behind"
 else bad "small pictures stay behind: $(find "${XDG_RUNTIME_DIR}/miracleos-camera" -type f | head -3)"; fi
 sleep 6; press 950 24; for _ in $(seq 30); do sleep 1; status | grep -q '"video":""' && break; done
-is "and that is saved too" 's["video"] == "" and s["inBar"] == "Video saved"'
+is "and that is saved too" 's["video"] == "" and str(s["notices"]).count("Video saved") == 2'
 newest="$(find "${HOME}/Videos" -name '*, camera.*' | head -1)"; both="${newest/, camera/}"
 if [ -s "${newest}" ] && [ -s "${newest/, camera/, screen}" ] && [ "$(ffprobe -v error -select_streams v -show_entries stream=width,height -of csv=p=0 "${both}")" = "1080,1920" ]
 then ok "a tall video, and the screen and the camera apart"; cp "${both}" "${OUT}/14-video-with-camera.${both##*.}"

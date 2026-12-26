@@ -66,23 +66,27 @@ void main () {
 const ear = Gst.ElementFactory.make("pipewiresrc", null);
 const clockless = ear && GObject.Object.find_property.call(ear.constructor, "provide-clock") ? "provide-clock=false" : "";
 
+// Pictures a second. Without a chip for it, more than this many dots go at half
+// that, because an even 30 looks better than a 60 that stumbles.
 const RATE = 60;
+const SOFT = 1920 * 1200;
 const threads = Math.min(16, GLib.get_num_processors());
 
 // The best one first. The next is tried when one won't start.
 const MP4 = "mp4mux fragment-duration=2000 fragment-mode=first-moov-then-finalise";
 const ENCODERS = [
-    { needs: "vah264enc", end: "mp4", mux: MP4, enc: kbps => `vah264enc rate-control=vbr bitrate=${kbps} key-int-max=${RATE * 2} ! h264parse` },
-    { needs: "v4l2h264enc", end: "mp4", mux: MP4, enc: kbps => `v4l2h264enc extra-controls="controls,video_bitrate=${kbps * 1000}" ! video/x-h264,level=(string)5.1 ! h264parse` },
-    { needs: "openh264enc", end: "mp4", mux: MP4, enc: kbps => `openh264enc rate-control=bitrate bitrate=${kbps * 1000} complexity=low multi-thread=${threads} slice-mode=auto gop-size=${RATE * 2} ! h264parse` },
-    { needs: "vp8enc", end: "webm", mux: "webmmux", enc: kbps => `vp8enc cpu-used=8 deadline=1 target-bitrate=${kbps * 1000} threads=${threads} keyframe-max-dist=${RATE * 2}` }
+    { needs: "vah264enc", end: "mp4", mux: MP4, enc: (kbps, rate) => `vah264enc rate-control=vbr bitrate=${kbps} key-int-max=${rate * 2} ! h264parse` },
+    { needs: "v4l2h264enc", end: "mp4", mux: MP4, enc: (kbps, rate) => `v4l2h264enc extra-controls="controls,video_bitrate=${kbps * 1000}" ! video/x-h264,level=(string)5.1 ! h264parse` },
+    { needs: "x264enc", end: "mp4", mux: MP4, soft: true, enc: (kbps, rate) => `x264enc speed-preset=superfast bitrate=${kbps} threads=${threads} key-int-max=${rate * 2} ! video/x-h264,profile=high ! h264parse` },
+    { needs: "openh264enc", end: "mp4", mux: MP4, soft: true, enc: (kbps, rate) => `openh264enc rate-control=bitrate bitrate=${kbps * 1000} complexity=low multi-thread=${threads} slice-mode=auto gop-size=${rate * 2} ! h264parse` },
+    { needs: "vp8enc", end: "webm", mux: "webmmux", soft: true, enc: (kbps, rate) => `vp8enc cpu-used=8 deadline=1 target-bitrate=${kbps * 1000} threads=${threads} keyframe-max-dist=${rate * 2}` }
 ].filter(kind => has(kind.needs));
 const SOUND = {
     mp4: ["fdkaacenc bitrate=192000 ! aacparse", "avenc_aac bitrate=192000 ! aacparse", "voaacenc bitrate=192000 ! aacparse"],
     webm: ["opusenc bitrate=160000", "vorbisenc"]
 };
 // About what YouTube asks for: 1080p60 gets 12 million a second.
-const kbpsFor = size => Math.round(Math.max(6000, Math.min(60000, size.width * size.height * RATE * 0.0001)));
+const kbpsFor = (size, rate) => Math.round(Math.max(6000, Math.min(60000, size.width * size.height * rate * 0.0001)));
 
 class Video {
     constructor(ask, node) {
@@ -98,6 +102,11 @@ class Video {
         const { ask } = this;
         const holds = "queue leaky=downstream max-size-buffers=4 max-size-bytes=0 max-size-time=0";
         const wait = "queue max-size-buffers=0 max-size-bytes=0 max-size-time=3000000000";
+        // When the computer can't keep up, pictures are left out here. Otherwise the
+        // file would fall further and further behind, and saving would take forever.
+        const skips = "queue leaky=downstream max-size-buffers=12 max-size-bytes=0 max-size-time=0";
+        const few = "queue max-size-buffers=3 max-size-bytes=0 max-size-time=0";
+        const rate = kind.soft && canvas.width * canvas.height > SOFT ? RATE / 2 : RATE;
         const up = gl ? "glupload ! glcolorconvert" : `videoconvert n-threads=${threads}`;
         const down = gl ? "gldownload ! " : "";
         const picture = `video/x-raw${gl ? "(memory:GLMemory)" : ""}`;
@@ -105,16 +114,16 @@ class Video {
         const files = this.files = [`${ask.file}.${kind.end}`];
         const places = [[0, screen], ...camera ? [[1, camera]] : []]
             .map(([n, r]) => `sink_${n}::xpos=${r.x} sink_${n}::ypos=${r.y} sink_${n}::width=${r.width} sink_${n}::height=${r.height} sink_${n}::zorder=${n}`).join(" ");
-        const write = (n, size) => `videoconvert n-threads=${threads} ! ${wait} ! ${kind.enc(kbpsFor(size))} ! ${wait} ! ${kind.mux} name=file${n} ! filesink name=out${n} `;
+        const write = (n, size) => `${skips} ! videoconvert n-threads=${threads} ! ${few} ! ${kind.enc(kbpsFor(size, rate), rate)} ! ${wait} ! ${kind.mux} name=file${n} ! filesink name=out${n} `;
         // A copy of a picture as a file of its own, always at the same rate.
         const apart = (tee, n, what, size) => {
             files.push(`${ask.file}, ${what}.${kind.end}`);
-            return `${tee}. ! ${holds} ! ${gl && tee === "s" ? "glupload ! glcolorconvert ! gldownload ! " : ""}videorate ! videoconvertscale add-borders=true ! video/x-raw,width=${even(size.width)},height=${even(size.height)},pixel-aspect-ratio=1/1,framerate=${RATE}/1 ! ${write(n, size)}`;
+            return `${tee}. ! ${holds} ! ${gl && tee === "s" ? "glupload ! glcolorconvert ! gldownload ! " : ""}videorate ! videoconvertscale add-borders=true ! video/x-raw,width=${even(size.width)},height=${even(size.height)},pixel-aspect-ratio=1/1,framerate=${rate}/1 ! ${write(n, size)}`;
         };
         const even = value => Math.max(2, Math.round(value / 2) * 2);
 
         let words = `${gl ? "glvideomixer" : "compositor"} name=mix background=black ${places} ` +
-            `! ${picture},width=${canvas.width},height=${canvas.height},framerate=${RATE}/1 ! ${down}${write(0, canvas)}` +
+            `! ${picture},width=${canvas.width},height=${canvas.height},framerate=${rate}/1 ! ${down}${write(0, canvas)}` +
             `pipewiresrc name=screen ${this.node} do-timestamp=true keepalive-time=1000 resend-last=true ! tee name=s ` +
             `s. ! ${holds} ! ${up} ! mix.sink_0 `;
         if (camera) {

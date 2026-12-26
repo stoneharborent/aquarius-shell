@@ -47,6 +47,13 @@ cd /tmp || exit 1
 # expects to find, and then carry on as an ordinary person.
 if [ "$(id -u)" = "0" ]; then
     mkdir -p /run/dbus
+    # The real BlueZ only takes orders from whoever sits at the computer. Nobody
+    # does here, so the message bus is told that the pretend person may.
+    mkdir -p /etc/dbus-1/system.d
+    cat > /etc/dbus-1/system.d/zz-pretend-radios.conf <<'BUS'
+<!DOCTYPE busconfig PUBLIC "-//freedesktop//DTD D-BUS Bus Configuration 1.0//EN" "http://www.freedesktop.org/standards/dbus/1.0/busconfig.dtd">
+<busconfig><policy user="tester"><allow send_destination="org.bluez"/></policy></busconfig>
+BUS
     dbus-daemon --system --fork --nopidfile
     echo "tester:${PASSWORD}" | chpasswd
     # The new desktop turns dark at sunset, so it needs to be somewhere.
