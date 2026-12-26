@@ -14,17 +14,19 @@ This folder checks that claim by running it.
 | `hands.py` | A pretend mouse and keyboard, so the check can click and type |
 | `radios.py` | A pretend Wi-Fi and Bluetooth, for the pages in the quick controls |
 | `ask.js` | Asks for a password or a permission, the way an app would |
+| `want.js` | A small app that wants to open or save a file, and takes what is dropped on it |
 | `start.sh` | What a person runs on a real Mac: starts the trial, ends it, removes it |
 | `quickshell-pin.env` | Which Quickshell is compiled for the trial |
 
-The check runs in five passes. First with our bar and dock on top of GNOME as it is, then
+The check runs in seven passes. First with our bar and dock on top of GNOME as it is, then
 with GNOME told to draw nothing (`session/gnome/`), so only our desktop shows.
-The other three do the same with the new MiracleOS desktop (`miracle.qml`), each
+The other five do the same with the new MiracleOS desktop (`miracle.qml`), each
 on a machine of its own to save time. `miracle.sh` is what they share.
 `miracle-desk.sh` tries the bar, the list behind the plus, the wall of projects
 and doing nothing. `miracle-panels.sh` tries notifications, quick controls, search,
-sunset and day. `miracle-computer.sh` tries passwords, pictures and videos of the
-screen, Wi-Fi and Bluetooth.
+sunset and day. `miracle-computer.sh` tries passwords, permissions, Wi-Fi and
+Bluetooth, `miracle-record.sh` pictures and videos of the screen, and
+`miracle-files.sh` opening and saving a file from an app (`want.js`).
 
 GitHub runs it on every push to a `feat/mac-…` branch. The newest pictures and
 logs are in the `mac-engine-results` branch. When everything passes, the run's

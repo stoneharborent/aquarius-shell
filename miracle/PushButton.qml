@@ -14,7 +14,7 @@ Rectangle {
 
     signal use()
 
-    width: words.implicitWidth + 32
+    implicitWidth: words.implicitWidth + 32
     height: 38
     radius: Math.min(14, height * 0.3)
     color: root.main ? Look.chosen : hover.hovered && root.ready ? Look.lit : Look.pill

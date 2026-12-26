@@ -13,15 +13,24 @@ FocusScope {
 
     property bool secret: false
     property string hint: ""
+    // A drawing in front of it, and a word at the end that can be pressed.
+    property string glyph: ""
+    property string tail: ""
     property alias text: field.text
 
     signal accepted()
+    signal useTail()
 
     implicitHeight: 42
 
     function clear(): void {
         field.text = "";
         eye.open = false;
+    }
+
+    // So that typing replaces what is there.
+    function all(): void {
+        field.selectAll();
     }
 
     Rectangle {
@@ -33,18 +42,18 @@ FocusScope {
     }
     Glyph {
         id: lock
-        visible: root.secret
+        visible: root.secret || root.glyph !== ""
         x: 14
         anchors.verticalCenter: parent.verticalCenter
         size: 17
-        name: "lock"
+        name: root.glyph || "lock"
         color: Look.quiet
     }
     TextInput {
         id: field
         anchors.fill: parent
-        anchors.leftMargin: root.secret ? 42 : 14
-        anchors.rightMargin: root.secret ? 44 : 14
+        anchors.leftMargin: lock.visible ? 42 : 14
+        anchors.rightMargin: root.secret ? 44 : end.visible ? end.width + 26 : 14
         verticalAlignment: TextInput.AlignVCenter
         focus: true
         clip: true
@@ -96,5 +105,14 @@ FocusScope {
         Accessible.checked: eye.open
         Accessible.onPressAction: eye.open = !eye.open
         Tap { margin: 8; onTapped: eye.open = !eye.open }
+    }
+    Text {
+        id: end
+        visible: root.tail !== ""
+        anchors { right: parent.right; rightMargin: 14; verticalCenter: parent.verticalCenter }
+        text: root.tail
+        color: Look.quiet
+        font { family: Look.words; pixelSize: Look.text; weight: Font.Medium }
+        MouseArea { anchors.fill: parent; anchors.margins: -8; onClicked: root.useTail() }
     }
 }

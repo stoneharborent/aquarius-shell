@@ -58,6 +58,8 @@ ShellRoot {
                 panel: Panels.open,
                 video: !Shots.recording ? "" : Shots.began > 0 ? Shots.clock : "starting",
                 camera: !Shots.withCamera ? "" : Shots.layout + (Shots.frame !== "" ? ", seen" : ""),
+                files: !FileAsk.open ? {} : { kind: FileAsk.ask.kind, title: FileAsk.ask.title, folder: FileAsk.folder, more: FileAsk.more, away: FileAsk.away, name: FileAsk.name + (FileAsk.end ? "." + FileAsk.end : ""),
+                    places: FileAsk.likely.map(one => one.name), names: FileAsk.files.map(file => file.name), chosen: FileAsk.pictures.map(file => file.name), pictures: Object.values(FileAsk.facts).filter(fact => fact.picture).length },
                 asks: Ask.open ? Ask.about.title : "",
                 networks: Networking.devices.values.filter(d => d.type === DeviceType.Wifi).reduce((all, d) => all.concat(Array.from(d.networks.values).filter(n => n.known || n.connected).map(n => ({ name: n.name, connected: n.connected }))), []),
                 bluetooth: Bluetooth.devices.values.filter(d => d.paired).map(d => ({ name: d.name, connected: d.connected })),

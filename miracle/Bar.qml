@@ -202,6 +202,11 @@ PanelWindow {
     }
 
     LazyLoader {
+        active: FileAsk.shown && FileAsk.screen === root.screen
+        FilePanel { screen: root.screen }
+    }
+
+    LazyLoader {
         active: Ask.shown
         Question { screen: root.screen }
     }

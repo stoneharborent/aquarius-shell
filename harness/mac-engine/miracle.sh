@@ -6,8 +6,9 @@
 # Read in by check.sh, which has already started the engine and has the helpers
 # used here (say, ok, bad, shot, opens, settle, hands).
 #
-# The steps are in three files, so that three machines can each do one:
-# miracle-desk.sh, miracle-panels.sh and miracle-computer.sh.
+# The steps are in five files, so that five machines can each do one:
+# miracle-desk.sh, miracle-panels.sh, miracle-computer.sh, miracle-record.sh and
+# miracle-files.sh.
 #
 # The clock is stopped at a chosen moment for most of it, so that the pictures
 # show an evening and a morning whatever the time is. Only at rest does it run.

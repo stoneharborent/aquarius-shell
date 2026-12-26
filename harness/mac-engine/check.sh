@@ -18,9 +18,9 @@
 #   aquarius   GNOME told to draw nothing (session/gnome/). Only our desktop is
 #              on screen, and GNOME is the hidden engine. Stage 1 of the plan.
 #
-#   miracle-desk, miracle-panels, miracle-computer
+#   miracle-desk, miracle-panels, miracle-computer, miracle-record, miracle-files
 #              The new MiracleOS desktop (miracle.qml) in place of the old one,
-#              also with GNOME drawing nothing. Three passes, because there is a
+#              also with GNOME drawing nothing. Five passes, because there is a
 #              lot to try: each has its own file, and miracle.sh is what they share.
 #
 # WHAT IT SHOWS
@@ -35,7 +35,7 @@
 set -uo pipefail
 
 OUT="${1:?which folder should the results go in?}"
-PASS="${2:-gnome aquarius miracle-desk miracle-panels miracle-computer}"
+PASS="${2:-gnome aquarius miracle-desk miracle-panels miracle-computer miracle-record miracle-files}"
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SHELL_DIR="$(cd "${HERE}/../.." && pwd)"
 SIZE="${AQ_TRIAL_SCREEN:-2408x1506}"   # the MacBook Neo's screen
@@ -54,6 +54,12 @@ if [ "$(id -u)" = "0" ]; then
 <!DOCTYPE busconfig PUBLIC "-//freedesktop//DTD D-BUS Bus Configuration 1.0//EN" "http://www.freedesktop.org/standards/dbus/1.0/busconfig.dtd">
 <busconfig><policy user="tester"><allow send_destination="org.bluez"/></policy></busconfig>
 BUS
+    # Two things of ours that belong to the whole computer, as they will in the real
+    # image: the letters, for the questions the engine asks, and who answers an
+    # app that wants a file.
+    install -Dm644 -t /usr/share/fonts/figtree "${SHELL_DIR}"/miracle/art/fonts/Figtree-*.ttf
+    fc-cache /usr/share/fonts/figtree
+    cp -r "${SHELL_DIR}/session/gnome/xdg-desktop-portal" /usr/share/
     dbus-daemon --system --fork --nopidfile
     echo "tester:${PASSWORD}" | chpasswd
     # The new desktop turns dark at sunset, so it needs to be somewhere.
@@ -115,8 +121,6 @@ gsettings set org.gnome.desktop.peripherals.keyboard repeat false
 gsettings set org.gnome.desktop.interface enable-hot-corners false
 # A blinking text cursor would count as "something changed on the screen".
 gsettings set org.gnome.desktop.interface cursor-blink false
-# The engine writes our questions in our letters, which it can only find here.
-mkdir -p "${HOME}/.local/share/fonts" && cp "${SHELL_DIR}"/miracle/art/fonts/Figtree-*.ttf "${HOME}/.local/share/fonts/"
 export AQ_POINTS=1204x753              # that screen at 200%
 gnome-shell "${mode[@]}" --headless --wayland --no-x11 --wayland-display aq-0 \
     --virtual-monitor "${SIZE}" > "${OUT}/gnome-shell.log" 2>&1 &

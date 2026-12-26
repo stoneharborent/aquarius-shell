@@ -1787,6 +1787,12 @@ if command -v node > /dev/null 2>&1; then
         fail "a video of the screen would come out wrong (listed above)."
     fi
 
+    if node tests/places-tests.mjs; then
+        pass "a file is looked for in the right place, and keeps its ending"
+    else
+        fail "opening or saving a file would go wrong (listed above)."
+    fi
+
     if node tests/notices-js-tests.mjs; then
         pass "every notification finds its project"
     else
@@ -2191,12 +2197,12 @@ echo "=== 28. every enum namespace is one the shipped build actually has ==="
 # Quickshell build.
 aq_ns_ours="Theme FocusState Overlays SettingsLauncher SystemAppearance Fuzzy
 Calc Progress GreeterState LockState AppIdentity KeyProfile MountTable
-Ask SwitcherKeys SwitcherTrace Look Sun SunMath AccentMath DeskFile Desk ProjectApps Panels Projects Notices NoticeText Levels Shots RecordPlan StandardPaths"
+Ask SwitcherKeys SwitcherTrace Look Sun SunMath AccentMath DeskFile Desk ProjectApps Panels Projects Notices NoticeText Levels Shots FileAsk RecordPlan StandardPaths"
 
 # Names Qt itself provides — globals, value types and attached types.
 aq_ns_qt="GraphicsInfo Binding Qt Math JSON Date Object Array Locale Accessible Component Keys Easing
 Font Text TextInput Image Canvas Flickable Loader Layout Screen Shape ShapePath
-Item FontLoader TapHandler KeyNavigation Grid"
+Item FontLoader TapHandler KeyNavigation Grid Drag GridView"
 
 # Quickshell's own. EVERY ONE OF THESE WAS PROBED under 0.2.1 git on 2026-09-02
 # and answered "object". Do not add to this list from the documentation.
