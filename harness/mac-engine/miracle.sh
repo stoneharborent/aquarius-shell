@@ -68,7 +68,7 @@ other_apps() { if [ "$(scheme)" = "$1" ]; then ok "the other apps are told: $1";
 
 # Two empty desktops are the same if no spot differs by more than a shade or
 # two. Fading back in can leave that much behind.
-picture() { grim -g "0,60 1204x690" -t ppm "$1" 2> /dev/null; }
+picture() { grim -g "${2:-0,60 1204x690}" -t ppm "$1" 2> /dev/null; }      # picture FILE [REGION]
 same() {
     python3 - "$1" "$2" <<'PY'
 import sys
@@ -216,11 +216,20 @@ is "the tile for Quiet works" 's["quiet"]'
 press 904 184; AQ_HOLD=2 hands key Escape; sleep 1
 wpctl set-volume @DEFAULT_AUDIO_SINK@ 0.62; sleep 0.7
 is "a change by a key shows at the edge" 's["level"] == "sound" and s["sound"] == 62'
-sleep 3; edge="1104,190 90x330"; without="$(look "${edge}")"
-# Pressed again and again, because painting it takes longer here than it stays.
-( for level in 0.5 0.55 0.6 0.65 0.7 0.75 0.7 0.75 0.7 0.75; do wpctl set-volume @DEFAULT_AUDIO_SINK@ "${level}"; sleep 0.8; done ) &
-sleep 5; if [ "$(look "${edge}")" != "${without}" ]; then ok "and is on the screen"; else bad "but it is not on the screen"; fi
-shot 4-volume; wait $!; sleep 4
+# Painting it takes longer here than it stays, so the key is pressed again and
+# again, by next to nothing, until a picture shows it.
+edge="1104,190 90x330"; sleep 6; settle; picture /tmp/without.ppm "${edge}"
+( while :; do for level in 0.7 0.703; do wpctl set-volume @DEFAULT_AUDIO_SINK@ "${level}"; sleep 0.7; done; done ) & keys=$!
+seen=no; since=${SECONDS}
+while [ $(( SECONDS - since )) -lt 40 ]; do
+    sleep 1; picture /tmp/with.ppm "${edge}"
+    if [ -s /tmp/without.ppm ] && [ -s /tmp/with.ppm ] && ! same /tmp/without.ppm /tmp/with.ppm; then seen=yes; break; fi
+done
+if [ "${seen}" = "yes" ]; then ok "and is on the screen, after $(( SECONDS - since )) seconds"
+else bad "but it is not on the screen, not even after 40 seconds: $(status)"; fi
+sleep 5; shot 4-volume; kill "${keys}"; wait "${keys}" 2> /dev/null; sleep 6
+picture /tmp/with.ppm "${edge}"
+if same /tmp/without.ppm /tmp/with.ppm; then ok "nothing of it stays behind"; else bad "something of it stays behind"; fi
 is "and goes away again" 's["level"] == ""'
 
 say "Search"
