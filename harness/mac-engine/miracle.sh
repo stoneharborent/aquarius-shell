@@ -59,19 +59,23 @@ is() {
 scheme() { gsettings get org.gnome.desktop.interface color-scheme | tr -d "'"; }
 other_apps() { if [ "$(scheme)" = "$1" ]; then ok "the other apps are told: $1"; else bad "the other apps are told $(scheme), not $1"; fi; }
 
-# How hard the desktop and the engine work while nothing happens, in percent of
-# one processor core. The engine paints without a graphics card here, so only
-# "about nothing" or "a lot" means anything.
-ticks() { awk '{print $14 + $15}' "/proc/$1/stat"; }
-effort() {          # effort "what is on the screen" SECONDS
-    local a b; a="$(ticks "${shell}")"; b="$(ticks "${engine}")"
-    sleep "$2"
-    a=$(( ($(ticks "${shell}") - a) / $2 )); b=$(( ($(ticks "${engine}") - b) / $2 ))
-    echo "  at rest, $1: our desktop ${a}%, the engine ${b}%" | tee -a "${OUT}/effort.txt"
-    if [ "${a}" -gt 3 ]; then bad "our desktop keeps working while nothing happens"; fi
+# Two empty desktops are the same if no spot differs by more than a shade or
+# two. Fading back in can leave that much behind.
+picture() { grim -g "0,60 1204x690" -t ppm "$1" 2> /dev/null; }
+same() {
+    python3 - "$1" "$2" <<'PY'
+import sys
+a, b = (open(f, "rb").read() for f in sys.argv[1:])
+sys.exit(len(a) != len(b) or max(abs(x - y) for x, y in zip(a[::7], b[::7])) > 4)
+PY
 }
+# A person moves the mouse to a thing and doesn't unplug it right after.
+press() { hands move 600 500; AQ_HOLD=3 hands click "$1" "$2"; }
 
 say "After sunset, nothing open"
+# Is it our desktop that keeps the engine busy, or any window at all?
+timeout 25 "${QS}" --no-color -p "${HERE}/blur.qml" > "${OUT}/blur.log" 2>&1 &
+sleep 10; effort "one blurred panel and nothing else" 10; sleep 6
 settle; empty="$(look)"
 start_at 2026-12-26T18:40; settle     # not through "opens", which would forget ${shell}
 if [ "$(look)" = "${empty}" ]; then bad "the wallpaper is not on the screen"; else ok "the wallpaper is on the screen"; fi
@@ -83,21 +87,22 @@ other_apps prefer-dark
 effort "nothing open" 10
 
 say "Opening an app from the bar"
-clear_desktop="$(look)"
-opens 3-evening-files hands click 339 24
+picture /tmp/clear.ppm
+opens 3-evening-files press 339 24
 sleep 4
 is "Files opened and is in front" 'apps["org.gnome.nautilus"]["windows"] == 1 and apps["org.gnome.nautilus"]["front"]'
 gnome-text-editor > /dev/null 2>&1 & gnome-calculator > /dev/null 2>&1 &
 sleep 8; settle
 is "apps outside the project come after it" '[a["id"] for a in s["apps"]][3] == "org.gnome.nautilus" and len(s["apps"]) == 6'
 is "Files is not in front any more" 'not apps["org.gnome.nautilus"]["front"]'
-hands click 339 24; sleep 3
+press 339 24; sleep 3
 is "clicking its icon brings it back" 'apps["org.gnome.nautilus"]["front"]'
 shot 4-evening-apps
 effort "three apps open" 10
 pkill -x gnome-calculato; pkill -x gnome-text-edit; pkill -x nautilus; sleep 3; settle
 is "closed apps leave the bar again" 'len(s["apps"]) == 4 and not any(a["windows"] for a in s["apps"])'
-if [ "$(look)" = "${clear_desktop}" ]; then ok "the time scale is back on the empty desktop"
+picture /tmp/again.ppm
+if same /tmp/clear.ppm /tmp/again.ppm; then ok "the time scale is back on the empty desktop"
 else bad "the empty desktop does not look as it did"; shot 4-evening-again; fi
 
 say "Sunset"
@@ -110,7 +115,7 @@ start_at 2026-12-26T10:20; settle
 is "it is light" 's["look"] == "light"'
 other_apps default
 shot 6-day
-opens 7-day-files hands click 339 24
+opens 7-day-files press 339 24
 gnome-text-editor > /dev/null 2>&1 & sleep 6; settle
 shot 8-day-apps
 pkill -x gnome-text-edit; pkill -x nautilus; sleep 2
@@ -128,9 +133,9 @@ effort "the clock running" 60
 awk '/^Pss:/ {printf "  the new desktop: %.0f MB\n", $2 / 1024}' "/proc/${shell}/smaps_rollup" | tee "${OUT}/memory.txt"
 survived=no; kill -0 "${shell}" 2> /dev/null && survived=yes
 
-# For the next step: panels over windows need real blur. What does it cost?
+# For the next step: panels over windows need real blur.
 say "A panel with blur behind it"
-timeout 40 "${QS}" --no-color -p "${HERE}/blur.qml" > "${OUT}/blur.log" 2>&1 &
+timeout 30 "${QS}" --no-color -p "${HERE}/blur.qml" >> "${OUT}/blur.log" 2>&1 &
 sleep 10
-effort "with one blurred panel" 10
+effort "our desktop and one blurred panel" 10
 shot 9-blur

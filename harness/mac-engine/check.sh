@@ -143,6 +143,23 @@ opens() {
     else ok "${name}: appeared on the screen"; fi
     shot "${name}"
 }
+# How hard the engine and our desktop work while nothing happens, in percent of
+# one processor core. The engine paints without a graphics card here, so only
+# "about nothing" or "a lot" means anything. Also names its busiest threads.
+ticks() { awk '{print $14 + $15}' "/proc/$1/stat"; }
+threads() { local t; for t in "/proc/${engine}"/task/*; do awk '{print $14 + $15, $2}' "${t}/stat"; done 2> /dev/null; }
+effort() {          # effort "what is on the screen" SECONDS
+    local a=0 b
+    threads > /tmp/threads.before
+    [ -n "${shell}" ] && a="$(ticks "${shell}")"; b="$(ticks "${engine}")"
+    sleep "$2"
+    [ -n "${shell}" ] && a=$(( ($(ticks "${shell}") - a) / $2 )); b=$(( ($(ticks "${engine}") - b) / $2 ))
+    {
+        echo "  at rest, $1: our desktop ${a}%, the engine ${b}%"
+        paste -d ' ' /tmp/threads.before <(threads) | awk -v s="$2" 'NF == 4 && $3 - $1 > s {print "      " $4, ($3 - $1) / s "%"}' | sort -k2 -rn | head -3
+    } | tee -a "${OUT}/effort.txt"
+    if [ "${a}" -gt 3 ]; then bad "our desktop keeps working while nothing happens"; fi
+}
 hands() { python3 "${HERE}/hands.py" "$@"; }
 
 # -----------------------------------------------------------------------------
@@ -172,6 +189,7 @@ for protocol in zwlr_layer_shell_v1 zwlr_foreign_toplevel_manager_v1 \
     else bad "${protocol} is missing"; fi
 done
 shot 1-before
+effort "before our desktop starts" 10
 
 if [ "${PASS}" = "miracle" ]; then
     # shellcheck source=harness/mac-engine/miracle.sh
@@ -197,6 +215,7 @@ if [ -z "${shell}" ]; then
     tail -60 "${OUT}/quickshell.log"
     exit 1
 fi
+settle; effort "with our bar and dock" 10
 call() { "${QS}" ipc --pid "${shell}" call "$@" 2>&1; }
 
 say "Using it"
