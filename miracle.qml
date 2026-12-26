@@ -3,9 +3,9 @@
 // =============================================================================
 // miracle.qml: the new MiracleOS desktop
 // =============================================================================
-// Built step by step from docs/miracleos-design-2026-12-26.md. So far it is the
-// first step, the look and the bar: one bar on top, the wallpaper that follows
-// the sun, the icons, and light and dark. It stands beside the old desktop
+// Built step by step from docs/miracleos-design-2026-12-26.md. So far: the
+// look and the bar (one bar on top, the wallpaper that follows the sun, the
+// icons, light and dark), and of the panels the list behind the plus. It stands beside the old desktop
 // (shell.qml), which is untouched, and nothing starts it by itself yet.
 //
 //   qs -p miracle.qml
@@ -44,8 +44,11 @@ ShellRoot {
                 look: Look.day ? "light" : "dark",
                 accent: String(Look.accent),
                 project: Desk.projectName,
+                panel: Panels.open,
+                used: Desk.used,
                 apps: ProjectApps.items.map(app => ({
                     id: app.key,
+                    own: app.own,
                     windows: app.windows.length,
                     front: app.windows.some(w => w.activated)
                 }))

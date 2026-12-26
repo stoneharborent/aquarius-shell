@@ -8,6 +8,7 @@ a person's click takes, which calling into our shell directly would not.
     hands.py click X Y          left click, in the desktop's own points
     hands.py rightclick X Y
     hands.py move X Y
+    hands.py drag X Y X2 Y2     press, go there in steps, let go
     hands.py key NAME           Escape, Return, Tab, ...
     hands.py type "some text"
     hands.py cmdtab             hold Alt, press Tab twice, let go
@@ -74,6 +75,14 @@ if what in ("click", "rightclick", "move"):
     move(*rest[:2])
     if what != "move":
         click(0x110 if what == "click" else 0x111)
+elif what == "drag":
+    x, y, x2, y2 = (float(n) for n in rest)
+    move(x, y)
+    do("NotifyPointerButton", "(ib)", 0x110, True)
+    for _ in range(12):
+        do("NotifyPointerMotionRelative", "(dd)", (x2 - x) / 12, (y2 - y) / 12)
+    time.sleep(float(os.environ.get("AQ_BEFORE_DROP", "0.5")))
+    do("NotifyPointerButton", "(ib)", 0x110, False)
 elif what == "key":
     tap(KEYS[rest[0]])
 elif what == "type":

@@ -6,7 +6,11 @@
 // First the project's own apps, open or not. Then anything else that is open,
 // in the order it was opened, so no window is ever without its icon.
 //
-// Every item is { key, name, picture, entry, windows }.
+// Every item is { key, name, picture, entry, windows, own }. `own` says that it
+// belongs to the project.
+//
+// `others` is what the list behind the plus shows: every app on this computer
+// that is not in the project.
 // =============================================================================
 pragma Singleton
 
@@ -16,6 +20,7 @@ import Quickshell
 import Quickshell.Wayland
 
 import "../services"
+import "desk.js" as DeskFile
 
 Singleton {
     id: root
@@ -28,7 +33,13 @@ Singleton {
         "firefox": "web",
         "org.mozilla.firefox": "web",
         "org.gnome.nautilus": "files",
-        "org.gnome.settings": "settings"
+        "org.gnome.settings": "settings",
+        "org.gnome.calculator": "calculator",
+        "org.gnome.calendar": "calendar",
+        "org.gnome.clocks": "clock",
+        "org.gnome.loupe": "photos",
+        "org.gnome.ptyxis": "terminal",
+        "org.gnome.console": "terminal"
     })
 
     function pictureFor(key: string, entry: var, appId: string): string {
@@ -51,12 +62,13 @@ Singleton {
         }
 
         const out = [];
-        const add = (key, entry, appId, windows) => out.push({
+        const add = (key, entry, appId, windows, own) => out.push({
             key: key,
             name: entry ? entry.name : appId,
             picture: root.pictureFor(key, entry, appId),
             entry: entry,
-            windows: windows
+            windows: windows,
+            own: own
         });
 
         for (const id of Desk.projectApps) {
@@ -66,10 +78,35 @@ Singleton {
             // An app that is not installed has nothing to open.
             if (!entry && !found || out.some(item => item.key === key))
                 continue;
-            add(key, entry || found.entry, id, found ? found.windows : []);
+            add(key, entry || found.entry, id, found ? found.windows : [], true);
             open.delete(key);
         }
-        open.forEach((app, key) => add(key, app.entry, app.appId, app.windows));
+        open.forEach((app, key) => add(key, app.entry, app.appId, app.windows, false));
         return out;
     }
+
+    function choice(entry: var): var {
+        const key = AppIdentity.normaliseId(entry.id);
+        return { key: key, name: entry.name, picture: root.pictureFor(key, entry, entry.id), entry: entry };
+    }
+
+    // Only worked out while the list is open.
+    function everyApp(): var {
+        const seen = new Set();
+        return DesktopEntries.applications.values
+            .filter(entry => entry && !entry.noDisplay && entry.name)
+            .map(entry => root.choice(entry))
+            .filter(app => !seen.has(app.key) && seen.add(app.key))
+            .sort((a, b) => a.name.localeCompare(b.name));
+    }
+    function isOwn(key: string): bool {
+        return Desk.projectApps.some(id => DeskFile.same(id, key));
+    }
+
+    // The app in front is the one that was used last.
+    readonly property string front: {
+        const app = root.items.find(item => item.windows.some(w => w.activated));
+        return app ? app.key : "";
+    }
+    onFrontChanged: Desk.use(root.front)
 }

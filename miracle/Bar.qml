@@ -7,9 +7,8 @@
 // any other app. On the right: search, Wi-Fi, sound, battery, notifications,
 // and the time.
 //
-// NOT DONE YET, on purpose: the project's name, the plus, search and the icons
-// on the right do nothing when clicked. What they open is the next step, and
-// some of it has not been drawn.
+// NOT DONE YET, on purpose: the project's name, search and the icons on the
+// right do nothing when clicked. What they open comes next.
 //
 // THE GLASS
 //   The bar is see-through, and only ever has the sky of the wallpaper behind
@@ -103,6 +102,7 @@ PanelWindow {
         }
 
         Row {
+            id: apps
             leftPadding: 4
             spacing: Look.tileGap
 
@@ -115,11 +115,41 @@ PanelWindow {
                 }
             }
 
-            Item {
+            Rectangle {
+                id: plus
+
+                readonly property bool open: Panels.open === "plus" && Panels.screen === root.screen
+                function use(): void {
+                    Panels.toggle("plus", root.screen);
+                }
+
                 width: Look.tile
                 height: Look.tile
+                radius: Look.tileRadius
+                color: plus.open ? Look.opened : "transparent"
+                border.width: plus.open ? 1 : 0
+                border.color: Look.openedEdge
+
+                Accessible.role: Accessible.Button
+                Accessible.name: qsTr("Open another app")
+                Accessible.onPressAction: plus.use()
+
                 Glyph { anchors.centerIn: parent; name: "plus" }
+                TapHandler { gesturePolicy: TapHandler.ReleaseWithinBounds; onTapped: plus.use() }
             }
+        }
+    }
+
+    // What the panels hang from.
+    readonly property real firstTile: left.x + apps.x + apps.leftPadding
+    readonly property real plusLeft: left.x + apps.x + plus.x
+
+    LazyLoader {
+        active: Panels.shown === "plus" && Panels.screen === root.screen
+        PlusList {
+            screen: root.screen
+            from: root.plusLeft
+            firstTile: root.firstTile
         }
     }
 

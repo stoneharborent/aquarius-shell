@@ -1769,6 +1769,12 @@ if command -v node > /dev/null 2>&1; then
         fail "the sun's sums are wrong (listed above)."
     fi
 
+    if node tests/desk-js-tests.mjs; then
+        pass "nothing in desktop.json gets lost when the desktop writes to it"
+    else
+        fail "desktop.json would lose something (listed above)."
+    fi
+
     if node tests/accent-js-tests.mjs; then
         pass "every accent colour can be seen, day and night"
     else
@@ -1800,7 +1806,7 @@ aq_js_ok=1
 for aq_js in components/search/fuzzy.js components/search/calc.js \
              components/notifications/progress.js \
              components/switcher/switcher-keys.js \
-             miracle/sun.js miracle/accent.js; do
+             miracle/sun.js miracle/accent.js miracle/desk.js; do
     if ! grep -q '^\.pragma library' "${aq_js}"; then
         fail "${aq_js} is missing its '.pragma library' line." \
              "Without it QML gives every importer its own copy, and the" \
@@ -2173,7 +2179,7 @@ echo "=== 28. every enum namespace is one the shipped build actually has ==="
 # Quickshell build.
 aq_ns_ours="Theme FocusState Overlays SettingsLauncher SystemAppearance Fuzzy
 Calc Progress GreeterState LockState AppIdentity KeyProfile MountTable
-SwitcherKeys SwitcherTrace Look Sun SunMath AccentMath Desk ProjectApps"
+SwitcherKeys SwitcherTrace Look Sun SunMath AccentMath DeskFile Desk ProjectApps Panels"
 
 # Names Qt itself provides — globals, value types and attached types.
 aq_ns_qt="Qt Math JSON Date Object Array Locale Accessible Component Keys Easing

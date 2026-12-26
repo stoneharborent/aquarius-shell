@@ -78,6 +78,13 @@ function readable(hex, ground) {
     return shade;
 }
 
+// The colour of anything that is switched on or chosen: a clear, light shade with
+// dark letters on it, day and night. Grey and black stay grey.
+function filled(hex) {
+    var lch = toOklch(hex);
+    return fromOklch(0.80, Math.min(lch[1], 0.13), lch[2]);
+}
+
 // Apps made for GNOME know nine accent colours by name. This is the nearest.
 function gnomeName(hex) {
     var lch = toOklch(hex);

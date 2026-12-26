@@ -34,12 +34,26 @@ Singleton {
     readonly property color quiet: root.day ? "#4C616D" : "#A9BAC4"
     readonly property string ground: root.day ? "#EDF3F5" : "#181F25"
     readonly property color accent: AccentMath.readable(Desk.accent, root.ground)
+    // Whatever is switched on or chosen, and the letters on it.
+    readonly property color chosen: AccentMath.filled(Desk.accent)
+    readonly property color chosenInk: "#14212A"
     readonly property color warning: root.day ? "#B8420F" : "#FF8650"
     readonly property color bar: root.day ? "#DBEEF4F7" : "#A81C262E"
     readonly property color barEdge: root.day ? "#2616303E" : "#29EAF4F8"
     readonly property color pill: root.day ? "#1816303E" : "#1AEAF4F8"
     readonly property color pillEdge: root.day ? "#3516303E" : "#38EAF4F8"
-    readonly property color ring: root.day ? "#BF3A8CAE" : "#BFC6E2EE"
+    readonly property color ring: Qt.alpha(root.day ? root.accent : root.chosen, 0.75)
+
+    // --- the panes of glass that open over windows -------------------------------
+    readonly property color sheet: root.day ? "#F5F3F7F9" : "#E61C262E"
+    readonly property color sheetEdge: root.day ? "#3516303E" : "#38EAF4F8"
+    readonly property color line: root.day ? "#1D16303E" : "#1FEAF4F8"
+    readonly property color field: root.day ? "#1316303E" : "#14EAF4F8"
+    // Under the mouse, or chosen with the arrow keys.
+    readonly property color lit: Qt.alpha(root.day ? root.accent : root.chosen, 0.18)
+    // Round the thing in the bar whose panel is open.
+    readonly property color opened: Qt.alpha(root.day ? root.accent : root.chosen, 0.20)
+    readonly property color openedEdge: Qt.alpha(root.day ? root.accent : root.chosen, 0.45)
 
     // On the wallpaper itself, which is dark at the top day and night.
     readonly property color scaleInk: "#C6E2EE"
@@ -56,10 +70,14 @@ Singleton {
     readonly property int glyph: 18
     readonly property int glyphGap: 17
     readonly property int text: 14
+    readonly property int small: 13
+    readonly property int gap: 10
+    readonly property int sheetRadius: 22
 
     // --- motion --------------------------------------------------------------
     // "Glide": calm and smooth.
     readonly property int glide: 520
+    readonly property int fade: 160
     readonly property var glideCurve: [0.25, 0.1, 0.1, 1, 1, 1]
 
     // --- type ----------------------------------------------------------------

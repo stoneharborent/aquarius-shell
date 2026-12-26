@@ -19,8 +19,8 @@
 //     }
 //   }
 //
-// Making and renaming projects has not been designed yet. Until then this file
-// is the only way.
+// Dragging an app into the bar writes to this file. A file that can't be read
+// is never written over: somebody was in the middle of changing it.
 // =============================================================================
 pragma Singleton
 
@@ -30,11 +30,13 @@ import Quickshell
 import Quickshell.Io
 
 import "accent.js" as AccentMath
+import "desk.js" as DeskFile
 
 Singleton {
     id: root
 
     property var saved: ({})
+    property bool broken: false
 
     readonly property string look: ["light", "dark"].includes(root.saved.look) ? root.saved.look : "sun"
     readonly property string accent: AccentMath.chosen(root.saved.accent)
@@ -43,22 +45,37 @@ Singleton {
         return Array.isArray(p) && p.length === 2 && p.every(n => typeof n === "number") ? p : null;
     }
 
-    readonly property var project: {
-        const all = root.saved.projects;
-        return all && typeof all === "object" && all[root.saved.project] || ({});
-    }
+    readonly property var project: DeskFile.openProject(root.saved) || ({})
     readonly property string projectName: typeof root.project.name === "string" && root.project.name !== ""
         ? root.project.name : qsTr("My project")
-    readonly property var projectApps: Array.isArray(root.project.apps)
-        ? root.project.apps.filter(a => typeof a === "string")
-        : ["org.gnome.Nautilus", "org.mozilla.firefox"]
+    readonly property var projectApps: DeskFile.appsOf(root.project)
+
+    // The apps used lately, the last one first.
+    property var used: []
+
+    function keep(id: string, before: string): void {
+        if (root.broken) {
+            console.warn("desktop.json can't be read, so it is left alone");
+            return;
+        }
+        root.saved = DeskFile.keepApp(root.saved, id, before);
+        file.setText(JSON.stringify(root.saved, null, 2) + "\n");
+    }
+    function use(id: string): void {
+        if (id === "" || root.used[0] === id)
+            return;
+        root.used = DeskFile.usedNow(root.used, id);
+        usedFile.setText(JSON.stringify(root.used) + "\n");
+    }
 
     function read(text: string): void {
         try {
             const found = JSON.parse(text);
-            root.saved = found && typeof found === "object" ? found : {};
+            root.saved = DeskFile.isObject(found) ? found : {};
+            root.broken = false;
         } catch (error) {
             // Keep what we had: a file being saved is empty for a moment.
+            root.broken = true;
             console.warn("desktop.json could not be read:", error.message);
         }
     }
@@ -70,5 +87,20 @@ Singleton {
         watchChanges: true
         onFileChanged: file.reload()
         onLoaded: root.read(file.text())
+    }
+
+    FileView {
+        id: usedFile
+        path: (Quickshell.env("XDG_STATE_HOME") || Quickshell.env("HOME") + "/.local/state") + "/miracleos/used.json"
+        printErrors: false
+        onLoaded: {
+            try {
+                const found = JSON.parse(usedFile.text());
+                root.used = Array.isArray(found) ? found.filter(id => typeof id === "string") : [];
+            } catch (error) {
+                // It fills up again by itself.
+                root.used = [];
+            }
+        }
     }
 }

@@ -20,6 +20,9 @@ SHEETS = {      # the colour of the sheet at the back, top and bottom
     'files': ('#8FC3DA', '#2E6783'), 'web': ('#4F9CBF', '#173F58'),
     'preview': ('#F3D3AE', '#D07B47'), 'drive': ('#5D727F', '#22303A'),
     'music': ('#2F6E89', '#0F2A3A'), 'settings': ('#C3CFD5', '#6B7F8B'),
+    'calendar': ('#F4F7F7', '#B7C7CF'), 'photos': ('#7FA9BC', '#1D3D50'),
+    'calculator': ('#8A9CA6', '#3F515C'), 'terminal': ('#2C3E4A', '#0E181F'),
+    'clock': ('#E9F0F3', '#9DB3BE'),
 }
 
 
@@ -49,6 +52,11 @@ DRAWINGS = {
     'drive': f'<rect x="20" y="20" width="56" height="17" rx="7" fill="{CLEAR}"/><rect x="20" y="40" width="56" height="17" rx="7" fill="{CLEAR}"/><rect x="20" y="60" width="56" height="17" rx="7" fill="{WHITE}"/><circle cx="66" cy="68.5" r="3.6" fill="{ORANGE}"/><path d="M28 68.5h16" stroke="#5D727F" stroke-width="3.4"/>',
     'music': ''.join(f'<rect x="{15 + i * 14}" y="{48 - h / 2}" width="10" height="{h}" rx="5" fill="{ORANGE_GLASS if i == 2 else WHITE if i % 2 else CLEAR}"/>' for i, h in enumerate((22, 40, 60, 46, 18))),
     'settings': f'<path d="{marks(48, 48, 27, 32, -140, 140, 12)}" stroke="#22313B" stroke-width="3.2"/><circle cx="48" cy="48" r="20" fill="{WHITE}"/><path d="M48 48l9-11" stroke="{ORANGE}" stroke-width="5"/>',
+    'calendar': f'<rect x="18" y="20" width="60" height="58" rx="10" fill="{DARK}"/><rect x="18" y="20" width="60" height="17" rx="8" fill="{ORANGE_GLASS}"/>' + ''.join(f'<rect x="{27 + i % 3 * 15}" y="{45 + i // 3 * 14}" width="11" height="9" rx="3" fill="{ORANGE_GLASS if i == 4 else "#FFFFFF"}"/>' for i in range(6)),
+    'photos': f'<rect x="26" y="18" width="54" height="42" rx="8" fill="{CLEAR}"/><rect x="16" y="32" width="54" height="46" rx="8" fill="{WHITE}"/><path d="M20 72l14-17c3-3 6-3 9 0l7 8 5-5c3-2 5-2 7 0l6 6v4a6 6 0 0 1-6 6H24z" fill="{DARK}"/><circle cx="56" cy="44" r="5.5" fill="{ORANGE_GLASS}"/>',
+    'calculator': f'<rect x="24" y="16" width="48" height="64" rx="9" fill="{CLEAR}"/><rect x="31" y="23" width="34" height="15" rx="4" fill="{DARK}"/>' + ''.join(f'<rect x="{31 + i % 3 * 12.5}" y="{45 + i // 3 * 11.5}" width="9" height="8" rx="2.6" fill="{ORANGE_GLASS if i == 8 else "#FFFFFF"}"/>' for i in range(9)),
+    'terminal': f'<rect x="15" y="24" width="66" height="48" rx="9" fill="{CLEAR}"/><path d="M28 40l10 8-10 8" stroke="#FFFFFF" stroke-width="5"/><path d="M46 58h16" stroke="{ORANGE}" stroke-width="5"/>',
+    'clock': f'<circle cx="48" cy="48" r="31" fill="{DARK}"/><path d="{marks(48, 48, 23, 27, 0, 330, 11)}" stroke="#C6E2EE" stroke-width="2.6"/><path d="M48 48V31" stroke="#FFFFFF" stroke-width="4.6"/><path d="M48 48l12 7" stroke="{ORANGE}" stroke-width="4.6"/>',
 }
 
 

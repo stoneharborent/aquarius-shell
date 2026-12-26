@@ -108,6 +108,33 @@ picture /tmp/again.ppm
 if same /tmp/clear.ppm /tmp/again.ppm; then ok "the time scale is back on the empty desktop"
 else bad "the empty desktop does not look as it did"; shot 4-evening-again; fi
 
+say "The list behind the plus"
+desk_file="${HOME}/.config/miracleos/desktop.json"; cp "${desk_file}" /tmp/desktop.json
+opens 4-plus press 382 24
+is "it is open" 's["panel"] == "plus"'
+effort "the list open" 10
+AQ_HOLD=2 hands type calc; settle; shot 4-plus-typing
+AQ_HOLD=3 hands key Return; sleep 5; settle
+is "typing and Return open the calculator, and the list closes" 's["panel"] == "" and apps["org.gnome.calculator"]["windows"] == 1'
+is "it stands in the bar, but not in the project" '[a["own"] for a in s["apps"]] == [True] * 4 + [False] and s["used"][0] == "org.gnome.calculator"'
+pkill -x gnome-calculato; sleep 3
+press 382 24; sleep 3; AQ_HOLD=2 hands key Escape; sleep 1
+is "Escape closes it" 's["panel"] == ""'
+press 382 24; sleep 3; press 382 24; sleep 1
+is "a second click on the plus closes it" 's["panel"] == ""'
+press 382 24; sleep 3; press 1000 600; sleep 1
+is "a click elsewhere closes it" 's["panel"] == ""'
+press 382 24; sleep 3; settle
+# The calculator is the first of those used lately. In front of the third icon.
+AQ_BEFORE_DROP=6 AQ_HOLD=2 hands drag 427 186 275 26 &
+sleep 6; shot 4-plus-dragging; wait $!; sleep 2
+is "an app dragged into the bar stays in the project" '[a["id"] for a in s["apps"]][2] == "org.gnome.calculator" and len(s["apps"]) == 5 and all(a["own"] for a in s["apps"])'
+if python3 -c 'import json,sys; p=json.load(open(sys.argv[1]))["projects"]["short-film"]; sys.exit(p["name"] != "Short film" or len(p["apps"]) != 5)' "${desk_file}"
+then ok "and it is saved"; else bad "it is not saved: $(cat "${desk_file}")"; fi
+shot 4-plus-kept
+cp /tmp/desktop.json "${desk_file}"; sleep 3
+is "the file put back by hand is followed" 'len(s["apps"]) == 4'
+
 say "Sunset"
 start_at 2026-12-26T16:52; settle
 is "three minutes after sunset it is dark" 's["look"] == "dark"'
