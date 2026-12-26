@@ -101,6 +101,21 @@ def changes(root):
          "      .preferredColorScheme(\n"
          "        InstallerFlavour.current.fixedColorScheme ?? controls.appearance.colorScheme)\n")
 
+    # Aurora's pages in our letters, a size up: Figtree draws smaller.
+    theme = f"{APP}/InstallerTheme.swift"
+    for name, was, font, size in (
+            ("title", "Font.title.weight(.semibold)", "SemiBold", 24),
+            ("sheetTitle", "Font.title3.weight(.semibold)", "SemiBold", 16),
+            ("heading", "Font.headline", "SemiBold", 14),
+            ("label", "Font.body.weight(.medium)", "Medium", 14),
+            ("sectionLabel", "Font.subheadline.weight(.semibold)", "SemiBold", 12),
+            ("body", "Font.body", "Regular", 14),
+            ("detail", "Font.callout", "Regular", 13),
+            ("caption", "Font.subheadline", "Regular", 12),
+            ("control", "Font.body", "Medium", 14)):
+        swap(root, theme, f"  static let {name} = {was}\n",
+             f'  static let {name} = Font.custom("Figtree-{font}", size: {size})\n')
+
     # `--render-flow=` takes pictures. In our app, of our window.
     swap(root, app, "          await FlowRenderer.run(directory: directory)\n",
          "          if InstallerFlavour.current.id == .miracle {\n"

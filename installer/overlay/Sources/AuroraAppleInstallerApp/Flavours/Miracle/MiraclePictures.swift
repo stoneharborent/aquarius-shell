@@ -54,6 +54,15 @@
         exit(1)
       }
 
+      // The ring has to be whole, and show what macOS keeps free.
+      let shares = MiracleShares(plan: plan, miracleBytes: 200_000_000_000)
+      let whole =
+        shares.inUse + shares.free + shares.other + shares.unused + shares.miracle
+      guard abs(whole - 1) < 0.001, abs(shares.free - 0.541) < 0.001 else {
+        fputs("pictures: the ring is wrong: \(shares)\n", stderr)
+        exit(1)
+      }
+
       // Everything that can ask for attention, on a Mac with a small disk.
       let tight = start(.tightDisk)
       await planned(tight)

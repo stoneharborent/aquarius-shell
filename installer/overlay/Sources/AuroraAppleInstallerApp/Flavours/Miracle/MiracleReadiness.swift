@@ -165,7 +165,7 @@ enum MiracleChecks {
     }
     if experimental {
       return MiracleCheck(
-        id: "mac", symbol: .check, sign: .careful, title: "MiracleOS is new on this Mac",
+        id: "mac", symbol: .careful, sign: .careful, title: "MiracleOS is new on this Mac",
         detail: "It should work, but few people have tried it")
     }
     return MiracleCheck(

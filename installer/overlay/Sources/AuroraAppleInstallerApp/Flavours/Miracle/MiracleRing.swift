@@ -68,7 +68,7 @@ struct MiracleShares: Equatable {
   init(plan: PlanDisplay, miracleBytes: UInt64) {
     let total = Double(max(1, plan.diskTotalBytes))
     let macOS = Double(plan.macOSBytes(for: miracleBytes))
-    let before = plan.macOSFreeBeforeAllocationBytes.map(Double.init) ?? 0
+    let before = Double(plan.macOSFreeBeforeAllocationBytes ?? 0)
     // What is in use stays in use, whatever the size of MiracleOS.
     let taken = plan.allocationSource == .macOSResize ? Double(miracleBytes) : 0
     let left = min(macOS, max(0, before - taken))
