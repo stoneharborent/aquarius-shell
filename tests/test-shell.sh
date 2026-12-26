@@ -2190,7 +2190,7 @@ SwitcherKeys SwitcherTrace Look Sun SunMath AccentMath DeskFile Desk ProjectApps
 # Names Qt itself provides — globals, value types and attached types.
 aq_ns_qt="GraphicsInfo Binding Qt Math JSON Date Object Array Locale Accessible Component Keys Easing
 Font Text TextInput Image Canvas Flickable Loader Layout Screen Shape ShapePath
-Item FontLoader TapHandler"
+Item FontLoader TapHandler KeyNavigation"
 
 # Quickshell's own. EVERY ONE OF THESE WAS PROBED under 0.2.1 git on 2026-09-02
 # and answered "object". Do not add to this list from the documentation.
@@ -2198,9 +2198,10 @@ aq_ns_quickshell="Quickshell Mpris Networking DeviceType Edges DesktopEntries
 SystemClock SystemTray Pipewire UPower UPowerDeviceState PowerProfiles
 PowerProfile PerformanceDegradationReason Bluetooth BluetoothAdapterState
 NotificationUrgency ExclusionMode WlrKeyboardFocus WlrLayershell
-ToplevelManager Greetd GreetdState PamResult PamError WlrLayer BackgroundEffect"
+ToplevelManager Greetd GreetdState PamResult PamError WlrLayer BackgroundEffect
+ConnectionFailReason NetworkConnectivity WifiSecurityType BluetoothDeviceState"
 
-# WlrLayer and BackgroundEffect are only used by miracle/, which never runs on
+# WlrLayer, BackgroundEffect and the last line are only used by miracle/, which never runs on
 # the 0.2.1 build. load-check.sh starts miracle.qml on 0.3.1 and the Mac engine
 # check on 0.3.2, and both refuse a name that is not there.
 
@@ -2281,6 +2282,9 @@ for root in ('components', 'services', 'theme', 'greeter', 'lock', 'miracle'):
             # `typeof ConnectionState !== "undefined" ? ConnectionState : ...` is
             # the whole point — because a bare mention cannot throw and a member
             # access can. So: reaching THROUGH one of these names is the bug.
+            # miracle/ never runs on 0.2.1, so there the 0.3.x name is right.
+            if name == 'ConnectionState' and path.parts[0] == 'miracle':
+                continue
             if name in guarded:
                 print("  FAIL %s reads %s.<variant> directly." % (path, name))
                 print("       That namespace exists on one Quickshell build and"

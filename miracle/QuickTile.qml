@@ -14,6 +14,8 @@ Rectangle {
     property bool on: false
     // This Mac has it.
     property bool there: true
+    // A click opens its page. Without this it is a switch.
+    property bool more: false
 
     signal use()
 
@@ -25,7 +27,7 @@ Rectangle {
     scale: tap.pressed ? 0.97 : 1
     Behavior on scale { NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
 
-    Accessible.role: Accessible.CheckBox
+    Accessible.role: root.more ? Accessible.Button : Accessible.CheckBox
     Accessible.name: root.label
     Accessible.description: root.doing
     Accessible.checked: root.on
@@ -44,12 +46,21 @@ Rectangle {
     Text {
         x: 48
         y: 33
-        width: parent.width - 48 - 10
+        width: parent.width - 48 - (root.more ? 34 : 10)
         elide: Text.ElideRight
         textFormat: Text.PlainText
         text: root.doing
         color: root.on ? Qt.alpha(Look.chosenInk, 0.78) : Look.quiet
         font { family: Look.words; pixelSize: Look.small }
+    }
+    Glyph {
+        visible: root.more
+        anchors.right: parent.right
+        anchors.rightMargin: 12
+        anchors.verticalCenter: parent.verticalCenter
+        size: 16
+        name: "right"
+        color: root.on ? Qt.alpha(Look.chosenInk, 0.78) : Look.quiet
     }
     Tap { id: tap; enabled: root.there; onTapped: root.use() }
 }

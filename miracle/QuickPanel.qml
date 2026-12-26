@@ -3,7 +3,8 @@
 // =============================================================================
 // QuickPanel: what you change often, as tiles and sliders
 // =============================================================================
-// The last row is only there while something plays.
+// The last row is only there while something plays. Wi-Fi and Bluetooth have a
+// page of their own, that takes the place of all this and has a way back.
 // =============================================================================
 import QtQuick
 
@@ -17,9 +18,45 @@ Sheet {
     name: "quick"
     from: root.width
     wide: 396
-    tall: stack.height + 40
+    tall: page.item ? page.item.height : stack.height + 40
+    leave: () => page.item ? page.item.leave() : Panels.close()
 
-    Component.onCompleted: Levels.read()
+    Component.onCompleted: {
+        Levels.read();
+        root.part = Panels.part;
+    }
+
+    // "wifi", "bluetooth" or nothing. It stays as it is while the panel fades
+    // away, and by then Panels.part is already empty.
+    property string part: ""
+    Connections {
+        target: Panels
+        function onPartChanged(): void {
+            if (root.open)
+                root.part = Panels.part;
+        }
+    }
+    Behavior on tall {
+        enabled: root.moves
+        NumberAnimation { duration: Look.fade; easing.type: Easing.OutCubic }
+    }
+    property bool moves: false
+    onPartChanged: root.moves = true
+    Loader {
+        id: page
+        focus: true
+        active: root.part !== ""
+        sourceComponent: root.part === "wifi" ? wifiPage : bluetoothPage
+        onStatusChanged: if (page.status === Loader.Null) root.first.forceActiveFocus()
+    }
+    Component {
+        id: wifiPage
+        WifiPage { tallest: root.height - Look.barHeight - 2 * Look.gap; onBack: Panels.part = "" }
+    }
+    Component {
+        id: bluetoothPage
+        BluetoothPage { tallest: root.height - Look.barHeight - 2 * Look.gap; onBack: Panels.part = "" }
+    }
 
     // --- Wi-Fi and Bluetooth -------------------------------------------------------
     readonly property var wifi: Networking.devices.values.find(d => d.type === DeviceType.Wifi) || null
@@ -32,6 +69,7 @@ Sheet {
 
     Column {
         id: stack
+        visible: root.part === ""
         x: 20
         y: 20
         width: 356
@@ -51,7 +89,8 @@ Sheet {
                 doing: root.wifi === null ? qsTr("Not found")
                     : !Networking.wifiEnabled ? qsTr("Off")
                     : root.network ? root.network.name : qsTr("Not connected")
-                onUse: Networking.wifiEnabled = !Networking.wifiEnabled
+                more: true
+                onUse: Panels.part = "wifi"
             }
             QuickTile {
                 glyph: "bluetooth"
@@ -62,7 +101,8 @@ Sheet {
                     : !root.bluetooth.enabled ? qsTr("Off")
                     : root.paired.length === 0 ? qsTr("On")
                     : root.paired.length === 1 ? root.paired[0].name : qsTr("%1 devices").arg(root.paired.length)
-                onUse: root.bluetooth.enabled = !root.bluetooth.enabled
+                more: true
+                onUse: Panels.part = "bluetooth"
             }
             QuickTile {
                 glyph: "moon"

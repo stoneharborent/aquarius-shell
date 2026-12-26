@@ -49,6 +49,10 @@ if [ "$(id -u)" = "0" ]; then
     echo "tester:${PASSWORD}" | chpasswd
     # The new desktop turns dark at sunset, so it needs to be somewhere.
     ln -sf ../usr/share/zoneinfo/America/Los_Angeles /etc/localtime
+    # A pretend Wi-Fi and Bluetooth, once miracle.sh asks for them. Only the
+    # administrator may answer under those names.
+    ( until [ -e /tmp/radios.please ]; do sleep 1; done
+      exec python3 "${HERE}/radios.py" > /tmp/radios.log 2>&1 ) &
     exec runuser -l tester -c "bash '${HERE}/check.sh' '${OUT}' '${PASS}'"
 fi
 

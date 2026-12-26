@@ -267,6 +267,42 @@ gnome-text-editor > /dev/null 2>&1 & sleep 6; settle
 shot 8-day-apps
 pkill -x gnome-text-edit; pkill -x nautilus; sleep 2
 
+say "Wi-Fi and Bluetooth, with pretend ones"
+# Not from the start, because they add an icon to the bar and move the others.
+touch /tmp/radios.please; sleep 3
+if grep -q ready /tmp/radios.log; then ok "the pretend ones are there"; else bad "the pretend ones did not start: $(cat /tmp/radios.log)"; fi
+quick() { timeout 10 "${QS}" ipc --pid "${shell}" call miracle toggle quick > /dev/null; sleep 2; settle; }
+start_at 2026-12-26T18:40; settle; quick; shot 10-tiles
+on() { echo "[n[\"name\"] for n in s[\"$1\"] if n[\"connected\"]]"; }
+is "one of each is connected" "$(on networks) == [\"Studio\"] and $(on bluetooth) == [\"Headphones\"]"
+press 890 110; sleep 1; settle; shot 10-wifi
+is "the tile opens the page" 's["panel"] == "quick" and s["part"] == "wifi"'
+effort "the networks on the screen" 10
+press 900 201; sleep 1; AQ_HOLD=2 hands type "not this one"; settle; shot 10-wifi-password
+AQ_HOLD=2 hands key Return; sleep 5; settle; shot 10-wifi-wrong
+is "a wrong password does not connect" "$(on networks) == [\"Studio\"]"
+AQ_HOLD=2 hands type "correct horse"; AQ_HOLD=2 hands key Return; sleep 4; settle; shot 10-wifi-right
+is "it asks again in the same place, and the right one connects" "$(on networks) == [\"Kitchen\"]"
+press 900 412; sleep 1; AQ_HOLD=2 hands type Attic; AQ_HOLD=2 hands key Return
+AQ_HOLD=2 hands type "correct horse"; settle; shot 10-wifi-hidden; AQ_HOLD=2 hands key Return; sleep 6; settle
+is "one that hides its name connects" "$(on networks) == [\"Attic\"]"
+press 900 151; sleep 1; settle; shot 10-wifi-forget; press 908 193; sleep 3
+is "and can be forgotten" '"Attic" not in [n["name"] for n in s["networks"]]'
+AQ_HOLD=2 hands key Escape; sleep 1
+is "Escape goes back to the tiles" 's["panel"] == "quick" and s["part"] == ""'
+press 1080 110; sleep 1; settle; shot 10-bluetooth
+is "Bluetooth has a page too" 's["part"] == "bluetooth"'
+press 900 335; sleep 6; settle
+is "a new speaker pairs and connects in one click" "$(on bluetooth) == [\"Headphones\", \"Living room speaker\"]"
+press 900 335; sleep 5; settle; shot 10-bluetooth-refused
+is "a keyboard that refuses is not paired" '"Keyboard K3" not in [n["name"] for n in s["bluetooth"]]'
+AQ_HOLD=2 hands key Escape; AQ_HOLD=2 hands key Escape; AQ_HOLD=2 hands key Escape; sleep 2
+is "Escape closes one thing at a time" 's["panel"] == ""'
+if [ "$(grep 'looking for devices' /tmp/radios.log | tail -1)" = "no longer looking for devices" ]
+then ok "it only looks for devices while the page is open"; else bad "it goes on looking for devices"; fi
+start_at 2026-12-26T10:20; settle; quick; press 890 110; sleep 1; settle; shot 11-day-wifi
+cp /tmp/radios.log "${OUT}/"
+
 say "Changing the project's file while it runs"
 sed -i 's/"Short film"/"Camera review"/; s/"project"/"look": "dark", "project"/' "${HOME}/.config/miracleos/desktop.json"
 sleep 4

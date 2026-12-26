@@ -5,7 +5,7 @@
 // =============================================================================
 // Built step by step from docs/miracleos-design-2026-12-26.md. So far: the
 // look and the bar (one bar on top, the wallpaper that follows the sun, the
-// icons, light and dark), and and the panels: the list behind the plus,
+// icons, light and dark), and the panels: the list behind the plus,
 // the wall of projects, notifications, quick controls, volume and search. It stands beside the old desktop
 // (shell.qml), which is untouched, and nothing starts it by itself yet.
 //
@@ -14,7 +14,9 @@
 import QtQuick
 
 import Quickshell
+import Quickshell.Bluetooth
 import Quickshell.Io
+import Quickshell.Networking
 
 import "miracle"
 
@@ -54,6 +56,8 @@ ShellRoot {
                 part: Panels.part,
                 hidden: Projects.hidden.length,
                 panel: Panels.open,
+                networks: Networking.devices.values.filter(d => d.type === DeviceType.Wifi).flatMap(d => d.networks.values.filter(n => n.known || n.connected).map(n => ({ name: n.name, connected: n.connected }))),
+                bluetooth: Bluetooth.devices.values.filter(d => d.paired).map(d => ({ name: d.name, connected: d.connected })),
                 quiet: Notices.quiet,
                 sound: Math.round(Levels.sound * 100),
                 level: Levels.flash,
