@@ -120,9 +120,11 @@ is "it stands in the bar, but not in the project" '[a["own"] for a in s["apps"]]
 pkill -x gnome-calculato; sleep 3
 press 382 24; sleep 3; AQ_HOLD=2 hands key Escape; sleep 1
 is "Escape closes it" 's["panel"] == ""'
-press 382 24; sleep 3; press 382 24; sleep 1
+press 382 24; sleep 3
+is "it opens again" 's["panel"] == "plus"'
+press 382 24; sleep 1
 is "a second click on the plus closes it" 's["panel"] == ""'
-press 382 24; sleep 3; press 1000 600; sleep 1
+AQ_HOLD=2 hands key Escape; press 382 24; sleep 3; press 1000 600; sleep 1
 is "a click elsewhere closes it" 's["panel"] == ""'
 press 382 24; sleep 3; settle
 # The calculator is the first of those used lately. In front of the third icon.
@@ -163,6 +165,60 @@ if python3 -c 'import json,sys; p=json.load(open(sys.argv[1]))["projects"]; sys.
 then ok "and all of it is saved"; else bad "it is not saved: $(cat "${desk_file}")"; fi
 pkill -x nautilus; sleep 2
 cp /tmp/desktop.json "${desk_file}"; sleep 3
+
+say "Notifications"
+notify() {          # notify APP TITLE WORDS
+    gdbus call --session --dest org.freedesktop.Notifications --object-path /org/freedesktop/Notifications \
+        --method org.freedesktop.Notifications.Notify "$1" 0 "" "$2" "$3" "[]" "{'desktop-entry': <'$1'>}" 5000 > /dev/null
+}
+who="$(gdbus call --session --dest org.freedesktop.Notifications --object-path /org/freedesktop/Notifications \
+    --method org.freedesktop.Notifications.GetServerInformation 2>&1)"
+case "${who}" in *quickshell*) ok "they come to our desktop";; *) bad "they go somewhere else: ${who}";; esac
+notify org.gnome.Nautilus "Footage copied" "38 clips from the card"; sleep 2; shot 4-notice
+is "a new one shows itself in the bar" 's["inBar"] == "Footage copied"'
+sleep 7
+is "and leaves by itself" 's["inBar"] == "" and len(s["notices"]) == 1'
+notify aquarius-editor "Export <b>finished</b>" "Scene 4, ready to share"; notify org.gnome.Software "An update is ready" "Installs when you restart"; sleep 8
+opens 4-notices press 1082 24
+is "the list is sorted by project" '[(n["project"], len(n["titles"])) for n in s["notices"]] == [("Short film", 2), ("", 1)]'
+press 1143 145; sleep 1
+is "Quiet can be switched on" 's["quiet"]'
+notify org.gnome.Nautilus "Backup is done" "214 GB copied"; sleep 2
+is "then a new one only waits in the list" 's["inBar"] == "" and len(s["notices"][0]["titles"]) == 3'
+press 1143 145; press 1142 93; sleep 1
+is "Clear all clears all" 'not s["quiet"] and s["notices"] == []'
+AQ_HOLD=2 hands key Escape; sleep 1
+
+say "Quick controls and the volume"
+# A pretend loudspeaker, because there is none in here.
+pipewire > "${OUT}/pipewire.log" 2>&1 & sleep 1; wireplumber >> "${OUT}/pipewire.log" 2>&1 & sleep 3
+pw-cli create-node adapter '{ factory.name=support.null-audio-sink node.name=speaker media.class=Audio/Sink object.linger=true audio.position=[FL FR] }' >> "${OUT}/pipewire.log" 2>&1
+sleep 5; wpctl set-volume @DEFAULT_AUDIO_SINK@ 0.4 >> "${OUT}/pipewire.log" 2>&1; sleep 5
+opens 4-quick press 1047 24
+is "the volume is known" 's["sound"] == 40'
+press 907 256; sleep 1
+is "a click on the slider changes it" '23 <= s["sound"] <= 27 and s["level"] == ""'
+case "$(wpctl get-volume @DEFAULT_AUDIO_SINK@ 2>&1)" in *0.2[3-7]*) ok "for the whole computer";; *) bad "but not for the whole computer";; esac
+press 904 184; sleep 1
+is "the tile for Quiet works" 's["quiet"]'
+press 904 184; AQ_HOLD=2 hands key Escape; sleep 1
+wpctl set-volume @DEFAULT_AUDIO_SINK@ 0.62; sleep 0.7
+is "a change by a key shows at the edge" 's["level"] == "sound" and s["sound"] == 62'
+wpctl set-volume @DEFAULT_AUDIO_SINK@ 0.7; sleep 0.8; shot 4-volume; sleep 3
+is "and goes away again" 's["level"] == ""'
+
+say "Search"
+touch "${HOME}/tower wide, take 3.mov"
+opens 4-search press 1013 24
+AQ_HOLD=2 hands type tower; sleep 1; settle; shot 4-search-file
+AQ_HOLD=2 hands key Escape; sleep 1
+is "Escape empties it first" 's["panel"] == "search"'
+AQ_HOLD=2 hands type restart; AQ_HOLD=2 hands key Return; sleep 1; settle; shot 4-search-sure
+is "it asks before it restarts the computer" 's["panel"] == "search"'
+AQ_HOLD=2 hands key Escape; AQ_HOLD=2 hands type calc; sleep 1; settle; shot 4-search-app
+AQ_HOLD=3 hands key Return; sleep 5; settle
+is "Return opens the app" 's["panel"] == "" and apps["org.gnome.calculator"]["windows"] == 1'
+pkill -x gnome-calculato; sleep 2; rm "${HOME}/tower wide, take 3.mov"
 
 say "Sunset"
 start_at 2026-12-26T16:52; settle

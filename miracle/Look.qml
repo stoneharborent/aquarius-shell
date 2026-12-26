@@ -51,6 +51,10 @@ Singleton {
     readonly property color field: root.day ? "#1316303E" : "#14EAF4F8"
     // Under the mouse, or chosen with the arrow keys.
     readonly property color lit: Qt.alpha(root.day ? root.accent : root.chosen, 0.18)
+    // The part of a switch or a slider that moves.
+    readonly property color knob: "#F6F9FA"
+    // Laid over everything while something in the middle asks for attention.
+    readonly property color behind: "#101519"
     // Round the thing in the bar whose panel is open.
     readonly property color opened: Qt.alpha(root.day ? root.accent : root.chosen, 0.20)
     readonly property color openedEdge: Qt.alpha(root.day ? root.accent : root.chosen, 0.45)

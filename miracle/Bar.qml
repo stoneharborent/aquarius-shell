@@ -7,9 +7,6 @@
 // any other app. On the right: search, Wi-Fi, sound, battery, notifications,
 // and the time.
 //
-// NOT DONE YET, on purpose: search and the icons on the right do nothing when
-// clicked. What they open comes next.
-//
 // THE GLASS
 //   The bar is see-through, and only ever has the sky of the wallpaper behind
 //   it, which is smooth already. So it does not ask the window engine for blur:
@@ -178,17 +175,57 @@ PanelWindow {
         }
     }
 
+    LazyLoader {
+        active: Panels.shown === "search" && Panels.screen === root.screen
+        Search { screen: root.screen }
+    }
+
+    LazyLoader {
+        active: Panels.shown === "quick" && Panels.screen === root.screen
+        QuickPanel { screen: root.screen }
+    }
+
+    // Taken down a moment after it has faded.
+    LazyLoader {
+        active: Levels.showing
+        LevelEdge { screen: root.screen }
+    }
+
+    LazyLoader {
+        active: Panels.shown === "notices" && Panels.screen === root.screen
+        NoticeList { screen: root.screen }
+    }
+
     Row {
         anchors.right: parent.right
         anchors.rightMargin: Look.barPadding
         anchors.verticalCenter: parent.verticalCenter
         spacing: Look.glyphGap
 
-        Glyph { anchors.verticalCenter: parent.verticalCenter; name: "search" }
-        StatusWifi { anchors.verticalCenter: parent.verticalCenter }
-        StatusSound { anchors.verticalCenter: parent.verticalCenter }
-        StatusBattery { anchors.verticalCenter: parent.verticalCenter }
-        Glyph { anchors.verticalCenter: parent.verticalCenter; name: "bell" }
+        NoticePill {
+            anchors.verticalCenter: parent.verticalCenter
+            room: Math.min(460, root.width * 0.36)
+        }
+        BarButton {
+            panel: "search"
+            label: qsTr("Search")
+            screen: root.screen
+            Glyph { anchors.verticalCenter: parent.verticalCenter; name: "search" }
+        }
+        BarButton {
+            panel: "quick"
+            label: qsTr("Quick controls")
+            screen: root.screen
+            StatusWifi { anchors.verticalCenter: parent.verticalCenter }
+            StatusSound { anchors.verticalCenter: parent.verticalCenter }
+            StatusBattery { anchors.verticalCenter: parent.verticalCenter }
+        }
+        BarButton {
+            panel: "notices"
+            label: qsTr("Notifications")
+            screen: root.screen
+            Glyph { anchors.verticalCenter: parent.verticalCenter; name: Notices.quiet ? "moon" : "bell" }
+        }
 
         Text {
             anchors.verticalCenter: parent.verticalCenter

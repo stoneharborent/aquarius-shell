@@ -1,0 +1,5 @@
+# With GNOME hidden, our desktop shows the notifications. GNOME's helper would
+# take their name on the message bus before we can, so here it never starts.
+[D-BUS Service]
+Name=org.gnome.Shell.Notifications
+Exec=/usr/bin/false

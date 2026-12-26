@@ -57,7 +57,10 @@ if [ -z "${DBUS_SESSION_BUS_ADDRESS:-}" ]; then
     for pass in ${PASS}; do
         run="$(mktemp -d /tmp/aq-run.XXXXXX)"
         chmod 700 "${run}"
-        XDG_RUNTIME_DIR="${run}" dbus-run-session -- \
+        # The message bus reads session/gnome/dbus-1 from here, once, now.
+        data="${XDG_DATA_DIRS:-/usr/local/share:/usr/share}"
+        if [ "${pass}" != "gnome" ]; then data="${SHELL_DIR}/session/gnome:${data}"; fi
+        XDG_RUNTIME_DIR="${run}" XDG_DATA_DIRS="${data}" dbus-run-session -- \
             bash "${HERE}/check.sh" "${OUT}/${pass}" "${pass}" || worst=1
     done
     exit "${worst}"

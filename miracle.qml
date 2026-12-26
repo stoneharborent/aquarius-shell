@@ -5,8 +5,8 @@
 // =============================================================================
 // Built step by step from docs/miracleos-design-2026-12-26.md. So far: the
 // look and the bar (one bar on top, the wallpaper that follows the sun, the
-// icons, light and dark), and of the panels the list behind the plus
-// and the wall of projects. It stands beside the old desktop
+// icons, light and dark), and and the panels: the list behind the plus,
+// the wall of projects, notifications, quick controls, volume and search. It stands beside the old desktop
 // (shell.qml), which is untouched, and nothing starts it by itself yet.
 //
 //   qs -p miracle.qml
@@ -31,11 +31,16 @@ ShellRoot {
         }
     }
 
+    // qs -p miracle.qml ipc call miracle toggle search
+    // For the keys: opens a panel or closes it again.
     // qs -p miracle.qml ipc call miracle status
     // What the desktop believes right now, for the checks and for bug reports.
     IpcHandler {
         target: "miracle"
 
+        function toggle(panel: string): void {
+            Panels.toggle(panel, Panels.screen || Quickshell.screens[0]);
+        }
         function status(): string {
             return JSON.stringify({
                 time: Qt.formatDateTime(Sun.now, "yyyy-MM-dd HH:mm"),
@@ -49,6 +54,11 @@ ShellRoot {
                 part: Panels.part,
                 hidden: Projects.hidden.length,
                 panel: Panels.open,
+                quiet: Notices.quiet,
+                sound: Math.round(Levels.sound * 100),
+                level: Levels.flash,
+                inBar: Notices.shown ? Notices.shown.n.summary : "",
+                notices: Notices.groups.map(g => ({ project: g.name, titles: g.items.map(item => item.n.summary) })),
                 used: Desk.used,
                 apps: ProjectApps.items.map(app => ({
                     id: app.key,

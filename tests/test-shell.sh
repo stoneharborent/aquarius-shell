@@ -1781,6 +1781,12 @@ if command -v node > /dev/null 2>&1; then
         fail "some accent colours can't be seen (listed above)."
     fi
 
+    if node tests/notices-js-tests.mjs; then
+        pass "every notification finds its project"
+    else
+        fail "notifications end up in the wrong place (listed above)."
+    fi
+
     if node tests/switcher-js-tests.mjs; then
         pass "the app switcher's key rules behave"
     else
@@ -1806,7 +1812,7 @@ aq_js_ok=1
 for aq_js in components/search/fuzzy.js components/search/calc.js \
              components/notifications/progress.js \
              components/switcher/switcher-keys.js \
-             miracle/sun.js miracle/accent.js miracle/desk.js; do
+             miracle/sun.js miracle/accent.js miracle/desk.js miracle/notices.js; do
     if ! grep -q '^\.pragma library' "${aq_js}"; then
         fail "${aq_js} is missing its '.pragma library' line." \
              "Without it QML gives every importer its own copy, and the" \
@@ -2179,16 +2185,16 @@ echo "=== 28. every enum namespace is one the shipped build actually has ==="
 # Quickshell build.
 aq_ns_ours="Theme FocusState Overlays SettingsLauncher SystemAppearance Fuzzy
 Calc Progress GreeterState LockState AppIdentity KeyProfile MountTable
-SwitcherKeys SwitcherTrace Look Sun SunMath AccentMath DeskFile Desk ProjectApps Panels Projects"
+SwitcherKeys SwitcherTrace Look Sun SunMath AccentMath DeskFile Desk ProjectApps Panels Projects Notices NoticeText Levels"
 
 # Names Qt itself provides — globals, value types and attached types.
-aq_ns_qt="GraphicsInfo Qt Math JSON Date Object Array Locale Accessible Component Keys Easing
+aq_ns_qt="GraphicsInfo Binding Qt Math JSON Date Object Array Locale Accessible Component Keys Easing
 Font Text TextInput Image Canvas Flickable Loader Layout Screen Shape ShapePath
 Item FontLoader TapHandler"
 
 # Quickshell's own. EVERY ONE OF THESE WAS PROBED under 0.2.1 git on 2026-09-02
 # and answered "object". Do not add to this list from the documentation.
-aq_ns_quickshell="Quickshell Networking DeviceType Edges DesktopEntries
+aq_ns_quickshell="Quickshell Mpris Networking DeviceType Edges DesktopEntries
 SystemClock SystemTray Pipewire UPower UPowerDeviceState PowerProfiles
 PowerProfile PerformanceDegradationReason Bluetooth BluetoothAdapterState
 NotificationUrgency ExclusionMode WlrKeyboardFocus WlrLayershell
