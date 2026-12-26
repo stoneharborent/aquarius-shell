@@ -26,6 +26,8 @@ import Gio from "gi://Gio";
 import GLib from "gi://GLib";
 import GObject from "gi://GObject";
 import Gst from "gi://Gst?version=1.0";
+// Not used by name, but without it the pads of a mixer can't be asked.
+import "gi://GstVideo?version=1.0";
 import System from "system";
 
 Gst.init(null);
@@ -77,6 +79,7 @@ const SOFT = 1920 * 1200;
 // How long a picture may be on its way before it goes into the video, in
 // billionths of a second. One that comes later is left out.
 const LATENCY = 300000000;
+const NEVER = 0xffffffffffffffffn;
 const threads = Math.min(16, GLib.get_num_processors());
 
 // The best one first. The next is tried when one won't start.
@@ -124,7 +127,6 @@ class Video {
         const up = gl ? "glupload ! glcolorconvert" : `videoconvert n-threads=${threads}`;
         const down = gl ? "gldownload ! " : "";
         const picture = `video/x-raw${gl ? "(memory:GLMemory)" : ""}`;
-        const always = GObject.Object.find_property.call(Gst.ElementFactory.make("audiomixer", null).constructor, "ignore-inactive-pads") ? "ignore-inactive-pads=true" : "";
         const sound = SOUND[kind.end].find(chain => has(chain.split(" ")[0]));
         this.gates = [];
         const files = this.files = [`${ask.file}.${kind.end}`];
@@ -159,9 +161,11 @@ class Video {
             if (!sound)
                 throw new Error(`nothing here can write sound into ${kind.end}`);
             // Silence underneath. A microphone can say nothing for a while, or at
-            // all, and the file would wait for it, pictures and everything.
+            // all, and the file would wait for it, pictures and everything. Don't use
+            // ignore-inactive-pads here: if nobody has spoken by its first turn, the
+            // mixer takes that for the end, and the file never gets its sound.
             const heard = "audio/x-raw,format=F32LE,rate=48000,channels=2";
-            words += `audiomixer name=ears latency=100000000 ${always} ! ${heard} ! ${gate("audio")} ! ${long} ! audioconvert ! ${sound} ! ${long} ! file0. ` +
+            words += `audiomixer name=ears latency=100000000 ! ${heard} ! ${gate("audio")} ! ${long} ! audioconvert ! ${sound} ! ${long} ! file0. ` +
                 `audiotestsrc is-live=true wave=silence ! ${heard} ! ears. ${EAR} ! audio/x-raw ! audioconvert ! audioresample ! ${heard} ! ${holds} ! ears. `;
         }
         return words;
@@ -195,6 +199,10 @@ class Video {
         this.open = this.opening = false;
         this.clock = Gst.SystemClock.obtain();
         this.line.use_clock(this.clock);
+        // Its zero is now. Left to itself it chooses that at the last moment, and a
+        // mixer that is quicker takes the computer's start for zero, and runs ahead.
+        this.line.set_start_time(NEVER);
+        this.line.set_base_time(this.clock.get_time());
         this.line.set_state(Gst.State.PLAYING);
         // "Playing" only says that nothing stands in the way. This is the proof.
         this.pace = GLib.timeout_add(GLib.PRIORITY_DEFAULT, 200, () => {
@@ -218,10 +226,7 @@ class Video {
         }
         if (this.open)
             return;
-        // Everything that should be in it has come in.
-        const mix = this.line.get_by_name("mix0");
-        const seen = (this.plan.camera ? ["sink_0", "sink_1"] : ["sink_0"]).every(name => mix.get_static_pad(name).get_current_caps());
-        if (seen) {
+        if (this.gates.filter(gate => gate.startsWith("video")).every(gate => this.filled(gate.replace("video", "mix")))) {
             this.open = this.opening = true;
             this.turn(false, () => {
                 this.opening = false;
@@ -231,6 +236,24 @@ class Video {
         } else if (this.stopping && this.time() > this.asked + 25 * LATENCY) {
             this.over("no picture came in");
         }
+    }
+
+    // Everything that belongs in the picture is in it. That a picture is on its way
+    // is not enough: a slow computer needs a while to take it in, and until then
+    // its place is black.
+    filled(name) {
+        const mix = this.line.get_by_name(name);
+        for (let n = 0; mix.get_static_pad(`sink_${n}`); n++) {
+            const door = mix.get_static_pad(`sink_${n}`);
+            // The mixer for the graphics card is a box with the real one inside,
+            // behind a few others. This walks through them, up to its door.
+            let pad = door;
+            while (pad && !pad.has_current_buffer)
+                pad = pad.get_target ? pad.get_target() : pad.get_parent_element()?.get_static_pad("src")?.get_peer();
+            if (!(pad ? pad.has_current_buffer() : door.get_current_caps()))
+                return false;
+        }
+        return true;
     }
 
     // Opens or shuts the way into the files. Every mixer turns its own when it

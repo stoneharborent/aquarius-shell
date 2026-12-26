@@ -45,6 +45,11 @@ def move(x, y):
     # when the mouse touches the top left.
     width, height = (float(n) for n in os.environ["AQ_POINTS"].split("x"))
     do("NotifyPointerMotionRelative", "(dd)", 20000.0, 20000.0)
+    if width > 2 * height:
+        # The engine stops a jump at the edge of the screen it began on. Only a
+        # small step over the edge gets to the next one.
+        do("NotifyPointerMotionRelative", "(dd)", 100.0, 0.0)
+        do("NotifyPointerMotionRelative", "(dd)", 20000.0, 20000.0)
     do("NotifyPointerMotionRelative", "(dd)", float(x) - width, float(y) - height)
     time.sleep(0.3)
 

@@ -20,42 +20,51 @@ permissions:
   contents: read
 
 jobs:
+  # All of them, unless the commit message says for example
+  # [only: miracle-first miracle-screens], for repairing what failed.
+  pick:
+    name: Which parts to try
+    runs-on: ubuntu-latest
+    outputs:
+      passes: ${{ steps.pick.outputs.passes }}
+    steps:
+      - id: pick
+        env:
+          MESSAGE: ${{ github.event.head_commit.message }}
+          ALL: |
+            [
+              {"name": "Our shell on GNOME's engine (Mac image)", "key": "aquarius", "passes": "gnome aquarius"},
+              {"name": "The new MiracleOS desktop, the bar and the projects (Mac image)", "key": "miracle-desk", "passes": "miracle-desk"},
+              {"name": "The new MiracleOS desktop, its panels (Mac image)", "key": "miracle-panels", "passes": "miracle-panels"},
+              {"name": "The new MiracleOS desktop, passwords and Wi-Fi (Mac image)", "key": "miracle-computer", "passes": "miracle-computer"},
+              {"name": "The new MiracleOS desktop, pictures and videos (Mac image)", "key": "miracle-record", "passes": "miracle-record"},
+              {"name": "The new MiracleOS desktop, opening and saving files (Mac image)", "key": "miracle-files", "passes": "miracle-files"},
+              {"name": "The new MiracleOS desktop, the first start and the notch (Mac image)", "key": "miracle-first", "passes": "miracle-first"},
+              {"name": "The new MiracleOS desktop, Settings (Mac image)", "key": "miracle-settings", "passes": "miracle-settings"},
+              {"name": "The new MiracleOS desktop, a project on each of two screens (Mac image)", "key": "miracle-screens", "passes": "miracle-screens"}
+            ]
+        run: |
+          python3 - >> "${GITHUB_OUTPUT}" <<'PY'
+          import json, os, re, sys
+          every = json.loads(os.environ["ALL"])
+          only = re.search(r"\[only: ([a-z -]+)\]", os.environ["MESSAGE"])
+          wanted = only.group(1).split() if only else [one["key"] for one in every]
+          unknown = set(wanted) - {one["key"] for one in every}
+          if unknown:
+              sys.exit(f"There is no such part: {unknown}")
+          print("passes=" + json.dumps([one for one in every if one["key"] in wanted]))
+          PY
+
   trial:
+    needs: pick
     name: ${{ matrix.name }}
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 45
-    # Eight machines at the same time, because each pass takes minutes.
+    # A machine for each at the same time, because each pass takes minutes.
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - name: Our shell on GNOME's engine (Mac image)
-            key: aquarius
-            passes: gnome aquarius
-          - name: The new MiracleOS desktop, the bar and the projects (Mac image)
-            key: miracle-desk
-            passes: miracle-desk
-          - name: The new MiracleOS desktop, its panels (Mac image)
-            key: miracle-panels
-            passes: miracle-panels
-          - name: The new MiracleOS desktop, passwords and Wi-Fi (Mac image)
-            key: miracle-computer
-            passes: miracle-computer
-          - name: The new MiracleOS desktop, pictures and videos (Mac image)
-            key: miracle-record
-            passes: miracle-record
-          - name: The new MiracleOS desktop, opening and saving files (Mac image)
-            key: miracle-files
-            passes: miracle-files
-          - name: The new MiracleOS desktop, the first start and the notch (Mac image)
-            key: miracle-first
-            passes: miracle-first
-          - name: The new MiracleOS desktop, Settings (Mac image)
-            key: miracle-settings
-            passes: miracle-settings
-          - name: The new MiracleOS desktop, a project on each of two screens (Mac image)
-            key: miracle-screens
-            passes: miracle-screens
+        include: ${{ fromJSON(needs.pick.outputs.passes) }}
     steps:
       - name: Get the code
         uses: actions/checkout@v4
