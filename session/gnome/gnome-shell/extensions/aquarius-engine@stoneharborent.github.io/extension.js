@@ -8,9 +8,101 @@
 // GPL and this file is loaded into it. The Aquarius Shell itself is a separate
 // program and stays Apache-2.0.
 
+import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
+
+const PLACE = 'org.freedesktop.Notifications';
+const PATH = '/org/freedesktop/Notifications';
+
+// GNOME's own apps hand their notifications to GNOME Shell by a way of their
+// own, and GNOME Shell keeps that way to itself. Since it draws nothing here,
+// they would never be seen. So each of them is passed on to our desktop, the way
+// every other app does it, and what a person does with it is passed back.
+class PassOn {
+    constructor() {
+        this._out = new Map();      // our desktop's number -> GNOME's notification
+        this._known = new Map();    // a source -> the signal we listen to
+        this._bus = Gio.DBus.session;
+        this._heard = this._bus.signal_subscribe(PLACE, PLACE, null, PATH, null,
+            Gio.DBusSignalFlags.NONE, (_bus, _from, _path, _place, name, values) => {
+                const [id, what] = values.deepUnpack();
+                const notification = this._out.get(id);
+                if (!notification)
+                    return;
+                if (name === 'ActionInvoked') {
+                    const button = /^button-(\d+)$/.exec(what);
+                    if (button)
+                        notification.actions[Number(button[1])]?.activate();
+                    else
+                        notification.activate();
+                } else if (name === 'NotificationClosed') {
+                    this._out.delete(id);
+                    notification.destroy();
+                }
+            });
+        this._added = Main.messageTray.connect('source-added', (_tray, source) => this._listen(source));
+        Main.messageTray.getSources().forEach(source => this._listen(source));
+    }
+
+    _listen(source) {
+        this._known.set(source, source.connect('notification-added',
+            (_source, notification) => this._pass(source, notification)));
+        source.connect('destroy', () => this._known.delete(source));
+        source.notifications.forEach(notification => this._pass(source, notification));
+    }
+
+    _pass(source, notification) {
+        const actions = ['default', ''];
+        notification.actions.forEach((action, i) => actions.push(`button-${i}`, action.label));
+        const hints = {
+            // GNOME has four steps, everybody else three: low, normal, critical.
+            'urgency': new GLib.Variant('y', [0, 1, 1, 2][notification.urgency] ?? 1),
+        };
+        if (source._appId)
+            hints['desktop-entry'] = new GLib.Variant('s', source._appId);
+        const icon = notification.gicon ?? source.icon;
+        let gone = false;
+        notification.connect('destroy', () => {
+            gone = true;
+            for (const [id, other] of this._out) {
+                if (other === notification) {
+                    this._out.delete(id);
+                    this._close(id);
+                }
+            }
+        });
+        this._bus.call(PLACE, PATH, PLACE, 'Notify',
+            new GLib.Variant('(susssasa{sv}i)', [source.title ?? '', 0,
+                icon instanceof Gio.ThemedIcon ? icon.names[0] : '',
+                notification.title ?? '', notification.body ?? '', actions, hints, -1]),
+            new GLib.VariantType('(u)'), Gio.DBusCallFlags.NO_AUTO_START, -1, null, (bus, result) => {
+                try {
+                    const [id] = bus.call_finish(result).deepUnpack();
+                    if (gone)
+                        this._close(id);
+                    else
+                        this._out.set(id, notification);
+                } catch (error) {
+                    logError(error, 'our desktop did not take a notification');
+                }
+            });
+    }
+
+    _close(id) {
+        this._bus.call(PLACE, PATH, PLACE, 'CloseNotification', new GLib.Variant('(u)', [id]),
+            null, Gio.DBusCallFlags.NO_AUTO_START, -1, null, null);
+    }
+
+    stop() {
+        this._bus.signal_unsubscribe(this._heard);
+        Main.messageTray.disconnect(this._added);
+        this._known.forEach((signal, source) => source.disconnect(signal));
+        this._known.clear();
+        this._out.clear();
+    }
+}
 
 export default class AquariusEngine {
     enable() {
@@ -19,6 +111,8 @@ export default class AquariusEngine {
         const box = Main.layoutManager.panelBox;
         Main.layoutManager.untrackChrome(box);
         box.hide();
+
+        this._passOn = new PassOn();
 
         // GNOME looks after the keys for volume and brightness, and would show
         // its own sign for them. Ours is drawn by our desktop. It hears about
@@ -39,6 +133,8 @@ export default class AquariusEngine {
     }
 
     disable() {
+        this._passOn.stop();
+        this._passOn = null;
         Main.osdWindowManager._showOsdWindow = this._show;
         const box = Main.layoutManager.panelBox;
         box.show();

@@ -188,6 +188,12 @@ is "then a new one only waits in the list" 's["inBar"] == "" and len(s["notices"
 press 1143 145; press 1142 93; sleep 1
 is "Clear all clears all" 'not s["quiet"] and s["notices"] == []'
 AQ_HOLD=2 hands key Escape; sleep 1
+# GNOME's own apps have a way of their own.
+gnome_way() { gdbus call --session --dest org.gtk.Notifications --object-path /org/gtk/Notifications --method "org.gtk.Notifications.$1" org.gnome.Nautilus copying "${@:2}" > /dev/null; }
+gnome_way AddNotification "{'title': <'Copied'>, 'body': <'12 files'>}"; sleep 3
+is "those of GNOME's apps arrive too" 's["inBar"] == "Copied" and s["notices"][0]["project"] == "Short film"'
+gnome_way RemoveNotification; sleep 2
+is "and leave when the app says so" 's["notices"] == []'
 
 say "Quick controls and the volume"
 # A pretend loudspeaker, because there is none in here.
