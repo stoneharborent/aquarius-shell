@@ -135,6 +135,35 @@ shot 4-plus-kept
 cp /tmp/desktop.json "${desk_file}"; sleep 3
 is "the file put back by hand is followed" 'len(s["apps"]) == 4'
 
+say "The wall of projects"
+press 339 24; sleep 5; settle      # one window, so there is something to hide
+is "Files is open in this project" 's["projects"][0]["windows"] == 1 and apps["org.gnome.Nautilus"]["windows"] == 1'
+opens 4-wall press 100 24
+is "a click on the project's name opens the wall, with a picture of it" 's["panel"] == "wall" and s["projects"][0]["picture"]'
+effort "the wall open" 10
+press 600 220; sleep 2; settle
+is "the last place asks what you are making" 's["part"] == "new"'
+press 459 300; AQ_HOLD=2 hands type vlog; settle; shot 4-wall-new
+AQ_HOLD=3 hands key Return; sleep 3; settle; shot 4-wall-made
+is "there is a second project, and it is open" 's["panel"] == "" and s["project"] == "vlog" and [p["open"] for p in s["projects"]] == [False, True]'
+is "it began with its own wallpaper and apps" 's["projects"][1]["wall"] == "clouds" and len(s["apps"]) >= 3 and all(a["own"] and not a["windows"] for a in s["apps"])'
+is "the other project keeps its window" 's["projects"][0]["windows"] == 1 and s["hidden"] == 1'
+press 80 24; sleep 3; settle; shot 4-wall-two
+press 230 220; sleep 4; settle; shot 4-wall-back
+is "going back brings the window back" 's["panel"] == "" and s["project"] == "Short film" and s["hidden"] == 0 and apps["org.gnome.Nautilus"]["windows"] == 1'
+press 100 24; sleep 3; press 362 150; sleep 1; settle; shot 4-wall-menu
+AQ_HOLD=2 hands type r; sleep 1; settle; shot 4-wall-rename
+AQ_HOLD=2 hands type "first cut"; AQ_HOLD=2 hands key Return; sleep 1
+is "R renames it" 's["projects"][0]["name"] == "first cut" and s["panel"] == "wall"'
+AQ_HOLD=2 hands key Right; AQ_HOLD=2 hands type p; sleep 1; settle; shot 4-wall-away
+is "P puts the chosen one away" '[p["away"] for p in s["projects"]] == [False, True] and s["project"] == "first cut"'
+AQ_HOLD=2 hands key Escape; sleep 2
+is "Escape goes back to where you were" 's["panel"] == "" and s["project"] == "first cut"'
+if python3 -c 'import json,sys; p=json.load(open(sys.argv[1]))["projects"]; sys.exit(not (len(p) == 2 and p["short-film"]["name"] == "first cut" and p["vlog"]["away"]))' "${desk_file}"
+then ok "and all of it is saved"; else bad "it is not saved: $(cat "${desk_file}")"; fi
+pkill -x nautilus; sleep 2
+cp /tmp/desktop.json "${desk_file}"; sleep 3
+
 say "Sunset"
 start_at 2026-12-26T16:52; settle
 is "three minutes after sunset it is dark" 's["look"] == "dark"'

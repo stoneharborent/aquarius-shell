@@ -26,7 +26,12 @@ Item {
         "battery": "M4.5 8h12a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-12a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2zM21 11v2",
         "bell": "M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4",
         "plus": "M12 5v14M5 12h14",
-        "down": "M6 9l6 6 6-6"
+        "down": "M6 9l6 6 6-6",
+        "right": "M9 6l6 6-6 6",
+        "back": "M15 6l-6 6 6 6",
+        "tick": "M5 12.5l4.5 4.5L19 7.5",
+        "dots": "M6 12h.01M12 12h.01M18 12h.01",
+        "tray": "M4 13v5a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5M12 4v10M8 10l4 4 4-4"
     })
 
     implicitWidth: root.size

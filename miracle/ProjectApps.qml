@@ -3,7 +3,7 @@
 // =============================================================================
 // ProjectApps: which apps stand in the bar, in what order
 // =============================================================================
-// First the project's own apps, open or not. Then anything else that is open,
+// First the project's own apps, open or not. Then anything else that is open in it,
 // in the order it was opened, so no window is ever without its icon.
 //
 // Every item is { key, name, picture, entry, windows, own }. `own` says that it
@@ -51,7 +51,7 @@ Singleton {
         void DesktopEntries.applications.values.length;
 
         const open = new Map();
-        for (const window of ToplevelManager.toplevels.values) {
+        for (const window of Projects.windowsOf(Projects.current.key)) {
             const entry = AppIdentity.lookup(window.appId);
             const key = AppIdentity.keyFor(window.appId || "", entry);
             if (key === "")
@@ -88,6 +88,18 @@ Singleton {
     function choice(entry: var): var {
         const key = AppIdentity.normaliseId(entry.id);
         return { key: key, name: entry.name, picture: root.pictureFor(key, entry, entry.id), entry: entry };
+    }
+
+    function nameOf(id: string): string {
+        const entry = AppIdentity.lookupPinned(id);
+        return AppIdentity.displayName(entry, id);
+    }
+    // The icons of these apps, without the ones that are not installed.
+    function picturesOf(ids: var): var {
+        return ids.map(id => {
+            const entry = AppIdentity.lookupPinned(id);
+            return entry ? root.pictureFor(AppIdentity.normaliseId(entry.id), entry, id) : "";
+        }).filter(picture => picture !== "");
     }
 
     // Only worked out while the list is open.

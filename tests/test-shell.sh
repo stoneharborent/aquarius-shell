@@ -2179,10 +2179,10 @@ echo "=== 28. every enum namespace is one the shipped build actually has ==="
 # Quickshell build.
 aq_ns_ours="Theme FocusState Overlays SettingsLauncher SystemAppearance Fuzzy
 Calc Progress GreeterState LockState AppIdentity KeyProfile MountTable
-SwitcherKeys SwitcherTrace Look Sun SunMath AccentMath DeskFile Desk ProjectApps Panels"
+SwitcherKeys SwitcherTrace Look Sun SunMath AccentMath DeskFile Desk ProjectApps Panels Projects"
 
 # Names Qt itself provides — globals, value types and attached types.
-aq_ns_qt="Qt Math JSON Date Object Array Locale Accessible Component Keys Easing
+aq_ns_qt="GraphicsInfo Qt Math JSON Date Object Array Locale Accessible Component Keys Easing
 Font Text TextInput Image Canvas Flickable Loader Layout Screen Shape ShapePath
 Item FontLoader TapHandler"
 

@@ -46,8 +46,8 @@ check("and the original is untouched", JSON.stringify(saved), before);
 const start = { project: "my-project", projects: { "my-project": { apps: ["org.gnome.Nautilus", "org.mozilla.firefox", "clock"] } } };
 for (const nothing of [{}, null, undefined, [], "text"])
     check(`from ${JSON.stringify(nothing)}`, desk.keepApp(nothing, "clock", "").projects, start.projects);
-check("a project that is gone", desk.keepApp({ project: "gone", projects: { film: {} } }, "clock", "").project, "my-project");
-check("a name that is taken", desk.keepApp({ projects: { "my-project": {} } }, "clock", "").project, "my-project-2");
+check("a project that is gone: the next one", desk.keepApp({ project: "gone", projects: { film: {} } }, "clock", "").project, "film");
+check("a name that is taken", desk.keepApp({ projects: { "my-project": { away: true } } }, "clock", "").project, "my-project-2");
 check("a project called like a part of JavaScript", desk.openProject({ project: "constructor", projects: {} }), null);
 check("apps that aren't names are left out", desk.appsOf({ apps: ["a", 1, null, "b"] }), ["a", "b"]);
 check("a project without apps on purpose", desk.appsOf({ apps: [] }), []);
@@ -55,6 +55,33 @@ check("a project without apps on purpose", desk.appsOf({ apps: [] }), []);
 check("used now comes first", desk.usedNow(["a", "b", "c"], "c"), ["c", "a", "b"]);
 check("used for the first time", desk.usedNow(undefined, "a"), ["a"]);
 check("not endlessly many", desk.usedNow(Array.from({ length: 40 }, (_, i) => "app" + i), "a").length, 24);
+
+// --- projects
+const list = from => desk.projectList(from).map(p => p.key + (p.open ? "*" : "") + (p.away ? "-" : ""));
+check("the list keeps its order", list(saved), ["film*", "novel"]);
+check("without any project there is still one", list({}), ["my-project*"]);
+const made = desk.addProject(saved, "Música del verano!", ["editor"], "clouds", 5);
+check("a new one is open", list(made), ["film", "novel", "musica-del-verano*"]);
+check("and holds what was chosen", made.projects["musica-del-verano"], { name: "Música del verano!", apps: ["editor"], wall: "clouds", last: 5 });
+check("the same name twice", list(desk.addProject(made, "Musica del verano", [], "edge", 6)).at(-1), "musica-del-verano-2*");
+check("a name without letters", list(desk.addProject(saved, "🎬", [], "edge", 6)).at(-1), "project*");
+check("a name that is part of JavaScript", list(desk.addProject({}, "constructor", [], "edge", 6)).length, 2);
+const away = desk.putAway(made, "novel");
+check("put away", list(away), ["film", "novel-", "musica-del-verano*"]);
+check("going there brings it back", list(desk.goTo(away, "novel", 7)), ["film", "novel*", "musica-del-verano"]);
+check("both remember when", [desk.goTo(away, "novel", 7).projects.novel.last, desk.goTo(away, "novel", 7).projects["musica-del-verano"].last], [7, 7]);
+check("going nowhere", list(desk.goTo(made, "gone", 7)), list(made));
+check("putting the open one away opens another", list(desk.putAway(saved, "film")), ["film-", "novel*"]);
+check("deleting", list(desk.removeProject(made, "film")), ["novel", "musica-del-verano*"]);
+check("deleting the open one opens another", list(desk.removeProject(saved, "film")), ["novel*"]);
+check("deleting the last one", list(desk.removeProject({ project: "a", projects: { a: {} } }, "a")), ["my-project*"]);
+check("not into one that is put away", list(desk.putAway(desk.putAway(saved, "novel"), "film")), ["film-", "novel-", "my-project*"]);
+const twin = desk.copyProject(saved, "film", "Film 2", 9);
+check("a copy", [list(twin), twin.projects["film-2"].apps], [["film*", "novel", "film-2"], saved.projects.film.apps]);
+check("the copy keeps the wallpaper", desk.projectList(twin)[2].wall, "silk");
+check("a wallpaper nobody has", desk.projectList({ project: "a", projects: { a: { wall: "beach" } } })[0].wall, "edge");
+check("everything else in the file survives", [away.accent, away.later], [saved.accent, saved.later]);
+check("the original is still untouched", JSON.stringify(saved), before);
 
 console.log(failed ? `  ${failed} desk check(s) failed` : "  nothing in desktop.json gets lost");
 process.exit(failed ? 1 : 0);

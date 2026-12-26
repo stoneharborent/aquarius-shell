@@ -59,6 +59,11 @@ Singleton {
     readonly property color scaleInk: "#C6E2EE"
     readonly property color scaleText: root.day ? "#EAF1F4" : "#A9BAC4"
     readonly property color accentOnSky: AccentMath.readable(Desk.accent, "#0A141D")
+    // Words on a wallpaper that has been darkened, and how much.
+    readonly property color wallInk: "#EAF1F4"
+    readonly property color wallQuiet: "#B9C8D0"
+    readonly property color cardEdge: "#40EAF4F8"
+    readonly property color dusk: root.day ? "#800C1217" : "#590C1217"
     readonly property color space: "#05080C"
 
     // --- sizes, in points ----------------------------------------------------

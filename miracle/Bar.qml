@@ -7,8 +7,8 @@
 // any other app. On the right: search, Wi-Fi, sound, battery, notifications,
 // and the time.
 //
-// NOT DONE YET, on purpose: the project's name, search and the icons on the
-// right do nothing when clicked. What they open comes next.
+// NOT DONE YET, on purpose: search and the icons on the right do nothing when
+// clicked. What they open comes next.
 //
 // THE GLASS
 //   The bar is see-through, and only ever has the sky of the wallpaper behind
@@ -61,15 +61,28 @@ PanelWindow {
         Mark { anchors.verticalCenter: parent.verticalCenter }
 
         Rectangle {
+            id: pill
+
+            readonly property bool open: Panels.open === "wall" && Panels.screen === root.screen
+            // Its picture is taken first, for its card on the wall.
+            function use(): void {
+                if (pill.open)
+                    Panels.part = "back";
+                else
+                    snapshot.take(() => Panels.toggle("wall", root.screen));
+            }
+
             width: project.width + 24
             height: Look.tile
             radius: Look.tileRadius
-            color: Look.pill
+            color: pill.open ? Look.opened : Look.pill
             border.width: 1
-            border.color: Look.pillEdge
+            border.color: pill.open ? Look.openedEdge : Look.pillEdge
 
-            Accessible.role: Accessible.StaticText
+            Accessible.role: Accessible.Button
             Accessible.name: qsTr("Project: %1").arg(Desk.projectName)
+            Accessible.onPressAction: pill.use()
+            TapHandler { gesturePolicy: TapHandler.ReleaseWithinBounds; onTapped: pill.use() }
 
             Row {
                 id: project
@@ -138,6 +151,18 @@ PanelWindow {
                 TapHandler { gesturePolicy: TapHandler.ReleaseWithinBounds; onTapped: plus.use() }
             }
         }
+    }
+
+    Snapshot {
+        id: snapshot
+        // Below the bar's own window, so it is never seen.
+        y: Look.barHeight + 10
+        source: root.screen
+    }
+
+    LazyLoader {
+        active: Panels.shown === "wall" && Panels.screen === root.screen
+        Wall { screen: root.screen }
     }
 
     // What the panels hang from.

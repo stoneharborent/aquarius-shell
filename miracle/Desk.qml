@@ -14,12 +14,14 @@
 //     "projects": {
 //       "short-film": {
 //         "name": "Short film",
-//         "apps": ["aquarius-editor", "firefox", "org.gnome.Nautilus"]
+//         "apps": ["aquarius-editor", "firefox", "org.gnome.Nautilus"],
+//         "wall": "edge"                     "edge", "clouds" or "silk"
 //       }
 //     }
 //   }
 //
-// Dragging an app into the bar writes to this file. A file that can't be read
+// Dragging an app into the bar, and all that is done on the wall of projects,
+// writes to this file. A file that can't be read
 // is never written over: somebody was in the middle of changing it.
 // =============================================================================
 pragma Singleton
@@ -53,13 +55,16 @@ Singleton {
     // The apps used lately, the last one first.
     property var used: []
 
-    function keep(id: string, before: string): void {
+    function save(changed: var): void {
         if (root.broken) {
             console.warn("desktop.json can't be read, so it is left alone");
             return;
         }
-        root.saved = DeskFile.keepApp(root.saved, id, before);
-        file.setText(JSON.stringify(root.saved, null, 2) + "\n");
+        root.saved = changed;
+        file.setText(JSON.stringify(changed, null, 2) + "\n");
+    }
+    function keep(id: string, before: string): void {
+        root.save(DeskFile.keepApp(root.saved, id, before));
     }
     function use(id: string): void {
         if (id === "" || root.used[0] === id)

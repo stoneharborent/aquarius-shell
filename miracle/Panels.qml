@@ -30,6 +30,11 @@ Singleton {
         root.open = "";
     }
 
+    // What a panel starts with. The wall of projects can start at "what are you
+    // making?", and "back" sends its camera back to where you were.
+    property string part: ""
+    onOpenChanged: if (root.open === "") root.part = ""
+
     Timer {
         interval: Look.fade
         running: root.open === "" && root.shown !== ""

@@ -20,7 +20,7 @@ import time
 from gi.repository import Gio, GLib
 
 KEYS = {"Escape": 0xff1b, "Return": 0xff0d, "Tab": 0xff09, "Alt": 0xffe9, "Super": 0xffeb,
-        "Shift": 0xffe1}
+        "Shift": 0xffe1, "Left": 0xff51, "Up": 0xff52, "Right": 0xff53, "Down": 0xff54}
 NAME = "org.gnome.Mutter.RemoteDesktop"
 bus = Gio.bus_get_sync(Gio.BusType.SESSION)
 
