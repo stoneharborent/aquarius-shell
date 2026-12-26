@@ -451,7 +451,7 @@ notifications panel closes the other two. Whichever way round it happens, on
 every screen.
 
 **The bug it came from** (defect 1 in `first-run-on-hardware.md`, reproduced on
-the bench on 2026-09-01): Quick Settings is a `PopupWindow` with
+the bench on 2026-09-01): Quick Settings was a `PopupWindow` with
 `grabFocus: true`, which is a request to the **compositor** for an input grab —
 "send me the next click wherever it lands, so I can dismiss myself". A grab is
 exclusive by definition. So with Quick Settings open, pressing the search key
@@ -557,12 +557,9 @@ That is real, and it is not the same as working. Specifically unproven:
 
 **Behavioural**
 
-6. **The click-the-button-again-to-close problem.** `grabFocus: true` dismisses
-   the popup on any outside click — including a click on the button that opened
-   it, which then reopens it. The 250ms guard in `QuickSettingsPopup.qml` is a
-   heuristic, not a protocol, and needs a real compositor to tune or confirm.
-   (Quickshell notes Hyprland's `HyprlandFocusGrab` does this properly; that
-   module is forbidden here by the standardised-protocols law.)
+6. **The click-the-button-again-to-close problem.** Gone since 2026-12-25: the
+   panel is no longer a popup but its own window (`HangingWindow.qml`), and the
+   bar stays clickable beside it.
 7. Whether writing `BluetoothAdapter.enabled = true` also lifts an rfkill **soft**
    block. The docs only say the property is "true if the adapter is currently
    enabled". Bench test: `rfkill block bluetooth`, then press the tile.

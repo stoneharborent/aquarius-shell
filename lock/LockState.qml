@@ -179,7 +179,17 @@ Singleton {
     // Lock the machine. Called by the Super+L key binding (through the IPC door
     // in LockLayer.qml), by the Aquarius menu's "Lock Screen" row, and by the
     // idle watcher after ten minutes of nobody touching anything.
+    // AQ_LOCK=system hands locking to the desktop underneath us. The Mac trial
+    // (harness/mac-engine/start.sh) sets it, because it installs nothing and so
+    // has no /etc/pam.d/aquarius-lock: our lock screen would close and never
+    // open again.
+    readonly property bool systemLocks: Quickshell.env("AQ_LOCK") === "system"
+
     function lock(): void {
+        if (root.systemLocks) {
+            Quickshell.execDetached(["loginctl", "lock-session"]);
+            return;
+        }
         if (root.locked)
             return;
         root.forget();

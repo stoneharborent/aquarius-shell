@@ -17,8 +17,8 @@
 // (and gone), so there is no second state to indicate.
 //
 // The right-click menu below is the PATTERN the app tiles copied when they grew
-// one of their own (DockItem.qml, 2026-09-06): a PopupWindow with `grabFocus`,
-// hanging above the tile, drawn out of the Aquarius menu's own MenuRow. If you
+// one of their own (DockItem.qml, 2026-09-06): a HangingWindow above the
+// tile, drawn out of the Aquarius menu's own MenuRow. If you
 // change the shape of one, look at the other.
 //
 // WHY A GLYPH AND NOT AN ICON
@@ -330,9 +330,9 @@ Item {
     // ---- the right-click menu ------------------------------------------------
     // A small popup hanging ABOVE the tile (the dock is at the bottom of the
     // screen), dismissed by a click anywhere else. It shows the drive's name and
-    // one action. `grabFocus` is the same dismiss-on-outside-click mechanism
-    // Quick Settings uses; see QuickSettingsPopup.qml for the one wrinkle it has.
-    PopupWindow {
+    // one action.
+    // The window is components/bar/HangingWindow.qml.
+    HangingWindow {
         id: driveMenu
 
         function toggle(): void {
@@ -341,24 +341,14 @@ Item {
                 return;
             }
             // Before the surface goes up, so anything else holding the keyboard
-            // has already let go by the time this asks for its grab.
+            // has already let go by the time this asks for it.
             Overlays.claim(root);
-            driveMenu.visible = true;
+            driveMenu.show();
         }
 
-        anchor {
-            item: root
-            edges: Edges.Top
-            gravity: Edges.Top
-            margins.bottom: Theme.logoMenuGapUnderBar
-        }
-
-        implicitWidth: menuCard.implicitWidth
-        implicitHeight: menuCard.implicitHeight
-
-        color: "transparent"
-        visible: false
-        grabFocus: true
+        anchorItem: root
+        above: true
+        gap: Theme.logoMenuGapUnderBar
 
         Rectangle {
             id: menuCard

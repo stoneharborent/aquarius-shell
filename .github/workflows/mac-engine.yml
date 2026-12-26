@@ -1,0 +1,113 @@
+# =============================================================================
+# Does the Aquarius Shell run on the Mac's window engine?
+# =============================================================================
+# Starts our shell on top of GNOME inside the finished AquariusOS Mac image, on
+# one of GitHub's ARM machines, and keeps the pictures. No Mac is involved and
+# nothing is published. harness/mac-engine/README.md explains it.
+# =============================================================================
+name: Mac engine
+
+on:
+  push:
+    branches: ['feat/mac-*']
+  workflow_dispatch:
+
+concurrency:
+  group: mac-engine-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  trial:
+    name: Our shell on GNOME's engine (Mac image)
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 60
+    steps:
+      - name: Get the code
+        uses: actions/checkout@v4
+
+      - name: Make room on the build machine
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc \
+            /usr/local/.ghcup /usr/share/swift /opt/hostedtoolcache
+          df -h /
+
+      - name: Add our shell's needs to a throwaway copy of the Mac image
+        run: |
+          set -euo pipefail
+          # shellcheck source=harness/mac-engine/quickshell-pin.env
+          . ./harness/mac-engine/quickshell-pin.env
+          podman build -f harness/mac-engine/Containerfile \
+            --build-arg "QUICKSHELL_VERSION=${QUICKSHELL_VERSION}" \
+            --build-arg "QUICKSHELL_COMMIT=${QUICKSHELL_COMMIT}" \
+            -t localhost/aquarius-mac-trial .
+
+      # What a person downloads to try it on a real Mac.
+      - name: Pack the folder for a Mac
+        run: |
+          set -euo pipefail
+          mkdir -p pack/root/shell pack/out
+          podman create --name packing localhost/aquarius-mac-trial true
+          podman cp packing:/opt/aquarius-trial/. pack/root/
+          podman rm packing > /dev/null
+          git archive HEAD | tar -x -C pack/root/shell
+          tar -czf pack/out/aquarius-trial.tar.gz -C pack/root .
+          cp harness/mac-engine/start.sh pack/out/
+          ls -lh pack/out
+
+      - name: Start GNOME, then our shell on top of it
+        run: |
+          mkdir -p results && chmod 777 results
+          podman run --rm --init --user root \
+            -v "${PWD}:/shell:ro" -v "${PWD}/results:/results" \
+            -v "${PWD}/pack/out:/trial:ro" \
+            --entrypoint /usr/bin/bash localhost/aquarius-mac-trial \
+            /shell/harness/mac-engine/check.sh /results
+
+      # Only when it all worked.
+      - name: Keep the folder for a Mac
+        uses: actions/upload-artifact@v4
+        with:
+          name: aquarius-mac-trial
+          path: pack/out/
+          compression-level: 0
+
+      - name: Keep the pictures and logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mac-engine-results
+          path: results/
+
+  # The same pictures and logs as a branch, so they can be looked at in the
+  # browser, and by Claude, without downloading a zip. One commit, replaced each
+  # time, with nothing else in it.
+  show:
+    name: Put the pictures where they can be seen
+    needs: trial
+    if: always() && needs.trial.result != 'cancelled'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Fetch the pictures and logs
+        uses: actions/download-artifact@v4
+        with:
+          name: mac-engine-results
+          path: results
+      - name: Replace the mac-engine-results branch with them
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          cd results
+          git init -q -b mac-engine-results
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Mac engine: run ${GITHUB_RUN_ID}, commit ${GITHUB_SHA}"
+          git push -q --force \
+            "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" \
+            mac-engine-results

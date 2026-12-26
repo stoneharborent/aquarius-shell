@@ -95,6 +95,7 @@ for aq_file in \
     components/bar/BarClock.qml \
     components/bar/StatusCluster.qml \
     components/bar/TrayItem.qml \
+    components/bar/HangingWindow.qml \
     services/qmldir \
     services/AppIdentity.qml \
     services/FocusState.qml \
@@ -2003,7 +2004,7 @@ echo "=== 27. only one overlay can own the keyboard ==="
 # ------------------------------------------------------------------------------
 # THIS SECTION EXISTS BECAUSE OF DEFECT 1 FROM THE FIRST RUN ON HARDWARE.
 #
-# Quick Settings is a PopupWindow with `grabFocus: true` — a compositor INPUT
+# Quick Settings was a PopupWindow with `grabFocus: true` — a compositor INPUT
 # GRAB, which is exclusive. Open it, then open the search palette: the palette
 # draws, dims the desktop and blinks a cursor, and receives nothing. Neither
 # component can fix that alone, so the shell has a rule instead:
@@ -2033,8 +2034,8 @@ fi
 # Every overlay must do BOTH halves: register a way to be closed, and claim on
 # the way open. One without the other is the bug half-fixed.
 #
-# The dock's two menus joined this list on 2026-09-06. Both are PopupWindows with
-# `grabFocus: true` — the very shape that caused defect 1 — and once there were
+# The dock's two menus joined this list on 2026-09-06. Both hold the keyboard
+# while they are open — the very thing that caused defect 1 — and once there were
 # two kinds of menu in one dock, "opening one closes the other" stopped being a
 # nicety and became the same rule as everywhere else in the shell.
 #
@@ -2163,7 +2164,7 @@ SwitcherKeys SwitcherTrace"
 
 # Names Qt itself provides — globals, value types and attached types.
 aq_ns_qt="Qt Math JSON Date Object Array Locale Accessible Component Keys Easing
-Font Text TextInput Image Canvas Flickable Loader Layout Shape ShapePath"
+Font Text TextInput Image Canvas Flickable Loader Layout Screen Shape ShapePath"
 
 # Quickshell's own. EVERY ONE OF THESE WAS PROBED under 0.2.1 git on 2026-09-02
 # and answered "object". Do not add to this list from the documentation.
@@ -3709,12 +3710,12 @@ echo "=== 37. right-clicking an app in the dock opens a menu ==="
 # the other end of the same dock already had a menu; the app tiles ignored the
 # right button entirely.
 #
-# The menu is DockItem's, drawn the way DockDrive's is — a PopupWindow with
-# grabFocus, hanging above the tile — out of the same MenuRow the Aquarius menu
+# The menu is DockItem's, drawn the way DockDrive's is — a HangingWindow above the
+# tile — out of the same MenuRow the Aquarius menu
 # uses, so the shell's three menus are one design. These are grep-level checks:
 # they confirm the wiring is present and named the way the rest of the shell
-# names it. Whether it draws, and whether Esc reaches it through a compositor
-# grab, is bench work.
+# names it. Whether it draws, and whether Esc closes it, is what
+# harness/mac-engine/check.sh looks at.
 
 aq_dock_item="components/dock/DockItem.qml"
 aq_dock_item_code="$(sed -E 's,//.*,,' "${aq_dock_item}")"
@@ -3733,23 +3734,23 @@ fi
 
 # Drawn by the shell, in the shell's own menu row, anchored above the tile —
 # the same three decisions DockDrive made.
-for aq_bit in 'PopupWindow' 'grabFocus: true' 'MenuRow' 'edges: Edges.Top'; do
+for aq_bit in 'HangingWindow' 'above: true' 'MenuRow'; do
     if printf '%s' "${aq_dock_item_code}" | grep -qF "${aq_bit}"; then
         pass "the dock menu uses: ${aq_bit}"
     else
         fail "${aq_dock_item} no longer has '${aq_bit}'." \
              "The app menu reuses DockDrive.qml's pattern exactly: a" \
-             "PopupWindow with grabFocus, anchored above the tile, with" \
+             "HangingWindow above the tile, with" \
              "MenuRow drawing the rows so it matches the Aquarius menu."
     fi
 done
 
 # Esc, and the import that MenuRow needs. A dock file reaching into components/bar
 # is not an accident — MenuRow lives there because the logo menu owns it.
-if printf '%s' "${aq_dock_item_code}" | grep -qF 'Keys.onEscapePressed'; then
+if grep -qF 'Keys.onEscapePressed' components/bar/HangingWindow.qml; then
     pass "the dock menu closes on Esc"
 else
-    fail "${aq_dock_item} does not handle Escape." \
+    fail "components/bar/HangingWindow.qml does not handle Escape." \
          "Every menu in this shell closes on Esc."
 fi
 

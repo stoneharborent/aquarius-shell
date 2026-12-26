@@ -551,7 +551,7 @@ only `Qt.LeftButton | Qt.MiddleButton`.
 ```
 
 It is drawn **by the shell**, the same way the drive menu next to it is — a
-`PopupWindow` with `grabFocus`, hanging above the tile — out of the same
+`HangingWindow` above the tile — out of the same
 `MenuRow` the Aquarius menu at the top-left uses. All three menus in the shell
 are one design rather than three.
 
@@ -562,10 +562,9 @@ are one design rather than three.
 | **Keep in Dock** / **Remove from Dock** | `DockConfig.pin()` / `.unpin()`. Writes `dock.json`; see [Pinning writes the file](#pinning-writes-the-file). |
 | **Quit** | Closes every window this app owns, through each Wayland toplevel's own `close()`. |
 
-- **Esc closes it. A click anywhere else closes it.** The click-away is the
-  compositor's doing (`grabFocus: true`); Esc needs the popup grab to deliver key
-  events, which is the half of this that is *not proven* — and the half that
-  matters least, since the click-away works either way.
+- **Esc closes it. A click anywhere else closes it.** The menu is its own
+  see-through window over the desktop (`components/bar/HangingWindow.qml`), so
+  both are ours to handle and neither depends on the compositor.
 - **Opening it closes every other overlay,** and they close it.
   `services/Overlays.qml` holds that rule; `DockDrive`'s menu joined the same
   registry on the same day, because with two kinds of menu in one dock "opening

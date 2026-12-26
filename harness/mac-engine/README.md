@@ -1,0 +1,26 @@
+# Our shell on the Mac's window engine
+
+The Aquarius Shell could never be the real bar on GNOME, because GNOME's window
+engine (Mutter) does not let outside programs attach a bar or a dock. Aurora's
+version of Mutter does, and that is the version in the AquariusOS Mac image.
+
+This folder checks that claim by running it.
+
+| File | What it does |
+|---|---|
+| `Containerfile` | Takes the finished Mac image and adds what our shell needs, in a throwaway copy |
+| `make-bundle.sh` | Works out exactly which files a Mac is missing, and puts them in one folder |
+| `check.sh` | Starts GNOME with no screen, starts our shell on top, and takes pictures |
+| `hands.py` | A pretend mouse and keyboard, so the check can click and type |
+| `start.sh` | What a person runs on a real Mac: starts the trial, ends it, removes it |
+| `quickshell-pin.env` | Which Quickshell is compiled for the trial |
+
+The check runs twice. First with our bar and dock on top of GNOME as it is, then
+with GNOME told to draw nothing (`session/gnome/`), so only our desktop shows.
+
+GitHub runs it on every push to a `feat/mac-…` branch. The newest pictures and
+logs are in the `mac-engine-results` branch. When everything passes, the run's
+page has `aquarius-mac-trial` under **Artifacts**: the folder to try on a Mac.
+
+It shows whether the pieces attach, open and can be used. It cannot show Apple's
+graphics, smoothness or battery life.

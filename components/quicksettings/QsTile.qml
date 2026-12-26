@@ -208,10 +208,7 @@ Rectangle {
         anchors.right: parent.right
 
         // Reachable from the keyboard as well as the pointer. The Quick Settings
-        // panel does not take keyboard focus today (it opens as a PopupWindow
-        // without it), so Tab cannot reach this yet — but the handlers are here
-        // so it works the day it can, the same forward-looking choice the dock's
-        // add tile made.
+        // window has the keyboard while it is open, but Tab has not been tried.
         activeFocusOnTab: detail.visible
         Keys.onReturnPressed: root.detailRequested()
         Keys.onEnterPressed: root.detailRequested()

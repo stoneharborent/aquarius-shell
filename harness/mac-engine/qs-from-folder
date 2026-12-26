@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+# Runs the Quickshell in this folder, with the Qt in this folder, and touches
+# nothing outside it. Same options as `qs`. Made by make-bundle.sh.
+here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+export LD_LIBRARY_PATH="${here}/usr/lib64${LD_LIBRARY_PATH:+:${LD_LIBRARY_PATH}}"
+export QT_PLUGIN_PATH="${here}/usr/lib64/qt6/plugins"
+export QML_IMPORT_PATH="${here}/usr/lib64/qt6/qml"
+exec "${here}/usr/bin/quickshell" "$@"
