@@ -197,6 +197,11 @@ PanelWindow {
     }
 
     LazyLoader {
+        active: Panels.shown === "shot" && Panels.screen === root.screen
+        ShotPanel { screen: root.screen }
+    }
+
+    LazyLoader {
         active: Ask.shown
         Question { screen: root.screen }
     }
@@ -207,6 +212,7 @@ PanelWindow {
         anchors.verticalCenter: parent.verticalCenter
         spacing: Look.glyphGap
 
+        RecordPill { anchors.verticalCenter: parent.verticalCenter }
         NoticePill {
             anchors.verticalCenter: parent.verticalCenter
             room: Math.min(460, root.width * 0.36)

@@ -14,6 +14,7 @@ import GLib from 'gi://GLib';
 import {Extension} from 'resource:///org/gnome/shell/extensions/extension.js';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
+import {Pictures} from './pictures.js';
 import {Questions} from './questions.js';
 
 const PLACE = 'org.freedesktop.Notifications';
@@ -117,6 +118,7 @@ export default class AquariusEngine extends Extension {
 
         this._passOn = new PassOn();
         this._questions = new Questions(this.dir);
+        this._pictures = new Pictures();
 
         // GNOME looks after the keys for volume and brightness, and would show
         // its own sign for them. Ours is drawn by our desktop. It hears about
@@ -141,6 +143,8 @@ export default class AquariusEngine extends Extension {
         this._passOn = null;
         this._questions.stop();
         this._questions = null;
+        this._pictures.stop();
+        this._pictures = null;
         Main.osdWindowManager._showOsdWindow = this._show;
         const box = Main.layoutManager.panelBox;
         box.show();

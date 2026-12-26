@@ -98,8 +98,14 @@ PanelWindow {
         for (const action of root.actions)
             add(typed.length < 2 ? 0 : Fuzzy.bestScore(action.words.map(word => ({ text: word, weight: 0.9 })), typed), {
                 key: action.words[0], title: action.words[0],
-                about: action.about, glyph: "power",
+                about: action.about, glyph: action.glyph || "power",
                 does: () => {
+                    if (action.shot) {
+                        Shots.video = action.shot === "video";
+                        // This one closes first, or it would close that one.
+                        Qt.callLater(() => Panels.toggle("shot", root.screen));
+                        return;
+                    }
                     const go = () => Quickshell.execDetached(action.command);
                     if (action.sure)
                         Ask.sure(root.screen, { glyph: "power", title: action.sure, about: qsTr("Every app closes first. Save what you are working on."), yes: action.words[0], does: go });
@@ -127,6 +133,8 @@ PanelWindow {
 
     readonly property string session: Quickshell.env("XDG_SESSION_ID") || ""
     readonly property var actions: [
+        { words: [qsTr("Picture of the screen"), "screenshot", "capture"], about: qsTr("All of it, a window or a part"), glyph: "photo", shot: "photo" },
+        { words: [qsTr("Video of the screen"), "screen recording", "record", "capture"], about: qsTr("All of it, a window or a part"), glyph: "video", shot: "video" },
         { words: [qsTr("Lock the screen"), "lock"], about: qsTr("Your windows stay open"), command: ["loginctl", "lock-session"].concat(root.session || []) },
         { words: [qsTr("Sleep"), "suspend", "standby"], about: qsTr("Your windows stay open"), command: ["systemctl", "suspend"] },
         { words: [qsTr("Restart"), "reboot"], about: qsTr("Closes everything first"), sure: qsTr("Restart the computer?"), command: ["systemctl", "reboot"] },

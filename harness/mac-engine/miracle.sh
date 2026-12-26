@@ -294,6 +294,36 @@ AQ_HOLD=2 hands type "correct horse"; sleep 1; shot 12-password-typed; AQ_HOLD=2
 if grep -q "answer: correct horse" /tmp/password.txt; then ok "the password arrives"; else bad "the password: $(cat /tmp/password.txt)"; fi
 if grep -q "keeps its own clothes" "${OUT}/gnome-shell.log"; then bad "a question kept its own clothes"; else ok "nothing went wrong dressing them"; fi
 
+say "Pictures and videos of the screen"
+# A pretend microphone, that hears nothing.
+pw-cli create-node adapter '{ factory.name=support.null-audio-sink node.name=microphone media.class=Audio/Source/Virtual object.linger=true audio.position=[FL FR] }' >> "${OUT}/pipewire.log" 2>&1
+panel() { timeout 10 "${QS}" ipc --pid "${shell}" call miracle toggle "$1" > /dev/null; sleep 2; settle; }
+gnome-calculator > /dev/null 2>&1 & sleep 6
+panel shot; shot 13-part
+press 461 693; sleep 1
+read -r x y < <(busctl --user --json=short call org.gnome.Shell /io/github/stoneharborent/Miracle/Pictures io.github.stoneharborent.Miracle.Pictures Windows \
+    | python3 -c 'import json,sys; w=json.loads(json.load(sys.stdin)["data"][0])[0]; print(w["x"] + w["width"] // 2, w["y"] + w["height"] // 3)')
+press "${x:-600}" "${y:-300}"; sleep 1; settle; shot 13-window
+AQ_HOLD=2 hands key Return; sleep 4; shot 13-saved
+is "Return takes the picture and says so" 's["panel"] == "" and s["inBar"] == "Picture saved"'
+found="$(find "${HOME}/Pictures" -name '*.png' | head -1)"
+if [ -n "${found}" ]; then ok "it is in $(dirname "${found#"${HOME}"/}")"; cp "${found}" "${OUT}/13-picture-of-a-window.png"
+else bad "there is no picture. $(grep -A3 'a picture of the screen' "${OUT}/gnome-shell.log" | head -5)"; fi
+sleep 6; panel shot; press 774 693; sleep 1; press 442 693; sleep 1; settle; shot 13-video
+press 998 693
+for _ in $(seq 45); do sleep 1; status | grep -q '"video":"[0-9]' && break; done
+is "it records" 's["video"] not in ("", "starting") and s["panel"] == ""'
+sleep 5; shot 13-recording
+press 950 24; for _ in $(seq 20); do sleep 1; status | grep -q '"video":""' && break; done; shot 13-stopped
+is "Stop ends it and it is saved" 's["video"] == "" and s["inBar"] == "Video saved"'
+found="$(find "${HOME}/Videos" -name '*.mp4' -o -name '*.webm' | head -1)"
+if [ -n "${found}" ]; then
+    about="$(ffprobe -v error -show_entries stream=codec_name,width,height,duration -of csv "${found}" | tr '\n' ' ')"
+    if [[ "${about}" == *1444,752* && "${about}" == *aac* || "${about}" == *1444,752* && "${about}" == *opus* ]]; then ok "with sound, in the right size: ${about}"; else bad "the video is not what it should be: ${about}"; fi
+    cp "${found}" "${OUT}/13-video.${found##*.}"
+else bad "there is no video"; fi
+pkill -x gnome-calculato; sleep 2
+
 say "Wi-Fi and Bluetooth, with pretend ones"
 # Not from the start, because they add an icon to the bar and move the others.
 touch /tmp/radios.please; sleep 3

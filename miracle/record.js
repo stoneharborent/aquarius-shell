@@ -1,0 +1,284 @@
+// SPDX-FileCopyrightText: 2026 Stone Harbor Entertainment
+// SPDX-License-Identifier: Apache-2.0
+// =============================================================================
+// record.js: makes a video of the screen, with you in it if you like
+// =============================================================================
+// A program of its own (gjs -m record.js), so that a video that goes wrong can
+// never take the desktop with it. It hears what to do in one line of JSON:
+//
+//   { "file": "/home/…/Videos/name",     without .mp4, that depends
+//     "area": [x, y, width, height],     in the desktop's points, or
+//     "window": 1234,                    the engine's number of a window
+//     "size": [width, height],           in pixels
+//     "microphone": true,
+//     "camera": "name of the camera",    "" or nothing: without
+//     "layout": "classic", "pan": 0.5,   see record-plan.js
+//     "apart": true }                    the screen and the camera as files too
+//
+// It says what happens in lines of JSON: {"started": file}, {"saved": [files]},
+// {"wrong": why}. The line "stop" ends the video, and so does closing stdin.
+//
+// The engine hands over the screen through PipeWire, the camera comes from there
+// too, because the cameras of Macs are only found there. The graphics card puts
+// them together, the way Record does it.
+// =============================================================================
+import Gio from "gi://Gio";
+import GLib from "gi://GLib";
+import GObject from "gi://GObject";
+import Gst from "gi://Gst?version=1.0";
+import System from "system";
+
+Gst.init(null);
+
+// print() keeps its words to itself for a while when a program is listening.
+const out = Gio.File.new_for_path("/dev/stdout").append_to(Gio.FileCreateFlags.NONE, null);
+const say = what => out.write_all(`${JSON.stringify(what)}\n`, null);
+const has = name => Gst.ElementFactory.find(name) !== null;
+const planner = (() => {
+    const here = Gio.File.new_for_uri(import.meta.url).get_parent().get_child("record-plan.js");
+    const text = new TextDecoder().decode(here.load_contents(null)[1]).replace(/^\.pragma library$/m, "");
+    return new Function(`${text}; return { plan };`)();
+})();
+
+// Rounds the camera's corners and draws the thin white edge. The same as in
+// Record. The numbers are parts of its height.
+const SHAPE = `#version 100
+#ifdef GL_ES
+precision mediump float;
+#endif
+varying vec2 v_texcoord;
+uniform sampler2D tex;
+uniform float radius;
+uniform float aspect;
+uniform float border;
+void main () {
+  vec2 p = (v_texcoord - 0.5) * vec2(aspect, 1.0);
+  vec2 q = abs(p) - (vec2(aspect, 1.0) * 0.5 - vec2(radius));
+  float d = length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - radius;
+  float soft = 0.003;
+  float inside = 1.0 - smoothstep(-soft, soft, d);
+  float edge = border > 0.0 ? smoothstep(-border - soft, -border + soft, d) : 0.0;
+  gl_FragColor = vec4(mix(texture2D(tex, v_texcoord).rgb, vec3(1.0), edge) * inside, inside);
+}`;
+
+// The sound must not set the pace, or the pictures would stop with it. Older
+// versions never do, and don't know the word.
+const ear = Gst.ElementFactory.make("pipewiresrc", null);
+const clockless = ear && GObject.Object.find_property.call(ear.constructor, "provide-clock") ? "provide-clock=false" : "";
+
+const RATE = 60;
+const threads = Math.min(16, GLib.get_num_processors());
+
+// The best one first. The next is tried when one won't start.
+const MP4 = "mp4mux fragment-duration=2000 fragment-mode=first-moov-then-finalise";
+const ENCODERS = [
+    { needs: "vah264enc", end: "mp4", mux: MP4, enc: kbps => `vah264enc rate-control=vbr bitrate=${kbps} key-int-max=${RATE * 2} ! h264parse` },
+    { needs: "v4l2h264enc", end: "mp4", mux: MP4, enc: kbps => `v4l2h264enc extra-controls="controls,video_bitrate=${kbps * 1000}" ! video/x-h264,level=(string)5.1 ! h264parse` },
+    { needs: "openh264enc", end: "mp4", mux: MP4, enc: kbps => `openh264enc rate-control=bitrate bitrate=${kbps * 1000} complexity=low multi-thread=${threads} slice-mode=auto gop-size=${RATE * 2} ! h264parse` },
+    { needs: "vp8enc", end: "webm", mux: "webmmux", enc: kbps => `vp8enc cpu-used=8 deadline=1 target-bitrate=${kbps * 1000} threads=${threads} keyframe-max-dist=${RATE * 2}` }
+].filter(kind => has(kind.needs));
+const SOUND = {
+    mp4: ["fdkaacenc bitrate=192000 ! aacparse", "avenc_aac bitrate=192000 ! aacparse", "voaacenc bitrate=192000 ! aacparse"],
+    webm: ["opusenc bitrate=160000", "vorbisenc"]
+};
+// About what YouTube asks for: 1080p60 gets 12 million a second.
+const kbpsFor = size => Math.round(Math.max(6000, Math.min(60000, size.width * size.height * RATE * 0.0001)));
+
+class Video {
+    constructor(ask, node) {
+        this.ask = ask;
+        this.node = node;
+        this.plan = planner.plan({ width: ask.size[0], height: ask.size[1] }, ask.camera ? ask.layout : "", ask.pan);
+        this.tries = ENCODERS.flatMap(kind => (has("glvideomixer") ? [true, false] : [false]).map(gl => ({ kind, gl })));
+        this.playing = false;
+    }
+
+    words({ kind, gl }) {
+        const { canvas, screen, camera } = this.plan;
+        const { ask } = this;
+        const holds = "queue leaky=downstream max-size-buffers=4 max-size-bytes=0 max-size-time=0";
+        const wait = "queue max-size-buffers=0 max-size-bytes=0 max-size-time=3000000000";
+        const up = gl ? "glupload ! glcolorconvert" : `videoconvert n-threads=${threads}`;
+        const down = gl ? "gldownload ! " : "";
+        const picture = `video/x-raw${gl ? "(memory:GLMemory)" : ""}`;
+        const sound = SOUND[kind.end].find(chain => has(chain.split(" ")[0]));
+        const files = this.files = [`${ask.file}.${kind.end}`];
+        const places = [[0, screen], ...camera ? [[1, camera]] : []]
+            .map(([n, r]) => `sink_${n}::xpos=${r.x} sink_${n}::ypos=${r.y} sink_${n}::width=${r.width} sink_${n}::height=${r.height} sink_${n}::zorder=${n}`).join(" ");
+        const write = (n, size) => `videoconvert n-threads=${threads} ! ${wait} ! ${kind.enc(kbpsFor(size))} ! ${wait} ! ${kind.mux} name=file${n} ! filesink name=out${n} `;
+        // A copy of a picture as a file of its own, always at the same rate.
+        const apart = (tee, n, what, size) => {
+            files.push(`${ask.file}, ${what}.${kind.end}`);
+            return `${tee}. ! ${holds} ! ${gl && tee === "s" ? "glupload ! glcolorconvert ! gldownload ! " : ""}videorate ! videoconvertscale add-borders=true ! video/x-raw,width=${even(size.width)},height=${even(size.height)},pixel-aspect-ratio=1/1,framerate=${RATE}/1 ! ${write(n, size)}`;
+        };
+        const even = value => Math.max(2, Math.round(value / 2) * 2);
+
+        let words = `${gl ? "glvideomixer" : "compositor"} name=mix background=black ${places} ` +
+            `! ${picture},width=${canvas.width},height=${canvas.height},framerate=${RATE}/1 ! ${down}${write(0, canvas)}` +
+            `pipewiresrc name=screen ${this.node} do-timestamp=true keepalive-time=1000 resend-last=true ! tee name=s ` +
+            `s. ! ${holds} ! ${up} ! mix.sink_0 `;
+        if (camera) {
+            const shape = gl && camera.radius > 0 ? "! video/x-raw(memory:GLMemory),format=RGBA ! glshader name=shape " : "";
+            // A pretend camera for the tests, because there is none in there.
+            const lens = GLib.getenv("MIRACLE_CAMERA") || `pipewiresrc target-object="${ask.camera.replace(/["\\]/g, "")}" do-timestamp=true`;
+            words += `${lens} ! decodebin ! videoconvert ! videoflip method=horizontal-flip ! tee name=c ` +
+                `c. ! ${holds} ! aspectratiocrop aspect-ratio=${Math.round(camera.width)}/${Math.round(camera.height)} ! ${up} ${shape}! mix.sink_1 `;
+            if (ask.apart)
+                words += apart("s", 1, "screen", { width: ask.size[0], height: ask.size[1] }) + apart("c", 2, "camera", { width: 1920, height: 1080 });
+        }
+        if (ask.microphone) {
+            if (!sound)
+                throw new Error(`nothing here can write sound into ${kind.end}`);
+            words += `pipewiresrc ${clockless} do-timestamp=true ! audio/x-raw ! audioconvert ! audioresample ! audio/x-raw,rate=48000 ! ${wait} ! ${sound} ! ${wait} ! file0. `;
+        }
+        return words;
+    }
+
+    // Tries one way after another until pictures are being written.
+    start() {
+        const way = this.tries.shift();
+        if (!way) {
+            this.over(this.why || "no part of this computer can make a video");
+            return;
+        }
+        try {
+            this.line = Gst.parse_launch_full(this.words(way), null, Gst.ParseFlags.FATAL_ERRORS);
+        } catch (error) {
+            this.why = error.message;
+            this.start();
+            return;
+        }
+        this.files.forEach((file, n) => { this.line.get_by_name(`out${n}`).location = file; });
+        const shape = this.line.get_by_name("shape");
+        if (shape) {
+            const { width, height, radius } = this.plan.camera;
+            shape.fragment = SHAPE;
+            shape.uniforms = Gst.Structure.new_from_string(`uniforms, radius=(float)${(radius / height).toFixed(5)}, aspect=(float)${(width / height).toFixed(5)}, border=(float)0.012;`)[0] ??
+                Gst.Structure.from_string(`uniforms, radius=(float)${(radius / height).toFixed(5)}, aspect=(float)${(width / height).toFixed(5)}, border=(float)0.012;`)[0];
+        }
+        const bus = this.line.get_bus();
+        bus.add_signal_watch();
+        this.heard = bus.connect("message", (_bus, message) => this.hear(message));
+        this.line.set_state(Gst.State.PLAYING);
+        // "Playing" only says that nothing stands in the way. This is the proof.
+        this.late = GLib.timeout_add(GLib.PRIORITY_DEFAULT, 8000, () => {
+            this.late = 0;
+            this.next("it did not begin");
+            return GLib.SOURCE_REMOVE;
+        });
+    }
+
+    hear(message) {
+        if (message.type === Gst.MessageType.STATE_CHANGED && message.src === this.line && !this.playing) {
+            if (message.parse_state_changed()[1] !== Gst.State.PLAYING)
+                return;
+            this.playing = true;
+            GLib.source_remove(this.late);
+            this.late = 0;
+            say({ started: this.files[0] });
+            if (this.stopping)
+                this.stop();
+        } else if (message.type === Gst.MessageType.ERROR) {
+            const [error, more] = message.parse_error();
+            printerr(`${error.message} ${more}`);
+            if (this.playing)
+                this.over(error.matches(Gst.ResourceError, Gst.ResourceError.NO_SPACE_LEFT) ? "the disk is full" : error.message);
+            else
+                this.next(error.message);
+        } else if (message.type === Gst.MessageType.EOS) {
+            this.close();
+            say({ saved: this.files });
+            loop.quit();
+        }
+    }
+
+    close() {
+        if (this.late)
+            GLib.source_remove(this.late);
+        this.late = 0;
+        const bus = this.line.get_bus();
+        bus.disconnect(this.heard);
+        bus.remove_signal_watch();
+        this.line.set_state(Gst.State.NULL);
+    }
+    next(why) {
+        this.why = why;
+        this.close();
+        for (const file of this.files)
+            GLib.unlink(file);
+        this.start();
+    }
+    over(why) {
+        if (this.playing)
+            this.close();
+        say({ wrong: why });
+        code = 1;
+        loop.quit();
+    }
+    stop() {
+        this.stopping = true;
+        if (this.playing)
+            this.line.send_event(Gst.Event.new_eos());
+    }
+}
+
+// --- the screen, from the engine ----------------------------------------------------
+const NAME = "org.gnome.Mutter.ScreenCast";
+const bus = Gio.DBus.session;
+const call = (path, place, method, args) => bus.call_sync(NAME, path, `${NAME}${place}`, method, args, null, Gio.DBusCallFlags.NONE, 10000, null);
+
+function screen(ask, ready) {
+    const [session] = call("/org/gnome/Mutter/ScreenCast", "", "CreateSession", new GLib.Variant("(a{sv})", [{}])).deepUnpack();
+    const how = { "is-recording": new GLib.Variant("b", true), "cursor-mode": new GLib.Variant("u", 1) };
+    const [stream] = (ask.window
+        ? call(session, ".Session", "RecordWindow", new GLib.Variant("(a{sv})", [{ ...how, "window-id": new GLib.Variant("t", ask.window) }]))
+        : call(session, ".Session", "RecordArea", new GLib.Variant("(iiiia{sv})", [...ask.area, how]))).deepUnpack();
+    let older = 0;
+    bus.signal_subscribe(NAME, `${NAME}.Stream`, null, stream, null, Gio.DBusSignalFlags.NONE, (_bus, _from, _path, _place, name, values) => {
+        // Two ways to say which stream it is. The second is the one that can't
+        // be mistaken for another, but older engines only have the first.
+        if (name === "PipeWireStreamAdded")
+            older = GLib.timeout_add(GLib.PRIORITY_DEFAULT, 300, () => {
+                ready(`path=${values.deepUnpack()[0]}`);
+                return GLib.SOURCE_REMOVE;
+            });
+        if (name === "PipeWireStreamAddedV2") {
+            if (older)
+                GLib.source_remove(older);
+            ready(`target-object=${values.recursiveUnpack()[0]["node-serial"]}`);
+        }
+    });
+    call(session, ".Session", "Start", null);
+}
+
+const loop = new GLib.MainLoop(null, false);
+let code = 0;
+let video = null;
+const input = new Gio.DataInputStream({ base_stream: Gio.File.new_for_path("/dev/stdin").read(null) });
+function listen() {
+    input.read_line_async(GLib.PRIORITY_DEFAULT, null, (_input, result) => {
+        const [line] = input.read_line_finish_utf8(result);
+        if (line === null || line.trim() === "stop") {
+            if (video)
+                video.stop();
+            else
+                loop.quit();
+            return;
+        }
+        listen();
+    });
+}
+try {
+    const ask = JSON.parse(input.read_line_utf8(null)[0]);
+    GLib.mkdir_with_parents(GLib.path_get_dirname(ask.file), 0o755);
+    screen(ask, node => {
+        video = new Video(ask, node);
+        video.start();
+    });
+    listen();
+    loop.run();
+} catch (error) {
+    say({ wrong: error.message });
+    code = 1;
+}
+System.exit(code);

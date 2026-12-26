@@ -56,6 +56,7 @@ ShellRoot {
                 part: Panels.part,
                 hidden: Projects.hidden.length,
                 panel: Panels.open,
+                video: !Shots.recording ? "" : Shots.began > 0 ? Shots.clock : "starting",
                 asks: Ask.open ? Ask.about.title : "",
                 networks: Networking.devices.values.filter(d => d.type === DeviceType.Wifi).flatMap(d => d.networks.values.filter(n => n.known || n.connected).map(n => ({ name: n.name, connected: n.connected }))),
                 bluetooth: Bluetooth.devices.values.filter(d => d.paired).map(d => ({ name: d.name, connected: d.connected })),

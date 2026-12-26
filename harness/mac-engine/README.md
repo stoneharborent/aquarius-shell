@@ -13,6 +13,7 @@ This folder checks that claim by running it.
 | `check.sh` | Starts GNOME with no screen, starts our shell on top, and takes pictures |
 | `hands.py` | A pretend mouse and keyboard, so the check can click and type |
 | `radios.py` | A pretend Wi-Fi and Bluetooth, for the pages in the quick controls |
+| `ask.js` | Asks for a password or a permission, the way an app would |
 | `start.sh` | What a person runs on a real Mac: starts the trial, ends it, removes it |
 | `quickshell-pin.env` | Which Quickshell is compiled for the trial |
 
