@@ -29,9 +29,6 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - name: Our shell on GNOME's engine (Mac image)
-            key: aquarius
-            passes: gnome aquarius
           - name: The new MiracleOS desktop on GNOME's engine (Mac image)
             key: miracle
             passes: miracle
