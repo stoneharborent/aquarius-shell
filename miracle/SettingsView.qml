@@ -22,6 +22,14 @@ FocusScope {
 
     readonly property var found: Settings.find(field.text)
     readonly property var pages: root.found.filter(one => one !== null)
+    // Something else asked for a page that the search would hide.
+    Connections {
+        target: Settings
+        function onPageChanged(): void {
+            if (!root.pages.some(one => one.id === Settings.page))
+                field.clear();
+        }
+    }
     function step(by: int): void {
         if (root.pages.length === 0)
             return;

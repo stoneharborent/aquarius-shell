@@ -2221,7 +2221,7 @@ Ask SwitcherKeys SwitcherTrace Look Sun SunMath AccentMath DeskFile Desk Project
 # Names Qt itself provides — globals, value types and attached types.
 aq_ns_qt="GraphicsInfo Binding Qt Math JSON Date Object Array Locale Accessible Component Keys Easing
 Font Text TextInput Image Canvas Flickable Loader ListView Layout Screen Shape ShapePath
-Item FontLoader TapHandler KeyNavigation Grid Drag GridView"
+Item FontLoader TapHandler KeyNavigation Grid Drag GridView Window"
 
 # Quickshell's own. EVERY ONE OF THESE WAS PROBED under 0.2.1 git on 2026-09-02
 # and answered "object". Do not add to this list from the documentation.

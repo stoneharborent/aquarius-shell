@@ -19,6 +19,9 @@ FloatingWindow {
     onClosed: Settings.open = false
 
     SettingsView {
+        // Newer engines offer to draw a title bar on every window that doesn't say no.
+        readonly property var frame: Window.window
+        onFrameChanged: if (frame) frame.flags |= Qt.FramelessWindowHint
         anchors.fill: parent
         filling: root.maximized || root.fullscreen
         focus: true

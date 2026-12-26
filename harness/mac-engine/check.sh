@@ -82,7 +82,7 @@ BUS
       # there is no systemd to start them again.
       for service in localed timedated; do
           while sleep 0.2; do
-              "/usr/lib/systemd/systemd-${service}" >> /tmp/first.log 2>&1
+              SYSTEMD_LOG_LEVEL=debug SYSTEMD_LOG_TARGET=console "/usr/lib/systemd/systemd-${service}" >> /tmp/first.log 2>&1
               echo "systemd-${service} stopped, code $?" >> /tmp/first.log
           done &
       done; sleep 2

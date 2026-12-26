@@ -40,7 +40,9 @@ const later = (object, method, ...args) => new Promise((done, failed) =>
         }
     }));
 const read = file => new TextDecoder().decode(Gio.File.new_for_path(file).load_contents(null)[1]);
-const byName = (a, b) => a.name.localeCompare(b.name);
+// The plain one before its varieties: "German (Austria)", then "German (Austria, Macintosh)".
+const bare = name => name.replace(/[()]/g, "");
+const byName = (a, b) => bare(a.name).localeCompare(bare(b.name));
 // The system's own services: org.freedesktop.timedate1 and .locale1.
 const ask = (what, method, kinds, ...values) => later(Gio.DBus.system, "call", `org.freedesktop.${what}`, `/org/freedesktop/${what}`,
     `org.freedesktop.${what}`, method, new GLib.Variant(kinds, values), null, Gio.DBusCallFlags.ALLOW_INTERACTIVE_AUTHORIZATION, 120000, null);
