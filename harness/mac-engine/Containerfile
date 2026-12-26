@@ -58,7 +58,9 @@ RUN bash /var/tmp/make-bundle.sh
 FROM ${BASE} AS trial
 COPY --from=bundle /var/tmp/bundle /opt/aquarius-trial
 # These are only for the check: taking pictures, and pretending to be a person.
+# The Mac image only speaks English. The first start and Settings offer every
+# language, so the real image needs glibc-all-langpacks too (aquarius-os).
 RUN dnf install -y --setopt=install_weak_deps=False grim wayland-utils python3-gobject \
-        dbus-daemon procps-ng python3 util-linux \
+        dbus-daemon procps-ng python3 util-linux glibc-all-langpacks \
     && printf 'auth include login\n' > /etc/pam.d/aquarius-lock \
     && useradd --create-home tester

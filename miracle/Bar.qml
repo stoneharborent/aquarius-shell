@@ -49,6 +49,27 @@ PanelWindow {
         }
     }
 
+    // For whoever can't hear it. Chosen in Settings.
+    Rectangle {
+        id: light
+        anchors.fill: parent
+        color: Look.chosen
+        opacity: 0
+        visible: opacity > 0
+        SequentialAnimation on opacity {
+            id: blink
+            running: false
+            loops: 2
+            NumberAnimation { to: 0.85; duration: 120 }
+            NumberAnimation { to: 0; duration: 380 }
+        }
+        Connections {
+            target: Notices
+            enabled: Desk.saved.flash === true
+            function onArrived(): void { blink.restart(); }
+        }
+    }
+
     Row {
         id: left
 

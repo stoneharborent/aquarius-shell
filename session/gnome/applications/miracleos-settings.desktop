@@ -1,0 +1,11 @@
+# Puts Settings in the list of apps. Its window belongs to the desktop itself, so
+# this only asks the desktop that is running to show it.
+[Desktop Entry]
+Type=Application
+Name=Settings
+Comment=Everything you can change
+Keywords=preferences;wifi;screen;sound;wallpaper;password;
+Exec=miracleos-settings
+Icon=preferences-system
+Categories=Settings;
+StartupWMClass=miracleos-settings

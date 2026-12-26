@@ -142,7 +142,7 @@ Item {
                     TimeScale {
                         unit: scene.unit / 900
                         degrees: centre.degrees
-                        opacity: root.clear ? 1 : 0
+                        opacity: root.clear && Desk.saved.hours !== false ? 1 : 0
                         visible: opacity > 0
 
                         Behavior on opacity {

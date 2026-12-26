@@ -1,0 +1,6 @@
+#!/bin/sh
+# SPDX-FileCopyrightText: 2026 Stone Harbor Entertainment
+# SPDX-License-Identifier: Apache-2.0
+# Opens Settings:  miracleos-settings [page]
+# The desktop that is running shows it. MIRACLE_SHELL says where that is.
+exec "${MIRACLE_QS:-qs}" -p "${MIRACLE_SHELL:-/usr/share/aquarius-shell}/miracle.qml" ipc call miracle settings "${1:-}"

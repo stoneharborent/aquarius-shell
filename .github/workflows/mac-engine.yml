@@ -24,7 +24,7 @@ jobs:
     name: ${{ matrix.name }}
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 45
-    # Seven machines at the same time, because each pass takes minutes.
+    # Eight machines at the same time, because each pass takes minutes.
     strategy:
       fail-fast: false
       matrix:
@@ -50,6 +50,9 @@ jobs:
           - name: The new MiracleOS desktop, the first start and the notch (Mac image)
             key: miracle-first
             passes: miracle-first
+          - name: The new MiracleOS desktop, Settings (Mac image)
+            key: miracle-settings
+            passes: miracle-settings
     steps:
       - name: Get the code
         uses: actions/checkout@v4

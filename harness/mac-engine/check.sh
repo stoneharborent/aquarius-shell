@@ -19,9 +19,9 @@
 #              on screen, and GNOME is the hidden engine. Stage 1 of the plan.
 #
 #   miracle-desk, miracle-panels, miracle-computer, miracle-record, miracle-files,
-#   miracle-first
+#   miracle-first, miracle-settings
 #              The new MiracleOS desktop (miracle.qml) in place of the old one,
-#              also with GNOME drawing nothing. Six passes, because there is a
+#              also with GNOME drawing nothing. Seven passes, because there is a
 #              lot to try: each has its own file, and miracle.sh is what they share.
 #
 # WHAT IT SHOWS
@@ -36,7 +36,7 @@
 set -uo pipefail
 
 OUT="${1:?which folder should the results go in?}"
-PASS="${2:-gnome aquarius miracle-desk miracle-panels miracle-computer miracle-record miracle-files miracle-first}"
+PASS="${2:-gnome aquarius miracle-desk miracle-panels miracle-computer miracle-record miracle-files miracle-first miracle-settings}"
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SHELL_DIR="$(cd "${HERE}/../.." && pwd)"
 SIZE="${AQ_TRIAL_SCREEN:-2408x1506}"   # the MacBook Neo's screen
@@ -78,8 +78,11 @@ BUS
           > /etc/polkit-1/rules.d/00-pretend.rules
       /usr/lib/polkit-1/polkitd --no-debug > /tmp/first.log 2>&1 & sleep 2
       /usr/libexec/accounts-daemon >> /tmp/first.log 2>&1 &
-      /usr/lib/systemd/systemd-localed >> /tmp/first.log 2>&1 &
-      /usr/lib/systemd/systemd-timedated >> /tmp/first.log 2>&1 & sleep 2
+      # These two stop when nobody has asked them anything for a while, and in here
+      # there is no systemd to start them again.
+      for service in localed timedated; do
+          while sleep 0.2; do "/usr/lib/systemd/systemd-${service}" >> /tmp/first.log 2>&1; done &
+      done; sleep 2
       touch /tmp/first.ready
       until [ -e /tmp/account.please ]; do sleep 1; done
       ( sleep 5; echo '{"make": {"name": "Mara Quinn", "user": "mara", "password": "correct horse", "language": "de_DE.UTF-8"}}'; sleep 8 ) \

@@ -32,8 +32,10 @@ Singleton {
     readonly property bool day: !First.open && (Desk.look === "light" || Desk.look === "sun" && Sun.up)
 
     // --- colours -------------------------------------------------------------
-    readonly property color ink: root.day ? "#14212A" : "#EAF1F4"
-    readonly property color quiet: root.day ? "#4C616D" : "#A9BAC4"
+    // Stronger contrast: darker or lighter letters, and edges that can be seen.
+    readonly property bool strong: Desk.strong
+    readonly property color ink: root.strong ? (root.day ? "#000000" : "#FFFFFF") : root.day ? "#14212A" : "#EAF1F4"
+    readonly property color quiet: root.strong ? (root.day ? "#26343C" : "#DCE6EB") : root.day ? "#4C616D" : "#A9BAC4"
     readonly property string ground: root.day ? "#EDF3F5" : "#181F25"
     readonly property color accent: AccentMath.readable(Desk.accent, root.ground)
     // Whatever is switched on or chosen, and the letters on it.
@@ -41,16 +43,16 @@ Singleton {
     readonly property color chosenInk: "#14212A"
     readonly property color warning: root.day ? "#B8420F" : "#FF8650"
     readonly property color bar: root.day ? "#DBEEF4F7" : "#A81C262E"
-    readonly property color barEdge: root.day ? "#2616303E" : "#29EAF4F8"
+    readonly property color barEdge: root.strong ? Qt.alpha(root.ink, 0.6) : root.day ? "#2616303E" : "#29EAF4F8"
     readonly property color pill: root.day ? "#1816303E" : "#1AEAF4F8"
-    readonly property color pillEdge: root.day ? "#3516303E" : "#38EAF4F8"
+    readonly property color pillEdge: root.strong ? Qt.alpha(root.ink, 0.6) : root.day ? "#3516303E" : "#38EAF4F8"
     readonly property color ring: Qt.alpha(root.day ? root.accent : root.chosen, 0.75)
 
     // --- the panes of glass that open over windows -------------------------------
     readonly property color sheet: root.day ? "#F5F3F7F9" : "#E61C262E"
-    readonly property color sheetEdge: root.day ? "#3516303E" : "#38EAF4F8"
-    readonly property color line: root.day ? "#1D16303E" : "#1FEAF4F8"
-    readonly property color field: root.day ? "#1316303E" : "#14EAF4F8"
+    readonly property color sheetEdge: root.strong ? Qt.alpha(root.ink, 0.6) : root.day ? "#3516303E" : "#38EAF4F8"
+    readonly property color line: root.strong ? Qt.alpha(root.ink, 0.4) : root.day ? "#1D16303E" : "#1FEAF4F8"
+    readonly property color field: root.strong ? Qt.alpha(root.ink, 0.14) : root.day ? "#1316303E" : "#14EAF4F8"
     // Under the mouse, or chosen with the arrow keys.
     readonly property color lit: Qt.alpha(root.day ? root.accent : root.chosen, 0.18)
     // The part of a switch or a slider that moves.
@@ -92,9 +94,9 @@ Singleton {
     readonly property int sheetRadius: 22
 
     // --- motion --------------------------------------------------------------
-    // "Glide": calm and smooth.
-    readonly property int glide: 520
-    readonly property int fade: 160
+    // "Glide": calm and smooth. Or nothing at all, for whoever gets dizzy from it.
+    readonly property int glide: Desk.calm ? 0 : 520
+    readonly property int fade: Desk.calm ? 0 : 160
     readonly property var glideCurve: [0.25, 0.1, 0.1, 1, 1, 1]
 
     // --- type ----------------------------------------------------------------

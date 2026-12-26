@@ -5,8 +5,9 @@
 // =============================================================================
 // Takes in every notification, keeps it until you deal with it, and works out
 // which project it is about. The newest one shows itself in the bar for a
-// moment, unless Quiet is on. Then it only waits in the list. The one exception
-// is something the computer can't solve without you, like an empty battery.
+// moment, unless Quiet is on or you hushed the app in Settings. Then it only waits
+// in the list. The one exception is something the computer can't solve without
+// you, like an empty battery.
 //
 // Nothing is ever dropped without a word.
 // =============================================================================
@@ -32,6 +33,7 @@ Singleton {
     // The one in the bar.
     property var shown: null
     property bool held: false
+    signal arrived()
 
     readonly property bool quiet: FocusState.enabled
     function setQuiet(on: bool): void {
@@ -68,10 +70,12 @@ Singleton {
         };
         root.items = root.items.filter(other => other.id !== n.id).concat([item]);
         n.closed.connect(() => root.forget(n));
-        if (n.lastGeneration || root.quiet && n.urgency !== NotificationUrgency.Critical)
+        const hushed = root.quiet || Desk.hush.some(app => DeskFile.same(app, key));
+        if (n.lastGeneration || hushed && n.urgency !== NotificationUrgency.Critical)
             return;
         root.shown = item;
         moment.restart();
+        root.arrived();
     }
     function forget(n: var): void {
         root.items = root.items.filter(item => item.n !== n);

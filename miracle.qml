@@ -6,11 +6,12 @@
 // Built step by step from docs/miracleos-design-2026-12-26.md. So far: the bar
 // (with the notch of a MacBook), the wallpaper that follows the sun, all the
 // panels, questions, pictures and videos of the screen, opening and saving
-// files, and the first start. It stands beside the old desktop (shell.qml),
+// files, the first start, and Settings. It stands beside the old desktop (shell.qml),
 // which is untouched, and nothing starts it by itself yet.
 //
 //   qs -p miracle.qml
 // =============================================================================
+//@ pragma AppId miracleos-settings
 import QtQuick
 
 import Quickshell
@@ -33,6 +34,11 @@ ShellRoot {
         }
     }
 
+    // The only window of the desktop itself, so the AppId above is the name of this one.
+    LazyLoader { active: Settings.open; SettingsWindow {} }
+
+    // qs -p miracle.qml ipc call miracle settings screen
+    // Opens Settings, on that page. "" is where it was last.
     // qs -p miracle.qml ipc call miracle toggle search
     // For the keys: opens a panel or closes it again.
     // qs -p miracle.qml ipc call miracle status
@@ -42,6 +48,9 @@ ShellRoot {
 
         function toggle(panel: string): void {
             Panels.toggle(panel, Panels.screen || Quickshell.screens[0]);
+        }
+        function settings(page: string): void {
+            Settings.show(page);
         }
         function status(): string {
             return JSON.stringify({
@@ -61,6 +70,9 @@ ShellRoot {
                 files: !FileAsk.open ? {} : { kind: FileAsk.ask.kind, title: FileAsk.ask.title, folder: FileAsk.folder, more: FileAsk.more, away: FileAsk.away, name: FileAsk.name + (FileAsk.end ? "." + FileAsk.end : ""),
                     places: FileAsk.likely.map(one => one.name), names: FileAsk.files.map(file => file.name), chosen: FileAsk.pictures.map(file => file.name), pictures: Object.values(FileAsk.facts).filter(fact => fact.picture).length },
                 first: !First.open ? {} : { at: First.at, language: First.set.language, keyboard: First.set.keyboard, zone: First.set.zone, name: First.name, wrong: First.wrong },
+                settings: !Settings.open ? {} : { page: Settings.page, values: Settings.values, screen: Settings.screen, opens: Object.keys(Settings.opens), computer: Settings.computer.name || "", keyboard: Settings.chosen.keyboard, name: Settings.you.name, right: Settings.right, wrong: Settings.wrong },
+                strong: Look.strong,
+                hush: Desk.hush,
                 asks: Ask.open ? Ask.about.title : "",
                 networks: Networking.devices.values.filter(d => d.type === DeviceType.Wifi).reduce((all, d) => all.concat(Array.from(d.networks.values).filter(n => n.known || n.connected).map(n => ({ name: n.name, connected: n.connected }))), []),
                 bluetooth: Bluetooth.devices.values.filter(d => d.paired).map(d => ({ name: d.name, connected: d.connected })),

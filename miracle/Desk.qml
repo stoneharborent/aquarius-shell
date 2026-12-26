@@ -9,6 +9,10 @@
 //   {
 //     "look": "sun",                         "sun", "light" or "dark"
 //     "accent": "#19B5A5",                   the colour of all that stands out
+//     "hours": false,                        no time scale on an empty desktop
+//     "strong": true, "calm": true,          stronger contrast, less movement
+//     "flash": true,                         the bar lights up for a notification
+//     "hush": ["firefox"],                   apps that only tell things in the list
 //     "place": [34.05, -118.24],             only if the time zone isn't enough
 //     "project": "short-film",               the one that is open
 //     "projects": {
@@ -45,6 +49,9 @@ Singleton {
 
     readonly property string look: ["light", "dark"].includes(root.saved.look) ? root.saved.look : "sun"
     readonly property string accent: AccentMath.chosen(root.saved.accent)
+    readonly property bool strong: root.saved.strong === true
+    readonly property bool calm: root.saved.calm === true
+    readonly property var hush: Array.isArray(root.saved.hush) ? root.saved.hush : []
     readonly property var place: {
         const p = root.saved.place;
         return Array.isArray(p) && p.length === 2 && p.every(n => typeof n === "number") ? p : null;
@@ -69,8 +76,11 @@ Singleton {
     function keep(id: string, before: string): void {
         root.save(DeskFile.keepApp(root.saved, id, before));
     }
+    function set(name: string, value: var): void {
+        root.save(Object.assign({}, root.saved, { [name]: value }));
+    }
     function paint(accent: string): void {
-        root.save(Object.assign({}, root.saved, { accent: accent }));
+        root.set("accent", accent);
     }
     function use(id: string): void {
         if (id === "" || root.used[0] === id)

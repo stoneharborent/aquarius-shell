@@ -1805,6 +1805,12 @@ if command -v node > /dev/null 2>&1; then
         fail "something in the bar would be under the notch (listed above)."
     fi
 
+    if node tests/settings-plan-tests.mjs; then
+        pass "Settings finds what is asked for, and only offers sizes that exist"
+    else
+        fail "Settings would offer something wrong (listed above)."
+    fi
+
     if node tests/notices-js-tests.mjs; then
         pass "every notification finds its project"
     else
@@ -2210,11 +2216,11 @@ echo "=== 28. every enum namespace is one the shipped build actually has ==="
 # Quickshell build.
 aq_ns_ours="Theme FocusState Overlays SettingsLauncher SystemAppearance Fuzzy
 Calc Progress GreeterState LockState AppIdentity KeyProfile MountTable
-Ask SwitcherKeys SwitcherTrace Look Sun SunMath AccentMath DeskFile Desk ProjectApps Panels Projects Notices NoticeText Levels Shots FileAsk RecordPlan First Plan Notch StandardPaths"
+Ask SwitcherKeys SwitcherTrace Look Sun SunMath AccentMath DeskFile Desk ProjectApps Panels Projects Notices NoticeText Levels Shots FileAsk RecordPlan First Plan Notch Settings StandardPaths"
 
 # Names Qt itself provides — globals, value types and attached types.
 aq_ns_qt="GraphicsInfo Binding Qt Math JSON Date Object Array Locale Accessible Component Keys Easing
-Font Text TextInput Image Canvas Flickable Loader Layout Screen Shape ShapePath
+Font Text TextInput Image Canvas Flickable Loader ListView Layout Screen Shape ShapePath
 Item FontLoader TapHandler KeyNavigation Grid Drag GridView"
 
 # Quickshell's own. EVERY ONE OF THESE WAS PROBED under 0.2.1 git on 2026-09-02

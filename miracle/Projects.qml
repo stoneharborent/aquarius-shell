@@ -97,6 +97,13 @@ Singleton {
         }
         root.hidden = hidden;
     }
+    // Fetches a window from whichever project it is in, and puts it in front.
+    function bring(window: var): void {
+        root.owners = root.owners.filter(pair => pair[0] !== window).concat([[window, root.current.key]]);
+        root.hidden = root.hidden.filter(one => one !== window);
+        window.minimized = false;
+        window.activate();
+    }
     // A window of a project that is gone comes along to the one that is open.
     function change(saved: var): void {
         Desk.save(saved);

@@ -18,16 +18,17 @@ This folder checks that claim by running it.
 | `start.sh` | What a person runs on a real Mac: starts the trial, ends it, removes it |
 | `quickshell-pin.env` | Which Quickshell is compiled for the trial |
 
-The check runs in eight passes. First with our bar and dock on top of GNOME as it is, then
+The check runs in nine passes. First with our bar and dock on top of GNOME as it is, then
 with GNOME told to draw nothing (`session/gnome/`), so only our desktop shows.
-The other six do the same with the new MiracleOS desktop (`miracle.qml`), each
+The other seven do the same with the new MiracleOS desktop (`miracle.qml`), each
 on a machine of its own to save time. `miracle.sh` is what they share.
 `miracle-desk.sh` tries the bar, the list behind the plus, the wall of projects
 and doing nothing. `miracle-panels.sh` tries notifications, quick controls, search,
 sunset and day. `miracle-computer.sh` tries passwords, permissions, Wi-Fi and
 Bluetooth, `miracle-record.sh` pictures and videos of the screen,
-`miracle-files.sh` opening and saving a file from an app (`want.js`), and
-`miracle-first.sh` the first start and the notch of a MacBook.
+`miracle-files.sh` opening and saving a file from an app (`want.js`),
+`miracle-first.sh` the first start and the notch of a MacBook, and
+`miracle-settings.sh` Settings.
 
 GitHub runs it on every push to a `feat/mac-…` branch. The newest pictures and
 logs are in the `mac-engine-results` branch. When everything passes, the run's

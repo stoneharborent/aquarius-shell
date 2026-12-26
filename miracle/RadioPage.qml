@@ -22,6 +22,8 @@ FocusScope {
     property bool there: true
     // There is nothing to go back to.
     property bool alone: false
+    // The keys go to it as soon as it is there.
+    property bool wantsKeys: true
     // Shown in place of the list.
     property string instead: ""
     property var items: []
@@ -57,7 +59,7 @@ FocusScope {
     height: 70 + flick.height + (feet.childrenRect.height > 0 ? feet.childrenRect.height : 0) + 16
     focus: true
 
-    Component.onCompleted: root.forceActiveFocus()
+    Component.onCompleted: if (root.wantsKeys) root.forceActiveFocus()
     Keys.onDownPressed: if (!root.unfolded) root.step(1)
     Keys.onUpPressed: if (!root.unfolded) root.step(-1)
     Keys.onReturnPressed: event => {

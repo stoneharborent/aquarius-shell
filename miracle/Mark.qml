@@ -15,6 +15,8 @@ Item {
     id: root
 
     property int size: 22
+    property color ink: Look.ink
+    property color accent: Look.accent
 
     implicitWidth: root.size
     implicitHeight: root.size
@@ -31,12 +33,12 @@ Item {
 
         ShapePath {
             strokeWidth: -1
-            fillColor: Look.ink
+            fillColor: root.ink
             PathSvg { path: "M47 4C40 31.6 33 40.8 12 50C33 59.2 40 68.4 47 96Z" }
         }
         ShapePath {
             strokeWidth: -1
-            fillColor: Look.accent
+            fillColor: root.accent
             PathSvg { path: "M53 4C60 31.6 67 40.8 88 50C67 59.2 60 68.4 53 96Z" }
         }
     }

@@ -33,6 +33,7 @@ Singleton {
         "firefox": "web",
         "org.mozilla.firefox": "web",
         "org.gnome.nautilus": "files",
+        "miracleos-settings": "settings",
         "org.gnome.settings": "settings",
         "org.gnome.calculator": "calculator",
         "org.gnome.calendar": "calendar",
