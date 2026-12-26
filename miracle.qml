@@ -57,6 +57,7 @@ ShellRoot {
                 hidden: Projects.hidden.length,
                 panel: Panels.open,
                 video: !Shots.recording ? "" : Shots.began > 0 ? Shots.clock : "starting",
+                camera: !Shots.withCamera ? "" : Shots.layout + (Shots.frame !== "" ? ", seen" : ""),
                 asks: Ask.open ? Ask.about.title : "",
                 networks: Networking.devices.values.filter(d => d.type === DeviceType.Wifi).reduce((all, d) => all.concat(Array.from(d.networks.values).filter(n => n.known || n.connected).map(n => ({ name: n.name, connected: n.connected }))), []),
                 bluetooth: Bluetooth.devices.values.filter(d => d.paired).map(d => ({ name: d.name, connected: d.connected })),

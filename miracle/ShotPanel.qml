@@ -5,6 +5,9 @@
 // =============================================================================
 // Everything that will not be in it is dimmed. The small bar below has the
 // choices. Return does it, Escape leaves. See Shots.qml.
+//
+// With the camera on, VideoPanel.qml shows the finished video. It needs a picture
+// of the screen without all of this on it, so for a moment this is not there.
 // =============================================================================
 import QtQuick
 
@@ -28,12 +31,58 @@ PanelWindow {
     WlrLayershell.namespace: "miracle-shot"
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.keyboardFocus: root.open ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
-    BackgroundEffect.blurRegion: Region { item: root.open ? tools : null; radius: tools.radius }
+    BackgroundEffect.blurRegion: Region {
+        item: root.open && !root.away ? tools : null
+        radius: tools.radius
+        Region { item: root.open && !root.away && finished.visible ? finished : null; radius: finished.radius }
+    }
 
     Component.onCompleted: {
         Shots.look();
         root.fit();
         Qt.callLater(() => all.forceActiveFocus());
+        root.see();
+    }
+
+    // --- the finished video ----------------------------------------------------------
+    readonly property bool camera: root.open && Shots.withCamera
+    onCameraChanged: root.see()
+    Binding { target: Shots; property: "watching"; value: root.camera }
+    Component.onDestruction: Shots.forget()
+    // Not on the screen, while a picture of it is made.
+    property bool away: false
+    function see(): void {
+        if (!root.camera || root.away)
+            return;
+        // Out from under the panel, if there is room for it.
+        const part = Shots.part, room = root.width - finished.width - 2 * Look.gap;
+        if (part.x + part.width > room && part.width <= room)
+            Shots.part = Qt.rect(Math.round(room - part.width), part.y, part.width, part.height);
+        root.away = true;
+        clear.restart();
+        late.restart();
+    }
+    Timer { id: clear; interval: 80; onTriggered: Shots.snap(root.screen, 0) }
+    Timer { id: late; interval: 4000; onTriggered: root.away = false }
+    Connections {
+        target: Shots
+        function onSnapped(): void { root.away = false; root.one(); }
+        function onWindowChanged(): void { root.one(); }
+        function onWhatChanged(): void { if (Shots.stillOf !== 0) root.see(); }
+    }
+    // One window by itself, also when others lie on top of it.
+    function one(): void {
+        if (root.camera && Shots.what === "window" && Shots.window && Shots.stillOf !== Shots.window.id)
+            Shots.snap(root.screen, Shots.window.id);
+    }
+    // The strip that a tall or a side by side video shows, as parts of the hole.
+    readonly property var strip: {
+        const plan = Shots.planOf(Math.max(2, root.hole.width), Math.max(2, root.hole.height));
+        if (!plan.camera || plan.camera.border || plan.screen.width < 1)
+            return null;
+        const seen = Shots.layout === "beside" ? plan.camera.x : plan.canvas.width;
+        const wide = seen / plan.screen.width;
+        return wide < 0.995 ? { start: -plan.screen.x / plan.screen.width, wide: wide } : null;
     }
     // The first time, or on a smaller screen than before. A window only knows
     // how large it is a moment after it was made.
@@ -62,7 +111,7 @@ PanelWindow {
         const w = root.window;
         return w ? Qt.rect(w.x - (root.screen ? root.screen.x : 0), w.y - (root.screen ? root.screen.y : 0), w.width, w.height) : Qt.rect(0, 0, 0, 0);
     }
-    readonly property bool ready: root.hole.width >= 20 && root.hole.height >= 20 && !(Shots.video && Shots.recording)
+    readonly property bool ready: root.hole.width >= 20 && root.hole.height >= 20 && !(Shots.video && Shots.recording) && !(Shots.withCamera && Shots.lens === "")
     function go(): void {
         if (!root.open || !root.ready)
             return;
@@ -77,8 +126,8 @@ PanelWindow {
 
         anchors.fill: parent
         opacity: 0
-        Component.onCompleted: opacity = Qt.binding(() => root.open ? 1 : 0)
-        Behavior on opacity { NumberAnimation { duration: Look.fade } }
+        Component.onCompleted: opacity = Qt.binding(() => root.open && !root.away ? 1 : 0)
+        Behavior on opacity { enabled: !root.away; NumberAnimation { duration: Look.fade } }
 
         Keys.onEscapePressed: Panels.close()
         Keys.onReturnPressed: root.go()
@@ -105,6 +154,21 @@ PanelWindow {
             color: "transparent"
             border { width: 2; color: Look.chosen }
         }
+        // Dashes, because this is not the edge of what you chose.
+        Repeater {
+            model: root.strip ? [root.strip.start, root.strip.start + root.strip.wide] : []
+            Column {
+                id: dashes
+                required property real modelData
+                x: root.hole.x + dashes.modelData * root.hole.width - 1
+                y: root.hole.y + 4
+                spacing: 6
+                Repeater {
+                    model: Math.max(0, Math.floor((root.hole.height - 8) / 14))
+                    Rectangle { width: 2; height: 8; color: Look.chosen }
+                }
+            }
+        }
 
         MouseArea {
             id: mouse
@@ -115,6 +179,7 @@ PanelWindow {
             property string doing: ""
             property point from
             property rect was
+            property real panned: 0
 
             function side(at: real, start: real, length: real): int {
                 return Math.abs(at - start) < 12 ? -1 : Math.abs(at - start - length) < 12 ? 1 : 0;
@@ -123,7 +188,15 @@ PanelWindow {
                 const p = Shots.part;
                 return x > p.x - 12 && x < p.x + p.width + 12 && y > p.y - 12 && y < p.y + p.height + 12;
             }
+            // In the strip, and not on an edge of the part around it.
+            function inStrip(x: real, y: real): bool {
+                const h = root.hole, s = root.strip;
+                return s !== null && y > h.y + 12 && y < h.y + h.height - 12 && x > h.x + s.start * h.width && x < h.x + (s.start + s.wide) * h.width
+                    && x > h.x + 12 && x < h.x + h.width - 12;
+            }
             function shape(x: real, y: real): int {
+                if (mouse.inStrip(x, y))
+                    return Qt.SizeHorCursor;
                 if (Shots.what !== "part")
                     return Qt.ArrowCursor;
                 const p = Shots.part;
@@ -138,7 +211,10 @@ PanelWindow {
             onPressed: event => {
                 mouse.from = Qt.point(event.x, event.y);
                 mouse.was = Shots.part;
-                if (Shots.what === "window") {
+                mouse.panned = Shots.pan;
+                if (mouse.inStrip(event.x, event.y) && (Shots.what !== "window" || Shots.window && root.windowAt(event.x, event.y) === Shots.window)) {
+                    mouse.doing = "pan";
+                } else if (Shots.what === "window") {
                     Shots.window = root.windowAt(event.x, event.y);
                 } else if (Shots.what === "part") {
                     mouse.doing = mouse.near(event.x, event.y) ? "change" : "new";
@@ -153,6 +229,11 @@ PanelWindow {
                     root.pointed = root.windowAt(x, y);
                 if (mouse.doing === "") {
                     mouse.cursorShape = mouse.shape(x, y);
+                    return;
+                }
+                if (mouse.doing === "pan") {
+                    if (root.strip)
+                        Shots.pan = Math.max(0, Math.min(1, mouse.panned + (x - mouse.from.x) / root.hole.width / (1 - root.strip.wide)));
                     return;
                 }
                 let { x: left, y: up } = mouse.was;
@@ -227,6 +308,24 @@ PanelWindow {
             }
         }
 
+        // --- the finished video ----------------------------------------------------------
+        BorderImage {
+            visible: finished.visible
+            anchors.fill: finished
+            anchors.margins: -110
+            source: "art/shadow.png"
+            border { left: 200; right: 200; top: 200; bottom: 200 }
+        }
+        VideoPanel {
+            id: finished
+            visible: Shots.withCamera
+            x: root.width - width - Look.gap
+            y: Look.barHeight + Look.gap
+            room: tools.y - y - 12
+            hole: root.hole
+            whole: Qt.size(root.width, root.height)
+        }
+
         // --- the small bar -----------------------------------------------------------
         BorderImage {
             anchors.fill: tools
@@ -267,6 +366,36 @@ PanelWindow {
                     chosen: Shots.video ? "video" : "photo"
                     onUse: key => Shots.video = key === "video"
                 }
+                Rectangle {
+                    id: camera
+
+                    visible: Shots.video
+                    width: lens.width + 30
+                    height: 44
+                    radius: 15
+                    color: Shots.camera ? Look.chosen : over.hovered ? Look.lit : Look.field
+
+                    Accessible.role: Accessible.CheckBox
+                    Accessible.name: who.text
+                    Accessible.checked: Shots.camera
+                    Accessible.onPressAction: Shots.camera = !Shots.camera
+
+                    Row {
+                        id: lens
+                        anchors.centerIn: parent
+                        spacing: 10
+                        Glyph { anchors.verticalCenter: parent.verticalCenter; size: 18; name: "you"; color: who.color }
+                        Text {
+                            id: who
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: qsTr("Camera")
+                            color: Shots.camera ? Look.chosenInk : Look.ink
+                            font { family: Look.words; pixelSize: Look.text; weight: Font.DemiBold }
+                        }
+                    }
+                    HoverHandler { id: over }
+                    Tap { onTapped: Shots.camera = !Shots.camera }
+                }
                 // Moves with your voice, so you know that it hears you.
                 Rectangle {
                     id: microphone
@@ -291,8 +420,9 @@ PanelWindow {
                         Glyph { anchors.verticalCenter: parent.verticalCenter; size: 18; name: "mic"; color: name_.color }
                         Text {
                             id: name_
+                            visible: !Shots.canHear
                             anchors.verticalCenter: parent.verticalCenter
-                            text: Shots.canHear ? qsTr("Microphone") : qsTr("No microphone")
+                            text: qsTr("No microphone")
                             color: microphone.on ? Look.ink : Look.quiet
                             font { family: Look.words; pixelSize: Look.text; weight: Font.DemiBold }
                         }

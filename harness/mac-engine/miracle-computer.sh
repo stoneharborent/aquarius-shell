@@ -25,6 +25,9 @@ if grep -q "answer: correct horse" /tmp/password.txt; then ok "the password arri
 if grep -q "keeps its own clothes" "${OUT}/gnome-shell.log"; then bad "a question kept its own clothes"; else ok "nothing went wrong dressing them"; fi
 
 say "Pictures and videos of the screen"
+# A pretend camera too, with a ball that moves. It is only used once it is asked for.
+export MIRACLE_CAMERA="videotestsrc is-live=true pattern=ball background-color=0xff8a5a3c ! video/x-raw,width=1280,height=720,framerate=30/1"
+start_at 2026-12-26T18:40; settle
 # A pretend microphone, that hears nothing.
 pw-cli create-node adapter '{ factory.name=support.null-audio-sink node.name=microphone media.class=Audio/Source/Virtual object.linger=true audio.position=[FL FR] }' >> "${OUT}/pipewire.log" 2>&1
 panel() { timeout 10 "${QS}" ipc --pid "${shell}" call miracle toggle "$1" > /dev/null; sleep 2; settle; }
@@ -52,6 +55,24 @@ if [ -n "${found}" ]; then
     if [[ "${about}" == *1444,752* && "${about}" == *aac* || "${about}" == *1444,752* && "${about}" == *opus* ]]; then ok "with sound, in the right size: ${about}"; else bad "the video is not what it should be: ${about}"; fi
     cp "${found}" "${OUT}/13-video.${found##*.}"
 else bad "there is no video"; fi
+
+# With you in it. "Your video" shows it before it is made.
+sleep 6; panel shot; press 749 693; sleep 6
+is "the camera is seen, and only now" 's["camera"] == "classic, seen"'
+shot 14-camera
+press 1084 128; sleep 3; shot 14-camera-tall
+is "a tall one has the layouts for shorts" 's["camera"] == "split, seen"'
+press 1015 693
+for _ in $(seq 45); do sleep 1; status | grep -q '"video":"[0-9]' && break; done
+is "it records with you in it" 's["video"] not in ("", "starting")'
+if [ -z "$(ls -A "${XDG_RUNTIME_DIR}/miracleos-camera" 2> /dev/null)" ]; then ok "nothing of the small pictures stays behind"
+else bad "small pictures stay behind: $(find "${XDG_RUNTIME_DIR}/miracleos-camera" -type f | head -3)"; fi
+sleep 6; press 950 24; for _ in $(seq 30); do sleep 1; status | grep -q '"video":""' && break; done
+is "and that is saved too" 's["video"] == "" and s["inBar"] == "Video saved"'
+newest="$(find "${HOME}/Videos" -name '*, camera.*' | head -1)"; both="${newest/, camera/}"
+if [ -s "${newest}" ] && [ -s "${newest/, camera/, screen}" ] && [ "$(ffprobe -v error -select_streams v -show_entries stream=width,height -of csv=p=0 "${both}")" = "1080,1920" ]
+then ok "a tall video, and the screen and the camera apart"; cp "${both}" "${OUT}/14-video-with-camera.${both##*.}"
+else bad "not all three videos are there: $(ls -la "${HOME}/Videos/Screen videos")"; fi
 pkill -x gnome-calculato; sleep 2
 
 say "Wi-Fi and Bluetooth, with pretend ones"

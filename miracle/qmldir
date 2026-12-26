@@ -20,8 +20,10 @@ Backdrop 1.0 Backdrop.qml
 Bar 1.0 Bar.qml
 BarButton 1.0 BarButton.qml
 BluetoothPage 1.0 BluetoothPage.qml
+CameraView 1.0 CameraView.qml
 Choice 1.0 Choice.qml
 Glyph 1.0 Glyph.qml
+LayoutButton 1.0 LayoutButton.qml
 LevelEdge 1.0 LevelEdge.qml
 Mark 1.0 Mark.qml
 Menu 1.0 Menu.qml
@@ -32,8 +34,8 @@ NoticeRow 1.0 NoticeRow.qml
 OwnNotice 1.0 OwnNotice.qml
 PlusList 1.0 PlusList.qml
 ProjectCard 1.0 ProjectCard.qml
-Question 1.0 Question.qml
 PushButton 1.0 PushButton.qml
+Question 1.0 Question.qml
 QuickPanel 1.0 QuickPanel.qml
 QuickTile 1.0 QuickTile.qml
 RadioPage 1.0 RadioPage.qml
@@ -51,6 +53,7 @@ StatusWifi 1.0 StatusWifi.qml
 Switch 1.0 Switch.qml
 Tap 1.0 Tap.qml
 TimeScale 1.0 TimeScale.qml
+VideoPanel 1.0 VideoPanel.qml
 Wall 1.0 Wall.qml
 Wallpaper 1.0 Wallpaper.qml
 WifiPage 1.0 WifiPage.qml
