@@ -661,7 +661,7 @@ aq_is_known_broken() {
 
 aq_write_ignore_list
 
-aq_wanted="${*:-shell greeter lock}"
+aq_wanted="${*:-shell miracle greeter lock}"
 
 for aq_entry in ${aq_wanted}; do
     aq_expecting_failure=0
@@ -671,11 +671,12 @@ for aq_entry in ${aq_wanted}; do
 
     case "${aq_entry}" in
         shell)   aq_check_entry shell   "${AQ_SHELL_DIR}" ;;
+        miracle) aq_check_entry miracle "${AQ_SHELL_DIR}/miracle.qml" ;;
         greeter) aq_check_entry greeter "${AQ_SHELL_DIR}/greeter.qml" ;;
         lock)    aq_check_entry lock    "${AQ_SHELL_DIR}/lock/lock.qml" ;;
         *)
             echo "Unknown entry point '${aq_entry}'."
-            echo "This script knows about: shell, greeter, lock"
+            echo "This script knows about: shell, miracle, greeter, lock"
             exit 1
             ;;
     esac

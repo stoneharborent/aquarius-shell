@@ -81,6 +81,7 @@ these. Full explanation and troubleshooting: **[`harness/README.md`](harness/REA
 | Path | What it is |
 |---|---|
 | `shell.qml` | The front door. Everything hangs off this file. Deliberately tiny. |
+| `miracle.qml`, `miracle/` | **The new MiracleOS desktop**, built step by step from Royce's design of December 2026. So far: the bar with the project first, the wallpaper that follows the sun, the icons, light and dark. It stands beside the old desktop and nothing starts it by itself yet. `qs -p miracle.qml`. |
 | `theme/` | **Ice** (light) and **Midnight** (dark) as the single source of truth for every colour, size and typeface. No component anywhere contains a hex value. |
 | `components/bar/` | The top bar — the first real piece. Aquarius mark (opens the Aquarius menu — `docs/logo-menu.md`), active app name, status cluster (live glyphs + system tray), clock. |
 | `components/dock/` | The centred dock: pinned + running apps, hover lift, the centred running dot, a right-click menu on every tile (open, pin, quit), and mounted external drives at the right end. `docs/dock.md`. |
