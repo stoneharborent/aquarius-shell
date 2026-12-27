@@ -32,6 +32,7 @@ for _ in $(seq 60); do
 done
 id="$(root mac id -u tester)"
 home="$(root mac getent passwd tester | cut -d: -f6)"
+type_in() { podman exec -i --user tester -w "${home}" -e HOME="${home}" mac "$@"; }
 me() {              # as the person, in the session
     podman exec --user tester -w "${home}" -e HOME="${home}" -e LANG=en_US.UTF-8 -e WAYLAND_DISPLAY=wayland-0 -e AQ_POINTS=1204x753 -e AQ_HOLD=2 \
         -e XDG_RUNTIME_DIR="/run/user/${id}" -e DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/${id}/bus" mac "$@"
@@ -103,7 +104,7 @@ fi
 sleep 25
 me gdctl set --logical-monitor --primary --monitor Meta-0 --scale 2
 sleep 20
-is "somebody new is asked" 's["first"]["at"] == "language"'
+is "somebody new is asked" 's["first"]["at"] == "language" and s["first"]["keyboard"] != ""'
 shot 1-first-start
 me journalctl --user -b --no-pager -o cat -u miracleos-desktop.service | tail -n 25 | sed 's/^/  /'
 fallen="$(me systemctl --user show -P NRestarts miracleos-desktop.service)"
@@ -117,7 +118,7 @@ me gnome-extensions list --enabled | tee "${OUT}/extensions.txt" | sed 's/^/  /'
 if grep -qE 'dash-to-dock|caffeine|gsconnect|appindicator' "${OUT}/extensions.txt"; then bad "GNOME's bar additions are on"; else ok "GNOME's bar additions are off"; fi
 
 # From here on there is a project, and Qt paints in the plain way, which is faster.
-me bash -c 'mkdir -p ~/.config/miracleos && cat > ~/.config/miracleos/desktop.json' <<'JSON'
+type_in bash -c 'mkdir -p ~/.config/miracleos && cat > ~/.config/miracleos/desktop.json' <<'JSON'
 { "project": "short-film", "projects": { "short-film": { "name": "Short film", "apps": ["org.gnome.Nautilus", "org.gnome.Settings"] } } }
 JSON
 me systemctl --user set-environment QT_QUICK_BACKEND=software
@@ -136,7 +137,7 @@ press Shift Print
 
 say "An app"
 me systemd-run --user --quiet --unit=files nautilus --new-window; sleep 12
-is "it stands in the bar" 'any(app["id"] == "org.gnome.Nautilus" and app["windows"] == 1 for app in s["apps"])'
+is "it stands in the bar" 'any(app["id"] == "org.gnome.nautilus" and app["windows"] == 1 for app in s["apps"])'
 me gjs -m /harness/want.js open > "${OUT}/want.txt" 2>&1 & sleep 12
 is "an app that wants a file asks our desktop" 's["files"].get("title") == "Add clips to scene 4"'
 shot 4-a-file
@@ -154,9 +155,11 @@ setting miracleos reset org.gnome.desktop.interface text-scaling-factor
 
 say "Locking"
 me gdbus call --session --dest org.gnome.ScreenSaver --object-path /org/gnome/ScreenSaver --method org.gnome.ScreenSaver.Lock > /dev/null
-sleep 8; shot 5-locked
+sleep 8
 same "it locks" "$(me gdbus call --session --dest org.gnome.ScreenSaver --object-path /org/gnome/ScreenSaver --method org.gnome.ScreenSaver.GetActive)" "(true,)"
+# The key also wakes the screen, which goes dark when it locks.
 press Super space; is "no search over the lock" 's["panel"] == ""'
+shot 5-locked
 session="$(root mac loginctl list-sessions --no-legend | awk '$3 == "tester" && !/manager/ {print $1; exit}')"
 root mac loginctl unlock-session "${session}"; sleep 8
 same "it unlocks" "$(me gdbus call --session --dest org.gnome.ScreenSaver --object-path /org/gnome/ScreenSaver --method org.gnome.ScreenSaver.GetActive)" "(false,)"

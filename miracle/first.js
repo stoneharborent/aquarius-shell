@@ -107,7 +107,13 @@ function zones() {
         return { id, name: id.split("/").pop().replace(/_/g, " "), about: lands.of(land), find: `${lands.of(land)} ${id.replace(/[/_]/g, " ")}` };
     }).sort(byName);
 }
-const zoneNow = () => /zoneinfo\/(?:posix\/|right\/)?(.+)$/.exec(GLib.file_read_link("/etc/localtime"))?.[1] ?? "";
+function zoneNow() {
+    try {
+        return /zoneinfo\/(?:posix\/|right\/)?(.+)$/.exec(GLib.file_read_link("/etc/localtime"))?.[1] ?? "";
+    } catch {
+        return "";                      // nobody has ever set one
+    }
+}
 
 // --- accounts ---------------------------------------------------------------------
 const people = AccountsService.UserManager.get_default();
