@@ -31,8 +31,9 @@ for _ in $(seq 60); do
     case "$(root mac systemctl is-system-running 2> /dev/null)" in running|degraded) break;; esac; sleep 2
 done
 id="$(root mac id -u tester)"
+home="$(root mac getent passwd tester | cut -d: -f6)"
 me() {              # as the person, in the session
-    podman exec --user tester -w /home/tester -e HOME=/home/tester -e WAYLAND_DISPLAY=wayland-0 -e AQ_POINTS=1204x753 -e AQ_HOLD=2 \
+    podman exec --user tester -w "${home}" -e HOME="${home}" -e WAYLAND_DISPLAY=wayland-0 -e AQ_POINTS=1204x753 -e AQ_HOLD=2 \
         -e XDG_RUNTIME_DIR="/run/user/${id}" -e DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/${id}/bus" mac "$@"
 }
 setting() { me env DCONF_PROFILE="$1" gsettings "${@:2}"; }
@@ -65,7 +66,7 @@ cat > /etc/systemd/system/pretend-login@.service <<'UNIT'
 [Service]
 User=tester
 PAMName=login
-WorkingDirectory=/home/tester
+WorkingDirectory=~
 Environment=XDG_SESSION_TYPE=wayland XDG_SESSION_CLASS=user XDG_SESSION_DESKTOP=%i DESKTOP_SESSION=%i
 ExecStart=/usr/bin/bash /etc/pretend-login %i
 UNIT
