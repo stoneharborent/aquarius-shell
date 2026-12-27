@@ -30,7 +30,7 @@ podman run -d --name mac --privileged --systemd=always \
 trap 'podman rm -f mac > /dev/null 2>&1' EXIT
 root() { podman exec "$@"; }
 # A fall leaves its last moments in /tmp, inside.
-sysctl -q -w kernel.core_pattern=/tmp/core.%p
+sysctl -q -w kernel.core_pattern=/tmp/core.%e.%p
 for _ in $(seq 60); do
     case "$(root mac systemctl is-system-running 2> /dev/null)" in running|degraded) break;; esac; sleep 2
 done
@@ -117,7 +117,8 @@ last_moments() {    # what the desktop was doing when it fell
     for core in $(root mac sh -c 'ls /tmp/core.* 2> /dev/null | head -n 3'); do
         echo "  what it was doing, in ${core}:"
         root mac sh -c "command -v gdb > /dev/null || dnf -y -q install gdb > /dev/null 2>&1
-            gdb -batch -ex bt /usr/bin/quickshell ${core} 2>&1 | grep '^#' | head -n 45" | cut -c1-220 | sed 's/^/    /'
+            case ${core} in *gnome-shell*) what=/usr/bin/gnome-shell;; *) what=/usr/bin/quickshell;; esac
+            gdb -batch -ex bt \"\${what}\" ${core} 2>&1 | grep '^#' | head -n 45" | cut -c1-220 | sed 's/^/    /'
     done
 }
 
@@ -126,30 +127,29 @@ last_moments() {    # what the desktop was doing when it fell
 if [ "${ONLY}" = unplugged ]; then
     say "No screen for a moment"
     plug()   { me systemd-run --user --quiet --collect --unit=screen python3 /harness/screen.py "$1" "$2"; }
-    unplug() { me systemctl --user stop screen; }
     screens() { me gdctl show 2> /dev/null | grep -c 'Monitor '; }
     same "it starts without a screen" "$(falls) $(screens)" "0 0"
     plug 2408 1506; sleep 12; me gdctl show | sed 's/^/  /'
     same "a screen comes" "$(falls) $(screens)" "0 1"
     shot 0-plugged
-    for turn in 1 2 3 4 5 6; do
-        case "${turn}" in 3) me miracleos-desktop settings screen;; 5) me miracleos-desktop toggle search;; esac
-        sleep 2; unplug; sleep "$((turn % 3)).3"
-        echo "  turn ${turn}, without: $(screens) screens, $(falls) falls"
-        if [ $((turn % 2)) = 1 ]; then plug 3212 2008; else plug 2408 1506; fi
-        sleep 8; echo "  turn ${turn}, with: $(screens) screens, $(falls) falls"
-    done
-    # And one in place of the other, quicker than anybody can pull a cable.
-    for turn in $(seq 24); do
-        name="screen$((turn % 2))"; before="screen$(((turn + 1) % 2))"
-        if [ "${turn}" = 1 ]; then before=screen; fi
-        size=(2408 1506); if [ $((turn % 2)) = 1 ]; then size=(3212 2008); fi
-        me systemd-run --user --quiet --collect --unit="${name}" python3 /harness/screen.py "${size[@]}"
-        sleep "$((turn % 4 / 2)).$((turn * 3 % 10))"; me systemctl --user stop "${before}"
-        sleep "$((turn % 3)).2"
-    done
-    sleep 8; echo "  after the swaps: $(screens) screens, $(falls) falls"
-    same "it stands without a screen, and when one comes back" "$(falls)" 0
+    # Another screen in place of the last one: a little before it goes, or a little after.
+    now=screen
+    swap() {    # swap HOW_LONG_BOTH HOW_LONG_NONE
+        local next; next="screen-$((RANDOM))"
+        size=(3212 2008); if [ "${now}" != screen ] && [ $((RANDOM % 2)) = 1 ]; then size=(2408 1506); fi
+        if [ "$2" != 0 ]; then me systemctl --user stop "${now}"; sleep "$2"; fi
+        me systemd-run --user --quiet --collect --unit="${next}" python3 /harness/screen.py "${size[@]}"
+        if [ "$2" = 0 ]; then sleep "$1"; me systemctl --user stop "${now}"; fi
+        now="${next}"; sleep 1.5
+    }
+    for turn in $(seq 12); do swap "0.$((turn * 7 % 10))" 0; done
+    sleep 5; same "one screen in place of the other" "$(falls) $(screens)" "0 1"
+    me miracleos-desktop settings screen; sleep 3
+    for turn in $(seq 6); do swap "1.$((turn * 3 % 10))" 0; done
+    sleep 5; same "and with Settings open" "$(falls) $(screens)" "0 1"
+    for turn in $(seq 6); do swap 0 "0.$((turn * 3 % 10))1"; done
+    sleep 5; same "no screen for a blink" "$(falls) $(screens)" "0 1"
+    swap 0 6; sleep 5; same "no screen for a while" "$(falls) $(screens)" "0 1"
     if running miracleos-desktop.service; then ok "and it is still there"; else bad "it gave up"; fi
     shot 0-again
     me journalctl --user -b --no-pager -o cat -u miracleos-desktop.service | grep -v 'INFO: \(Launch\|Shell\|Saving\)' | tail -n 60 | cut -c1-220 | sed 's/^/  /'
