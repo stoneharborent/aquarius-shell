@@ -14,22 +14,11 @@ jobs:
           sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /usr/local/.ghcup /usr/share/swift /opt/hostedtoolcache
           podman run --rm --user root --entrypoint /usr/bin/bash ghcr.io/stoneharborent/aquarius-os-mac:45-testing -c '
           set +e
-          ls /usr/share/wayland-sessions /usr/share/xsessions /usr/share/gnome-session/sessions /etc/dconf/profile /etc/dconf/db /usr/share/dconf/profile
-          cat /usr/share/wayland-sessions/*.desktop
-          cat /etc/dconf/profile/* /usr/share/dconf/profile/*
-          cat /usr/bin/gnome-session
-          ls /usr/lib/systemd/user | grep -i -E "gnome|xdg|portal|graphical"
-          ls -R /usr/lib/systemd/user/*.d /usr/lib/systemd/user/graphical-session.target.wants /usr/lib/systemd/user/gnome-session*.wants
-          for f in /usr/lib/systemd/user/org.gnome.Shell*  /usr/lib/systemd/user/gnome-session*; do [ -f "$f" ] && echo "#### $f" && cat "$f"; done
-          strings /usr/libexec/gnome-session-* /usr/bin/gnome-session* 2>/dev/null | grep -E "^[A-Z_]{6,}$|unset|SESSION_MODE" | sort -u | head -80
-          strings /usr/libexec/gdm* /usr/lib64/libgdm* 2>/dev/null | grep -i -E "fallback|fall back|session .*(unknown|not found|invalid)|gnome-wayland" | sort -u | head -40
-          cat /usr/share/dbus-1/services/org.gnome.Shell.Notifications.service /usr/share/dbus-1/services/org.freedesktop.Notifications.service
-          cat /usr/share/xdg-desktop-portal/*portals.conf
-          rpm -q gnome-shell mutter gnome-session gdm dconf systemd dbus-broker kernel-aurora aurora-platform-core bootc ostree xdg-desktop-portal xdg-desktop-portal-gnome zenity qt6-qtbase accountsservice
-          cat /usr/lib/systemd/logind.conf.d/* /etc/systemd/logind.conf.d/*
-          cat /etc/containers/policy.json /etc/containers/registries.d/*
-          grep -r . /usr/lib/bootc/kargs.d
-          cat /usr/share/accountsservice/user-templates/*
-          ls /usr/share/gnome-shell/extensions /usr/share/gnome-shell/modes
-          cat /etc/default/grub; cat /usr/lib/ostree/prepare-root.conf /etc/ostree/prepare-root.conf
+          for f in /usr/share/gnome-session/sessions/* /usr/lib/systemd/user/gnome-session@*/* /usr/lib/systemd/user/gnome-session@.target /etc/xdg/autostart/*.desktop /usr/lib/systemd/user/aquarius-automount.service /usr/lib/systemd/user/xdg-desktop-portal*.service; do echo "@@@@ $f"; grep -v "\[..*\]=" "$f"; done
+          dnf install -y -q glib2-devel > /dev/null 2>&1
+          for f in ui/sessionMode.js ui/extensionSystem.js ui/screenShield.js; do echo "@@@@ $f"; gresource extract /usr/lib64/gnome-shell/libshell-51.so /org/gnome/shell/$f; done
+          ls /usr/lib64/gnome-shell
+          file /usr/bin/gnome-session /usr/libexec/gnome-session*; gnome-session --help
+          strings /usr/libexec/gdm-session-worker /usr/bin/gdm /usr/sbin/gdm | grep -i session | sort -u | head -150
+          rpm -qa | grep -i -E "^qt|jemalloc|langpack"
           '
