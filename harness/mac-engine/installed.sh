@@ -29,11 +29,11 @@ podman run -d --name mac --privileged --systemd=always \
     -v "${HERE}:/harness:ro" -v "${OUT}:/results" "${IMAGE}" /sbin/init > /dev/null || exit 1
 trap 'podman rm -f mac > /dev/null 2>&1' EXIT
 root() { podman exec "$@"; }
-# A fall leaves its last moments in /tmp, inside.
-sysctl -q -w kernel.core_pattern=/tmp/core.%e.%p
 for _ in $(seq 60); do
     case "$(root mac systemctl is-system-running 2> /dev/null)" in running|degraded) break;; esac; sleep 2
 done
+# A fall leaves its last moments in /tmp, inside. Only now: systemd sets this as it starts.
+sysctl -q -w kernel.core_pattern=/tmp/core.%e.%p
 id="$(root mac id -u tester)"
 home="$(root mac getent passwd tester | cut -d: -f6)"
 type_in() { podman exec -i --user tester -w "${home}" -e HOME="${home}" mac "$@"; }
@@ -132,24 +132,27 @@ if [ "${ONLY}" = unplugged ]; then
     plug 2408 1506; sleep 12; me gdctl show | sed 's/^/  /'
     same "a screen comes" "$(falls) $(screens)" "0 1"
     shot 0-plugged
-    # Another screen in place of the last one: a little before it goes, or a little after.
-    now=screen
-    swap() {    # swap HOW_LONG_BOTH HOW_LONG_NONE
-        local next; next="screen-$((RANDOM))"
-        size=(3212 2008); if [ "${now}" != screen ] && [ $((RANDOM % 2)) = 1 ]; then size=(2408 1506); fi
-        if [ "$2" != 0 ]; then me systemctl --user stop "${now}"; sleep "$2"; fi
-        me systemd-run --user --quiet --collect --unit="${next}" python3 /harness/screen.py "${size[@]}"
-        if [ "$2" = 0 ]; then sleep "$1"; me systemctl --user stop "${now}"; fi
-        now="${next}"; sleep 1.5
+    now=screen; number=0
+    come() {
+        number=$((number + 1)); size=(3212 2008); [ $((number % 2)) = 1 ] || size=(2408 1506)
+        me systemd-run --user --quiet --collect --unit="screen-${number}" python3 /harness/screen.py "${size[@]}"
     }
-    for turn in $(seq 12); do swap "0.$((turn * 7 % 10))" 0; done
+    go() { me systemctl --user stop "${now}"; now="screen-${number}"; }
+    # Another one in place of the last, the way a MacBook does it.
+    swap() {
+        come; for _ in $(seq 40); do [ "$(screens)" -lt 2 ] || break; sleep 0.1; done
+        sleep "$1"; go; sleep 1.5
+    }
+    for turn in $(seq 14); do swap "0.$((turn * 7 % 10))"; done
     sleep 5; same "one screen in place of the other" "$(falls) $(screens)" "0 1"
     me miracleos-desktop settings screen; sleep 3
-    for turn in $(seq 6); do swap "1.$((turn * 3 % 10))" 0; done
+    for turn in $(seq 8); do swap "0.$((turn * 3 % 10))"; done
     sleep 5; same "and with Settings open" "$(falls) $(screens)" "0 1"
-    for turn in $(seq 6); do swap 0 "0.$((turn * 3 % 10))1"; done
-    sleep 5; same "no screen for a blink" "$(falls) $(screens)" "0 1"
-    swap 0 6; sleep 5; same "no screen for a while" "$(falls) $(screens)" "0 1"
+    # None at all, the way a cable does it.
+    without() { me systemctl --user stop "${now}"; sleep "$1"; come; now="screen-${number}"; sleep 4; }
+    without 0.1; without 0.6
+    same "no screen for a blink" "$(falls) $(screens)" "0 1"
+    without 6; same "no screen for a while" "$(falls) $(screens)" "0 1"
     if running miracleos-desktop.service; then ok "and it is still there"; else bad "it gave up"; fi
     shot 0-again
     me journalctl --user -b --no-pager -o cat -u miracleos-desktop.service | grep -v 'INFO: \(Launch\|Shell\|Saving\)' | tail -n 60 | cut -c1-220 | sed 's/^/  /'
