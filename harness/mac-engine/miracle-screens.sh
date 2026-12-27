@@ -25,6 +25,7 @@ stands() {
         | python3 -c 'import json,sys; print(*[w["x"] + w["width"] // 2 for w in json.loads(json.load(sys.stdin)["data"][0]) if sys.argv[1] in w["app"]])' "$2")"
     if [ "$([ "${x:-0}" -lt 1204 ] && echo first || echo second)" = "$3" ] && [ -n "${x}" ]; then ok "$1"; else bad "$1. Its middle is at '${x}'"; fi
 }
+export MIRACLE_TELL=projects
 start_at 2026-12-26T18:40; settle
 on "each screen has its own project" 'o["Meta-0"]["project"] == "short-film" and o["Meta-1"]["project"] == "family-channel"'
 hands move 600 400; gnome-calculator > /dev/null 2>&1 & sleep 7
@@ -63,3 +64,4 @@ export AQ_POINTS=2408x753; screens 2; sleep 6; settle; shot 19-again
 on "it comes back as it was" 'o["Meta-1"]["project"] == "short-film" and o["Meta-1"]["apps"] == ["org.gnome.calculator"] and s["hidden"] == 0'
 stands "on its own screen" Calculator second
 pkill -x gnome-calculato; pkill -x nautilus; sleep 2
+echo "  what the projects told:"; grep "projects:" "${OUT}/quickshell.log" | sed 's/^/  /' | tail -80

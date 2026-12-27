@@ -58,6 +58,7 @@ Singleton {
 
     readonly property var front: ToplevelManager.activeToplevel
     onFrontChanged: {
+        root.tell("in front", root.front ? root.front.title : "nothing");
         root.lookBusy();
         if (root.front && !root.changing && !sure.running)
             root.before = root.front;
@@ -183,6 +184,13 @@ Singleton {
         id: settled
         interval: 600
         onTriggered: {
+            // A busy computer may still be carrying them. Looking now would give
+            // every window to the project it is just leaving.
+            if (root.tries > 0 && root.astray().some(one => !one.hidden)) {
+                root.tries--;
+                settled.restart();
+                return;
+            }
             root.changing = false;
             ToplevelManager.toplevels.values.forEach(window => root.follow(window));
             sure.restart();
@@ -192,12 +200,20 @@ Singleton {
     // What you type goes to the project you went to, not to the other screen.
     function stay(): void {
         const key = root.current.key, mine = root.windowsOf(key).filter(window => !window.minimized);
-        if (mine.length > 0 && !mine.includes(root.front) && Panels.open === "")
-            (mine.find(window => window === root.lately[key]) || mine[0]).activate();
+        const right = mine.includes(root.front) || Panels.open !== "" ? null : mine.find(window => window === root.lately[key]) || mine[0];
+        root.tell("stay", key, right ? right.title : "nothing to do");
+        if (right)
+            right.activate();
     }
     // When a panel is gone, the engine goes back to the window that was in front
     // before it, and that can be after we chose another. So one more look.
     property var before: null
+    // For the tests: what happened, and in which order.
+    readonly property bool tells: Quickshell.env("MIRACLE_TELL") === "projects"
+    function tell(...what): void {
+        if (root.tells)
+            console.log("projects:", ...what, "| busy on", root.here, root.changing ? "changing" : "", sure.running ? "not sure yet" : "");
+    }
     Timer {
         id: sure
         interval: 1200
@@ -205,7 +221,8 @@ Singleton {
             sure.stop();
             if (root.front === root.before)
                 root.stay();
-            root.lookBusy();
+            else
+                root.lookBusy();
             root.before = root.front;
         }
     }
@@ -218,9 +235,21 @@ Singleton {
     }
     Timer { id: plugged; interval: 800; onTriggered: root.arrange() }
 
+    // Windows that are on another screen than their project.
+    property int tries: 0
+    function astray(): var {
+        if (root.screens.length < 2)
+            return [];
+        return ToplevelManager.toplevels.values.map(window => {
+            const at = Array.from(window.screens).map(screen => screen.name);
+            const right = root.screens.filter(name => root.places[name] === root.ownerOf(window));
+            return right.length === 0 || at.some(name => right.includes(name)) ? null
+                : { app: window.appId, title: window.title, hidden: window.minimized, to: right.includes(root.here) ? root.here : right[0] };
+        }).filter(one => one);
+    }
     // Hides what no screen shows, and brings back what one shows again.
     function arrange(): void {
-        const shown = Object.values(root.places), hidden = root.hidden.slice(), astray = [];
+        const shown = Object.values(root.places), hidden = root.hidden.slice();
         for (const window of ToplevelManager.toplevels.values) {
             const owner = root.ownerOf(window);
             if (!shown.includes(owner)) {
@@ -228,14 +257,11 @@ Singleton {
                     hidden.push(window);
                     window.minimized = true;
                 }
-            } else if (root.screens.length > 1) {
-                const at = Array.from(window.screens).map(screen => screen.name);
-                const right = root.screens.filter(name => root.places[name] === owner);
-                if (at.length === 0 || !at.some(name => right.includes(name)))
-                    astray.push({ app: window.appId, title: window.title, hidden: window.minimized, to: right.includes(root.here) ? root.here : right[0] });
             }
         }
         root.hidden = hidden;
+        const astray = root.astray();
+        root.tries = 8;
         if (astray.length === 0) {
             root.reveal();
         } else if (mover.running) {
