@@ -212,7 +212,7 @@ Singleton {
     readonly property bool tells: Quickshell.env("MIRACLE_TELL") === "projects"
     function tell(...what): void {
         if (root.tells)
-            console.log("projects:", ...what, "| busy on", root.here, root.changing ? "changing" : "", sure.running ? "not sure yet" : "");
+            console.info("projects:", ...what, "| busy on", root.here, root.changing ? "changing" : "", sure.running ? "not sure yet" : "");
     }
     Timer {
         id: sure
