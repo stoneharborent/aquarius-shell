@@ -41,6 +41,11 @@ jobs:
             --build-arg "QUICKSHELL_VERSION=${QUICKSHELL_VERSION}" \
             --build-arg "QUICKSHELL_COMMIT=${QUICKSHELL_COMMIT}" \
             -t localhost/miracleos-installed .
+      - name: No screen for a moment
+        timeout-minutes: 12
+        run: |
+          mkdir -p results
+          sudo bash harness/mac-engine/installed.sh localhost/miracleos-installed results unplugged
       - name: Log in
         timeout-minutes: 20
         run: |

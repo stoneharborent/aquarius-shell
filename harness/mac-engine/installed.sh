@@ -2,7 +2,8 @@
 # =============================================================================
 # installed.sh: log in to the MiracleOS desktop the way a person does
 # =============================================================================
-#     installed.sh IMAGE OUTPUT_FOLDER
+#     installed.sh IMAGE OUTPUT_FOLDER            everything below
+#     installed.sh IMAGE OUTPUT_FOLDER unplugged  only what a screen can do to it
 #
 # The other checks start our desktop by hand. This one starts the whole operating
 # system in a container, with systemd, and logs somebody in twice: to MiracleOS,
@@ -17,6 +18,7 @@ set -uo pipefail
 IMAGE="${1:?which image?}"
 OUT="$(cd "${2:?which folder should the results go in?}" && pwd)"
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+ONLY="${3:-}"
 failures=0
 say() { echo ""; echo "== $*"; }
 ok()  { echo "  OK    $*"; }
@@ -52,7 +54,7 @@ shot()   { if me grim -c "/tmp/$1.png" && podman cp "mac:/tmp/$1.png" "${OUT}/";
 same()   { if [ "$2" = "$3" ]; then ok "$1"; else bad "$1. It is: $2, not: $3"; fi; }
 
 # There is no graphics card and no screen in here, and nobody at the login screen.
-root -i mac bash -s <<'IN'
+root -i -e ONLY="${ONLY}" mac bash -s <<'IN'
 mkdir -p /etc/systemd/user/org.gnome.Shell@.service.d /etc/environment.d
 cat > /etc/systemd/user/org.gnome.Shell@.service.d/pretend.conf <<'UNIT'
 [Service]
@@ -85,6 +87,7 @@ exec bash -lc "exec $(sed -n 's/^Exec=//p' "${file}" | head -1)"
 SH
 # Whoever sits at a computer may do small things without a password. Nobody sits here.
 printf 'polkit.addRule(function(action, subject) { if (subject.user == "tester") return polkit.Result.YES; });\n' > /etc/polkit-1/rules.d/00-pretend.rules
+if [ "${ONLY}" = unplugged ]; then sed -i 's/ --virtual-monitor .*//' /etc/systemd/user/org.gnome.Shell@.service.d/pretend.conf; fi
 systemctl daemon-reload
 # GNOME only locks when there is a login screen. Without a graphics card this one
 # never shows anything.
@@ -97,6 +100,8 @@ say "What somebody had set in GNOME before"
 setting user set org.gnome.desktop.interface cursor-size 33
 setting user set org.gnome.desktop.peripherals.keyboard repeat false
 setting user set org.gnome.desktop.interface cursor-blink false
+# Nobody touches anything for minutes here, and it would lock.
+setting miracleos set org.gnome.desktop.session idle-delay 0
 extensions="$(setting user get org.gnome.shell disabled-extensions)"
 
 say "Logging in to MiracleOS"
@@ -106,6 +111,44 @@ if wait_for 120 running miracleos-desktop.service; then ok "the desktop is runni
     root mac journalctl -b --no-pager > "${OUT}/journal.txt"; me systemctl --user --failed --no-pager; tail -120 "${OUT}/journal.txt"; exit 1
 fi
 sleep 25
+falls() { me systemctl --user show -P NRestarts miracleos-desktop.service; }
+last_moments() {    # what the desktop was doing when it fell
+    local core
+    for core in $(root mac sh -c 'ls /tmp/core.* 2> /dev/null | head -n 3'); do
+        echo "  what it was doing, in ${core}:"
+        root mac sh -c "command -v gdb > /dev/null || dnf -y -q install gdb > /dev/null 2>&1
+            gdb -batch -ex bt /usr/bin/quickshell ${core} 2>&1 | grep '^#' | head -n 45" | cut -c1-220 | sed 's/^/    /'
+    done
+}
+
+# On a MacBook, another size of screen can mean no screen at all for a moment. So can
+# a cable that is pulled out.
+if [ "${ONLY}" = unplugged ]; then
+    say "No screen for a moment"
+    plug()   { me systemd-run --user --quiet --collect --unit=screen python3 /harness/screen.py "$1" "$2"; }
+    unplug() { me systemctl --user stop screen; }
+    screens() { me gdctl show 2> /dev/null | grep -c 'Monitor '; }
+    same "it starts without a screen" "$(falls) $(screens)" "0 0"
+    plug 2408 1506; sleep 12; me gdctl show | sed 's/^/  /'
+    same "a screen comes" "$(falls) $(screens)" "0 1"
+    shot 0-plugged
+    for turn in 1 2 3 4 5 6; do
+        case "${turn}" in 3) me miracleos-desktop settings screen;; 5) me miracleos-desktop toggle search;; esac
+        sleep 2; unplug; sleep "$((turn % 3)).3"
+        echo "  turn ${turn}, without: $(screens) screens, $(falls) falls"
+        if [ $((turn % 2)) = 1 ]; then plug 3212 2008; else plug 2408 1506; fi
+        sleep 8; echo "  turn ${turn}, with: $(screens) screens, $(falls) falls"
+    done
+    same "it stands without a screen, and when one comes back" "$(falls)" 0
+    if running miracleos-desktop.service; then ok "and it is still there"; else bad "it gave up"; fi
+    shot 0-again
+    me journalctl --user -b --no-pager -o cat -u miracleos-desktop.service | grep -v 'INFO: \(Launch\|Shell\|Saving\)' | tail -n 60 | cut -c1-220 | sed 's/^/  /'
+    last_moments
+    root mac journalctl -b --no-pager > "${OUT}/journal-unplugged.txt"
+    echo ""; echo "${failures} problem(s)"
+    [ "${failures}" -eq 0 ]; exit
+fi
+
 me gdctl set --logical-monitor --primary --monitor Meta-0 --scale 2
 sleep 20
 is "somebody new is asked" 's["first"]["at"] == "language" and s["first"]["keyboard"] != ""'
@@ -124,7 +167,6 @@ if grep -qE 'dash-to-dock|caffeine|gsconnect|appindicator' "${OUT}/extensions.tx
 # On a MacBook, Smaller and Bigger in Settings give the screen another number of dots.
 # Everything on it is measured again, while it is being drawn.
 say "Another size of screen"
-falls() { me systemctl --user show -P NRestarts miracleos-desktop.service; }
 screen() { me gdctl set --logical-monitor --primary --monitor Meta-0 --mode "$1" --scale 2; sleep "$2"; }
 me gdctl show --modes | sed 's/^/  /'
 screen 3212x2008@60.000 15
@@ -159,11 +201,7 @@ for size in 3212x2008 2408x1506 3212x2008 2408x1506; do
     early=$((early + $(falls)))
 done
 same "and when it starts right then" "${early}" 0
-for core in $(root mac sh -c 'ls /tmp/core.* 2> /dev/null | head -n 3'); do
-    echo "  what it was doing, in ${core}:"
-    root mac sh -c "command -v gdb > /dev/null || dnf -y -q install gdb > /dev/null 2>&1
-        gdb -batch -ex bt /usr/bin/quickshell ${core} 2>&1 | grep '^#' | head -n 45" | sed 's/^/    /'
-done
+last_moments
 me systemctl --user reset-failed miracleos-desktop.service
 running miracleos-desktop.service || { me systemctl --user start miracleos-desktop.service; sleep 15; }
 me miracleos-desktop toggle search; sleep 6; shot 1-search
