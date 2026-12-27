@@ -1,0 +1,11 @@
+#!/bin/sh
+# SPDX-FileCopyrightText: 2026 Stone Harbor Entertainment
+# SPDX-License-Identifier: Apache-2.0
+# See miracleos-rescue.service.
+if zenity --question --title="MiracleOS" --width=420 \
+    --text="The desktop stopped, and starting it again didn't help.\n\nYou can log out and choose GNOME with the gear at the login screen. Your files are safe." \
+    --ok-label="Try again" --cancel-label="Log out"; then
+    systemctl --user reset-failed miracleos-desktop.service
+    exec systemctl --user --no-block start miracleos-desktop.service
+fi
+exec gnome-session-quit --logout --no-prompt

@@ -1,0 +1,192 @@
+#!/usr/bin/env bash
+# =============================================================================
+# installed.sh: log in to the MiracleOS desktop the way a person does
+# =============================================================================
+#     installed.sh IMAGE OUTPUT_FOLDER
+#
+# The other checks start our desktop by hand. This one starts the whole operating
+# system in a container, with systemd, and logs somebody in twice: to MiracleOS,
+# and afterwards to GNOME. It is about everything around the desktop: that it
+# starts, comes back after a fall, hears its keys, keeps its settings to itself,
+# and leaves GNOME as it was.
+#
+# Only the login screen itself is missing. Trying that takes a whole pretend Mac,
+# which aquarius-os has.
+# =============================================================================
+set -uo pipefail
+IMAGE="${1:?which image?}"
+OUT="$(cd "${2:?which folder should the results go in?}" && pwd)"
+HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+failures=0
+say() { echo ""; echo "== $*"; }
+ok()  { echo "  OK    $*"; }
+bad() { echo "  FAIL  $*"; failures=$((failures + 1)); }
+
+podman rm -f mac > /dev/null 2>&1
+podman run -d --name mac --privileged --systemd=always \
+    -v "${HERE}:/harness:ro" -v "${OUT}:/results" "${IMAGE}" /sbin/init > /dev/null || exit 1
+trap 'podman rm -f mac > /dev/null 2>&1' EXIT
+root() { podman exec "$@"; }
+for _ in $(seq 60); do
+    case "$(root mac systemctl is-system-running 2> /dev/null)" in running|degraded) break;; esac; sleep 2
+done
+id="$(root mac id -u tester)"
+me() {              # as the person, in the session
+    podman exec --user tester -w /home/tester -e HOME=/home/tester -e WAYLAND_DISPLAY=wayland-0 -e AQ_POINTS=1204x753 -e AQ_HOLD=2 \
+        -e XDG_RUNTIME_DIR="/run/user/${id}" -e DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/${id}/bus" mac "$@"
+}
+setting() { me env DCONF_PROFILE="$1" gsettings "${@:2}"; }
+running() { me systemctl --user --quiet is-active "$1"; }
+owner()  { me busctl --user status "$1" 2> /dev/null | sed -n 's/^Comm=//p'; }
+wait_for() { local n="$1"; shift; for _ in $(seq "${n}"); do "$@" > /dev/null 2>&1 && return 0; sleep 1; done; return 1; }
+is()     { # is "what" 'python about s'
+    local now; now="$(me miracleos-desktop status 2>&1)"
+    if python3 -c 'import json, sys; s = json.loads(sys.argv[1]); sys.exit(not eval(sys.argv[2]))' "${now}" "$2" 2> /dev/null
+    then ok "$1"; else bad "$1. The desktop says: ${now:0:600}"; fi
+}
+shot()   { if me grim -c "/tmp/$1.png" && podman cp "mac:/tmp/$1.png" "${OUT}/"; then ok "picture: $1.png"; else bad "no picture: $1"; fi; }
+same()   { if [ "$2" = "$3" ]; then ok "$1"; else bad "$1. It is: $2, not: $3"; fi; }
+
+# There is no graphics card and no screen in here, and nobody at the login screen.
+root -i mac bash -s <<'IN'
+mkdir -p /etc/systemd/user/org.gnome.Shell@.service.d /etc/environment.d
+cat > /etc/systemd/user/org.gnome.Shell@.service.d/pretend.conf <<'UNIT'
+[Service]
+ExecStart=
+ExecStart=/usr/bin/gnome-shell --mode=%i --headless --virtual-monitor 2408x1506
+TimeoutStartSec=120
+UNIT
+cat > /etc/environment.d/90-pretend.conf <<'ENV'
+LIBGL_ALWAYS_SOFTWARE=1
+GSK_RENDERER=cairo
+QT_WAYLAND_FRAME_CALLBACK_TIMEOUT=0
+ENV
+cat > /etc/systemd/system/pretend-login@.service <<'UNIT'
+[Service]
+User=tester
+PAMName=login
+WorkingDirectory=/home/tester
+Environment=XDG_SESSION_TYPE=wayland XDG_SESSION_CLASS=user XDG_SESSION_DESKTOP=%i DESKTOP_SESSION=%i
+ExecStart=/usr/bin/bash /etc/pretend-login %i
+UNIT
+# The same two lines the login screen reads.
+cat > /etc/pretend-login <<'SH'
+file=/usr/share/wayland-sessions/$1.desktop
+names="$(sed -n 's/^DesktopNames=//p' "${file}")"
+XDG_CURRENT_DESKTOP="$(echo "${names%;}" | tr ';' ':')"
+export XDG_CURRENT_DESKTOP
+exec bash -lc "exec $(sed -n 's/^Exec=//p' "${file}" | head -1)"
+SH
+systemctl daemon-reload
+systemctl start "user@$(id -u tester).service"
+IN
+
+# -----------------------------------------------------------------------------
+say "What somebody had set in GNOME before"
+setting user set org.gnome.desktop.interface cursor-size 33
+setting user set org.gnome.desktop.peripherals.keyboard repeat false
+setting user set org.gnome.desktop.interface cursor-blink false
+extensions="$(setting user get org.gnome.shell disabled-extensions)"
+
+say "Logging in to MiracleOS"
+root mac systemctl start pretend-login@miracleos
+if wait_for 120 running miracleos-desktop.service; then ok "the desktop is running"; else
+    bad "the desktop never started"
+    root mac journalctl -b --no-pager > "${OUT}/journal.txt"; me systemctl --user --failed; tail -120 "${OUT}/journal.txt"; exit 1
+fi
+sleep 25
+me gdctl set --logical-monitor --primary --monitor Meta-0 --scale 2
+sleep 20
+is "somebody new is asked" 's["first"]["at"] == "language"'
+shot 1-first-start
+fallen="$(me systemctl --user show -P NRestarts miracleos-desktop.service)"
+same "it didn't fall on the way" "${fallen}" 0
+me systemctl --user show-environment > "${OUT}/environment.txt"
+same "apps know which desktop this is" "$(sed -n 's/^XDG_CURRENT_DESKTOP=//p' "${OUT}/environment.txt")" MiracleOS:GNOME
+if running org.gnome.Shell@aquarius.service; then ok "the engine draws nothing itself"; else bad "the engine is in another mode"; fi
+same "our desktop hears the notifications" "$(owner org.freedesktop.Notifications)" quickshell
+same "our desktop opens and saves files" "$(me busctl --user call org.freedesktop.DBus /org/freedesktop/DBus org.freedesktop.DBus NameHasOwner s org.freedesktop.impl.portal.desktop.miracleos)" "b true"
+me gnome-extensions list --enabled | tee "${OUT}/extensions.txt" | sed 's/^/  /'
+if grep -qE 'dash-to-dock|caffeine|gsconnect|appindicator' "${OUT}/extensions.txt"; then bad "GNOME's bar additions are on"; else ok "GNOME's bar additions are off"; fi
+
+# From here on there is a project, and Qt paints in the plain way, which is faster.
+me bash -c 'mkdir -p ~/.config/miracleos && cat > ~/.config/miracleos/desktop.json' <<'JSON'
+{ "project": "short-film", "projects": { "short-film": { "name": "Short film", "apps": ["org.gnome.Nautilus", "org.gnome.Settings"] } } }
+JSON
+me systemctl --user set-environment QT_QUICK_BACKEND=software
+me systemctl --user restart miracleos-desktop.service; sleep 15
+is "the project is there" 's["project"] == "Short film" and s["first"] == {}'
+shot 2-desktop
+
+say "The keys"
+press() { me python3 /harness/hands.py chord "$@"; sleep 2; }
+press Super space;    is "Command-Space opens the search" 's["panel"] == "search"'; shot 3-search
+press Super space;    is "and closes it" 's["panel"] == ""'
+press Print;          is "Print opens the bar for pictures" 's["panel"] == "shot"'
+press Print;          is "and closes it" 's["panel"] == ""'
+press Shift Print;    is "Shift-Print too" 's["panel"] == "shot"'
+press Shift Print
+
+say "An app"
+me systemd-run --user --quiet --unit=files nautilus --new-window; sleep 12
+is "it stands in the bar" 'any(app["id"] == "org.gnome.Nautilus" and app["windows"] == 1 for app in s["apps"])'
+me gjs -m /harness/want.js open > "${OUT}/want.txt" 2>&1 & sleep 12
+is "an app that wants a file asks our desktop" 's["files"].get("title") == "Add clips to scene 4"'
+shot 4-a-file
+me python3 /harness/hands.py key Escape; sleep 2
+is "and it can be put away" 's["files"] == {}'
+me pkill -f want.js
+
+say "Settings stay apart"
+same "it knows what was set in GNOME" "$(setting miracleos get org.gnome.desktop.interface cursor-size)" 33
+setting miracleos set org.gnome.desktop.interface text-scaling-factor 1.25
+same "it remembers its own" "$(setting miracleos get org.gnome.desktop.interface text-scaling-factor)" 1.25
+same "GNOME doesn't hear of it" "$(setting user get org.gnome.desktop.interface text-scaling-factor)" 1.0
+same "nor of what our session switches off" "$(setting user get org.gnome.shell disabled-extensions)" "${extensions}"
+setting miracleos reset org.gnome.desktop.interface text-scaling-factor
+
+say "Locking"
+me gdbus call --session --dest org.gnome.ScreenSaver --object-path /org/gnome/ScreenSaver --method org.gnome.ScreenSaver.Lock > /dev/null
+sleep 8; shot 5-locked
+same "it locks" "$(me gdbus call --session --dest org.gnome.ScreenSaver --object-path /org/gnome/ScreenSaver --method org.gnome.ScreenSaver.GetActive)" "(true,)"
+press Super space; is "no search over the lock" 's["panel"] == ""'
+session="$(root mac loginctl list-sessions --no-legend | awk '$3 == "tester" && !/manager/ {print $1; exit}')"
+root mac loginctl unlock-session "${session}"; sleep 8
+same "it unlocks" "$(me gdbus call --session --dest org.gnome.ScreenSaver --object-path /org/gnome/ScreenSaver --method org.gnome.ScreenSaver.GetActive)" "(false,)"
+shot 6-unlocked
+press Super space; is "the keys work again" 's["panel"] == "search"'
+press Super space
+
+say "When it falls"
+fall() { me pkill -KILL -x quickshell; }
+fall; sleep 12
+is "it comes back by itself" 's["project"] == "Short film"'
+if running files; then ok "the apps stay open"; else bad "the open app went with it"; fi
+for _ in $(seq 25); do fall; running miracleos-rescue.service && break; me systemctl --user --quiet is-failed miracleos-desktop.service && break; sleep 1; done
+sleep 10; shot 7-rescue
+if me pgrep -x zenity > /dev/null; then ok "after many falls it asks what to do"; else bad "after many falls nothing asks what to do"; fi
+me python3 /harness/hands.py key Return; sleep 15
+is "Try again brings it back" 's["project"] == "Short film"'
+
+say "Logging out"
+me gnome-session-quit --logout --no-prompt
+if wait_for 60 bash -c '! podman exec mac systemctl is-active --quiet pretend-login@miracleos'; then ok "it logs out"; else bad "it doesn't log out"; root mac systemctl stop pretend-login@miracleos; fi
+sleep 5
+same "our settings are not left behind" "$(me systemctl --user show-environment | grep DCONF_PROFILE)" ""
+if running miracleos-desktop.service; then bad "the desktop is still there"; else ok "the desktop is gone"; fi
+
+say "Logging in to GNOME, as before"
+root mac systemctl start pretend-login@gnome
+if wait_for 120 running org.gnome.Shell@user.service; then ok "GNOME is running"; else bad "GNOME didn't start"; fi
+sleep 25; shot 8-gnome
+if me pgrep -x quickshell > /dev/null; then bad "our desktop runs in GNOME"; else ok "our desktop stays out of it"; fi
+me gnome-extensions list --enabled > "${OUT}/extensions-gnome.txt"
+if grep -q dash-to-dock "${OUT}/extensions-gnome.txt"; then ok "GNOME has its dock"; else bad "GNOME lost its dock"; fi
+me gdbus call --session --dest org.freedesktop.Notifications --object-path /org/freedesktop/Notifications --method org.freedesktop.Notifications.GetServerInformation | sed 's/^/  /'
+case "$(owner org.freedesktop.Notifications)" in gjs*|gnome-shell*) ok "GNOME hears its notifications";; *) bad "nobody hears GNOME's notifications: $(owner org.freedesktop.Notifications)";; esac
+
+root mac journalctl -b --no-pager > "${OUT}/journal.txt"
+say "What was complained about"
+grep -E 'miracleos|quickshell|aquarius-engine|JS ERROR' "${OUT}/journal.txt" | grep -iE 'error|warn|fail|critical' | sed 's/^.*mac [^:]*: //' | sort | uniq -c | sort -rn | head -40
+echo ""; echo "${failures} problem(s)"
+[ "${failures}" -eq 0 ]

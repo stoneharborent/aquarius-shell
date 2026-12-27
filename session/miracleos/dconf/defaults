@@ -1,0 +1,24 @@
+# What is different on the MiracleOS desktop. It counts over what somebody set in
+# GNOME, and under what they set here.
+
+[org/gnome/shell]
+# These add things to GNOME's bar and dock, and here there are none.
+disabled-extensions=['dash-to-dock@micxgx.gmail.com', 'caffeine@patapon.info', 'gsconnect@andyholmes.github.io', 'appindicatorsupport@rgcjonas.gmail.com', 'aquarius-keys@stoneharborent.github.io']
+
+[org/gnome/desktop/interface]
+enable-hot-corners=false
+
+# Our own keys take these: keys.js in the session's extension.
+[org/gnome/desktop/wm/keybindings]
+switch-input-source=['XF86Keyboard']
+switch-input-source-backward=['<Shift>XF86Keyboard']
+
+[org/gnome/shell/keybindings]
+show-screenshot-ui=@as []
+screenshot=@as []
+screenshot-window=@as []
+show-screen-recording-ui=@as []
+toggle-overview=@as []
+toggle-application-view=@as []
+toggle-message-tray=@as []
+toggle-quick-settings=@as []

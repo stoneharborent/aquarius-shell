@@ -1,0 +1,8 @@
+# When our desktop won't stay up, there is nothing on the screen to click. This
+# asks what to do, so that nobody has to hold the power button.
+[Unit]
+Description=Ask what to do when the MiracleOS desktop won't start
+
+[Service]
+Type=oneshot
+ExecStart=/usr/libexec/miracleos-rescue

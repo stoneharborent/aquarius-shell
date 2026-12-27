@@ -15,6 +15,7 @@ import {Extension} from 'resource:///org/gnome/shell/extensions/extension.js';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
 import {Beside} from './beside.js';
+import {Keys} from './keys.js';
 import {Pictures} from './pictures.js';
 import {Questions} from './questions.js';
 
@@ -121,6 +122,7 @@ export default class AquariusEngine extends Extension {
         this._questions = new Questions(this.dir);
         this._pictures = new Pictures();
         this._beside = new Beside();
+        this._keys = new Keys();
 
         // GNOME looks after the keys for volume and brightness, and would show
         // its own sign for them. Ours is drawn by our desktop. It hears about
@@ -147,6 +149,8 @@ export default class AquariusEngine extends Extension {
         this._questions = null;
         this._pictures.stop();
         this._pictures = null;
+        this._keys.stop();
+        this._keys = null;
         this._beside.stop();
         this._beside = null;
         Main.osdWindowManager._showOsdWindow = this._show;

@@ -12,6 +12,7 @@ a person's click takes, which calling into our shell directly would not.
     hands.py key NAME           Escape, Return, Tab, ...
     hands.py type "some text"
     hands.py cmdtab             hold Alt, press Tab twice, let go
+    hands.py chord Super space  hold all but the last, press that one, let go
 """
 import os
 import sys
@@ -20,7 +21,8 @@ import time
 from gi.repository import Gio, GLib
 
 KEYS = {"Escape": 0xff1b, "Return": 0xff0d, "Tab": 0xff09, "Alt": 0xffe9, "Super": 0xffeb,
-        "Shift": 0xffe1, "Left": 0xff51, "Up": 0xff52, "Right": 0xff53, "Down": 0xff54}
+        "Shift": 0xffe1, "Left": 0xff51, "Up": 0xff52, "Right": 0xff53, "Down": 0xff54,
+        "space": 0x20, "Print": 0xff61}
 NAME = "org.gnome.Mutter.RemoteDesktop"
 bus = Gio.bus_get_sync(Gio.BusType.SESSION)
 
@@ -101,6 +103,12 @@ elif what == "cmdtab":
     tap(KEYS["Tab"])
     tap(KEYS["Tab"])
     key(KEYS["Alt"], False)
+elif what == "chord":
+    for held in rest[:-1]:
+        key(KEYS[held], True)
+    tap(KEYS[rest[-1]])
+    for held in reversed(rest[:-1]):
+        key(KEYS[held], False)
 else:
     sys.exit(f"hands.py does not know how to {what}")
 # AQ_HOLD keeps the pretend mouse and keyboard plugged in for longer. Pulling them

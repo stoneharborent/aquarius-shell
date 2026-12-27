@@ -51,6 +51,20 @@ COPY harness/mac-engine/make-bundle.sh harness/mac-engine/qs-from-folder /var/tm
 RUN bash /var/tmp/make-bundle.sh
 
 # -----------------------------------------------------------------------------
+# The image with our desktop really installed, as aquarius-os does it
+# -----------------------------------------------------------------------------
+# For installed.sh, which starts it with systemd and logs somebody in.
+FROM ${BASE} AS installed
+COPY --from=build /var/tmp/stage/ /
+RUN dnf install -y --setopt=install_weak_deps=False \
+        qt6-qtbase qt6-qtbase-gui qt6-qtdeclarative qt6-qtwayland qt6-qtsvg jemalloc \
+        glibc-all-langpacks grim python3-gobject
+COPY . /var/tmp/shell
+RUN bash /var/tmp/shell/session/miracleos/install.sh /var/tmp/shell \
+    && systemctl set-default multi-user.target \
+    && useradd --create-home tester && echo tester:aquarius-trial | chpasswd
+
+# -----------------------------------------------------------------------------
 # The image as it is, with that folder next to it
 # -----------------------------------------------------------------------------
 # Qt is deliberately NOT installed here. The check has to run our shell the way

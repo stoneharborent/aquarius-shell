@@ -1,0 +1,20 @@
+# The MiracleOS desktop itself: the bar, the wallpaper, the panels. GNOME's engine
+# is already running by now. Only our own session starts this (gnome-session@miracleos).
+[Unit]
+Description=MiracleOS desktop
+PartOf=graphical-session.target
+After=graphical-session.target
+# Five falls in a minute, and it is something that a new try won't cure.
+StartLimitIntervalSec=60
+StartLimitBurst=5
+OnFailure=miracleos-rescue.service
+
+[Service]
+Slice=session.slice
+Environment=QT_QPA_PLATFORM=wayland
+ExecStart=/usr/bin/quickshell --no-color -p /usr/share/aquarius-shell/miracle.qml
+Restart=always
+RestartSec=1
+TimeoutStopSec=5
+# Apps opened from the bar or the search must not close with it.
+KillMode=process
