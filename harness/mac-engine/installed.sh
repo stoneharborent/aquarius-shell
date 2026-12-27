@@ -139,6 +139,16 @@ if [ "${ONLY}" = unplugged ]; then
         if [ $((turn % 2)) = 1 ]; then plug 3212 2008; else plug 2408 1506; fi
         sleep 8; echo "  turn ${turn}, with: $(screens) screens, $(falls) falls"
     done
+    # And one in place of the other, quicker than anybody can pull a cable.
+    for turn in $(seq 24); do
+        name="screen$((turn % 2))"; before="screen$(((turn + 1) % 2))"
+        if [ "${turn}" = 1 ]; then before=screen; fi
+        size=(2408 1506); if [ $((turn % 2)) = 1 ]; then size=(3212 2008); fi
+        me systemd-run --user --quiet --collect --unit="${name}" python3 /harness/screen.py "${size[@]}"
+        sleep "$((turn % 4 / 2)).$((turn * 3 % 10))"; me systemctl --user stop "${before}"
+        sleep "$((turn % 3)).2"
+    done
+    sleep 8; echo "  after the swaps: $(screens) screens, $(falls) falls"
     same "it stands without a screen, and when one comes back" "$(falls)" 0
     if running miracleos-desktop.service; then ok "and it is still there"; else bad "it gave up"; fi
     shot 0-again
@@ -266,6 +276,7 @@ say "When it falls"
 fall() { me pkill -KILL -x quickshell; }
 fall; sleep 12
 is "it comes back by itself" 's["project"] == "Short film"'
+if me pgrep -x zenity > /dev/null; then bad "it asks what to do, though it is back"; else ok "and doesn't ask anything"; fi
 if running files; then ok "the apps stay open"; else bad "the open app went with it"; fi
 for _ in $(seq 25); do fall; running miracleos-rescue.service && break; me systemctl --user --quiet is-failed miracleos-desktop.service && break; sleep 1; done
 sleep 10; shot 7-rescue
