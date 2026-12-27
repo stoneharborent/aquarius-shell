@@ -27,6 +27,8 @@ podman run -d --name mac --privileged --systemd=always \
     -v "${HERE}:/harness:ro" -v "${OUT}:/results" "${IMAGE}" /sbin/init > /dev/null || exit 1
 trap 'podman rm -f mac > /dev/null 2>&1' EXIT
 root() { podman exec "$@"; }
+# A fall leaves its last moments in /tmp, inside.
+sysctl -q -w kernel.core_pattern=/tmp/core.%p
 for _ in $(seq 60); do
     case "$(root mac systemctl is-system-running 2> /dev/null)" in running|degraded) break;; esac; sleep 2
 done
@@ -58,6 +60,8 @@ ExecStart=
 ExecStart=/usr/bin/gnome-shell --mode=%i --headless --virtual-monitor 2408x1506,3212x2008
 TimeoutStartSec=120
 UNIT
+mkdir -p /etc/systemd/user/miracleos-desktop.service.d
+printf '[Service]\nLimitCORE=infinity\n' > /etc/systemd/user/miracleos-desktop.service.d/pretend.conf
 cat > /etc/environment.d/90-pretend.conf <<'ENV'
 LIBGL_ALWAYS_SOFTWARE=1
 GSK_RENDERER=cairo
@@ -132,6 +136,36 @@ same "and with Settings open" "$(falls)" 0
 for _ in 1 2 3; do screen 3212x2008@60.000 2; screen 2408x1506@60.000 2; done
 sleep 15
 same "and when somebody can't make up their mind" "$(falls)" 0
+# The same, while things come and go on the screen: that is when Qt walks over every
+# item with its new size, and must not meet one that has just been thrown away.
+note() { me notify-send -t 1500 -i /usr/share/icons/hicolor/scalable/apps/org.gnome.Settings.svg "Probe $1" "It goes away by itself"; }
+scale() { me gdctl set --logical-monitor --primary --monitor Meta-0 --mode "$1" --scale "$2"; }
+for turn in 1 2 3 4; do
+    for n in 1 2 3 4 5; do note "${n}"; sleep 0.4; done
+    scale 2408x1506@60.000 1; sleep 1.5; scale 3212x2008@60.000 2; sleep 4
+    me miracleos-desktop toggle quick; scale 2408x1506@60.000 1; sleep 1.5
+    me miracleos-desktop toggle search; scale 2408x1506@60.000 2; sleep 2
+    me miracleos-desktop toggle search
+    echo "  turn ${turn}: $(falls) falls"
+done
+sleep 10
+same "and while things come and go on it" "$(falls)" 0
+# The other half: starting on a screen that has just changed.
+early=0
+for size in 3212x2008 2408x1506 3212x2008 2408x1506; do
+    scale "${size}@60.000" 1
+    me systemctl --user reset-failed miracleos-desktop.service; me systemctl --user restart miracleos-desktop.service
+    sleep 0.7; scale "${size}@60.000" 2; sleep 8
+    early=$((early + $(falls)))
+done
+same "and when it starts right then" "${early}" 0
+for core in $(root mac sh -c 'ls /tmp/core.* 2> /dev/null | head -n 3'); do
+    echo "  what it was doing, in ${core}:"
+    root mac sh -c "command -v gdb > /dev/null || dnf -y -q install gdb > /dev/null 2>&1
+        gdb -batch -ex bt /usr/bin/quickshell ${core} 2>&1 | grep '^#' | head -n 45" | sed 's/^/    /'
+done
+me systemctl --user reset-failed miracleos-desktop.service
+running miracleos-desktop.service || { me systemctl --user start miracleos-desktop.service; sleep 15; }
 me miracleos-desktop toggle search; sleep 6; shot 1-search
 me journalctl --user -b --no-pager -o cat -u miracleos-desktop.service | tail -n 40 | sed 's/^/  /'
 

@@ -10,7 +10,7 @@ name: Installed session
 
 on:
   push:
-    branches: ['feat/mac-*', 'try/installed-session']
+    branches: ['feat/mac-*', 'try/installed-session*']
   workflow_dispatch:
 
 concurrency:
