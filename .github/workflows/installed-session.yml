@@ -41,8 +41,9 @@ jobs:
             --build-arg "QUICKSHELL_VERSION=${QUICKSHELL_VERSION}" \
             --build-arg "QUICKSHELL_COMMIT=${QUICKSHELL_COMMIT}" \
             -t localhost/miracleos-installed .
-      # Only on the try branches. The engine itself falls when a pretend screen is
-      # pulled out, also when another one is there. Whether it does on a Mac is open.
+      # Only on the try branches, because it can't pass yet: the engine falls over its
+      # own pretend screen. That screen's timing is gone (update_frame_clock_deadline_evasion)
+      # when it wants to paint once more. A real screen keeps its place on the graphics chip.
       - name: No screen for a moment
         if: startsWith(github.ref, 'refs/heads/try/')
         timeout-minutes: 12
