@@ -134,6 +134,11 @@ press Print;          is "Print opens the bar for pictures" 's["panel"] == "shot
 press Print;          is "and closes it" 's["panel"] == ""'
 press Shift Print;    is "Shift-Print too" 's["panel"] == "shot"'
 press Shift Print
+setting miracleos set org.gnome.desktop.input-sources sources "[('xkb', 'de')]"; sleep 2
+me gjs -m /harness/layout.js > "${OUT}/layout.txt" 2>&1 &
+press Super space; press Super space; wait $!
+same "a German keyboard is a German keyboard" "$(tail -n 1 "${OUT}/layout.txt")" "German"
+setting miracleos reset org.gnome.desktop.input-sources sources
 
 say "An app"
 me systemd-run --user --quiet --unit=files nautilus --new-window; sleep 12

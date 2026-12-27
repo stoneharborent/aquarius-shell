@@ -13,6 +13,7 @@ import GLib from 'gi://GLib';
 
 import {Extension} from 'resource:///org/gnome/shell/extensions/extension.js';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
+import {getInputSourceManager} from 'resource:///org/gnome/shell/ui/status/keyboard.js';
 
 import {Beside} from './beside.js';
 import {Keys} from './keys.js';
@@ -117,6 +118,10 @@ export default class AquariusEngine extends Extension {
         const box = Main.layoutManager.panelBox;
         Main.layoutManager.untrackChrome(box);
         box.hide();
+
+        // GNOME reads which keyboard somebody has when it draws the sign for it in
+        // its bar. There is no such sign here, and every keyboard would be American.
+        getInputSourceManager().reload();
 
         this._passOn = new PassOn();
         this._questions = new Questions(this.dir);
