@@ -116,9 +116,7 @@ last_moments() {    # what the desktop was doing when it fell
     local core
     for core in $(root mac sh -c 'ls /tmp/core.* 2> /dev/null | head -n 3'); do
         echo "  what it was doing, in ${core}:"
-        root mac sh -c "command -v gdb > /dev/null || dnf -y -q install gdb 2>&1 | tail -n 3
-            case ${core} in *gnome-shell*) what=/usr/bin/gnome-shell;; *) what=/usr/bin/quickshell;; esac
-            gdb -batch -ex bt \"\${what}\" ${core} 2>&1 | grep -v '^.New LWP' | tail -n 60" | cut -c1-220 | sed 's/^/    /'
+        root mac sh -c "eu-stack --core=${core} 2>&1 | head -n 60" | cut -c1-220 | sed 's/^/    /'
     done
 }
 
