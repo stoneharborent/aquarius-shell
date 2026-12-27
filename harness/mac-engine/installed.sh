@@ -137,7 +137,7 @@ press Shift Print
 setting miracleos set org.gnome.desktop.input-sources sources "[('xkb', 'de')]"; sleep 2
 me gjs -m /harness/layout.js > "${OUT}/layout.txt" 2>&1 &
 press Super space; press Super space; wait $!
-same "a German keyboard is a German keyboard" "$(tail -n 1 "${OUT}/layout.txt")" "German"
+same "a German keyboard is a German keyboard" "$(tail -n 1 "${OUT}/layout.txt" | cut -d, -f1)" "German"
 setting miracleos reset org.gnome.desktop.input-sources sources
 
 say "An app"
