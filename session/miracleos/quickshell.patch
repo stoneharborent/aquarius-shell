@@ -1,0 +1,23 @@
+Quickshell 0.3.2 asks the engine which graphics chip to share pictures with, also
+when the engine has just said that there is none (a virtual computer, or a driver
+that failed). The engine then hangs up, and the desktop falls again and again.
+With this it doesn't ask. Pictures go through ordinary memory then.
+
+diff --git a/src/wayland/buffer/dmabuf.cpp b/src/wayland/buffer/dmabuf.cpp
+index ada2874..38223e7 100644
+--- a/src/wayland/buffer/dmabuf.cpp
++++ b/src/wayland/buffer/dmabuf.cpp
+@@ -310,7 +310,12 @@ LinuxDmabufManager::LinuxDmabufManager(WlBufferManagerPrivate* manager)
+ 	MANAGER = this;
+ 	this->initialize();
+ 
+-	if (this->isActive()) {
++	// Compositors without a render device only offer version 3, which has no feedback.
++	// Asking for it anyway is a protocol error, and ends the connection.
++	if (this->isActive()
++	    && this->QtWayland::zwp_linux_dmabuf_v1::version()
++	           >= ZWP_LINUX_DMABUF_V1_GET_DEFAULT_FEEDBACK_SINCE_VERSION)
++	{
+ 		qCDebug(logDmabuf) << "Requesting default dmabuf feedback...";
+ 		new LinuxDmabufFeedback(this->get_default_feedback());
+ 	}

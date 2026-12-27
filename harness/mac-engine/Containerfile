@@ -24,6 +24,8 @@ RUN dnf install -y --setopt=install_weak_deps=False \
 RUN git clone --depth 1 --branch "${QUICKSHELL_VERSION}" \
         https://github.com/quickshell-mirror/quickshell.git /var/tmp/quickshell \
     && test "$(git -C /var/tmp/quickshell rev-parse HEAD)" = "${QUICKSHELL_COMMIT}"
+COPY session/miracleos/quickshell.patch /var/tmp/quickshell.patch
+RUN git -C /var/tmp/quickshell apply --verbose /var/tmp/quickshell.patch
 # The same switches as .github/workflows/lint.yml, for the same reason.
 RUN cd /var/tmp/quickshell \
     && cmake -GNinja -B build \
