@@ -44,6 +44,11 @@ PanelWindow {
             fillMode: Image.PreserveAspectCrop
             asynchronous: true
         }
+        Loader {
+            anchors.fill: parent
+            active: !Desk.calm
+            sourceComponent: Stars { playing: First.open }
+        }
         // Whatever is under it must not be clicked.
         MouseArea { anchors.fill: parent; hoverEnabled: true }
 

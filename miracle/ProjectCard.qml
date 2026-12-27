@@ -43,13 +43,7 @@ Item {
 
     HoverHandler { id: hover }
 
-    BorderImage {
-        anchors.fill: frame
-        anchors.margins: -110
-        opacity: 0.75
-        source: "art/shadow.png"
-        border { left: 200; right: 200; top: 200; bottom: 200 }
-    }
+    Shadow { under: frame; opacity: 0.75 }
 
     Item {
         id: frame

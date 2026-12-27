@@ -55,7 +55,7 @@ mkdir -p /etc/systemd/user/org.gnome.Shell@.service.d /etc/environment.d
 cat > /etc/systemd/user/org.gnome.Shell@.service.d/pretend.conf <<'UNIT'
 [Service]
 ExecStart=
-ExecStart=/usr/bin/gnome-shell --mode=%i --headless --virtual-monitor 2408x1506
+ExecStart=/usr/bin/gnome-shell --mode=%i --headless --virtual-monitor 2408x1506,3212x2008
 TimeoutStartSec=120
 UNIT
 cat > /etc/environment.d/90-pretend.conf <<'ENV'
@@ -116,6 +116,24 @@ same "our desktop hears the notifications" "$(owner org.freedesktop.Notification
 same "our desktop opens and saves files" "$(me busctl --user call org.freedesktop.DBus /org/freedesktop/DBus org.freedesktop.DBus NameHasOwner s org.freedesktop.impl.portal.desktop.miracleos)" "b true"
 me gnome-extensions list --enabled | tee "${OUT}/extensions.txt" | sed 's/^/  /'
 if grep -qE 'dash-to-dock|caffeine|gsconnect|appindicator' "${OUT}/extensions.txt"; then bad "GNOME's bar additions are on"; else ok "GNOME's bar additions are off"; fi
+
+# On a MacBook, Smaller and Bigger in Settings give the screen another number of dots.
+# Everything on it is measured again, while it is being drawn.
+say "Another size of screen"
+falls() { me systemctl --user show -P NRestarts miracleos-desktop.service; }
+screen() { me gdctl set --logical-monitor --primary --monitor Meta-0 --mode "$1" --scale 2; sleep "$2"; }
+me gdctl show --modes | sed 's/^/  /'
+screen 3212x2008@60.000 15
+same "it stands while the screen gets smaller letters" "$(falls)" 0
+shot 1-smaller
+me miracleos-desktop settings screen; sleep 10
+screen 2408x1506@60.000 15
+same "and with Settings open" "$(falls)" 0
+for _ in 1 2 3; do screen 3212x2008@60.000 2; screen 2408x1506@60.000 2; done
+sleep 15
+same "and when somebody can't make up their mind" "$(falls)" 0
+me miracleos-desktop toggle search; sleep 6; shot 1-search
+me journalctl --user -b --no-pager -o cat -u miracleos-desktop.service | tail -n 40 | sed 's/^/  /'
 
 # From here on there is a project, and Qt paints in the plain way, which is faster.
 type_in bash -c 'mkdir -p ~/.config/miracleos && cat > ~/.config/miracleos/desktop.json' <<'JSON'

@@ -309,13 +309,7 @@ PanelWindow {
         }
 
         // --- the finished video ----------------------------------------------------------
-        BorderImage {
-            visible: finished.visible
-            anchors.fill: finished
-            anchors.margins: -110
-            source: "art/shadow.png"
-            border { left: 200; right: 200; top: 200; bottom: 200 }
-        }
+        Shadow { under: finished; visible: finished.visible }
         VideoPanel {
             id: finished
             visible: Shots.withCamera
@@ -327,12 +321,7 @@ PanelWindow {
         }
 
         // --- the small bar -----------------------------------------------------------
-        BorderImage {
-            anchors.fill: tools
-            anchors.margins: -110
-            source: "art/shadow.png"
-            border { left: 200; right: 200; top: 200; bottom: 200 }
-        }
+        Shadow { under: tools }
         Rectangle {
             id: tools
 

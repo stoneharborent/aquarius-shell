@@ -70,14 +70,7 @@ FocusScope {
         width: parent.width
         height: page.item ? page.item.height : 0
 
-        BorderImage {
-            visible: glass.visible
-            anchors.fill: glass
-            anchors.margins: -110
-            opacity: 0.8
-            source: "art/shadow.png"
-            border { left: 200; right: 200; top: 200; bottom: 200 }
-        }
+        Shadow { under: glass; visible: glass.visible; opacity: 0.8 }
         Rectangle {
             id: glass
             anchors.horizontalCenter: parent.horizontalCenter
