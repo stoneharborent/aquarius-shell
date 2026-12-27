@@ -16,7 +16,7 @@ PanelWindow {
     id: root
 
     // Every screen is covered, but it is asked on one of them.
-    readonly property bool here: root.screen === Quickshell.screens[0]
+    readonly property bool here: root.screen === Projects.real[0]
 
     anchors {
         top: true
@@ -43,6 +43,11 @@ PanelWindow {
             source: "art/wallpaper/sunrise.jpg"
             fillMode: Image.PreserveAspectCrop
             asynchronous: true
+        }
+        Loader {
+            anchors.fill: parent
+            active: !Desk.calm
+            sourceComponent: Stars { playing: First.open }
         }
         // Whatever is under it must not be clicked.
         MouseArea { anchors.fill: parent; hoverEnabled: true }

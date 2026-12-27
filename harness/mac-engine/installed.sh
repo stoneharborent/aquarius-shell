@@ -2,7 +2,8 @@
 # =============================================================================
 # installed.sh: log in to the MiracleOS desktop the way a person does
 # =============================================================================
-#     installed.sh IMAGE OUTPUT_FOLDER
+#     installed.sh IMAGE OUTPUT_FOLDER            everything below
+#     installed.sh IMAGE OUTPUT_FOLDER unplugged  only what a screen can do to it
 #
 # The other checks start our desktop by hand. This one starts the whole operating
 # system in a container, with systemd, and logs somebody in twice: to MiracleOS,
@@ -17,6 +18,7 @@ set -uo pipefail
 IMAGE="${1:?which image?}"
 OUT="$(cd "${2:?which folder should the results go in?}" && pwd)"
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+ONLY="${3:-}"
 failures=0
 say() { echo ""; echo "== $*"; }
 ok()  { echo "  OK    $*"; }
@@ -30,6 +32,8 @@ root() { podman exec "$@"; }
 for _ in $(seq 60); do
     case "$(root mac systemctl is-system-running 2> /dev/null)" in running|degraded) break;; esac; sleep 2
 done
+# A fall leaves its last moments in /tmp, inside. Only now: systemd sets this as it starts.
+sysctl -q -w kernel.core_pattern=/tmp/core.%e.%p
 id="$(root mac id -u tester)"
 home="$(root mac getent passwd tester | cut -d: -f6)"
 type_in() { podman exec -i --user tester -w "${home}" -e HOME="${home}" mac "$@"; }
@@ -50,14 +54,16 @@ shot()   { if me grim -c "/tmp/$1.png" && podman cp "mac:/tmp/$1.png" "${OUT}/";
 same()   { if [ "$2" = "$3" ]; then ok "$1"; else bad "$1. It is: $2, not: $3"; fi; }
 
 # There is no graphics card and no screen in here, and nobody at the login screen.
-root -i mac bash -s <<'IN'
+root -i -e ONLY="${ONLY}" mac bash -s <<'IN'
 mkdir -p /etc/systemd/user/org.gnome.Shell@.service.d /etc/environment.d
 cat > /etc/systemd/user/org.gnome.Shell@.service.d/pretend.conf <<'UNIT'
 [Service]
 ExecStart=
-ExecStart=/usr/bin/gnome-shell --mode=%i --headless --virtual-monitor 2408x1506
+ExecStart=/usr/bin/gnome-shell --mode=%i --headless --virtual-monitor 2408x1506,3212x2008
 TimeoutStartSec=120
 UNIT
+mkdir -p /etc/systemd/user/miracleos-desktop.service.d
+printf '[Service]\nLimitCORE=infinity\n' > /etc/systemd/user/miracleos-desktop.service.d/pretend.conf
 cat > /etc/environment.d/90-pretend.conf <<'ENV'
 LIBGL_ALWAYS_SOFTWARE=1
 GSK_RENDERER=cairo
@@ -81,6 +87,7 @@ exec bash -lc "exec $(sed -n 's/^Exec=//p' "${file}" | head -1)"
 SH
 # Whoever sits at a computer may do small things without a password. Nobody sits here.
 printf 'polkit.addRule(function(action, subject) { if (subject.user == "tester") return polkit.Result.YES; });\n' > /etc/polkit-1/rules.d/00-pretend.rules
+if [ "${ONLY}" = unplugged ]; then sed -i 's/ --virtual-monitor .*//' /etc/systemd/user/org.gnome.Shell@.service.d/pretend.conf; fi
 systemctl daemon-reload
 # GNOME only locks when there is a login screen. Without a graphics card this one
 # never shows anything.
@@ -93,6 +100,8 @@ say "What somebody had set in GNOME before"
 setting user set org.gnome.desktop.interface cursor-size 33
 setting user set org.gnome.desktop.peripherals.keyboard repeat false
 setting user set org.gnome.desktop.interface cursor-blink false
+# Nobody touches anything for minutes here, and it would lock.
+setting miracleos set org.gnome.desktop.session idle-delay 0
 extensions="$(setting user get org.gnome.shell disabled-extensions)"
 
 say "Logging in to MiracleOS"
@@ -102,6 +111,57 @@ if wait_for 120 running miracleos-desktop.service; then ok "the desktop is runni
     root mac journalctl -b --no-pager > "${OUT}/journal.txt"; me systemctl --user --failed --no-pager; tail -120 "${OUT}/journal.txt"; exit 1
 fi
 sleep 25
+falls() { me systemctl --user show -P NRestarts miracleos-desktop.service; }
+last_moments() {    # what the desktop was doing when it fell
+    local core
+    for core in $(root mac sh -c 'ls /tmp/core.* 2> /dev/null | head -n 3'); do
+        echo "  what it was doing, in ${core}:"
+        root mac sh -c "command -v gdb > /dev/null || dnf -y -q install gdb 2>&1 | tail -n 3
+            case ${core} in *gnome-shell*) what=/usr/bin/gnome-shell;; *) what=/usr/bin/quickshell;; esac
+            gdb -batch -ex bt \"\${what}\" ${core} 2>&1 | grep -v '^.New LWP' | tail -n 60" | cut -c1-220 | sed 's/^/    /'
+    done
+}
+
+# On a MacBook, another size of screen can mean no screen at all for a moment. So can
+# a cable that is pulled out.
+if [ "${ONLY}" = unplugged ]; then
+    say "No screen for a moment"
+    plug()   { me systemd-run --user --quiet --collect --unit=screen python3 /harness/screen.py "$1" "$2"; }
+    screens() { me gdctl show 2> /dev/null | grep -c 'Monitor '; }
+    same "it starts without a screen" "$(falls) $(screens)" "0 0"
+    plug 2408 1506; sleep 12; me gdctl show | sed 's/^/  /'
+    same "a screen comes" "$(falls) $(screens)" "0 1"
+    shot 0-plugged
+    now=screen; number=0
+    come() {
+        number=$((number + 1)); size=(3212 2008); [ $((number % 2)) = 1 ] || size=(2408 1506)
+        me systemd-run --user --quiet --collect --unit="screen-${number}" python3 /harness/screen.py "${size[@]}"
+    }
+    go() { me systemctl --user stop "${now}"; now="screen-${number}"; }
+    # Another one in place of the last, the way a MacBook does it.
+    swap() {
+        come; for _ in $(seq 40); do [ "$(screens)" -lt 2 ] || break; sleep 0.1; done
+        sleep "$1"; go; sleep 1.5
+    }
+    for turn in $(seq 14); do swap "0.$((turn * 7 % 10))"; done
+    sleep 5; same "one screen in place of the other" "$(falls) $(screens)" "0 1"
+    me miracleos-desktop settings screen; sleep 3
+    for turn in $(seq 8); do swap "0.$((turn * 3 % 10))"; done
+    sleep 5; same "and with Settings open" "$(falls) $(screens)" "0 1"
+    # None at all, the way a cable does it.
+    without() { me systemctl --user stop "${now}"; sleep "$1"; come; now="screen-${number}"; sleep 4; }
+    without 0.1; without 0.6
+    same "no screen for a blink" "$(falls) $(screens)" "0 1"
+    without 6; same "no screen for a while" "$(falls) $(screens)" "0 1"
+    if running miracleos-desktop.service; then ok "and it is still there"; else bad "it gave up"; fi
+    shot 0-again
+    me journalctl --user -b --no-pager -o cat -u miracleos-desktop.service | grep -v 'INFO: \(Launch\|Shell\|Saving\)' | tail -n 60 | cut -c1-220 | sed 's/^/  /'
+    last_moments
+    root mac journalctl -b --no-pager > "${OUT}/journal-unplugged.txt"
+    echo ""; echo "${failures} problem(s)"
+    [ "${failures}" -eq 0 ]; exit
+fi
+
 me gdctl set --logical-monitor --primary --monitor Meta-0 --scale 2
 sleep 20
 is "somebody new is asked" 's["first"]["at"] == "language" and s["first"]["keyboard"] != ""'
@@ -116,6 +176,49 @@ same "our desktop hears the notifications" "$(owner org.freedesktop.Notification
 same "our desktop opens and saves files" "$(me busctl --user call org.freedesktop.DBus /org/freedesktop/DBus org.freedesktop.DBus NameHasOwner s org.freedesktop.impl.portal.desktop.miracleos)" "b true"
 me gnome-extensions list --enabled | tee "${OUT}/extensions.txt" | sed 's/^/  /'
 if grep -qE 'dash-to-dock|caffeine|gsconnect|appindicator' "${OUT}/extensions.txt"; then bad "GNOME's bar additions are on"; else ok "GNOME's bar additions are off"; fi
+
+# On a MacBook, Smaller and Bigger in Settings give the screen another number of dots.
+# Everything on it is measured again, while it is being drawn.
+say "Another size of screen"
+screen() { me gdctl set --logical-monitor --primary --monitor Meta-0 --mode "$1" --scale 2; sleep "$2"; }
+me gdctl show --modes | sed 's/^/  /'
+screen 3212x2008@60.000 15
+same "it stands while the screen gets smaller letters" "$(falls)" 0
+shot 1-smaller
+me miracleos-desktop settings screen; sleep 10
+screen 2408x1506@60.000 15
+same "and with Settings open" "$(falls)" 0
+for _ in 1 2 3; do screen 3212x2008@60.000 2; screen 2408x1506@60.000 2; done
+sleep 15
+same "and when somebody can't make up their mind" "$(falls)" 0
+# The same, while things come and go on the screen: that is when Qt walks over every
+# item with its new size, and must not meet one that has just been thrown away.
+note() { me notify-send -t 1500 -i /usr/share/icons/hicolor/scalable/apps/org.gnome.Settings.svg "Probe $1" "It goes away by itself"; }
+scale() { me gdctl set --logical-monitor --primary --monitor Meta-0 --mode "$1" --scale "$2"; }
+for turn in 1 2 3 4; do
+    for n in 1 2 3 4 5; do note "${n}"; sleep 0.4; done
+    scale 2408x1506@60.000 1; sleep 1.5; scale 3212x2008@60.000 2; sleep 4
+    me miracleos-desktop toggle quick; scale 2408x1506@60.000 1; sleep 1.5
+    me miracleos-desktop toggle search; scale 2408x1506@60.000 2; sleep 2
+    me miracleos-desktop toggle search
+    echo "  turn ${turn}: $(falls) falls"
+done
+sleep 10
+same "and while things come and go on it" "$(falls)" 0
+# The other half: starting on a screen that has just changed.
+early=0
+for size in 3212x2008 2408x1506 3212x2008 2408x1506; do
+    scale "${size}@60.000" 1
+    me systemctl --user reset-failed miracleos-desktop.service; me systemctl --user restart miracleos-desktop.service
+    sleep 0.7; scale "${size}@60.000" 2; sleep 8
+    early=$((early + $(falls)))
+done
+same "and when it starts right then" "${early}" 0
+last_moments
+me systemctl --user reset-failed miracleos-desktop.service
+running miracleos-desktop.service || { me systemctl --user start miracleos-desktop.service; sleep 15; }
+me miracleos-desktop toggle search; sleep 6; shot 1-search
+me journalctl --user -b --no-pager -o cat -u miracleos-desktop.service | tail -n 40 | sed 's/^/  /'
 
 # From here on there is a project, and Qt paints in the plain way, which is faster.
 type_in bash -c 'mkdir -p ~/.config/miracleos && cat > ~/.config/miracleos/desktop.json' <<'JSON'
@@ -176,6 +279,7 @@ say "When it falls"
 fall() { me pkill -KILL -x quickshell; }
 fall; sleep 12
 is "it comes back by itself" 's["project"] == "Short film"'
+if me pgrep -x zenity > /dev/null; then bad "it asks what to do, though it is back"; else ok "and doesn't ask anything"; fi
 if running files; then ok "the apps stay open"; else bad "the open app went with it"; fi
 for _ in $(seq 25); do fall; running miracleos-rescue.service && break; me systemctl --user --quiet is-failed miracleos-desktop.service && break; sleep 1; done
 sleep 10; shot 7-rescue

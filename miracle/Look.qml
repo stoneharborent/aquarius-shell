@@ -79,6 +79,8 @@ Singleton {
     // The pane that asks something, and what dims the rest of the screen.
     readonly property color asking: root.day ? "#FAF3F7F9" : "#F51C262E"
     readonly property color dim: "#85080D11"
+    // Under everything that lies above something else.
+    readonly property color shadow: "#8C000000"
 
     // --- sizes, in points ----------------------------------------------------
     readonly property int barHeight: 48

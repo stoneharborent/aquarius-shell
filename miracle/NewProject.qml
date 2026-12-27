@@ -56,13 +56,7 @@ FocusScope {
                 Accessible.checked: kind.chosen
                 Accessible.onPressAction: root.at = kind.index
 
-                BorderImage {
-                    anchors.fill: parent
-                    anchors.margins: -110
-                    opacity: 0.8
-                    source: "art/shadow.png"
-                    border { left: 200; right: 200; top: 200; bottom: 200 }
-                }
+                Shadow { under: parent; opacity: 0.8 }
                 Rounded {
                     anchors.fill: parent
                     radius: 24

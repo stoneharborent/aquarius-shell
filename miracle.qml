@@ -23,7 +23,7 @@ import "miracle"
 
 ShellRoot {
     Variants {
-        model: Quickshell.screens
+        model: Projects.real
 
         Scope {
             id: perScreen

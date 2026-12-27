@@ -77,12 +77,7 @@ FocusScope {
         root.use(row);
     }
 
-    BorderImage {
-        anchors.fill: parent
-        anchors.margins: -110
-        source: "art/shadow.png"
-        border { left: 200; right: 200; top: 200; bottom: 200 }
-    }
+    Shadow { under: parent }
     Rectangle {
         anchors.fill: parent
         radius: 18

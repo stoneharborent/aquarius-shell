@@ -10,7 +10,7 @@ name: Installed session
 
 on:
   push:
-    branches: ['feat/mac-*', 'try/installed-session']
+    branches: ['feat/mac-*', 'try/installed-session*']
   workflow_dispatch:
 
 concurrency:
@@ -41,6 +41,14 @@ jobs:
             --build-arg "QUICKSHELL_VERSION=${QUICKSHELL_VERSION}" \
             --build-arg "QUICKSHELL_COMMIT=${QUICKSHELL_COMMIT}" \
             -t localhost/miracleos-installed .
+      # Only on the try branches. The engine itself falls when a pretend screen is
+      # pulled out, also when another one is there. Whether it does on a Mac is open.
+      - name: No screen for a moment
+        if: startsWith(github.ref, 'refs/heads/try/')
+        timeout-minutes: 12
+        run: |
+          mkdir -p results
+          sudo bash harness/mac-engine/installed.sh localhost/miracleos-installed results unplugged
       - name: Log in
         timeout-minutes: 20
         run: |

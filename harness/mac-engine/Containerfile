@@ -60,7 +60,7 @@ FROM ${BASE} AS installed
 COPY --from=build /var/tmp/stage/ /
 RUN dnf install -y --setopt=install_weak_deps=False \
         qt6-qtbase qt6-qtbase-gui qt6-qtdeclarative qt6-qtwayland qt6-qtsvg jemalloc \
-        glibc-all-langpacks grim python3-gobject
+        glibc-all-langpacks brightnessctl grim python3-gobject
 COPY . /var/tmp/shell
 RUN bash /var/tmp/shell/session/miracleos/install.sh /var/tmp/shell \
     && systemctl set-default multi-user.target \

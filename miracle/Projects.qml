@@ -30,12 +30,16 @@ Singleton {
     id: root
 
     // --- which screen shows what -----------------------------------------------
-    readonly property var screens: Array.from(Quickshell.screens).map(screen => screen.name)
+    // When there is no screen at all, Qt makes one up, without a name. A window on that
+    // takes the whole engine down. It happens for a blink when a MacBook gives its screen
+    // another number of dots, and for longer when somebody pulls out the only cable.
+    readonly property var real: Array.from(Quickshell.screens).filter(screen => screen.name !== "")
+    readonly property var screens: root.real.map(screen => screen.name)
     readonly property var places: DeskFile.placed(Desk.saved, root.screens)
     // The screen somebody is busy on: a window there is in front, or a panel is open.
     property string busy: ""
     readonly property string here: root.screens.includes(root.busy) ? root.busy : root.screens[0] || ""
-    readonly property var hereScreen: Array.from(Quickshell.screens).find(screen => screen.name === root.here) || null
+    readonly property var hereScreen: root.real.find(screen => screen.name === root.here) || null
 
     // `open` on one of the screens, `here` on the one somebody is busy on.
     readonly property var all: {

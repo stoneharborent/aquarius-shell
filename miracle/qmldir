@@ -83,10 +83,12 @@ SettingSwitch 1.0 SettingSwitch.qml
 SettingWords 1.0 SettingWords.qml
 SettingsView 1.0 SettingsView.qml
 SettingsWindow 1.0 SettingsWindow.qml
+Shadow 1.0 Shadow.qml
 Sheet 1.0 Sheet.qml
 ShotPanel 1.0 ShotPanel.qml
 Slider 1.0 Slider.qml
 Snapshot 1.0 Snapshot.qml
+Stars 1.0 Stars.qml
 StatusBattery 1.0 StatusBattery.qml
 StatusSound 1.0 StatusSound.qml
 StatusWifi 1.0 StatusWifi.qml

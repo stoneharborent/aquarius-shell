@@ -32,13 +32,7 @@ PanelWindow {
     WlrLayershell.layer: WlrLayer.Overlay
     BackgroundEffect.blurRegion: Region { item: root.here ? pane : null; radius: 24 }
 
-    BorderImage {
-        anchors.fill: pane
-        anchors.margins: -110
-        opacity: pane.opacity
-        source: "art/shadow.png"
-        border { left: 200; right: 200; top: 200; bottom: 200 }
-    }
+    Shadow { under: pane; opacity: pane.opacity }
 
     Rectangle {
         id: pane

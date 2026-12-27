@@ -21,3 +21,126 @@ index ada2874..38223e7 100644
  		qCDebug(logDmabuf) << "Requesting default dmabuf feedback...";
  		new LinuxDmabufFeedback(this->get_default_feedback());
  	}
+
+The second one: when a screen goes away and another comes in its place, Qt can keep
+a deleted screen in the list of a window, and falls at the next word about it. A
+MacBook does that to its own screen when it gets another number of dots. With this,
+every window forgets a screen that is gone.
+
+diff --git a/src/wayland/CMakeLists.txt b/src/wayland/CMakeLists.txt
+index 509fd91..418351a 100644
+--- a/src/wayland/CMakeLists.txt
++++ b/src/wayland/CMakeLists.txt
+@@ -77,6 +77,7 @@ qt_add_library(quickshell-wayland STATIC
+ 	wl_proxy_safe_deref.cpp
+ 	platformmenu.cpp
+ 	popupanchor.cpp
++	stale_screens.cpp
+ 	xdgshell.cpp
+ 	util.cpp
+ 	output_tracking.cpp
+diff --git a/src/wayland/init.cpp b/src/wayland/init.cpp
+index 579e42a..7e3f1d7 100644
+--- a/src/wayland/init.cpp
++++ b/src/wayland/init.cpp
+@@ -13,6 +13,7 @@
+ void installWlProxySafeDeref(); // NOLINT(misc-use-internal-linkage)
+ void installPlatformMenuHook(); // NOLINT(misc-use-internal-linkage)
+ void installPopupPositioner();  // NOLINT(misc-use-internal-linkage)
++void installStaleScreenCleanup(); // NOLINT(misc-use-internal-linkage)
+ 
+ namespace {
+ 
+@@ -38,6 +39,7 @@ class WaylandPlugin: public QsEnginePlugin {
+ 	void init() override {
+ 		installPlatformMenuHook();
+ 		installPopupPositioner();
++		installStaleScreenCleanup();
+ 	}
+ 
+ 	void registerTypes() override {
+diff --git a/src/wayland/stale_screens.cpp b/src/wayland/stale_screens.cpp
+new file mode 100644
+index 0000000..b23de42
+--- /dev/null
++++ b/src/wayland/stale_screens.cpp
+@@ -0,0 +1,79 @@
++#include <private/qwaylanddisplay_p.h>
++#include <private/qwaylandintegration_p.h>
++#include <private/qwaylandscreen_p.h>
++#include <private/qwaylandsurface_p.h>
++#include <private/qwaylandwindow_p.h>
++#include <qguiapplication.h>
++#include <qlist.h>
++#include <qloggingcategory.h>
++#include <qnamespace.h>
++#include <qobject.h>
++#include <qwindow.h>
++
++#include "../core/logcat.hpp"
++
++using QtWaylandClient::QWaylandDisplay;
++using QtWaylandClient::QWaylandScreen;
++using QtWaylandClient::QWaylandSurface;
++using QtWaylandClient::QWaylandWindow;
++
++namespace {
++QS_LOGGING_CATEGORY(logStaleScreens, "quickshell.wayland.stalescreens", QtInfoMsg);
++
++using ScreenList = QList<QWaylandScreen*>;
++
++struct SurfaceAccess: QWaylandSurface {
++	static ScreenList& screens(QWaylandSurface* surface) {
++		return surface->*(&SurfaceAccess::m_screens);
++	}
++};
++
++// Outputs which were announced, but haven't been described yet. There is no public way to them.
++ScreenList& waitingScreens(QWaylandDisplay* display);
++
++template <auto member>
++struct WaitingScreensAccess {
++	friend ScreenList& waitingScreens(QWaylandDisplay* display) { return display->*member; }
++};
++
++template struct WaitingScreensAccess<&QWaylandDisplay::mWaitingScreens>;
++
++// A QWaylandSurface remembers which screens it is on, and forgets a screen when
++// QGuiApplication::screenRemoved is emitted. That misses two cases: a surface that was created
++// while the signal was being emitted, and an output that left before it became a QScreen.
++// The next enter or leave event of such a surface then reads a deleted QWaylandScreen.
++void dropStaleScreens(QWaylandDisplay* display) {
++	auto known = display->screens() + waitingScreens(display);
++	auto affected = QList<QWaylandSurface*>();
++
++	for (auto* window: QGuiApplication::allWindows()) {
++		auto* waylandWindow = dynamic_cast<QWaylandWindow*>(window->handle());
++		auto* surface = waylandWindow ? waylandWindow->waylandSurface() : nullptr;
++		if (!surface) continue;
++
++		auto removed = SurfaceAccess::screens(surface).removeIf([&](QWaylandScreen* screen) {
++			return !known.contains(screen);
++		});
++
++		if (removed != 0) {
++			qCInfo(logStaleScreens) << "Forgot" << removed << "deleted screen(s) of" << window;
++			affected.append(surface);
++		}
++	}
++
++	// Only once no surface has a deleted screen left, as this runs arbitrary code.
++	for (auto* surface: affected) {
++		// By name, as Qt doesn't export the class.
++		QMetaObject::invokeMethod(surface, "screensChanged", Qt::QueuedConnection);
++	}
++}
++} // namespace
++
++void installStaleScreenCleanup() { // NOLINT(misc-use-internal-linkage)
++	auto* display = QtWaylandClient::QWaylandIntegration::instance()->display();
++
++	// Emitted right after the screen of a removed output was deleted, before any other event is read.
++	QObject::connect(display, &QWaylandDisplay::globalRemoved, display, [display]() {
++		dropStaleScreens(display);
++	});
++}

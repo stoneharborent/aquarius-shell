@@ -18,6 +18,9 @@ ExecCondition=/usr/bin/sh -c 'test -S "$XDG_RUNTIME_DIR/$WAYLAND_DISPLAY"'
 ExecStart=/usr/bin/quickshell --no-color -p /usr/share/aquarius-shell/miracle.qml
 Restart=always
 RestartSec=1
+# Straight on to the next try. The usual way counts every single fall as a failure, and
+# would ask somebody what to do about a desktop that is already back.
+RestartMode=direct
 TimeoutStopSec=5
 # Apps opened from the bar or the search must not close with it.
 KillMode=process
