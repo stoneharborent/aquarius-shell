@@ -33,7 +33,7 @@ done
 id="$(root mac id -u tester)"
 home="$(root mac getent passwd tester | cut -d: -f6)"
 me() {              # as the person, in the session
-    podman exec --user tester -w "${home}" -e HOME="${home}" -e WAYLAND_DISPLAY=wayland-0 -e AQ_POINTS=1204x753 -e AQ_HOLD=2 \
+    podman exec --user tester -w "${home}" -e HOME="${home}" -e LANG=en_US.UTF-8 -e WAYLAND_DISPLAY=wayland-0 -e AQ_POINTS=1204x753 -e AQ_HOLD=2 \
         -e XDG_RUNTIME_DIR="/run/user/${id}" -e DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/${id}/bus" mac "$@"
 }
 setting() { me env DCONF_PROFILE="$1" gsettings "${@:2}"; }
@@ -41,7 +41,7 @@ running() { me systemctl --user --quiet is-active "$1"; }
 owner()  { me busctl --user status "$1" 2> /dev/null | sed -n 's/^Comm=//p'; }
 wait_for() { local n="$1"; shift; for _ in $(seq "${n}"); do "$@" > /dev/null 2>&1 && return 0; sleep 1; done; return 1; }
 is()     { # is "what" 'python about s'
-    local now; now="$(me miracleos-desktop status 2>&1)"
+    local now; now="$(me miracleos-desktop status 2>&1 | tail -n 1)"
     if python3 -c 'import json, sys; s = json.loads(sys.argv[1]); sys.exit(not eval(sys.argv[2]))' "${now}" "$2" 2> /dev/null
     then ok "$1"; else bad "$1. The desktop says: ${now:0:600}"; fi
 }
@@ -78,7 +78,12 @@ XDG_CURRENT_DESKTOP="$(echo "${names%;}" | tr ';' ':')"
 export XDG_CURRENT_DESKTOP
 exec bash -lc "exec $(sed -n 's/^Exec=//p' "${file}" | head -1)"
 SH
+# Whoever sits at a computer may do small things without a password. Nobody sits here.
+printf 'polkit.addRule(function(action, subject) { if (subject.user == "tester") return polkit.Result.YES; });\n' > /etc/polkit-1/rules.d/00-pretend.rules
 systemctl daemon-reload
+# GNOME only locks when there is a login screen. Without a graphics card this one
+# never shows anything.
+systemctl start --no-block gdm
 systemctl start "user@$(id -u tester).service"
 IN
 
@@ -93,13 +98,14 @@ say "Logging in to MiracleOS"
 root mac systemctl start pretend-login@miracleos
 if wait_for 120 running miracleos-desktop.service; then ok "the desktop is running"; else
     bad "the desktop never started"
-    root mac journalctl -b --no-pager > "${OUT}/journal.txt"; me systemctl --user --failed; tail -120 "${OUT}/journal.txt"; exit 1
+    root mac journalctl -b --no-pager > "${OUT}/journal.txt"; me systemctl --user --failed --no-pager; tail -120 "${OUT}/journal.txt"; exit 1
 fi
 sleep 25
 me gdctl set --logical-monitor --primary --monitor Meta-0 --scale 2
 sleep 20
 is "somebody new is asked" 's["first"]["at"] == "language"'
 shot 1-first-start
+me journalctl --user -b --no-pager -o cat -u miracleos-desktop.service | tail -n 25 | sed 's/^/  /'
 fallen="$(me systemctl --user show -P NRestarts miracleos-desktop.service)"
 same "it didn't fall on the way" "${fallen}" 0
 me systemctl --user show-environment > "${OUT}/environment.txt"

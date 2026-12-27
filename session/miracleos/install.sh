@@ -20,7 +20,10 @@ shell=/usr/share/aquarius-shell
 # --- the desktop itself -------------------------------------------------------
 rm -rf "${shell}"
 install -d "${shell}"
-cp -R "${from}/miracle.qml" "${from}/miracle" "${from}/LICENSE" "${shell}/"
+# The new desktop, and the older parts of the repository that it still builds on.
+cp -R "${from}/miracle.qml" "${from}/miracle" "${from}/services" "${from}/theme" "${from}/LICENSE" "${shell}/"
+install -d "${shell}/components"
+cp -R "${from}/components/search" "${from}/components/notifications" "${shell}/components/"
 rm -rf "${shell}/miracle/art/source"
 install -m 755 "${here}/miracleos-desktop" "${gnome}/miracleos-settings" /usr/bin/
 install -Dm644 "${gnome}/applications/miracleos-settings.desktop" /usr/share/applications/miracleos-settings.desktop
@@ -51,6 +54,13 @@ helper=/usr/share/dbus-1/services/org.gnome.Shell.Notifications.service
 grep -qx 'Exec=/usr/bin/gjs -m /usr/share/gnome-shell/org.gnome.Shell.Notifications' "${helper}" \
     || { echo "GNOME starts its helper for notifications in another way now: ${helper}" >&2; exit 1; }
 sed -i 's|^Exec=.*|Exec=/usr/libexec/miracleos-notifications|' "${helper}"
+
+# The operating system greets a new person with a window of its own. Our first
+# start does that here.
+greeting=/etc/xdg/autostart/aquarius-welcome-firstrun.desktop
+if [ -e "${greeting}" ] && ! grep -q '^NotShowIn=' "${greeting}"; then
+    sed -i '/^\[Desktop Entry\]/a NotShowIn=MiracleOS;' "${greeting}"
+fi
 
 find "${shell}" /usr/share/gnome-shell/extensions/aquarius-engine@* -type f -exec chmod a+r {} +
 find "${shell}" /usr/share/gnome-shell/extensions/aquarius-engine@* -type d -exec chmod a+rx {} +

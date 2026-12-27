@@ -12,6 +12,9 @@ OnFailure=miracleos-rescue.service
 [Service]
 Slice=session.slice
 Environment=QT_QPA_PLATFORM=wayland
+# At logging out the engine goes first. There is nothing to come back to then, and
+# that is not a fall.
+ExecCondition=/usr/bin/sh -c 'test -S "$XDG_RUNTIME_DIR/$WAYLAND_DISPLAY"'
 ExecStart=/usr/bin/quickshell --no-color -p /usr/share/aquarius-shell/miracle.qml
 Restart=always
 RestartSec=1
