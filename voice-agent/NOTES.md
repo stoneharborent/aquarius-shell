@@ -58,6 +58,22 @@ Learned from `miracleos-files` as it is in `484ee19`. Every other app of ours wi
   meantime pulls an old one over the new one. So `arrival` in `world.rs` waits for the new one, and `bring` takes the one that
   was used last.
 - GNOME's Files stays installed beside it. `apps.py` leaves out GNOME's where ours is shown, or "Files" would mean two apps.
+- Before it deletes for good or empties the Trash, it asks itself. Whoever has just said yes to our question would hear the same
+  one twice. So `asks_again` in `rules.py` lets that one press through, only with these words and only as the next line.
+
+## Miracle Drive
+
+Tried on the test desktop as it is in `2b1e3a9`, with somebody who is only pretended to be signed in
+(`harness/mac-engine/pretend-drive.mjs`). No image has it yet.
+
+- It is a part of Files, and a page in Settings that is only there together with the service. `apps.py` looks for that service in
+  the same way. "Miracle Drive" opens the folder, because in `apps.rs` a folder comes before a page of Settings. The page is
+  "Miracle Drive settings", and also the short name as long as there is no folder.
+- Where a file is stands in the label of its row: "In your Drive, not here yet", "3 files only in your Drive", "On its way here".
+  "Not in your Drive yet" means that it is here.
+- There is no trash for what is only in the Drive, and Files says that in a question of its own. Ours has to be right as well, so
+  `ELSEWHERE` in `rules.py` knows these words. Whoever changes them in Files (`Words.stands`) has to change them there too.
+- GNOME by itself has no layer windows, so on a test desktop without our engine these questions never come up.
 
 ## Browse, our own browser
 

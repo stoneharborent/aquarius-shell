@@ -34,8 +34,16 @@ SERIOUS = re.compile(
     r"clear\b.*\b(?:all|history|data|cookies|everything))\b",
     re.I,
 )
-# In an editor this can be undone. In a question it means a file.
-OVERWRITES = re.compile(r"\b(?:replace|overwrite)\b", re.I)
+# In a question these are about somebody's files. Anywhere else they are just words.
+LOSES = re.compile(r"\b(?:replace|overwrite|(?:is|are|be) gone)\b", re.I)
+EMPTIES = re.compile(r"empty (?:the )?trash\b", re.I)
+DELETES = re.compile(r"(?:move to (?:the )?trash|delete( for good| permanently| from trash)?)[.…]*", re.I)
+# What our Files says about something that isn't on this computer yet, or a part of it.
+ELSEWHERE = re.compile(
+    r"in your drive, not here|only in your drive|on its way here|room here|waits for your drive", re.I
+)
+# Before these, our Files asks once more itself.
+FOR_GOOD = re.compile(r"Delete .+ for good\?|Empty the Trash\?")
 SAVES = re.compile(r"save(?: (?:all|as|copy|a copy))?[.…]*", re.I)
 HARMLESS = re.compile(
     r"(?:search|find|close(?: tab| window| menu)?|cancel|dismiss|no(?:,? thanks)?|not now|later|maybe later|skip|"
@@ -129,6 +137,12 @@ def judge(cmd: Command, now: Now, screen: tuple[dict, ...], task: str) -> Verdic
     return refuse(f"there is no {cmd.raw.split()[0]} here. Use only the lines in the list.")
 
 
+def asks_again(v: Verdict, agreed: str, now: Now) -> bool:
+    """Whether Files itself asks here what the person has said yes to with the line before."""
+    same = FOR_GOOD.fullmatch(agreed) and FOR_GOOD.fullmatch(v.text) and agreed.split()[0] == v.text.split()[0]
+    return bool(same) and now.app in FILES and now.asks[:1] == (v.text,)
+
+
 # ---------------------------------------------------------------- opening
 def _open(name: str) -> Verdict:
     name = name.strip()
@@ -156,12 +170,12 @@ def _around(now: Now, el: dict | None = None) -> tuple[str, ...]:
 def _weighs(name: str, around: tuple[str, ...]) -> bool:
     """Whether a press on this can't be taken back, by what is written on it
     and around it."""
-    if serious(name) or around and OVERWRITES.search(name):
+    if serious(name) or around and LOSES.search(name):
         return True
     if not around or BACKS_OUT.match(name) or SAVES.fullmatch(name):
         return False
     words = " ".join(around)
-    return serious(words) or bool(OVERWRITES.search(words))
+    return serious(words) or bool(LOSES.search(words))
 
 
 def _pressing(name: str, now: Now, around: tuple[str, ...]) -> tuple[str, str]:
@@ -191,6 +205,11 @@ def _thing(cmd: Command, el: dict, now: Now, screen: tuple[dict, ...], task: str
     if role in FIELDS or secure_field(el):
         return GO  # it only gets the keyboard
     around = _around(now, el) if element_dialog(el) or now.asks else ()
+    if now.app in FILES and not around and role in PRESSES:
+        if EMPTIES.match(name):
+            return ask("Empty the Trash?", "Everything in it will be gone for good.")
+        if now.chosen and (deletes := DELETES.fullmatch(name)):
+            return _throws_away(deletes[1] is not None, now, screen)
     if not now.home and (why := _always(cmd, el, screen, task)):
         return ask(_pressing(name, now, around)[0], why)
     return _named(name, role, now, around)
@@ -335,9 +354,16 @@ def _delete(with_: set[str], now: Now, screen: tuple[dict, ...]) -> Verdict:
         return ask(f"Press Delete in {now.where}?", f"Chosen: {listed(now.chosen)}." if now.chosen else "")
     if not now.chosen:
         return ask("Press Delete in Files?", "I can't tell what is chosen.")
+    return _throws_away("shift" in with_, now, screen)
+
+
+def _throws_away(for_good: bool, now: Now, screen: tuple[dict, ...]) -> Verdict:
+    """The question before Files deletes what is chosen."""
     what = listed(now.chosen)
-    if "shift" in with_ or any(map(_in_trash, screen)):
+    if for_good or any(map(_in_trash, screen)):
         return ask(f"Delete {what} for good?", "This can't be undone.")
+    if any(map(_elsewhere, screen)):
+        return ask(f"Delete {what} for good?", "What is only in your Drive can't be brought back.")
     return ask(f"Delete {what}?", "It goes to the trash." if len(now.chosen) == 1 else "They go to the trash.")
 
 
@@ -345,7 +371,13 @@ def _in_trash(el: dict) -> bool:
     """Files shows the trash itself, where deleting is for good."""
     name = plain(element_name(el)).lower()
     here = name == "trash" and element_role(el) in ("row", "tab") and el.get("value") == "selected"
-    return here or re.match(r"empty (?:the )?trash\b", name) is not None
+    return here or EMPTIES.match(name) is not None
+
+
+def _elsewhere(el: dict) -> bool:
+    """Something is chosen in Files that may only be in Miracle Drive, which has no trash."""
+    chosen = el.get("value") == "selected" and element_role(el) == "row"
+    return chosen and ELSEWHERE.search(plain(el.get("label") or "")) is not None
 
 
 def _return(with_: set[str], now: Now) -> Verdict:

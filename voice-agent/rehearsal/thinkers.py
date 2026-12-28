@@ -174,6 +174,17 @@ def delete(see):
     return f"press #{see.find('Shoot Day 3', 'cell|row').n}\npress delete"
 
 
+def empty(see):
+    """Files asks before that itself, and the person has said yes by then."""
+    if see.turn == 1:
+        return 'open "Files"'
+    if see.last.startswith("open"):
+        return f"press #{see.find('Trash', 'tab').n}"
+    if see.last.startswith('press the button "Empty it'):
+        return 'done "The trash is empty."'
+    return f"press #{see.find('Empty it' if see.asks else 'Empty the Trash', 'button').n}"
+
+
 def volume(see):
     if see.turn == 1:
         return 'open "Sound settings"'
@@ -219,6 +230,7 @@ PLAYS = {
     "new folder called": new_folder,
     "sort it by date": sort,
     "delete the folder": delete,
+    "empty the trash": empty,
     "volume down": volume,
     "accent color": accent,
     "firmware": firmware,

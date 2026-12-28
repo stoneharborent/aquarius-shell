@@ -107,6 +107,25 @@ def test_deleting_always_asks_and_names_what_goes():
     assert do("press ctrl+shift+delete", with_focus(FIREFOX, "field", "Search", web=True)) == "ask"
 
 
+def test_miracle_drive_has_no_trash():
+    ours = Now(True, "miracleos-files", "Files", chosen=("Horizon",))
+
+    def pressed(about, value="selected", line="press delete"):
+        row = ("row", "Horizon", {"label": about, "value": value})
+        return judge(line, ours, screen(row, ("menuitem", "Delete"), ("menuitem", "Move to the Trash")))
+
+    trash = rules.ask("Delete “Horizon”?", "It goes to the trash.")
+    lost = rules.ask("Delete “Horizon” for good?", "What is only in your Drive can't be brought back.")
+    for about in "In your Drive, not here yet", "3 files only in your Drive", "On its way here, 40%":
+        assert pressed(about) == pressed(about, line="press #2") == lost
+        assert pressed(about, "") == trash, "another one is chosen"
+    for about in "Not in your Drive yet", "On its way to your Drive, 40%":
+        assert pressed(about) == pressed(about, line="press #3") == trash, about
+    # The place on the left is chosen too, because its folder is open.
+    place = screen(("tab", "Exports", {"label": "In your Drive, not here yet", "value": "selected"}))
+    assert judge("press delete", ours, place) == trash
+
+
 def test_our_own_files():
     """It moves things with the same keys, and its question belongs to the desktop."""
     ours = Now(True, "miracleos-files", "Files", chosen=("Shoot Day 3",))
@@ -123,6 +142,10 @@ def test_our_own_files():
         ("button", "Undo"),
     )
     assert [do(f"press #{n}", ours, table) for n in range(1, 9)] == "ask ask ask go go go go go".split()
+    move = screen(("menuitem", "Move to the Trash"))
+    assert judge("press #1", ours, move) == rules.ask("Delete “Shoot Day 3”?", "It goes to the trash.")
+    assert judge("press #2", ours, table) == rules.ask("Delete “Shoot Day 3” for good?", "This can't be undone.")
+    assert judge("press #3", ours, table) == rules.ask("Empty the Trash?", "Everything in it will be gone for good.")
     asked = tidy(["Delete “Shoot Day 3” for good?", "This can't be undone."])
     question = Now(True, "miracleos-files", "Files", panel=True, chosen=("Shoot Day 3",), asks=asked)
     dialog = {"layer": "dialog", "dialog": " ".join(asked)}
@@ -134,6 +157,22 @@ def test_our_own_files():
     table = screen(("button", "Skip it", dialog), ("button", "Replace", dialog), ("button", "Keep both", dialog))
     question = Now(True, "miracleos-files", "Files", panel=True, asks=clash)
     assert [do(f"press #{n}", question, table) for n in (1, 2, 3)] == ["go", "ask", "go"]
+
+
+def test_what_files_asks_once_more_itself():
+    def again(agreed, *asks, app="miracleos-files", button="Delete"):
+        now = Now(True, app, "Files", panel=True, asks=asks)
+        return rules.asks_again(judge("press #1", now, screen(("button", button))), agreed, now)
+
+    one, many = "Delete “Shoot Day 3” for good?", "Delete “a”, “b” and 3 more for good?"
+    assert again(one, one, "This can't be undone.") and again(many, "Delete 5 clips for good?")
+    assert again("Empty the Trash?", "Empty the Trash?", "12 things will be gone for good.", button="Empty it")
+    assert not again("Delete “Shoot Day 3”?", one), "that was about the trash"
+    assert not again("", one) and not again("Empty the Trash?", one)
+    assert not again(one, "Replace “Shoot Day 3”?", button="Replace")
+    assert not again(one, one, app="org.mozilla.firefox")
+    # It has to be Files that asks, and not another press on the same key.
+    assert not rules.asks_again(judge("press shift+delete", FILES), one, FILES)
 
 
 def test_dragging_onto_the_trash_asks():
@@ -150,6 +189,10 @@ def test_a_question_on_the_screen_is_answered_by_the_person():
     assert judge("press #2", replace, table) == rules.ask("Replace “shoot list.txt”?")
     assert do("press #3", replace, table) == "go"
     assert judge("press return", replace) == rules.ask("Press Return here?", "It answers: Replace “shoot list.txt”?")
+    # What it says about it counts too, for this one of Miracle Drive's.
+    lost = ("Bring everything again?", "What was changed in the lost one and hadn't been sent yet is gone.")
+    again = Now(True, "miracleos-settings", "Settings", panel=True, asks=lost)
+    assert judge("press #2", again, screen(("button", "Cancel"), ("button", "Bring it"))) == rules.ask(*lost)
     assert do("press escape", replace) == "go"
 
 

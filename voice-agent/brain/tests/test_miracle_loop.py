@@ -270,6 +270,38 @@ def test_it_asks_before_it_deletes(monkeypatch):
     go(run)
 
 
+def test_one_yes_is_enough_when_files_asks_as_well(monkeypatch):
+    """There is no trash for what is only in Miracle Drive, so Files asks before that itself."""
+
+    def in_the_drive(d):
+        d.front, d.focus = ("miracleos-files", "Files"), dict(role="other", name="")
+        d.elements = [el(1, "row", "Horizon", label="In your Drive, not here yet", value="selected")]
+        d.chosen = ["Horizon"]
+        d.on["press delete"] = asks
+
+    def asks(d):
+        d.panel, d.asks = True, ["Delete “Horizon” for good?", "It goes from all of your devices."]
+        d.elements = [el(1, "button", "Keep it"), el(2, "button", "Delete", x=40)]
+
+    mine = "Delete “Horizon” for good?\nWhat is only in your Drive can't be brought back."
+    theirs = "Delete “Horizon” for good?\nIt goes from all of your devices."
+
+    async def run():
+        async with desktop(monkeypatch, "press delete\n", "wait 100\npress #2\n", 'done "Gone."') as d:
+            in_the_drive(d)
+            d.answers = [True]
+            assert await d.ask("Delete Horizon") == "done"
+            assert d.questions == [mine] and d.lines == ["press delete", "wait 100", "press #2"]
+        # Something else was done in between, so it isn't the same any more.
+        async with desktop(monkeypatch, "press delete\n", "press tab\npress #2\n", 'done "Gone."') as d:
+            in_the_drive(d)
+            d.answers = [True, False]
+            assert await d.ask("Delete Horizon") == "done"
+            assert d.questions == [mine, theirs] and d.lines == ["press delete", "press tab"]
+
+    go(run)
+
+
 def test_a_yes_counts_only_for_what_was_asked(monkeypatch):
     async def run():
         async with desktop(monkeypatch, "press #1\npress delete\n", 'done "I stopped."') as d:

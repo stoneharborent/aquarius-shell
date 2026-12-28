@@ -97,13 +97,19 @@ impl Apps {
         let said = plain(said);
         let rules: [&dyn Fn(&&App) -> bool; 3] = [
             &|a| plain(&a.name) == said,
-            &|a| a.also.iter().any(|w| plain(w) == said),
+            &|a| !a.page && a.also.iter().any(|w| plain(w) == said),
             &|a| a.id.to_lowercase() == said,
         ];
-        if let Some(a) = rules.iter().find_map(|rule| self.apps.iter().find(rule)) {
-            return Some(a);
+        rules.iter().find_map(|rule| self.apps.iter().find(rule))
+    }
+
+    /// By what could be the name of a folder as well: another name of a page,
+    /// or "Text" for Text Editor, as long as nothing else could be meant.
+    fn near(&self, said: &str) -> Option<&App> {
+        let said = plain(said);
+        if let Some(page) = self.apps.iter().find(|a| a.also.iter().any(|w| plain(w) == said)) {
+            return Some(page);
         }
-        // "Text" for Text Editor, as long as nothing else could be meant.
         let mut near = self.apps.iter().filter(|a| {
             let name = plain(&a.name);
             said.len() > 2 && name.split(' ').any(|w| w == said) || name.len() > 2 && said.starts_with(&format!("{name} "))
@@ -150,7 +156,9 @@ impl Apps {
                 _ => Err("open_scheme_refused: only web pages can be opened".into()),
             };
         }
-        if let Some(a) = self.app(said) {
+        let folder = self.folder(said, home).filter(|_| !self.folders.run.is_empty());
+        let near = || if folder.is_none() { self.near(said) } else { None };
+        if let Some(a) = self.app(said).or_else(near) {
             return Ok(Wanted {
                 kind: "app",
                 classes: a.classes.iter().chain([&a.id]).cloned().collect(),
@@ -159,9 +167,7 @@ impl Apps {
                 title: None,
             });
         }
-        if let Some(p) = self.folder(said, home)
-            && !self.folders.run.is_empty()
-        {
+        if let Some(p) = folder {
             let name = if p == home { Some("Home".into()) } else { p.file_name().map(|n| n.to_string_lossy().into_owned()) };
             return Ok(through(&self.folders, "folder", p.to_string_lossy().into_owned(), name));
         }
@@ -217,7 +223,7 @@ mod tests {
     #[test]
     fn folders_and_web_pages_open_too() {
         let home = std::env::temp_dir().join(format!("miracle-apps-{}", std::process::id()));
-        for d in ["Downloads", "Shoot Day 3", ".hidden"] {
+        for d in ["Downloads", "Shoot Day 3", ".hidden", "Sound", "Files", "text"] {
             fs::create_dir_all(home.join(d)).unwrap();
         }
         let mut apps = list();
@@ -231,6 +237,13 @@ mod tests {
         let title = |said: &str| apps.find(said, &home).unwrap().title;
         assert_eq!(title("pictures").as_deref(), Some("Shoot Day 3"));
         assert_eq!(title("~").as_deref(), Some("Home"));
+        // A folder comes before a page of Settings and before half a name, but not before an app.
+        assert_eq!(find("Sound"), in_home("Sound"));
+        assert_eq!(find("my text folder"), Err("open_not_found: there is no app or folder called \"my text folder\" here".into()));
+        assert_eq!(find("text folder"), in_home("text"));
+        for (said, run) in [("Files", "files"), ("Sound settings", "sound"), ("volume", "sound"), ("Text Editor", "text")] {
+            assert_eq!(find(said), Ok(("app", run.into())), "{said}");
+        }
         assert_eq!(title("https://nikonusa.com"), None);
         assert!(find(".hidden").is_err());
         assert!(find("~/nowhere").is_err());

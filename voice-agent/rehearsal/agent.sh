@@ -93,6 +93,9 @@ is_there "${home}/Shoot Day 3" "after a no the folder is still there"
 answer Return
 talk "Delete the folder Shoot Day 3"; expect "Shoot Day 3 is in the trash."
 is_gone "${home}/Shoot Day 3" "after a yes it isn't"
+answer Return    # only once, although Files asks as well
+talk "Empty the trash"; expect "The trash is empty."
+is_gone "${home}/.local/share/Trash/files/Shoot Day 3" "now it is gone for good"
 talk "Turn the volume down to half"; expect "The volume is at half."
 talk "Make the accent color orange"; expect "There is no orange, so I took Coral"
 me grep -o '"accent[^,]*' "${home}/.config/miracleos/desktop.json" || bad "no accent color was saved"

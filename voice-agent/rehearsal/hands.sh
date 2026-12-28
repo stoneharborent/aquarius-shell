@@ -113,6 +113,19 @@ try away 'in Calculator' 'fails the session is over: wait 9000' > "${out}/away.t
 cat "${out}/away.txt"
 if grep -q 'You went to Text Editor' "${out}/away.txt"; then ok "it stopped"; else bad "it went on"; fi
 
+# Miracle Drive, where the desktop knows it. Somebody is signed in who is only pretended, and most of the files aren't here.
+if me test -e /desktop/harness/mac-engine/pretend-drive.mjs; then
+    cp "$(command -v node)" /tmp/tools/
+    (me /tools/node /desktop/harness/mac-engine/pretend-drive.mjs "${home}/Miracle Drive" > "${out}/pretend-drive.log" 2>&1 &)
+    sleep 2
+    me python3 -I /tools/apps.py | me tee /tmp/apps.json > "${out}/apps-drive.json"
+    answer Return
+    try drive 'open "Miracle Drive settings"' 'in Settings' 'wait 2000' 'now' 'see' 'open "Miracle Drive"' 'has row:Exports' 'press [row:Exports]' \
+        'press return' 'has row:Horizon' 'see' 'press [row:Horizon]' 'ask Delete “Horizon” for good?' 'press delete' 'has for good?' 'now' 'see' \
+        'press [button:Delete]' 'lacks row:Horizon' 'see'
+    if grep -q '^POST /delete ' "${out}/pretend-drive.log"; then ok "it is gone from the Drive"; else bad "the Drive wasn't told"; fi
+fi
+
 root journalctl -b --no-pager > "${out}/journal.txt"
 echo ""
 echo "${failures} problem(s)"
