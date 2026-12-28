@@ -309,7 +309,7 @@ index f6fde01..45a41ce 100644
                      y: n.rect[1],
                      w: n.rect[2],
 diff --git a/clients/core/src/session.rs b/clients/core/src/session.rs
-index 84066af..1fda40b 100644
+index 84066af..c26ab06 100644
 --- a/clients/core/src/session.rs
 +++ b/clients/core/src/session.rs
 @@ -91,6 +91,47 @@ fn another_freefall(error: String) -> String {
@@ -434,7 +434,22 @@ index 84066af..1fda40b 100644
                      },
                  )?;
              }
-@@ -866,6 +931,80 @@ impl<T: Transport> Client<T> {
+@@ -818,6 +883,14 @@ impl<T: Transport> Client<T> {
+         let Some(target) = self.binding() else {
+             return true;
+         };
++        // An `open` has forgotten the pictures, and one of the new app may not
++        // be there yet: look now instead of refusing the line.
++        if self.frames.is_empty()
++            && self.opener.is_some()
++            && let Err(e) = self.capture_once()
++        {
++            self.log.push(e);
++        }
+         let (clicked, m) = match self.clicked {
+             Some((p, m)) => (Some(p), m),
+             None => match self.frames.back() {
+@@ -866,6 +939,80 @@ impl<T: Transport> Client<T> {
          self.monitor = Some(monitor);
      }
  
@@ -515,7 +530,7 @@ index 84066af..1fda40b 100644
      /// Feed everything the user did since the last poll to the session.
      /// Returns the strongest decision (KillAll over Interrupt over Ignore).
      pub fn poll_user(&mut self) -> Result<Decision, String> {
-@@ -887,7 +1026,19 @@ impl<T: Transport> Client<T> {
+@@ -887,7 +1034,19 @@ impl<T: Transport> Client<T> {
      /// `open "name"`: no input events. A session with a target app opens only
      /// that app (`Notepad` is `notepad.exe`). Dry-run plans it; the clients
      /// have no launcher yet, so acting says so instead of acknowledging it.
@@ -536,7 +551,7 @@ index 84066af..1fda40b 100644
          let app = |s: &str| s.trim().to_lowercase().trim_end_matches(".exe").to_string();
          if let CaptureScope::Private { name: target, .. } = &self.cfg.scope
              && app(name) != app(target)
-@@ -1046,9 +1197,13 @@ impl<T: Transport> Client<T> {
+@@ -1046,9 +1205,13 @@ impl<T: Transport> Client<T> {
          pointer: Point,
          frontmost: Option<TargetBinding>,
      ) -> Result<(), String> {
@@ -553,10 +568,10 @@ index 84066af..1fda40b 100644
              ax_focus: self.reported_focus.clone(),
 diff --git a/clients/core/tests/session_follow.rs b/clients/core/tests/session_follow.rs
 new file mode 100644
-index 0000000..7eb8469
+index 0000000..b58ad0d
 --- /dev/null
 +++ b/clients/core/tests/session_follow.rs
-@@ -0,0 +1,260 @@
+@@ -0,0 +1,301 @@
 +//! A client that asks the person and goes on in another app: `set_asker`,
 +//! `set_opener`, `retarget`, `set_target_in_front`. The brain is a script in
 +//! memory, the OS a fake.
@@ -762,6 +777,47 @@ index 0000000..7eb8469
 +
 +    let r = result(&run(&mut c, &mut brain, "c3", "open \"Nothing\""));
 +    assert_eq!(r["error"], "open_not_found: no Nothing");
++}
++
++/// The app was open already, so the first line comes before the first picture.
++#[test]
++fn it_looks_before_it_types_into_what_it_just_opened() {
++    let opener = |_: &str| {
++        Ok(Opened {
++            kind: "app",
++            via: "activate",
++            display: 1,
++            binding: NOTES,
++            name: "Notes".into(),
++            id: "org.example.Notes".into(),
++        })
++    };
++    let field = |secure| AxNode {
++        role: "field".into(),
++        secure,
++        focused: true,
++        owner: Some(NOTES),
++        rect: [200, 200, 50, 20],
++        ..Default::default()
++    };
++    let (mut c, mut brain, h) = session(|c| c.set_opener(Box::new(opener)));
++    c.capture_once().unwrap();
++    let mut types = |field: AxNode| {
++        *h.tree.borrow_mut() = vec![field];
++        brain.heard();
++        let line = |id, line| json!({"cmd_id": id, "line": line, "mode": "drive", "frame_seq": 1});
++        brain.say(
++            "computer.commands",
++            json!({"cmds": [line("c1", "open \"Notes\""), line("c2", "type \"24*18\"")]}),
++        );
++        c.pump(T).unwrap();
++        brain.last("computer.command.results")["results"][1].clone()
++    };
++    assert_eq!(types(field(false))["ok"], true);
++    assert!(!h.posted.borrow().is_empty());
++    h.posted.borrow_mut().clear();
++    assert_eq!(types(field(true))["error"], "no_frame_mapping", "a password only where the person has seen it");
++    assert!(h.posted.borrow().is_empty());
 +}
 +
 +#[test]

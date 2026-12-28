@@ -85,6 +85,9 @@ Learned from `miracleos-files` as it is in `484ee19`. Every other app of ours wi
 - Its own loop asks for a new plan after each step and has a second model check it. That took too long, so ours
   (`brain/miracle/loop.py`) lets Claude write a few lines at once, runs each one as soon as it is written, and asks a second
   model only where a button's name doesn't settle it.
+- Its hands type only once they have a picture of the app, or they couldn't tell a password field from another. An `open`
+  forgets the old pictures, and with an app that is open already the next line comes before the next picture. So ours take
+  one on the spot (`types_into_secure` in `session.rs`).
 - Ours talks to the models directly (`asking.py` and the files that it names), because we need the pictures, the caching and
   the thinking just so.
 - It keeps the last three requests in memory for ten minutes, for "now make it bigger". Never on the disk.

@@ -280,7 +280,7 @@ def forget(home: Path) -> int:
             heard = chatgpt.sign_out(chatgpt.read(what), pretend() or chatgpt.AUTH)
             print("Your sign-in for ChatGPT is gone from your keyring" + (", and ChatGPT knows." if heard else "."))
             if not heard:
-                say("I couldn't tell ChatGPT, so end it there too: Settings, Security and login.")
+                say("I couldn't tell ChatGPT, so end it there too: Settings, Security and login, Sign in with ChatGPT.")
         elif way.page:
             print(f"Your key for {way.name} is gone from your keyring.")
             say(f"If you don't need it any more, delete it there too: {way.page}.")

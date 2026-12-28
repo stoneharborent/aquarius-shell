@@ -61,6 +61,8 @@ sleep 2; poke key Return    # it needs no key
 sees "It works: 127.0.0.1:8090 answered"
 kept
 talk "What is 24 times 18?"; expect "24 times 18 is 432."; by own
+say "the same once more, now that the calculator is in front already"
+talk "What is 24 times 18?"; expect "24 times 18 is 432."; by own
 
 change "nobody, with Control-C" 2
 sees "You make one at"; sleep 1; poke key Control c
