@@ -107,6 +107,12 @@ check("but a zoom is", r.noteSettings(linux.book, { pageZoom: '{"a.example":1.5}
 check("what a setting means", [r.meaning("pageZoom", '{"B.example":9,"a.example":0.1,"c.example":1.001,"d.example":"no"}'), r.meaning("trackerAllowedHosts", '["b.example","A.example","a.example"]'), r.meaning("pageZoom", "what?"), r.meaning("desktopHosts", "null"), r.meaning("searchEngine", "google")],
     ['{"a.example":0.5,"b.example":3}', '["a.example","b.example"]', "{}", "[]", "google"]);
 
+// Two groups become one.
+const pair = new r.Book();
+r.noteSession(pair, { groups: [{ id: "old", name: "Film" }, { id: "new", name: "film" }], tabs: [{ id: "1", group: "new", url: "https://a.example", title: "A", seen: at(1) }, { id: "2", group: "old", url: "https://b.example", title: "B", seen: at(1) }], favorites: [] }, at(1));
+const joined = r.joinGroups(pair, "new", "old", at(2));
+check("two groups become one", [r.sessionOf(pair).tabs.map(({ id, group }) => id + group), r.sessionOf(pair).groups.map(({ id }) => id).filter(id => id !== r.DEFAULT_GROUP), joined.map(({ id, deletedAt }) => [id, deletedAt])], [["1old", "2old"], ["old"], [["1", null], ["new", at(2)]]]);
+
 // Many at once, in pages of 500.
 const many = { ...open, tabs: Array.from({ length: 1203 }, (_, n) => ({ id: `many${n}`, group: r.DEFAULT_GROUP, url: `https://a.example/${n}`, title: String(n) })) };
 many.tabs[7].url += "?" + "x".repeat(20000);

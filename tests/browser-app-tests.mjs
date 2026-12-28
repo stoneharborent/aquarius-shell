@@ -10,16 +10,16 @@
 //   node tests/browser-app-tests.mjs /usr/lib64/firefox
 // =============================================================================
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
-import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { Firefox, through } from "./firefox.mjs";
+import { through } from "./firefox.mjs";
+import { OurBrowser } from "./our-browser.mjs";
 import { PretendBox } from "./pretend-box.mjs";
 
 const here = path => fileURLToPath(new URL(`../${path}`, import.meta.url));
-const place = realpathSync(mkdtempSync(join(tmpdir(), "miracle-browser-app-"))), app = join(place, "app"), home = join(place, "home"), data = join(home, ".local/share/miracleos/browser");
+const ours = new OurBrowser(), { place, app, home, data } = ours;
 let failed = 0, done = 0;
 function check(what, found, wanted) {
     done++;
@@ -67,29 +67,21 @@ const go = async address => {
 
 try {
     // --- the folder it starts from ----------------------------------------------------------------
-    const make = () => execFileSync(here("apps/browser/app/make.sh"), [process.argv[2] ?? "/usr/lib64/firefox", app, here("apps/browser")]);
-    make();
-    make();
+    const from = process.argv[2] ?? "/usr/lib64/firefox";
+    ours.make(from);
+    ours.make(from);
     check("no link leads nowhere", execFileSync("find", [app, "-xtype", "l"]).toString(), "");
-    const start = () => Firefox.start(here("session/gnome/miracleos-browser"), data, {
-        port: 2830, args: [], env: { HOME: home, MIRACLE_BROWSER: app, XDG_DATA_HOME: "", XDG_CACHE_HOME: "", XDG_STATE_HOME: "", XDG_CONFIG_HOME: "", XDG_RUNTIME_DIR: place, AQUARIUS_SYNC_STATE: "" },
-        prefs: {
-            ...through(door), "network.proxy.no_proxies_on": ["127.0.0.1", ...LOCAL].join(), "network.dns.localDomains": LOCAL.join(),
-            // Without this the door for tests turns off half of what is looked at here.
-            "remote.prefs.recommended": false,
-            // What Firefox does once a day, it does at once.
-            "app.update.timerFirstInterval": 2000, "app.update.timerMinimumDelay": 1,
-            "urlclassifier.trackingTable.testEntries": "tracker.example",
-        },
-    });
-    firefox = await start();
+    firefox = await ours.start({ port: 2830, prefs: {
+        ...through(door), "network.proxy.no_proxies_on": ["127.0.0.1", ...LOCAL].join(), "network.dns.localDomains": LOCAL.join(),
+        // What Firefox does once a day, it does at once.
+        "app.update.timerFirstInterval": 2000, "app.update.timerMinimumDelay": 1,
+        "urlclassifier.trackingTable.testEntries": "tracker.example",
+    } });
     const began = Date.now();
 
     // --- what it is ------------------------------------------------------------------------------------
     const cfg = [...readFileSync(here("apps/browser/app/miracle.cfg"), "utf8").matchAll(/^defaultPref\("([^"]+)", (.*)\);$/gm)].map(([, name, value]) => [name, JSON.parse(value)]);
-    const is = await firefox.run(async names => {
-        while (!ChromeUtils.importESModule("resource://miracle/sync.mjs").Sync.here)
-            await new Promise(over => setTimeout(over, 50));
+    const is = await firefox.run(names => {
         const branch = Services.prefs.getDefaultBranch(""), read = { 0: () => null, 32: name => branch.getStringPref(name), 64: name => branch.getIntPref(name), 128: name => branch.getBoolPref(name) };
         return { names: names.map(name => [name, read[branch.getPrefType(name)](name)]), title: document.title, rules: Object.keys(Services.policies.getActivePolicies() ?? {}),
             places: ["ProfD", "ProfLD"].map(name => Services.dirsvc.get(name, Ci.nsIFile).path) };
@@ -175,6 +167,5 @@ try {
 const wrong = (firefox?.said ?? "").split("\n").filter(line => /MiracleOS:|\/\/miracle|miracle\.cfg/.test(line));
 check("and nothing went wrong inside", wrong, []);
 console.log(`  ${done - failed} of ${done} checks on our own browser passed`);
-await firefox?.quit().catch(() => {});
-rmSync(place, { recursive: true, force: true });
+await ours.remove();
 process.exit(failed ? 1 : 0);

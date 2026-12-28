@@ -14,6 +14,7 @@ import { PlacesUtils } from "resource://gre/modules/PlacesUtils.sys.mjs";
 import { clearTimeout, setInterval, setTimeout } from "resource://gre/modules/Timer.sys.mjs";
 import { Favorites } from "./favorites.mjs";
 import { Pages, windows } from "./pages.mjs";
+import { Projects } from "./projects.mjs";
 import { Book, Box, BoxError, noteSession, round } from "./records.mjs";
 import { Settings } from "./settings.mjs";
 import { Store } from "./store.mjs";
@@ -56,13 +57,19 @@ export class Sync {
         PlacesUtils.history.shutdownClient.jsclient.addBlocker("MiracleOS: write down the open pages", () => sync.end());
         await sync.store.prune(now());
         sync.book = new Book(await sync.store.session());
-        sync.pages = new Pages(sync.book, changed);
+        const projects = await Projects.start(sync.book, sync.store, records => sync.queue(() => sync.store.put(records, true)).then(changed));
+        sync.pages = new Pages(sync.book, projects, changed);
         sync.favorites = new Favorites(sync.book, changed);
         sync.visits = new Visits(sync.store, work => sync.queue(work), changed);
         sync.settings = await Settings.start(sync.book, sync.store, changed);
-        const watch = window => sync.watch(window);
-        windows().forEach(watch);
-        Services.obs.addObserver(watch, "browser-delayed-startup-finished");
+        windows().forEach(window => sync.watch(window));
+        await sync.pages.begin();
+        Services.obs.addObserver(window => {
+            if (windows().includes(window)) {
+                sync.watch(window);
+                sync.pages.enter(window);
+            }
+        }, "browser-delayed-startup-finished");
         // First what somebody did in the very last moment before, and then what the records know.
         await sync.queue(() => sync.write());
         await sync.queue(() => sync.show([...sync.book.records.values()]));
@@ -71,10 +78,7 @@ export class Sync {
         return sync;
     }
     watch(window) {
-        if (!windows().includes(window))
-            return;
         this.pages.watch(window);
-        this.pages.fill(window);
         window.addEventListener("activate", () => this.now());
     }
     async end() {

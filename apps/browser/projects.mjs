@@ -1,0 +1,121 @@
+// SPDX-FileCopyrightText: 2026 Stone Harbor Entertainment
+// SPDX-License-Identifier: Apache-2.0
+// =============================================================================
+// projects.mjs: the projects of the desktop, and their groups
+// =============================================================================
+// On MiracleOS a window belongs to the project it was opened in, and the browser goes
+// along with that: in "Short film" somebody sees the pages of Short film. On the phone
+// they are in a group with the same name.
+//
+//   - A project has a group from the first moment, but the others only hear of it once
+//     there is a page in it. Whoever deletes it on the phone doesn't get it back empty.
+//   - Two groups with the name of one project become one. That happens when somebody used
+//     it here before the box brought the pages from the phone.
+//   - A project without a name has the first group, and keeps it. On the phone that one is
+//     called Tabs, and everything that belongs nowhere else is in it.
+//
+// The desktop writes down which project is open (miracle/Desk.qml), and that file is
+// never written here. Other desktops have no projects, and then there are only groups.
+// =============================================================================
+import { FileUtils } from "resource://gre/modules/FileUtils.sys.mjs";
+import { NetUtil } from "resource://gre/modules/NetUtil.sys.mjs";
+import { DEFAULT_GROUP, joinGroups, noteGroups, sessionOf } from "./records.mjs";
+
+const { env, dirsvc } = Services;
+const isMiracle = env.get("XDG_CURRENT_DESKTOP").split(":").includes("MiracleOS");
+const file = new FileUtils.File(PathUtils.join(env.get("XDG_CONFIG_HOME") || PathUtils.join(dirsvc.get("Home", Ci.nsIFile).path, ".config"), "miracleos", "desktop.json"));
+const plain = name => name.trim().toLowerCase();
+const now = () => new Date().toISOString();
+
+// { key, shown, names }: the project that is open now, all that a screen shows, and what each of
+// them is called. A window can't wait for this one, and it is a small file.
+export function openProject() {
+    if (!isMiracle)
+        return null;
+    try {
+        const stream = Cc["@mozilla.org/network/file-input-stream;1"].createInstance(Ci.nsIFileInputStream);
+        stream.init(file, -1, 0, 0);
+        const { project, projects, screens } = JSON.parse(NetUtil.readInputStreamToString(stream, stream.available(), { charset: "UTF-8" }));
+        const names = Object.fromEntries(Object.entries(projects).map(([key, { name }]) => [key, name || ""]));
+        return project in names ? { key: project, shown: [project, ...Object.values(screens ?? {})], names } : null;
+    } catch {
+        // Nobody has made a project yet.
+        return null;
+    }
+}
+
+export class Projects {
+    // `groups` says which group a project has: { key: { id, name } }, with the name the project had
+    // the last time. `keep` is given the records that changed here.
+    static async start(book, store, keep) {
+        return Object.assign(new Projects(), { book, store, keep, groups: await store.kept("projects") ?? {} });
+    }
+    isThere(id) {
+        const record = this.book.records.get(id);
+        return id === DEFAULT_GROUP || !!record && !record.deletedAt;
+    }
+    // Those that nobody else knows of yet.
+    get waiting() {
+        return Object.values(this.groups).filter(({ id }) => !this.isThere(id));
+    }
+    // Every group with this name that no other project has. The older one comes first, so that
+    // two computers that look at the same time choose the same.
+    named(name, mine) {
+        const taken = Object.values(this.groups).filter(group => group !== mine).map(({ id }) => id);
+        const age = id => id === DEFAULT_GROUP ? -Infinity : Date.parse(this.book.records.get(id).stamps.name) || 0;
+        return sessionOf(this.book).groups.filter(group => plain(group.name) === plain(name) && !taken.includes(group.id)).map(({ id }) => id)
+            .sort((one, other) => age(one) - age(other) || (one < other ? -1 : 1));
+    }
+
+    // The group of the project that is open now, or nothing where there are no projects.
+    group() {
+        const project = openProject();
+        if (!project)
+            return undefined;
+        if (!this.groups[project.key]) {
+            const name = project.names[project.key];
+            this.groups[project.key] = { id: name === "" ? DEFAULT_GROUP : this.named(name)[0] ?? Services.uuid.generateUUID().toString().slice(1, -1), name };
+            this.store.keep("projects", this.groups);
+        }
+        return this.groups[project.key].id;
+    }
+    // Says whether something happened to the projects since the last time. One that got another name
+    // takes its group along, unless somebody has given that a name of its own. The group of one that
+    // is gone stays, with its pages.
+    follow() {
+        const names = openProject()?.names ?? {}, others = Object.entries(this.groups).filter(([key, group]) => names[key] !== group.name);
+        if (Object.keys(names).length === 0 || others.length === 0)
+            return false;
+        for (const [key, group] of others) {
+            if (!(key in names)) {
+                delete this.groups[key];
+                continue;
+            }
+            const all = sessionOf(this.book).groups.filter(({ id }) => this.book.records.has(id));
+            this.keep(noteGroups(this.book, all.map(one => one.id === group.id && plain(one.name) === plain(group.name) ? { ...one, name: names[key] } : one), now()));
+            group.name = names[key];
+        }
+        this.store.keep("projects", this.groups);
+        return true;
+    }
+    // Gives [from, to] for every group whose pages are in another one now.
+    join() {
+        const moved = [];
+        for (const mine of Object.values(this.groups)) {
+            const [first, ...others] = this.named(mine.name, mine);
+            if (!first)
+                continue;
+            for (const other of others) {
+                this.keep(joinGroups(this.book, other, first, now()));
+                moved.push([other, first]);
+            }
+            if (mine.id === first)
+                continue;
+            if (!this.isThere(mine.id))
+                moved.push([mine.id, first]);
+            mine.id = first;
+            this.store.keep("projects", this.groups);
+        }
+        return moved;
+    }
+}

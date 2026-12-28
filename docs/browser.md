@@ -50,6 +50,34 @@ stays open.
 
 ---
 
+## It goes along with your projects
+
+A project on MiracleOS has its own windows. In the browser it has its own pages too.
+
+- **In Short film you see the pages of Short film.** On the phone they are in a tab group
+  with that name. If the phone has such a group already, the project takes that one. If it
+  has none, it gets one as soon as you open a page.
+- **A link from another app opens in the project you are in,** not in a window of another
+  project, where you wouldn't see it. If the browser has no window there yet, it opens one.
+- **Closing a window closes no page.** Its pages go to sleep, and the sound in them stops.
+  Open the browser in that project again and they are back, with the same one in front, the
+  way back, and what you had started to type. To get rid of a page, close the page itself.
+- **Give a project another name, and its group takes that name too,** unless you gave the
+  group a name of its own on the phone.
+- **If you delete a project, its pages stay** in their group.
+- **If you delete the group on the phone,** its pages close here as well. The project gets a
+  new one with the next page you open in it.
+- **A project without a name** has the group that is called Tabs on the phone. It keeps that
+  one, also when you give it a name later.
+
+When you start the browser, only the project you are in has a window. With two screens, open
+it once more on the other one.
+
+On a desktop without projects there are only groups. A new window goes on with the group of
+the window before.
+
+---
+
 ## What it promises
 
 These are the same promises Browse makes on the phone.
@@ -109,6 +137,7 @@ and for reports about how you use it. All of that is off.
 | `apps/browser/name/` | Its name. Mozilla's rules say that a Firefox somebody changed must not be called Firefox. |
 | `apps/browser/records.mjs` | The rules for two devices that changed the same thing. **The phone and the box follow the same ones, so nothing in here can be changed on this side alone.** |
 | `apps/browser/pages.mjs`, `favorites.mjs`, `visits.mjs`, `settings.mjs` | What stands between Firefox and those rules: the open pages, the favorites, the history, the settings. |
+| `apps/browser/projects.mjs` | Which project is open, and which group belongs to it. It only reads what the desktop writes down. |
 | `apps/browser/store.mjs` | Keeps what it knows on this computer. |
 | `apps/browser/sync.mjs`, `account.mjs` | The way to the box, and who is signed in there. |
 
@@ -149,9 +178,14 @@ If something goes wrong, look for lines with `MiracleOS:` in the log:
 |---|---|---|
 | `node tests/browser-tests.mjs` | The rules in `records.mjs` | anywhere with Node |
 | `node tests/browser-firefox-tests.mjs /usr/lib64/firefox/firefox` | The browser, a pretend box and a pretend phone: pages, groups, favorites, history and settings go to and fro | Linux with Firefox |
+| `node tests/browser-projects-tests.mjs /usr/lib64/firefox` | A day with projects: links from other apps, windows that close and come back, and what somebody does on the phone meanwhile | Linux with Firefox |
 | `node tests/browser-app-tests.mjs /usr/lib64/firefox` | The whole browser: its name, its promises, who it talks to, and Bitwarden's way to the box | Linux with Firefox |
 
-None of them needs the internet, and none touches your own Firefox.
+None of them needs the internet, and none touches your own Firefox. Together they take half a
+minute.
 
 **Not tried yet:** a real Mac, a real box, and the real Bitwarden. A small stand-in with
 Bitwarden's name was used instead.
+
+**Known gap:** if you close the last normal window while a private one is still open, its
+pages come back the next time, but without the way back and without what you typed.

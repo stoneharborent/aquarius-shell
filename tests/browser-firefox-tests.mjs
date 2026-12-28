@@ -77,7 +77,12 @@ const go = (address, fresh = false) => firefox.run(async (address, fresh) => {
         await new Promise(done => setTimeout(done, 20));
 }, address, fresh);
 
-const turnTo = group => firefox.run(group => ChromeUtils.importESModule("resource://miracle/sync.mjs").Sync.here.pages.turnTo(window, group), group);
+const turnTo = group => firefox.run(async group => {
+    ChromeUtils.importESModule("resource://miracle/sync.mjs").Sync.here.pages.turnTo(window, group);
+    // The page that comes to the front may have to wake up.
+    while (gBrowser.currentURI.schemeIs("http") && gBrowser.selectedBrowser.contentTitle === "")
+        await new Promise(done => setTimeout(done, 20));
+}, group);
 
 // The settings a phone knows too, as Firefox has them.
 const settings = () => firefox.run(async () => {
@@ -177,7 +182,7 @@ try {
     await meet();
     check("the next step counts", onPhone(FILM), [["three", "/three"]]);
     await turnTo(TABS);
-    check("one that sleeps goes along", await strip(), ["New Tab", "(Sport)"]);
+    check("one that sleeps goes along, and an empty one doesn't wait for anybody", (await strip()).map(title => title.toLowerCase()), ["sport"]);
 
     // --- two windows, and one nobody may know of ------------------------------------------------------------------
     const second = await firefox.run(async (group, address) => {
@@ -198,7 +203,7 @@ try {
     check("a group moves to the window that shows it", second, ["three"]);
     await meet();
     const film = [["three", "/three"], ["cast", "/cast"]];
-    check("both windows count", [onPhone(FILM), onPhone(TABS)], [film, [["Sport", "/sport"]]]);
+    check("both windows count", [onPhone(FILM), onPhone(TABS)], [film, [["sport", "/sport"]]]);
     await firefox.run(async () => {
         const other = [...Services.wm.getEnumerator("navigator:browser")].find(one => one !== window);
         await other.BrowserCommands.tryToCloseWindow();
@@ -208,7 +213,13 @@ try {
     await meet();
     check("a window that closes doesn't close its pages", onPhone(FILM), film);
     await turnTo(FILM);
-    check("and they come back", await strip(), ["(three)", "cast"]);
+    check("and they come back, with the one in front that was there", await strip(), ["three", "(cast)"]);
+    await firefox.run(async () => {
+        const tab = gBrowser.tabs.find(tab => tab.label === "cast");
+        gBrowser.selectedTab = tab;
+        while (tab.linkedBrowser.contentTitle !== "cast")
+            await new Promise(done => setTimeout(done, 20));
+    });
     const secret = box.seq;
     await firefox.run(async address => {
         const other = OpenBrowserWindow({ private: true });

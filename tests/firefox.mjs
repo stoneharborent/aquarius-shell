@@ -77,13 +77,18 @@ export class Firefox {
             this.socket.write(`${Buffer.byteLength(text)}:${text}`);
         });
     }
-    // Runs `work` in the window of Firefox, with these arguments, and gives what it gives.
+    // Runs `work` in one window of Firefox, with these arguments, and gives what it gives.
     async run(work, ...args) {
         const script = `const done = arguments[arguments.length - 1]; (async (...given) => (${work})(...given))(...[...arguments].slice(0, -1)).then(value => done({ value }), error => done({ error: error + "\\n" + error?.stack }));`;
         const { value } = await this.send("WebDriver:ExecuteAsyncScript", { script, args, newSandbox: true });
         if (value.error)
             throw new Error(value.error);
         return value.value ?? null;
+    }
+    // Into another window. Without a `window` it is any one, for when the last one was closed.
+    async goTo(window) {
+        const [first] = await this.send("WebDriver:GetWindowHandles");
+        await this.send("WebDriver:SwitchToWindow", { handle: window ?? first, focus: false });
     }
     // The same in the page that is open.
     async inPage(work, ...args) {
@@ -93,6 +98,12 @@ export class Firefox {
         } finally {
             await this.send("Marionette:SetContext", { value: "chrome" });
         }
+    }
+    // At once, for when a test is over.
+    async end() {
+        this.program.kill("SIGKILL");
+        await this.gone;
+        this.socket.destroy();
     }
     // Ends like a person would end it, so that it finds its pages again.
     async quit() {

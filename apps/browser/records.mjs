@@ -131,12 +131,26 @@ export const isWeb = address => /^https?:/i.test(address) && URL.canParse(addres
 
 // The browser says { groups: [{ id, name }], tabs: [{ id, group, url, title, seen }],
 // favorites: [{ id, title, url }] }, each in their order. Private never gets in here.
+const items = (list, fields) => Object.fromEntries(list.map((one, at) => [one.id, { ...fields(one), order: String(at) }]));
+export function noteGroups(book, groups, now) {
+    return book.note("TabGroup", items(groups.filter(group => group.id !== PRIVATE_GROUP), group => ({ name: group.name })), now);
+}
+function noteTabs(book, tabs, now) {
+    return book.note("Tab", items(tabs.filter(tab => tab.group !== PRIVATE_GROUP), tab => ({ groupID: tab.group, title: tab.title, ...tab.url && { url: tab.url }, ...tab.seen && { lastViewed: tab.seen } })), now);
+}
 export function noteSession(book, { groups, tabs, favorites }, now) {
-    const items = (list, fields) => Object.fromEntries(list.map((one, at) => [one.id, { ...fields(one), order: String(at) }]));
     return [
-        ...book.note("TabGroup", items(groups.filter(group => group.id !== PRIVATE_GROUP), group => ({ name: group.name })), now),
-        ...book.note("Tab", items(tabs.filter(tab => tab.group !== PRIVATE_GROUP), tab => ({ groupID: tab.group, title: tab.title, ...tab.url && { url: tab.url }, ...tab.seen && { lastViewed: tab.seen } })), now),
+        ...noteGroups(book, groups, now),
+        ...noteTabs(book, tabs, now),
         ...book.note("Favorite", items(favorites, favorite => ({ title: favorite.title, url: favorite.url })), now),
+    ];
+}
+// All pages of one group go into another one, and then it is gone.
+export function joinGroups(book, from, to, now) {
+    const { groups, tabs } = sessionOf(book);
+    return [
+        ...noteTabs(book, tabs.map(tab => tab.group === from ? { ...tab, group: to } : tab), now),
+        ...noteGroups(book, groups.filter(({ id }) => id !== from && book.records.has(id)), now),
     ];
 }
 // The other way round. The first group is always there, and a tab whose group is gone moves
