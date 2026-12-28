@@ -85,14 +85,44 @@ Learned from `miracleos-files` as it is in `484ee19`. Every other app of ours wi
 - Its own loop asks for a new plan after each step and has a second model check it. That took too long, so ours
   (`brain/miracle/loop.py`) lets Claude write a few lines at once, runs each one as soon as it is written, and asks a second
   model only where a button's name doesn't settle it.
-- Ours talks to Claude directly (`claude.py`), because we need the pictures, the caching and the thinking just so.
+- Ours talks to the models directly (`asking.py` and the files that it names), because we need the pictures, the caching and
+  the thinking just so.
 - It keeps the last three requests in memory for ten minutes, for "now make it bigger". Never on the disk.
+
+## Claude Code as the one who thinks
+
+- **It reads every file that a text names with an `@` in front** (`@/home/...`), also with `-p` and without tools, and sends
+  what is in it. Such words can stand on any web page. `CLAUDE_CODE_DISABLE_ATTACHMENTS=1` stops that. The unit test and
+  `agent.sh` both look for it.
+- A second question in the same process brings the first one along. So each question gets a process of its own, and the next
+  one is started ahead: then the first words come after 0.03 instead of 0.9 seconds, also after eleven minutes of waiting.
+- After a refusal, a cut-off or a broken answer it goes on by itself and writes something new. So we read only up to the
+  first `message_stop`, and end it if that wasn't the end of a whole answer.
+- It takes an `ANTHROPIC_API_KEY` from its surroundings, and then the person pays. We hand on only what is on a list (`KEEPS`).
+- It adds a short message of its own behind our question, with today's date. No switch leaves that out, and it does no harm.
+- `MAX_THINKING_TOKENS=0` doesn't stop Haiku 5.5 from thinking.
+- `API_TIMEOUT_MS` ends with the first line of an answer.
+
+## A ChatGPT plan
+
+- A pass is good for an hour, and with it comes a second one that gets the next pair. Whoever shows that one twice loses the
+  whole sign-in. So only one of our programs at a time gets new ones (`alone` in `chatgpt.py`).
+- A plan refuses `max_output_tokens`, a key takes it.
+- The browser brings the answer to a door on this computer. Any web page could knock there, so only an answer with our own
+  `state` counts.
+
+## The others
+
+- Gemini and Qwen write places in a picture on a grid from 0 to 1000, all others in dots. The lines are put into dots as they
+  come in, and what the model reads about its own lines stays as it wrote it (`as_written`).
+- Google calls a wrong key a bad request (400), not a missing permission.
 
 ## GitHub's ARM machine
 
 - It has no graphics chip. At the Neo's size (2408x1506) everything on the screen is slow there, so its times say nothing about
   the Neo.
 - Its memory pages have 4 KB, those of a Mac 16 KB. A library linked for the small ones works there and not on a Mac.
-  `package.sh` looks for that (`pages.py`).
+  `package.sh` looks for that (`pages.py`), and `pages.sh` tries everything with the kernel of the Mac image in a pretend
+  computer. Claude Code 2.1.358 gets along with it, also on a chip with SME and without SVE, like the Neo's.
 - While one of our panels is open, painting it takes most of that machine's time, and everything else waits.
 - It pulls the image in about two minutes. The whole rehearsal needs about ten.
