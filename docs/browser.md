@@ -41,6 +41,12 @@ Drive, and the browser goes along with that. If the box can't be reached, everyt
 works, and the news is exchanged later. Without a box it is a browser like any other, and
 all of this stays on this computer.
 
+**Bitwarden comes by itself,** as soon as you are signed in and your box has a place for
+passwords. It knows the address of your box from its first moment on, so you only type your
+e-mail and your master password. It is there in private windows too, and it keeps passkeys.
+If you don't want it, remove it like any other add-on, and it stays away. Without a box you
+can add it yourself, from `addons.mozilla.org`.
+
 **This never leaves the computer:** private pages, downloads, what you allowed a site (like
 the camera), and files that you open from your own disk.
 
@@ -125,7 +131,8 @@ it does at once for that check.
 | Where | Why |
 |---|---|
 | your box | what is the same on every device |
-| `addons.mozilla.org` | Bitwarden, once, and its updates (`versioncheck-bg.addons.mozilla.org`) |
+| `addons.mozilla.org` | Bitwarden, once, when your box has a place for passwords, and its updates (`versioncheck-bg.addons.mozilla.org`) |
+| `api.bitwarden.com` | Bitwarden itself, once, in the moment it is installed. After that it only asks your box. |
 | `firefox.settings.services.mozilla.com`, `shavar.services.mozilla.com` | the lists of trackers, and of certificates that don't count any more |
 | `safebrowsing.googleapis.com` | the list of dangerous sites. The browser compares addresses with its own copy. Only when one looks like a match does it ask Google, and then with a short code that stands for many addresses. |
 | `aus5.mozilla.org`, `ciscobinary.openh264.org` | the part that plays the video in calls |
@@ -157,8 +164,8 @@ and for reports about how you use it. All of that is off.
 | `session/gnome/miracleos-browser` | The command that starts it. It says where your data is. |
 | `apps/browser/app/make.sh` | Makes the folder it starts from: links to all of Firefox's files, and three files of ours. The image does that again with every new Firefox. |
 | `apps/browser/app/miracle.cfg` | Our settings, each with its reason. You can change all of them in the browser. |
-| `apps/browser/app/policies.json` | What stays off for good, and that Bitwarden is there from the start. |
-| `apps/browser/start.mjs` | What runs first: the name and the picture, Bitwarden's way to the box, and everything below. |
+| `apps/browser/app/policies.json` | What stays off for good. |
+| `apps/browser/start.mjs` | What runs first: the name and the picture, and then everything below. |
 | `apps/browser/name/` | Its name, and the picture it has instead of Firefox's logo. Mozilla's rules say that a Firefox somebody changed must have neither the name nor the logo. |
 | `apps/browser/records.mjs` | The rules for two devices that changed the same thing. **The phone and the box follow the same ones, so nothing in here can be changed on this side alone.** |
 | `apps/browser/pages.mjs`, `favorites.mjs`, `visits.mjs`, `settings.mjs` | What stands between Firefox and those rules: the open pages, the favorites, the history, the settings. |
@@ -167,6 +174,7 @@ and for reports about how you use it. All of that is off.
 | `apps/browser/store.mjs` | Keeps what it knows on this computer. |
 | `apps/browser/parts.mjs` | The way to the parts of Firefox that we use. Firefox moves some of its parts to other folders with every version, and this one finds them again by their names. |
 | `apps/browser/sync.mjs`, `account.mjs` | The way to the box, and who is signed in there. |
+| `apps/browser/passwords.mjs` | Brings Bitwarden, and tells it where the passwords are. Bitwarden asks for that only once, when it is installed, so it must not come before there is an answer. |
 
 **If our part breaks, the browser still opens.** It is a Firefox with our settings then, and
 the open pages are still there. A new version of Firefox can do that, because its own parts
@@ -207,10 +215,15 @@ If something goes wrong, look for lines with `MiracleOS:` in the log:
 | `node tests/browser-firefox-tests.mjs /usr/lib64/firefox/firefox` | The browser, a pretend box and a pretend phone: pages, groups, favorites, history and settings go to and fro | Linux with Firefox |
 | `node tests/browser-projects-tests.mjs /usr/lib64/firefox` | A day with projects: links from other apps, windows that close and come back, also beside a private one, and what somebody does on the phone meanwhile | Linux with Firefox |
 | `node tests/browser-shown-tests.mjs /usr/lib64/firefox` | What a window gets to show, the way to another project, adding and removing favorites, and the history: searching it, and clearing it | Linux with Firefox |
-| `node tests/browser-app-tests.mjs /usr/lib64/firefox` | The whole browser: its name and its picture, its promises, who it talks to, Bitwarden's way to the box, and whether this Firefox still has every part that we use | Linux with Firefox |
+| `node tests/browser-app-tests.mjs /usr/lib64/firefox` | The whole browser: its name and its picture, its promises, who it talks to, when Bitwarden comes and what it gets to know, and whether this Firefox still has every part that we use | Linux with Firefox |
 
 None of them needs the internet, and none touches your own Firefox. One after the other they
 take about a minute and a half.
 
-**Not tried yet:** a real Mac, a real box, and the real Bitwarden. A small stand-in with
-Bitwarden's name was used instead.
+The checks use a small stand-in with Bitwarden's name, because Firefox only takes add-ons
+that Mozilla has signed. **The real one was tried by hand** on December 28, 2026: version
+2026.11.1, built from its source, with a real Vaultwarden 1.38.0 as the place for the
+passwords. It came by itself after the sign-in, kept a password in the box, filled it in
+again, also in a private window, and made a passkey.
+
+**Not tried yet:** a real Mac and a real box.

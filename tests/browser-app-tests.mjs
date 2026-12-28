@@ -169,6 +169,20 @@ try {
     check("a file is saved, and doesn't open", [existsSync(join(home, "Downloads/offer.html")), await firefox.run(() => gBrowser.tabs.map(tab => tab.linkedBrowser.currentURI.scheme).filter(scheme => scheme === "file"))], [true, []]);
 
     // --- the box, and the passwords in it ----------------------------------------------------------------------------------
+    check("without a box nobody asks for Bitwarden", asked.has("addons.mozilla.org"), false);
+    // This box has no place for passwords yet.
+    await firefox.run(() => {
+        const inside = Cu.getGlobalForObject(ChromeUtils.importESModule("resource://miracle/passwords.mjs").bring), { fetch } = inside;
+        inside.vault = { asked: [], isThere: false };
+        inside.fetch = (address, ...rest) => String(address).includes(":8443") ? (inside.vault.asked.push(address), Promise.resolve({ ok: inside.vault.isThere })) : fetch(address, ...rest);
+    });
+    // Asks once more, and gives what the box was asked in all.
+    const bring = isThere => firefox.run(async isThere => {
+        const { bring } = ChromeUtils.importESModule("resource://miracle/passwords.mjs"), { vault } = Cu.getGlobalForObject(bring);
+        vault.isThere = isThere;
+        await bring(await ChromeUtils.importESModule("resource://miracle/account.mjs").signedIn()).catch(() => {});
+        return vault.asked;
+    }, isThere);
     mkdirSync(join(home, ".local/state/aquarius-sync"), { recursive: true });
     writeFileSync(join(home, ".local/state/aquarius-sync/session.json"), JSON.stringify({ server: `http://neo.tail1234.ts.net:${boxPort}`, token: "good" }));
     const state = await firefox.run(async () => {
@@ -179,16 +193,30 @@ try {
         return here.state;
     });
     check("it finds the box without a sign-in of its own", [state, box.rows.size > 0], ["fine", true]);
+    const vault = "https://neo.tail1234.ts.net:8443";
+    check("Bitwarden doesn't come before the box has a place for passwords", [await bring(false), asked.has("addons.mozilla.org")], [[`${vault}/alive`, `${vault}/alive`], false]);
+    await bring(true);
+    check("and then it does", asked.has("addons.mozilla.org"), true);
     const extension = join(place, "extension");
     mkdirSync(extension);
-    writeFileSync(join(extension, "manifest.json"), JSON.stringify({ manifest_version: 2, name: "Pretend Bitwarden", version: "1", permissions: ["storage", "<all_urls>"], background: { scripts: ["ask.js"] }, browser_specific_settings: { gecko: { id: "{446900e4-71c2-419f-a6a7-df9c091e268b}" } } }));
+    writeFileSync(join(extension, "manifest.json"), JSON.stringify({ manifest_version: 2, name: "Pretend Bitwarden", version: "1", permissions: ["storage", "<all_urls>"], background: { scripts: ["ask.js"] }, browser_action: {}, browser_specific_settings: { gecko: { id: "{446900e4-71c2-419f-a6a7-df9c091e268b}" } } }));
     writeFileSync(join(extension, "ask.js"), `browser.storage.managed.get("environment").then(({ environment }) => fetch("http://neo.tail1234.ts.net:${port}/vault?" + environment.base));`);
-    await firefox.run(async path => {
-        const { AddonManager } = ChromeUtils.importESModule("resource://gre/modules/AddonManager.sys.mjs");
-        await AddonManager.installTemporaryAddon(await IOUtils.getFile(path));
+    const itself = await firefox.run(async path => {
+        const { AddonManager } = ChromeUtils.importESModule("resource://gre/modules/AddonManager.sys.mjs"), { id } = await AddonManager.installTemporaryAddon(await IOUtils.getFile(path));
         await new Promise(over => setTimeout(over, 1000));
+        const button = CustomizableUI.getPlacementOfWidget(`${id.toLowerCase().replace(/[^a-z0-9_-]/g, "_")}-browser-action`);
+        return { area: button?.area, isPrivateToo: WebExtensionPolicy.getByID(id).privateBrowsingAllowed, isOfTheSystem: Services.policies.isAddonRequiredByPolicy(id) };
     }, extension);
-    check("Bitwarden knows where the passwords are, and gets there", told("neo.tail1234.ts.net/vault"), ["neo.tail1234.ts.net/vault?https://neo.tail1234.ts.net:8443"]);
+    check("Bitwarden knows where the passwords are, and gets there", told("neo.tail1234.ts.net/vault"), [`neo.tail1234.ts.net/vault?${vault}`]);
+    check("it is in the bar and in private windows, and opens no page of its own", itself, { area: "nav-bar", isPrivateToo: true, isOfTheSystem: true });
+    asked.delete("addons.mozilla.org");
+    await bring(true);
+    await firefox.run(async () => {
+        const { AddonManager } = ChromeUtils.importESModule("resource://gre/modules/AddonManager.sys.mjs");
+        await (await AddonManager.getAddonByID("{446900e4-71c2-419f-a6a7-df9c091e268b}")).uninstall();
+    });
+    await bring(true);
+    check("whoever throws it out doesn't get it back", asked.has("addons.mozilla.org"), false);
 
     // --- who else was asked ---------------------------------------------------------------------------------------------------
     await wait(Math.max(0, 15000 - (Date.now() - began)));

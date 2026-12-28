@@ -9,11 +9,10 @@
 import { part } from "./parts.mjs";
 
 const { BrowserDOMWindow } = part("resource:///modules/BrowserDOMWindow.sys.mjs");
-const { NativeManifests } = part("resource://gre/modules/NativeManifests.sys.mjs");
 const { PrivateBrowsingUtils } = part("resource://gre/modules/PrivateBrowsingUtils.sys.mjs");
 const { SessionStartup } = part("moz-src:///browser/components/sessionstore/SessionStartup.sys.mjs");
 const { setTimeout } = part("resource://gre/modules/Timer.sys.mjs");
-const BACK = "sessionstore-windows-restored", BITWARDEN = "{446900e4-71c2-419f-a6a7-df9c091e268b}";
+const BACK = "sessionstore-windows-restored";
 const ours = name => ChromeUtils.importESModule(`resource://miracle/${name}.mjs`);
 
 // Its own name, in every sentence, and its own picture.
@@ -24,17 +23,8 @@ const names = Services.dirsvc.get("GreD", Ci.nsIFile);
 names.normalize();
 Components.manager.QueryInterface(Ci.nsIComponentRegistrar).autoRegister(names);
 
-// Bitwarden asks the system where the passwords are. Whoever is signed in to a box has them
-// there, and doesn't have to type its address.
-const lookup = NativeManifests.lookupManifest;
-NativeManifests.lookupManifest = async function (type, name, context) {
-    if (type === "storage" && name === BITWARDEN) {
-        const account = await ours("account").signedIn(), base = account && ours("account").vaultOf(account);
-        if (base)
-            return { manifest: { data: { environment: { base } } } };
-    }
-    return lookup.call(this, type, name, context);
-};
+// Bitwarden's way to the box.
+const { look } = ours("passwords");
 
 // A link from another app opens in the project somebody is in. Firefox takes the window that was
 // used last, and that one can be in another project, where nobody sees it. If an empty page is in
@@ -64,7 +54,12 @@ async function late() {
     await heard("browser-delayed-startup-finished", window => !isPrivate(window));
     await Promise.race([again, new Promise(over => setTimeout(over, 5000))]);
 }
+async function who() {
+    const account = await ours("account").signedIn();
+    look(account);
+    return account;
+}
 heard(BACK).then(() => {
     const isLate = SessionStartup.willRestore() && [...Services.wm.getEnumerator("navigator:browser")].every(isPrivate);
-    return ours("sync").Sync.start(PathUtils.join(PathUtils.profileDir, "miracle.sqlite"), ours("account").signedIn, isLate ? late() : null);
+    return ours("sync").Sync.start(PathUtils.join(PathUtils.profileDir, "miracle.sqlite"), who, isLate ? late() : null);
 }).catch(error => console.error("MiracleOS:", error));
