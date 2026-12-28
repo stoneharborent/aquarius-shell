@@ -38,7 +38,12 @@ start() {
     for _ in $(seq 60); do
         case "$(root systemctl is-system-running 2> /dev/null)" in running|degraded) break;; esac; sleep 2
     done
-    if [ -n "${desktop:-}" ]; then root bash /desktop/session/miracleos/install.sh /desktop || return 1; fi
+    if [ -n "${desktop:-}" ]; then
+        # The installer wants to find this file as GNOME brings it, and the desktop in the image has changed it.
+        root sed -i 's|^Exec=.*|Exec=/usr/bin/gjs -m /usr/share/gnome-shell/org.gnome.Shell.Notifications|' \
+            /usr/share/dbus-1/services/org.gnome.Shell.Notifications.service
+        root bash /desktop/session/miracleos/install.sh /desktop || return 1
+    fi
     # shellcheck disable=SC2154  # whoever sources this may set it
     root env screen="${screen:-1204x753}" bash -s <<'IN'
 id tester > /dev/null 2>&1 || useradd --create-home tester
