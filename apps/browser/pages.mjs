@@ -456,5 +456,10 @@ export class Pages {
         const place = new Map(session.tabs.map((page, at) => [page.id, at])), here = tabsIn(window).filter(tab => place.has(read(tab, ID)));
         const slots = here.map(tab => gBrowser.tabs.indexOf(tab));
         here.toSorted((a, b) => place.get(read(a, ID)) - place.get(read(b, ID))).forEach((tab, at) => gBrowser.moveTabTo(tab, { tabIndex: slots[at] }));
+        // An empty one waits at the end, where "New page" stands in the column. So that is where a page
+        // stays when somebody begins one there, also while it is on its way. One that a link opened stays
+        // beside the page with the link.
+        const isNew = tab => !read(tab, ID) && !tab.openerTab && window.isBlankPageURL(tab.linkedBrowser.currentURI.spec);
+        tabsIn(window).filter(tab => !tab.hidden && isNew(tab)).forEach(tab => gBrowser.moveTabToEnd(tab));
     }
 }

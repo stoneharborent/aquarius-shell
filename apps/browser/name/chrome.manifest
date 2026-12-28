@@ -15,3 +15,5 @@ override chrome://branding/content/icon64.png ../../../miracle/art/icons/web.png
 override chrome://branding/content/icon128.png ../../../miracle/art/icons/web.png
 override chrome://branding/content/document.ico ../../../miracle/art/icons/web.png
 override chrome://branding/content/document_pdf.svg ../../../miracle/art/icons/web.png
+# Beside "About" in the long list of settings.
+override chrome://browser/skin/sidebar/firefox.svg chrome://global/skin/icons/info.svg

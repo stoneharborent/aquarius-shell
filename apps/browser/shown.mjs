@@ -32,6 +32,14 @@ function hostOf(address) {
     }
 }
 
+// What somebody asked for, as long as nothing answers. Firefox 163 has another name for it.
+function askedFor(tab) {
+    if (!tab.hasAttribute("busy"))
+        return "";
+    const { userTypedValue, urlbarOverrideValue } = tab.linkedBrowser;
+    return userTypedValue || urlbarOverrideValue || "";
+}
+
 // The part of a host that somebody owns, and what stands before it.
 function halves(uri, host) {
     try {
@@ -95,7 +103,7 @@ export class Shown {
     get pages() {
         const { gBrowser } = this.window;
         return tabsIn(this.window).filter(tab => !tab.hidden && !isEmpty(tab)).map(tab => {
-            const { address, title } = this.placeOf(tab), host = hostOf(address);
+            const { address, title } = this.placeOf(tab), host = hostOf(address || askedFor(tab));
             return {
                 tab, host, title: title || host || tab.label,
                 picture: tab.getAttribute("image") || (this.isPrivate || address === "" ? "" : pictureOf(address)),
@@ -141,9 +149,9 @@ export class Shown {
     get favorites() {
         return Sync.here ? sessionOf(Sync.here.book).favorites.map(one => ({ ...one, host: hostOf(one.url), picture: pictureOf(one.url) })) : [];
     }
-    // What was closed here a moment ago, the last one first.
+    // What was closed here a moment ago, the last one first. Private pages aren't remembered.
     get closed() {
-        return closedIn(this.window).map(one => ({ ...one, host: hostOf(one.url) }));
+        return this.isPrivate ? [] : closedIn(this.window).map(one => ({ ...one, host: hostOf(one.url) }));
     }
     // The favorite that is the page in front, if it is one.
     get favorite() {
@@ -175,10 +183,13 @@ export class Shown {
         const { gBrowser, gURLBar, BrowserCommands } = this.window, empty = tabsIn(this.window).find(tab => !tab.hidden && isEmpty(tab));
         if (!empty) {
             BrowserCommands.openTab();
-            return;
+        } else if (empty === gBrowser.selectedTab) {
+            gURLBar.focus();
+            gURLBar.select();
+        } else {
+            gBrowser.moveTabToEnd(empty);
+            gBrowser.selectedTab = empty;
         }
-        gBrowser.selectedTab = empty;
-        gURLBar.select();
     }
     // Brings back one that was closed, with its way back.
     reopen(one = this.closed[0]) {

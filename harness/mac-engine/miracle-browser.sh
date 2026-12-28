@@ -14,6 +14,7 @@ if node "${SHELL_DIR}/tests/browser-firefox-tests.mjs" "${firefox}/firefox"; the
 if node "${SHELL_DIR}/tests/browser-app-tests.mjs" "${firefox}"; then ok "it is our browser, and keeps its promises"; else bad "it breaks a promise"; fi
 if node "${SHELL_DIR}/tests/browser-projects-tests.mjs" "${firefox}"; then ok "it goes along with the projects"; else bad "it doesn't go along with the projects"; fi
 if node "${SHELL_DIR}/tests/browser-shown-tests.mjs" "${firefox}"; then ok "a window has everything to show"; else bad "a window shows something wrong"; fi
+if node "${SHELL_DIR}/tests/browser-window-tests.mjs" "${firefox}"; then ok "its window does what somebody presses and clicks"; else bad "something in its window doesn't work"; fi
 
 # In a real session the environment says that this is MiracleOS, and without that the browser
 # knows of no projects. check.sh says GNOME.

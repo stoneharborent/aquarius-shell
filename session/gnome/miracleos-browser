@@ -12,6 +12,13 @@ export XRE_PROFILE_PATH="${XDG_DATA_HOME:-${HOME}/.local/share}/miracleos/browse
 export XRE_PROFILE_LOCAL_PATH="${XDG_CACHE_HOME:-${HOME}/.cache}/miracleos/browser"
 (umask 077 && mkdir -p "${XRE_PROFILE_PATH}" "${XRE_PROFILE_LOCAL_PATH}")
 
+# Firefox remembers how its windows were put together, with every word in them, until there is a new
+# Firefox. A new version of ours makes it look again.
+if ! cmp -s "${app}/stamp" "${XRE_PROFILE_LOCAL_PATH}/stamp"; then
+    export MOZ_PURGE_CACHES=1
+    cp "${app}/stamp" "${XRE_PROFILE_LOCAL_PATH}/stamp"
+fi
+
 # Its windows are its own, also beside a normal Firefox.
 export MOZ_APP_REMOTINGNAME=miracleos-browser MOZ_APP_LAUNCHER=miracleos-browser MOZ_DBUS_REMOTE=1 MOZ_ENABLE_WAYLAND=1
 # A system that goes back a version brings the browser of that time, and the pages stay.

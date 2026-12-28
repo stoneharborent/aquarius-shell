@@ -38,9 +38,17 @@ export function openSite(frame, under) {
             shows.push(() => answers.forEach(answer => answer.setAttribute("aria-checked", answer.dataset.how === site.may(one))));
             parts.push(row(label, pieces.make("div.our-parts", { role: "radiogroup", "aria-label": label }, ...answers)));
         }
+        if (site.may("popup") === "allow") {
+            const opens = pieces.toggle("It may open other windows", () => change(() => site.let("popup", site.may("popup") === "allow" ? "ask" : "allow")));
+            shows.push(() => opens.setAttribute("aria-checked", site.may("popup") === "allow"));
+            parts.push(row("It may open other windows", opens));
+        }
         const usual = pieces.push("Like every other site", () => change(() => site.reset()));
         shows.push(() => { usual.disabled = site.isUsual; });
-        parts.push(pieces.make("div.our-answers", {}, pieces.push("Clear what it stored…", async () => {
+        // In private nothing outlives the last window anyway.
+        if (shown.isPrivate)
+            parts.push(pieces.make("p.our-about", {}, "All of this is forgotten when you close your last private window."));
+        parts.push(pieces.make("div.our-answers", {}, shown.isPrivate ? null : pieces.push("Clear what it stored…", async () => {
             popup.hidePopup();
             const yes = await frame.ask({ glyph: "web", title: `Clear what ${name} stored here?`, about: "If you are signed in there, you have to sign in again. The page loads once more.", no: "Keep it", yes: "Clear" });
             if (yes)

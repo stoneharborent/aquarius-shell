@@ -19,7 +19,8 @@ import { Cards, Saved, tellWhenHere } from "./downloads.mjs";
 import { Head } from "./head.mjs";
 import { Past } from "./history.mjs";
 import { Layers } from "./layer.mjs";
-import { cutCorners, dress, undress } from "./look.mjs";
+import { cutCorners, dress, paintInside, undress } from "./look.mjs";
+import { tidy } from "./menus.mjs";
 import { Pieces, put } from "./pieces.mjs";
 import { Choices } from "./settings.mjs";
 import { Side } from "./side.mjs";
@@ -46,6 +47,10 @@ const INSTEAD = {
     "History:RestoreLastClosedTabOrWindowOrSession": frame => frame.shown.reopen(),
     // A closed window comes back when somebody opens its project. On a Mac, Shift Cmd N is a private one.
     "History:UndoCloseWindow": ({ window }) => window.OpenBrowserWindow({ private: true }),
+    // Firefox would search with one engine only, and take no address.
+    "Tools:Search": frame => frame.document.getElementById("Browser:OpenLocation").doCommand(),
+    "View:PageInfo": frame => frame.about(frame.window.gBrowser.selectedTab),
+    "context-copylink": frame => frame.take(),
     "Browser:Screenshot": null,
     "Browser:ShowAllBookmarks": null,
     "Browser:BookmarkAllTabs": null,
@@ -66,12 +71,15 @@ export class Frame {
     constructor(window) {
         const { document } = window;
         Object.assign(this, { window, document, pieces: new Pieces(document), isSmall: !window.toolbar.visible, parts: [] });
-        dress(window);
         this.shown = new Shown(window, () => this.draw());
+        dress(window, this.shown.isPrivate);
         this.head = new Head(this);
         this.parts.push(this.head);
         // A small window that a page opens is only that page, and where it comes from.
-        if (!this.isSmall) {
+        if (this.isSmall)
+            keepTitle(window);
+        else {
+            lower(document);
             this.layers = new Layers(this, { history: Past, downloads: Saved, settings: Choices });
             this.cards = new Cards(this);
             this.parts.unshift(this.layers);
@@ -81,6 +89,7 @@ export class Frame {
         }
         this.instead = event => this.command(event);
         document.addEventListener("command", this.instead, true);
+        document.addEventListener("popupshowing", tidy);
         this.draw();
     }
     // What Firefox has no key for on this system.
@@ -123,8 +132,10 @@ export class Frame {
         Object.assign(this, { parts: [], layers: null, cards: null });
         frames.delete(window);
         document.removeEventListener("command", this.instead, true);
+        document.removeEventListener("popupshowing", tidy);
         this.keys?.remove();
         document.querySelectorAll('[class^="our-"]').forEach(one => one.remove());
+        document.getElementById("navigator-toolbox").append(document.getElementById("notifications-toolbar"));
         undress(window);
         tell(window);
     }
@@ -201,6 +212,11 @@ export class Frame {
         Cc["@mozilla.org/widget/clipboardhelper;1"].getService(Ci.nsIClipboardHelper).copyString(plain.displaySpec);
         this.say("The address is copied");
     }
+    // The address of the link that the menu is on.
+    take() {
+        this.window.gContextMenu.copyStrippedLink();
+        this.say("The address is copied");
+    }
     say(text) {
         this.head.say(text);
     }
@@ -210,6 +226,20 @@ export class Frame {
         this.hide();
         openSite(this, this.head.lock);
     }
+}
+
+// Firefox leaves the line above a small window to the system. But ours has all that is in there, and the
+// address too, so there would be two.
+function keepTitle({ CustomTitlebar: title }) {
+    const { allowedBy } = title;
+    title.allowedBy = (why, is) => allowedBy.call(title, why, is || why === "non-popup");
+    title.allowedBy("non-popup", true);
+}
+
+// A bar with a message, for example about a window that a page wanted to open, belongs over that page.
+// Firefox lays it over the whole window, and there it would push the column down.
+function lower(document) {
+    document.getElementById("tabbrowser-tabbox").prepend(document.getElementById("notifications-toolbar"));
 }
 
 function tell(window) {
@@ -233,11 +263,12 @@ function furnish(window) {
 }
 
 export function start() {
-    try {
-        cutCorners();
-    } catch (error) {
-        console.error("MiracleOS: the corners stay as they are:", error);
-    }
+    for (const work of [cutCorners, paintInside])
+        try {
+            work();
+        } catch (error) {
+            console.error("MiracleOS: a part of the look is missing:", error);
+        }
     // Firefox's sign for a camera in use is a small window of its own, and here it would lie anywhere on
     // the screen. Ours is in the column, beside the page that uses it.
     Object.defineProperty(webrtcUI, "showGlobalIndicator", { value: false });

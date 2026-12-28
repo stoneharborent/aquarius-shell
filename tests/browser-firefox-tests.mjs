@@ -123,7 +123,7 @@ try {
     signIn("good");
     await meet();
     check("a new computer brings nothing of its own", [await state(), box.seq - before], ["fine", 0]);
-    check("the phone's page is there, and sleeps", await strip(), ["New Tab", "(News)"]);
+    check("the phone's page is there, and sleeps", await strip(), ["(News)", "New Tab"]);
     const favorites = () => firefox.run(async () => {
         const { PlacesUtils } = ChromeUtils.importESModule("resource://gre/modules/PlacesUtils.sys.mjs");
         return (await PlacesUtils.promiseBookmarksTree(PlacesUtils.bookmarks.toolbarGuid)).children?.map(one => one.title) ?? [];

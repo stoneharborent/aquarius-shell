@@ -1,14 +1,30 @@
 // SPDX-FileCopyrightText: 2026 Stone Harbor Entertainment
 // SPDX-License-Identifier: Apache-2.0
 // =============================================================================
-// menus.mjs: what stands in the menus of the window
+// menus.mjs: what stands in the menus of the window, and in the one on a page
 // =============================================================================
 // On the keyboard of a Mac, Cmd does what Ctrl does elsewhere. The system sees to that.
 // =============================================================================
 const LINE = null, FEW = 8;
+// Firefox's menu on a page has these too. They are somewhere else here, or nowhere. What the others
+// are called is in ../name/browser/browserContext.ftl.
+const GONE = new Set([
+    "context-bookmarklink", "context-stripOnShareLink", "context-copy-clean-link-to-highlight", "context-openlinkinusercontext-menu", "context-openlinkinsplitview", "context-openlinksmartwindow",
+    "context-previewlink", "context-visual-search", "context-create-aitab", "context-ask-chat", "context-turn-on-highlight-menu", "context-add-engine", "context-sendimage", "context-sendvideo", "context-sendaudio",
+    "context-setDesktopBackground", "context-viewimageinfo", "context-viewimagedesc", "context-take-screenshot", "context-sendlinktodevice", "context-sendpagetodevice", "context-media-eme-learnmore", "frame",
+    "context-viewpartialsource-selection", "context-inspect-a11y",
+]);
 
 // What Firefox does itself, by the name of its command.
 const run = ({ document }, id) => () => document.getElementById(id).doCommand();
+
+// Firefox has put its menu together, and now some of it goes.
+export function tidy({ target: menu }) {
+    if (menu.id !== "contentAreaContextMenu")
+        return;
+    [...menu.children].filter(({ id }) => GONE.has(id)).forEach(one => one.hidden = true);
+    menu.showHideSeparators?.();
+}
 
 // Under the name of the project.
 export function nameRows(frame) {
@@ -56,7 +72,7 @@ export function closedRows(frame) {
         { text: "New page", hint: "Cmd T", does: () => frame.fresh() },
         LINE,
         ...closed.slice(0, FEW).map(one => ({ text: one.title || one.host, does: () => shown.reopen(one) })),
-        closed.length === 0 ? { text: "Nothing was closed here", off: true, does: () => {} } : undefined,
+        closed.length === 0 ? { text: shown.isPrivate ? "Private pages aren't remembered" : "Nothing was closed here", off: true, does: () => {} } : undefined,
     ];
 }
 

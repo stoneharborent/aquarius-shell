@@ -30,3 +30,6 @@ install -m 644 "${here}/miracle.js" "${to}/defaults/pref/"
 install -m 644 "${here}/miracle.cfg" "${to}/"
 install -m 644 "${here}/policies.json" "${to}/distribution/"
 ln -s "${modules}" "${to}/miracle"
+python3 -I "${here}/words.py" "${from}" "${to}/words"
+# What our own part looks like right now, in a few letters. The launcher compares them.
+(cd "${here}/.." && find . -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum) | sha256sum | cut -c 1-16 > "${to}/stamp"

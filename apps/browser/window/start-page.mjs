@@ -10,6 +10,7 @@
 import { favoriteRows } from "./menus.mjs";
 
 const ASKS = "Search, or type an address";
+const HOLDS = ".our-side, .our-dim, .our-start";                // what may keep the keys
 
 export class StartPage {
     constructor(frame) {
@@ -29,14 +30,25 @@ export class StartPage {
         ask();
     }
     draw() {
-        const { shown, pieces, layers } = this.frame, isHere = shown.isStart && !layers.front;
+        const { shown, pieces, layers } = this.frame, isHere = shown.isStart && !layers.front, wasHere = this.root.hasAttribute("our-start");
         this.root.toggleAttribute("our-start", isHere);
         if (!isHere)
             return;
+        if (!wasHere)
+            this.takeKeys();
         const { favorites } = shown;
         this.heading.hidden = favorites.length === 0;
         this.hint.hidden = favorites.length > 0 || shown.isPrivate;
         pieces.fill(this.grid, favorites, { id: ({ id }) => id, make: one => this.favorite(one), show: (card, one) => this.showFavorite(card, one) });
+    }
+    // Whoever gets here can type at once. Firefox turns to a page in two steps, and in the second one it
+    // gives the keys to whatever had them there the last time. So until then it only has to be told.
+    takeKeys() {
+        const { window: { gBrowser, gURLBar }, document } = this.frame, state = gURLBar.getBrowserState?.(gBrowser.selectedBrowser);
+        if (state && !gBrowser.selectedTab.hasAttribute("visuallyselected"))
+            state.urlbarFocused = true;
+        else if (!document.activeElement?.closest(HOLDS))
+            gURLBar.focus();
     }
     favorite({ id }) {
         const { shown, pieces } = this.frame, here = () => shown.favorites.find(one => one.id === id);

@@ -16,7 +16,7 @@ const SAID = 1800;
 
 export class Head {
     constructor(frame) {
-        const { window, document, pieces } = frame, { BrowserCommands } = window;
+        const { window, document, pieces, shown } = frame, { BrowserCommands } = window;
         const tool = (what, label, glyph, does, size) => pieces.button(`our-tool.${what}`, label, does, pieces.glyph(glyph, size));
         this.frame = frame;
         this.bar = document.getElementById("nav-bar");
@@ -24,7 +24,7 @@ export class Head {
 
         const control = (label, glyph, does) => pieces.button("our-control", label, does, pieces.glyph(glyph, 16));
         this.words = pieces.make("span.our-words");
-        this.name = pieces.make("button.our-name", { "aria-haspopup": "menu", tabindex: -1, click: () => frame.pop(nameRows(frame), this.name) }, this.words, pieces.glyph("down", 13));
+        this.name = pieces.make("button.our-name", { "aria-haspopup": "menu", tabindex: -1, click: () => frame.pop(nameRows(frame), this.name) }, shown.isPrivate ? pieces.glyph("hand", 16) : null, this.words, pieces.glyph("down", 13));
         this.corner = pieces.make("div.our-corner", {},
             control("Close", "cross", event => BrowserCommands.tryToCloseWindow(event)),
             control("Put away", "minus", () => window.minimize()),
@@ -75,7 +75,6 @@ export class Head {
     }
     draw() {
         const { shown, pieces, layers } = this.frame, { address } = shown, front = layers?.front;
-        this.root.toggleAttribute("our-private", shown.isPrivate);
         pieces.write(this.words, shown.name);
         pieces.name(this.name, shown.name);
         this.drawWays();

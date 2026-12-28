@@ -11,28 +11,22 @@
 @font-face { font-family: Figtree; font-weight: 600; src: url("resource://miracle-art/fonts/Figtree-SemiBold.ttf"); }
 @font-face { font-family: Saira; font-weight: 400; src: url("resource://miracle-art/fonts/Saira-Regular.ttf"); }
 
-/* --- colors: the desktop's, and the same ones for when there is no desktop of ours --------------- */
-:root[our-window] {
+/* --- measures ------------------------------------------------------------------------------------------- */
+:root {
     color-scheme: light dark;
-    --our-ink: var(--desk-ink, light-dark(#14212A, #EAF1F4));
-    --our-quiet: var(--desk-quiet, light-dark(#4C616D, #A9BAC4));
-    --our-ground: var(--desk-ground, light-dark(#EDF3F5, #181F25));
-    --our-pane: rgb(from var(--desk-pane, light-dark(#F3F7F9, #1C262E)) r g b / 1);        /* nothing is blurred behind it, so nothing shines through */
-    --our-edge: var(--desk-edge, light-dark(#16303E35, #EAF4F838));
-    --our-line: var(--desk-line, light-dark(#16303E1D, #EAF4F81F));
-    --our-field: var(--desk-field, light-dark(#16303E13, #EAF4F814));
-    --our-button: var(--desk-button, light-dark(#16303E18, #EAF4F81A));
-    --our-accent: var(--desk-accent, light-dark(#087C70, #4ED7C6));
-    --our-lit: var(--desk-lit, light-dark(#087C702E, #4ED7C62E));
-    --our-chosen: var(--desk-chosen, #4ED7C6);
-    --our-chosen-ink: var(--desk-chosen-ink, #14212A);
-    --our-warning: var(--desk-warning, light-dark(#B8420F, #FF8650));
     --our-head: 52px;
     --our-rise: clamp(22px, 12vh - 40px, 96px);         /* from the head to the field on the start page */
     --our-room: calc(100vw - var(--our-column, 0px) - 1px);
     --our-sheet: min(688px, var(--our-room) - 48px);
     --our-beside: calc((100% - var(--our-sheet)) / 2);  /* what is left on both sides of it */
     --our-curve: cubic-bezier(.25, .1, .1, 1);
+}
+/* A little darker than the night, so that nobody takes it for another window. */
+:root[our-private] {
+    color-scheme: dark;
+    --our-ground: #0D1216;
+    --our-accent: var(--our-chosen);
+    --our-lit: color-mix(in srgb, var(--our-chosen) 18%, transparent);
 }
 
 /* --- what everything has ---------------------------------------------------------------------------- */
@@ -49,7 +43,8 @@
 .our-words { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
 .our-about { font-size: 13px; line-height: 18px; color: var(--our-quiet); &.our-unsafe { color: var(--our-warning); } }
 /* The picture of a site, or its first letter. Its size is what it stands in. */
-.our-picture { display: block; width: 100%; height: 100%; object-fit: contain; border-radius: 22%; }
+/* Firefox's own pages have pictures that take the color of the words beside them. */
+.our-picture { display: block; width: 100%; height: 100%; object-fit: contain; border-radius: 22%; -moz-context-properties: fill; fill: currentColor; }
 .our-letter { display: grid; place-items: center; width: 100%; height: 100%; border-radius: 28%; background: var(--tone); color: #FFFFFF; font-weight: 600; font-size: calc(var(--size) * .56); line-height: 1; }
 
 /* --- the head ------------------------------------------------------------------------------------------ */
@@ -74,6 +69,8 @@
     :root[our-layered] #urlbar-container:has(> #urlbar:not([focused], [open])) > & { visibility: visible; }
     & button { pointer-events: auto; }
 }
+/* What somebody typed stands in the field until the page answers. It can be stopped all that time. */
+:root:not([our-start], [our-layered]) #urlbar-container:has(> #urlbar:not([focused], [open])) .our-again { visibility: visible; }
 /* These are for a page. */
 :root[our-layered] :is(.our-again, .our-share) { visibility: hidden; }
 .our-where, .our-said { position: absolute; inset: 0 34px; display: flex; align-items: center; justify-content: center; gap: 2px; min-width: 0; transition: opacity .16s; }
@@ -298,6 +295,7 @@
     & .our-whose { --size: 38px; display: flex; align-items: center; gap: 13px; padding: 2px 0 14px; & > .our-place { flex: 0 0 auto; width: 38px; height: 38px; } & .our-what { font-size: 17px; overflow-wrap: anywhere; } }
     & .our-rule { display: flex; align-items: center; justify-content: space-between; gap: 18px; height: 46px; & > .our-words { flex: 1 1 auto; } }
     & .our-rest { height: 1px; margin: 9px 0; border: 0; background: var(--our-line); }
+    & p.our-about { margin: 12px 0 0; }
     & .our-sizes { display: flex; align-items: center; & > .our-tool { width: 32px; height: 32px; color: var(--our-quiet); } & > .our-tool:last-child { margin-inline-end: -8px; } }
     & .our-size { min-width: 52px; font: 400 14px/20px Saira, sans-serif; text-align: center; }
     & .our-answers { margin-top: 14px; & > .our-push { height: 38px; padding: 0 10px; border-radius: 11.4px; font-size: 13px; } }
@@ -315,4 +313,6 @@
 
 /* --- when there is no room for us ---------------------------------------------------------------------------------- */
 :root:is([inDOMFullscreen], [popup-window]) :is(.our-side, .our-pull, .our-start, .our-layer) { display: none; }
+/* With F11 the page has the screen, until the mouse goes to the top. */
+:root[fullscreenNavToolboxHidden] :is(.our-side, .our-pull) { display: none; }
 @media (prefers-reduced-motion: reduce) { [class^="our-"] { transition: none !important; } }

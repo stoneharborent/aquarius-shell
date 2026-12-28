@@ -95,12 +95,12 @@ try {
         zip.open(file);
         const pictures = [...zip.findEntries("chrome/browser/content/branding/*")].map(name => name.split("/").pop()).filter(name => /\.(png|svg|ico)$/.test(name));
         zip.close();
-        const isOurs = name => {
-            const picture = registry.convertChromeURL(Services.io.newURI(`chrome://branding/content/${name}`));
+        const whereIs = address => registry.convertChromeURL(Services.io.newURI(address)), isOurs = name => {
+            const picture = whereIs(`chrome://branding/content/${name}`);
             return picture instanceof Ci.nsIFileURL && picture.file.leafName === "web.png" && picture.file.exists();
         };
-        return [pictures.length > 0, pictures.filter(name => !isOurs(name))];
-    }), [true, []]);
+        return [pictures.length > 0, pictures.filter(name => !isOurs(name)), whereIs("chrome://browser/skin/sidebar/firefox.svg").spec.includes("firefox.svg")];
+    }), [true, [], false]);
     check("what belongs to the person, and what it can get again", is.places, [data, join(home, ".cache/miracleos/browser")]);
     check("and our part runs", existsSync(join(data, "miracle.sqlite")), true);
 

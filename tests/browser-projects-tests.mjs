@@ -9,39 +9,21 @@
 //
 //   node tests/browser-projects-tests.mjs /usr/lib64/firefox
 // =============================================================================
-import { mkdirSync, renameSync, writeFileSync } from "node:fs";
+import { mkdirSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { join } from "node:path";
 import * as r from "../apps/browser/records.mjs";
+import { fail, finish, sees, wait } from "./checks.mjs";
 import { through } from "./firefox.mjs";
 import { OurBrowser } from "./our-browser.mjs";
 import { Device, PretendBox } from "./pretend-box.mjs";
+import { PretendDesktop } from "./pretend-desktop.mjs";
 
 const ours = new OurBrowser(), PORT = 2832;
-let failed = 0, done = 0, firefox;
-const wait = time => new Promise(over => setTimeout(over, time));
-// Looks again and again for a while, because everything takes a moment in a browser.
-async function sees(what, wanted, look, time = 5000) {
-    done++;
-    let found;
-    for (const end = Date.now() + time; ; await wait(100)) {
-        found = await look();
-        if (JSON.stringify(found) === JSON.stringify(wanted))
-            return;
-        if (Date.now() > end)
-            break;
-    }
-    failed++;
-    console.log(`  FAIL ${what}: got ${JSON.stringify(found)}, not ${JSON.stringify(wanted)}`);
-}
+let firefox;
 
 // --- the desktop, the sites and the phone ---------------------------------------------------------------
-const settings = join(ours.home, ".config/miracleos"), names = { "short-film": "Short film", taxes: "Taxes", novel: "Novel" };
-// `other` is what a second screen shows.
-function desktop(project, other) {
-    writeFileSync(join(settings, "new.json"), JSON.stringify({ project, ...other && { screens: { one: project, two: other } }, projects: Object.fromEntries(Object.entries(names).map(([key, name]) => [key, { ...name && { name }, apps: [] }])) }));
-    renameSync(join(settings, "new.json"), join(settings, "desktop.json"));
-}
+const names = { "short-film": "Short film", taxes: "Taxes", novel: "Novel" }, desktop = new PretendDesktop(ours, names);
 const sites = createServer((request, answer) => {
     const name = request.url.slice(1);
     answer.writeHead(200, { "Content-Type": "text/html" }).end(`<title>${name}</title><input>`);
@@ -122,7 +104,6 @@ const go = address => firefox.run(async address => {
 }, address);
 
 try {
-    mkdirSync(settings, { recursive: true });
     mkdirSync(join(ours.home, ".local/state/aquarius-sync"), { recursive: true });
     writeFileSync(join(ours.home, ".local/state/aquarius-sync/session.json"), JSON.stringify({ server: await box.serve(), token: "good" }));
     phone.change(session => {
@@ -133,34 +114,34 @@ try {
     ours.make(process.argv[2] ?? "/usr/lib64/firefox");
 
     // --- a project has the pages of its group ------------------------------------------------------------------
-    desktop("short-film");
+    desktop.show("short-film");
     firefox = await start();
-    await sees("a project finds the group the phone has for it", [["Short film", ["*", "Location", "Casting"], []]], screen);
+    await sees("a project finds the group the phone has for it", [["Short film", ["Location", "Casting", "*"], []]], screen);
     await go(site("script"));
-    await sees("what is opened in it, the phone has there too", { Tabs: ["News"], "Short film": ["script", "Location", "Casting"] }, onPhone);
+    await sees("what is opened in it, the phone has there too", { Tabs: ["News"], "Short film": ["Location", "Casting", "script"] }, onPhone);
 
-    desktop("taxes");
+    desktop.show("taxes");
     await again();
-    await sees("another project has its own window with its own pages", [["Short film", ["script*", "Location", "Casting"], []], ["Taxes", ["*"], []]], screen);
+    await sees("another project has its own window with its own pages", [["Short film", ["Location", "Casting", "script*"], []], ["Taxes", ["*"], []]], screen);
     await sees("the phone only hears of a project with a page in it", ["Tabs", "Short film"], async () => Object.keys(await onPhone()));
 
     // --- links from other apps ------------------------------------------------------------------------------------
-    desktop("short-film");
+    desktop.show("short-film");
     await use("Short film");
-    desktop("taxes");
+    desktop.show("taxes");
     await again(site("receipt"));
-    await sees("a link opens where somebody is, not in the window that was used last", [["Short film", ["script*", "Location", "Casting"], []], ["Taxes", ["receipt*"], []]], screen);
-    desktop("novel");
+    await sees("a link opens where somebody is, not in the window that was used last", [["Short film", ["Location", "Casting", "script*"], []], ["Taxes", ["receipt*"], []]], screen);
+    desktop.show("novel");
     await again(site("words"));
-    await sees("and in a new window where there is none yet", [["Novel", ["words*"], []], ["Short film", ["script*", "Location", "Casting"], []], ["Taxes", ["receipt*"], []]], screen);
-    await sees("the phone has both", { Tabs: ["News"], "Short film": ["script", "Location", "Casting"], Taxes: ["receipt"], Novel: ["words"] }, onPhone);
+    await sees("and in a new window where there is none yet", [["Novel", ["words*"], []], ["Short film", ["Location", "Casting", "script*"], []], ["Taxes", ["receipt*"], []]], screen);
+    await sees("the phone has both", { Tabs: ["News"], "Short film": ["Location", "Casting", "script"], Taxes: ["receipt"], Novel: ["words"] }, onPhone);
 
-    desktop("taxes", "novel");
+    desktop.show("taxes", "novel");
     await use("Novel");
     const opened = async group => (await screen()).find(([name]) => name === group)[1].map(name => name.replace("*", ""));
     await again(site("invoice"));
     await sees("a window on the other screen stays in its project", ["receipt", "invoice"], () => opened("Taxes"));
-    desktop("short-film");
+    desktop.show("short-film");
     await use("Novel");
     await again(site("poem"));
     await sees("one that somebody fetched into another project is there from then on", ["words", "poem"], () => opened("Novel"));
@@ -168,41 +149,41 @@ try {
         await into(group);
         await firefox.run(() => gBrowser.removeTab(gBrowser.selectedTab));
     }
-    await sees("a page that somebody closes is closed on the phone too", { Tabs: ["News"], "Short film": ["script", "Location", "Casting"], Taxes: ["receipt"], Novel: ["words"] }, onPhone);
+    await sees("a page that somebody closes is closed on the phone too", { Tabs: ["News"], "Short film": ["Location", "Casting", "script"], Taxes: ["receipt"], Novel: ["words"] }, onPhone);
 
     // --- a project gets another name ----------------------------------------------------------------------------------
     names.taxes = "Taxes 2026";
-    desktop("taxes");
+    desktop.show("taxes");
     await use("Taxes");
     await sees("a project that is called something else takes its group along", ["Tabs", "Short film", "Taxes 2026", "Novel"], async () => Object.keys(await onPhone()));
 
     // --- a window closes, and comes back ---------------------------------------------------------------------------------
-    desktop("short-film");
+    desktop.show("short-film");
     await use("Short film");
     await go(site("letter"));
     await write("Dear Ana, ");
     await close();
     await sees("a window that closes leaves its pages asleep in another one", ["Casting", "Location", "letter"], async () => (await screen()).flatMap(([, , behind]) => behind));
-    await sees("and they are still on the phone", ["letter", "Location", "Casting"], async () => (await onPhone())["Short film"]);
+    await sees("and they are still on the phone", ["Location", "Casting", "letter"], async () => (await onPhone())["Short film"]);
     await again();
-    await sees("they come back with the next window", ["Short film", ["letter*", "Location", "Casting"], []], async () => (await screen()).find(([group]) => group === "Short film"));
+    await sees("they come back with the next window", ["Short film", ["Location", "Casting", "letter*"], []], async () => (await screen()).find(([group]) => group === "Short film"));
     await into("Short film");
     await sees("with the way back, and with what was typed", [true, "Dear Ana, "], inFront);
 
     // --- a page gets a window of its own ------------------------------------------------------------------------------------
     await firefox.run(() => void gBrowser.replaceTabWithWindow(gBrowser.selectedTab));
-    await sees("a page in a window of its own stays in its group", [["Short film", ["Location*", "Casting"], []], ["Short film", ["letter*"], []]], async () => (await screen()).filter(([group]) => group === "Short film").sort());
+    await sees("a page in a window of its own stays in its group", [["Short film", ["Location", "Casting*"], []], ["Short film", ["letter*"], []]], async () => (await screen()).filter(([group]) => group === "Short film").sort());
     await sees("and is there once", ["letter", "Location", "Casting"], async () => (await onPhone())["Short film"].toSorted((a, b) => ["letter", "Location", "Casting"].indexOf(a) - ["letter", "Location", "Casting"].indexOf(b)));
 
     // --- the next morning ----------------------------------------------------------------------------------------------------
     await firefox.quit();
-    desktop("novel");
+    desktop.show("novel");
     firefox = await start(site("mail"));
     await sees("somebody starts it with a link, and sees that page and the project", ["mail*", "words"], async () => (await screen()).flatMap(([group, pages]) => group === "Novel" ? pages : [group]).map(name => name.replace(/^words\*$/, "words")).sort());
     await sees("all others are there, asleep", ["Casting", "Location", "letter", "receipt"], async () => (await screen()).flatMap(([, , behind]) => behind).sort());
 
     // --- what somebody does on the phone ---------------------------------------------------------------------------------------
-    desktop("taxes");
+    desktop.show("taxes");
     await again();
     await sees("a window for the taxes", ["Taxes 2026", ["receipt*"], []], async () => (await screen()).find(([group]) => group === "Taxes 2026"));
     await onPhone();
@@ -233,11 +214,11 @@ try {
 
     // --- a project without a name ---------------------------------------------------------------------------------------------------
     names["my-project"] = "";
-    desktop("my-project");
+    desktop.show("my-project");
     await again();
     await sees("a project without a name has the first group", ["Tabs", ["News*"], []], async () => (await screen()).find(([group]) => group === "Tabs"));
     names["my-project"] = "Everything else";
-    desktop("my-project");
+    desktop.show("my-project");
     await use("Tabs");
     await go(site("weather"));
     await sees("and keeps it, with its name on the phone", ["weather"], async () => (await onPhone()).Tabs);
@@ -245,7 +226,7 @@ try {
     // --- beside a private window -------------------------------------------------------------------------------------------
     // Nobody is there to take the pages of the last window then.
     await firefox.quit();
-    desktop("my-project");
+    desktop.show("my-project");
     firefox = await start();
     await into("Tabs");
     const everything = await onPhone(), secret = await firefox.run(async () => {
@@ -273,7 +254,7 @@ try {
     await sees("on the phone neither", rest, onPhone);
 
     await again(site("news"));
-    desktop("novel");
+    desktop.show("novel");
     await again();
     await sees("two windows, in two projects", ["Novel", "Tabs"], async () => (await screen()).map(([group]) => group));
     rest.Tabs = ["forecast", "news"];
@@ -285,11 +266,6 @@ try {
     await sees("and the pages come with the first other one", [["Novel", rest.Novel, [...rest.Tabs, ...rest["Short film"], ...rest["Taxes 2026"]].sort()]], async () => (await screen()).map(([group, pages, behind]) => [group, pages.map(name => name.replace("*", "")), behind]));
     await sees("each of them once", rest, onPhone);
 } catch (error) {
-    failed++;
-    console.log(`  FAIL it broke off: ${error.stack}`);
+    fail(`it broke off: ${error.stack}`);
 }
-const wrong = (firefox?.said ?? "").split("\n").filter(line => /MiracleOS:|\/\/miracle|miracle\.cfg/.test(line));
-await sees("nothing went wrong inside", [], () => wrong, 0);
-console.log(`  ${done - failed} of ${done} checks on projects passed`);
-await ours.remove();
-process.exit(failed ? 1 : 0);
+await finish(ours, "projects");

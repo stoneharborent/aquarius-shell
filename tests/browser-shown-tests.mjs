@@ -9,51 +9,21 @@
 //
 //   node tests/browser-shown-tests.mjs /usr/lib64/firefox
 // =============================================================================
-import { chmodSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
+import { mkdirSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { join } from "node:path";
 import * as r from "../apps/browser/records.mjs";
+import { fail, finish, sees } from "./checks.mjs";
 import { through } from "./firefox.mjs";
 import { OurBrowser } from "./our-browser.mjs";
 import { Device, PretendBox } from "./pretend-box.mjs";
+import { PretendDesktop } from "./pretend-desktop.mjs";
 
-const ours = new OurBrowser(), wait = time => new Promise(over => setTimeout(over, time));
-let failed = 0, done = 0, firefox;
-// Looks again and again for a while, because everything takes a moment in a browser.
-async function sees(what, wanted, look, time = 5000) {
-    done++;
-    let found;
-    for (const end = Date.now() + time; ; await wait(100)) {
-        found = await look();
-        if (JSON.stringify(found) === JSON.stringify(wanted))
-            return;
-        if (Date.now() > end)
-            break;
-    }
-    failed++;
-    console.log(`  FAIL ${what}: got ${JSON.stringify(found)}, not ${JSON.stringify(wanted)}`);
-}
+const ours = new OurBrowser();
+let firefox;
 
 // --- the desktop, the sites and the phone ---------------------------------------------------------------
-const settings = join(ours.home, ".config/miracleos"), commands = join(ours.place, "commands"), names = { "short-film": "Short film", family: "Family channel", novel: "Novel" };
-mkdirSync(settings, { recursive: true });
-mkdirSync(commands);
-function desktop(project) {
-    writeFileSync(join(settings, "new.json"), JSON.stringify({ project, screens: { one: project }, projects: Object.fromEntries(Object.entries(names).map(([key, name]) => [key, { ...name && { name }, apps: [] }])) }));
-    renameSync(join(settings, "new.json"), join(settings, "desktop.json"));
-}
-// Goes to the project it is asked for, like the real one. The one of the family is on the other screen.
-const command = join(commands, "miracleos-desktop"), asked = () => readFileSync(join(commands, "asked"), "utf8").trim().split("\n").at(-1);
-writeFileSync(join(commands, "asked"), "");
-writeFileSync(command, `#!/bin/sh
-echo "$*" >> "${commands}/asked"
-sleep 0.2
-case "$2" in
-    family) sed 's/"screens":{/&"two":"family",/' ;;
-    *) sed 's/"project":"[^"]*"/"project":"'"$2"'"/' ;;
-esac < "${settings}/desktop.json" > "${settings}/new.json" && mv "${settings}/new.json" "${settings}/desktop.json"
-`);
-chmodSync(command, 0o755);
+const desktop = new PretendDesktop(ours, { "short-film": "Short film", family: "Family channel", novel: "Novel" }, "family");
 
 const PICTURE = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"><rect width="16" height="16"/></svg>';
 const sites = createServer((request, answer) => {
@@ -130,9 +100,9 @@ try {
     const day = 86400000, noon = new Date(new Date().setHours(12, 0, 0, 0) - day);
     phone.book.absorb([["lens", 0, "Lens rental, 40 mm"], ["permit", 1, "Night permit"], ["tide", 2, "Tide table 100%"], ["premiere", 30, "The premiere"]].map(([name, days, title]) => r.historyRecord({ url: site(name), title, visitedAt: new Date(noon - days * day), visitCount: 1 })));
     await phone.sync();
-    desktop("short-film");
+    desktop.show("short-film");
     ours.make(process.argv[2] ?? "/usr/lib64/firefox");
-    firefox = await ours.start({ port: 2834, prefs: through(9), env: { XDG_CURRENT_DESKTOP: "MiracleOS:GNOME", PATH: `${commands}:${process.env.PATH}` } });
+    firefox = await ours.start({ port: 2834, prefs: through(9), env: desktop.env });
 
     // --- a window of a project --------------------------------------------------------------------------------
     await begin();
@@ -151,7 +121,7 @@ try {
     const picture = (list, at) => firefox.run((list, at) => window.shown[list][at].picture.replace(/^(moz-remote-image|data|page-icon):.*?(\w*)$/, "$1 $2"), list, at);
     await sees("where nobody was yet there is no picture", ["", ""], async () => [await picture("pages", 0), await picture("favorites", 0)]);
     await go(site("docs"));
-    await sees("a page brings its own", ["**docs**", "moz-remote-image"], async () => [(await shown("pages"))[0].find(title => title.includes("docs")), (await picture("pages", 0)).split(" ")[0]]);
+    await sees("a page brings its own", ["**docs**", "moz-remote-image"], async () => [(await shown("pages"))[0].find(title => title.includes("docs")), (await picture("pages", 2)).split(" ")[0]]);
     await sees("a favorite has it too once somebody was there", ["page-icon docs", "Docs"], async () => [await picture("favorites", 0), ...await shown("favorite")]);
     phone.change(({ tabs }) => tabs.push(page(FILM, "docs", 4)));
     await phone.sync();
@@ -177,7 +147,7 @@ try {
 
     // --- what a page is doing ---------------------------------------------------------------------------------------
     const doing = () => firefox.run(() => {
-        const { loads, sound, uses } = window.shown.pages[0];
+        const { loads, sound, uses } = window.shown.pages.find(({ inFront }) => inFront);
         return [loads, sound, uses];
     });
     await firefox.run(() => {
@@ -217,9 +187,9 @@ try {
     await does("open");
     await sees("and one empty page is enough, with the cursor in the address", [true, 1, true], () => firefox.run(() => [window.shown.isStart, gBrowser.visibleTabs.filter(tab => window.isBlankPageURL(tab.linkedBrowser.currentURI.spec)).length, gURLBar.focused]));
     await firefox.run(() => window.shown.move(window.shown.pages[0].tab));
-    await sees("a page can go to the end", ["location", "casting", "docs", "docs"], async () => (await onPhone()).tabs.filter(({ group }) => group === FILM).map(({ title }) => title));
+    await sees("a page can go to the end", ["casting", "docs", "docs", "location"], async () => (await onPhone()).tabs.filter(({ group }) => group === FILM).map(({ title }) => title));
     await firefox.run(() => window.shown.move(window.shown.pages[1].tab, window.shown.pages[0].tab));
-    await sees("or before another one", ["casting", "location", "docs", "docs"], async () => (await onPhone()).tabs.filter(({ group }) => group === FILM).map(({ title }) => title));
+    await sees("or before another one", ["docs", "casting", "docs", "location"], async () => (await onPhone()).tabs.filter(({ group }) => group === FILM).map(({ title }) => title));
 
     const starred = async () => (await onPhone()).favorites.map(({ title }) => title);
     await go(site("weather"));
@@ -233,15 +203,15 @@ try {
 
     // --- another project -------------------------------------------------------------------------------------------------
     await does("visit", await groupId("Family channel"));
-    await sees("the desktop goes there too, and the browser gets a window there", ["project family miracleos-browser", ["Family channel", "Short film"]], async () => [asked(), await screen()]);
+    await sees("the desktop goes there too, and the browser gets a window there", ["project family miracleos-browser", ["Family channel", "Short film"]], async () => [desktop.asked, await screen()]);
     await intoFront();
     await sees("with its pages, and the last one of the phone in front", ["Family channel", ["(music)", "**thumbnail**"], [["Tabs", 1], ["Short film", 5], ["Novel", 1]]], () => shown("name", "pages", "others"));
     await does("visit", await groupId("Short film"));
-    await sees("back in the first one is the window from before", ["project short-film miracleos-browser", ["Short film", "Family channel"]], async () => [asked(), await screen()]);
+    await sees("back in the first one is the window from before", ["project short-film miracleos-browser", ["Short film", "Family channel"]], async () => [desktop.asked, await screen()]);
     await intoFront();
     await does("visit", await groupId("Tabs"));
-    await sees("a group without a project is shown right here", ["project short-film miracleos-browser", ["Tabs", "Family channel"], ["**news**"]], async () => [asked(), await screen(), ...await shown("pages")]);
-    writeFileSync(command, "#!/bin/sh\nexit 1\n");
+    await sees("a group without a project is shown right here", ["project short-film miracleos-browser", ["Tabs", "Family channel"], ["**news**"]], async () => [desktop.asked, await screen(), ...await shown("pages")]);
+    desktop.answer("exit 1");
     await does("visit", await groupId("Short film"));
     await sees("the project somebody is in needs no way there", ["Short film", "Family channel"], screen);
     await does("visit", await groupId("Novel"));
@@ -316,14 +286,6 @@ try {
     await go(site("secret"));
     await sees("a private window knows its own pages and the favorites", ["Private", ["**secret**"], [], ["Docs", "Mail"]], () => shown("name", "pages", "others", "favorites"));
 } catch (error) {
-    failed++;
-    console.log(`  FAIL it broke off: ${error.stack}`);
+    fail(`it broke off: ${error.stack}`);
 }
-const wrong = (firefox?.said ?? "").split("\n").filter(line => /MiracleOS:|\/\/miracle|miracle\.cfg/.test(line));
-if (wrong.length > 0) {
-    failed++;
-    console.log(`  FAIL something went wrong inside: ${wrong.slice(0, 5).join("\n")}`);
-}
-console.log(`  ${done - failed} of ${done} checks on what there is to show passed`);
-await ours.remove();
-process.exit(failed ? 1 : 0);
+await finish(ours, "what there is to show");

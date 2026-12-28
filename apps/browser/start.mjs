@@ -15,11 +15,16 @@ const { setTimeout } = part("resource://gre/modules/Timer.sys.mjs");
 const BACK = "sessionstore-windows-restored";
 const ours = name => ChromeUtils.importESModule(`resource://miracle/${name}.mjs`);
 
-// Its own name, in every sentence, and its own picture.
-L10nRegistry.getInstance().registerSources([new L10nFileSource("9-miracle", "app", Services.locale.availableLocales, "resource://miracle/name/")]);
-const names = Services.dirsvc.get("GreD", Ci.nsIFile);
-["miracle", "name", "chrome.manifest"].forEach(step => names.append(step));
+// Its own name, in every sentence, the words that it says differently (app/words.py), and its own picture.
+const inside = (...steps) => {
+    const file = Services.dirsvc.get("GreD", Ci.nsIFile);
+    steps.forEach(step => file.append(step));
+    return file;
+};
+Services.io.getProtocolHandler("resource").QueryInterface(Ci.nsIResProtocolHandler).setSubstitution("miracle-words", Services.io.newFileURI(inside("words")));
+L10nRegistry.getInstance().registerSources([new L10nFileSource("9-miracle", "app", Services.locale.availableLocales, "resource://miracle-words/")]);
 // The picture is found from where the file really is, and "miracle" is a link to there.
+const names = inside("miracle", "name", "chrome.manifest");
 names.normalize();
 Components.manager.QueryInterface(Ci.nsIComponentRegistrar).autoRegister(names);
 

@@ -82,7 +82,15 @@ export class Firefox {
     // Runs `work` in one window of Firefox, with these arguments, and gives what it gives.
     async run(work, ...args) {
         const script = `const done = arguments[arguments.length - 1]; (async (...given) => (${work})(...given))(...[...arguments].slice(0, -1)).then(value => done({ value }), error => done({ error: error + "\\n" + error?.stack }));`;
-        const { value } = await this.send("WebDriver:ExecuteAsyncScript", { script, args, newSandbox: true });
+        let value = null;
+        // A page that goes away while it is asked gives no answer at all. Then the one that comes after it is asked.
+        for (let tries = 0; !value; tries++) {
+            if (tries > 20)
+                throw new Error("No page stayed long enough to answer.");
+            if (tries > 0)
+                await new Promise(done => setTimeout(done, 100));
+            ({ value } = await this.send("WebDriver:ExecuteAsyncScript", { script, args, newSandbox: true }));
+        }
         if (value.error)
             throw new Error(value.error);
         return value.value ?? null;

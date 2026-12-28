@@ -4,9 +4,9 @@
 It is the Linux side of Browse, the browser on the iPhone and the Mac, as planned on
 December 6 in the repository `aquarius-browser` (`docs/specs/2026-12-06-box-sync.md`).*
 
-**Where it stands on December 28, 2026:** everything behind the window works, and was tried
-with a real Firefox. The window itself still looks like Firefox: Royce picks its look from
-drawings first. "Browse" is its name for now.
+**Where it stands on December 28, 2026:** all of it works, and was tried with a real Firefox
+on a pretend screen. The window looks the way Royce picked it that morning: the open pages
+stand on the left, like the places in Files. "Browse" is its name for now.
 
 ---
 
@@ -23,6 +23,48 @@ engines we measured it needs the least memory.
 
 **The normal Firefox stays as it is.** Ours has its own folder, its own data and its own
 icon. You can have both open, and neither knows of the other.
+
+---
+
+## Its window
+
+| Where | What is there |
+|---|---|
+| The line at the top | The name of the project, the way back and forward, the address, and the buttons to share a page and to open a new one. A click on the name opens the menu with everything else. |
+| The column on the left | Your favorites, the pages of this project, the other projects with the number of pages that are open there, downloads that are on their way, and Private. |
+| A new page | Your favorites, and the field for an address or a search. You can type at once. |
+
+**The address says where you really are.** "paypal.com.signin.example" belongs to
+signin.example, and so that is the part in strong letters. A page that others can read along
+says "Not secure". Click the lock to see what this one site may do: use the camera, the
+microphone or your location, or load trackers. The size of its letters is there too.
+
+**History, Downloads and Settings lie over the page.** The way back, Escape or Cmd W brings
+the page back.
+
+**In the column** you can pull a page up or down, onto the favorites, or onto another project.
+A finished download can be pulled into a folder in Files. The middle button of a mouse closes a
+page, and a click on the plus with the right button shows the ones that you closed last.
+
+**A private window is always dark,** like Private on the phone. It has your favorites and no
+projects, and it forgets everything when you close the last one.
+
+| Keys | What they do |
+|---|---|
+| Cmd T, Cmd W, Shift Cmd T | A new page, close this one, bring back the last one that was closed |
+| Cmd N, Shift Cmd N | A new window, a private window |
+| Cmd L | To the address |
+| Cmd D | Make this page a favorite, or stop that |
+| Cmd F | Find something on this page |
+| Cmd H, Shift Cmd Y, Cmd , | History, Downloads, Settings |
+| Cmd +, Cmd -, Cmd 0 | Larger, smaller, the usual size |
+| F11 | The page alone, on the whole screen |
+
+On a keyboard without Cmd it is Ctrl.
+
+**It wears the colors of your desktop,** by day and by night, with the accent you picked. That
+is so for everything that comes from the browser itself: menus, questions, a page that can't be
+found, the reader for PDFs. A website keeps its own colors, and doesn't get to know yours.
 
 ---
 
@@ -166,19 +208,34 @@ and for reports about how you use it. All of that is off.
 | `apps/browser/app/miracle.cfg` | Our settings, each with its reason. You can change all of them in the browser. |
 | `apps/browser/app/policies.json` | What stays off for good. |
 | `apps/browser/start.mjs` | What runs first: the name and the picture, and then everything below. |
-| `apps/browser/name/` | Its name, and the picture it has instead of Firefox's logo. Mozilla's rules say that a Firefox somebody changed must have neither the name nor the logo. |
+| `apps/browser/name/` | Its name, the picture it has instead of Firefox's logo, and everything that we say in other words than Firefox. Mozilla's rules say that a Firefox somebody changed must have neither the name nor the logo. |
+| `apps/browser/app/words.py` | Puts our words into Firefox's own files when the folder is made. Firefox loses words when it has to look for some of them with us and for the others at home, so it gets whole files. A sentence that a new Firefox has changed too much stays as Firefox has it, and the image says which one. |
 | `apps/browser/records.mjs` | The rules for two devices that changed the same thing. **The phone and the box follow the same ones, so nothing in here can be changed on this side alone.** |
 | `apps/browser/pages.mjs`, `favorites.mjs`, `visits.mjs`, `settings.mjs` | What stands between Firefox and those rules: the open pages, the favorites, the history, the settings. |
 | `apps/browser/projects.mjs` | Which project is open, and which group belongs to it. It only reads what the desktop writes down, and asks the desktop when somebody wants to go to another one. |
 | `apps/browser/shown.mjs` | What there is to show in a window: its pages, the other projects, the favorites. Not a word in it on how that looks. |
+| `apps/browser/window/window.mjs` | Our window. It puts the parts below into Firefox's window: `head.mjs` is the line at the top, `side.mjs` the column, `start-page.mjs` a new page, `site.mjs` the panel at the lock, `ask.mjs` a question. |
+| `apps/browser/window/history.mjs`, `downloads.mjs`, `settings.mjs` | What lies over the page. `layer.mjs` opens and closes it. |
+| `apps/browser/window/look.mjs` | Takes the colors from the desktop, and gives them to everything. |
+| `apps/browser/window/window.css`, `firefox.css` | How our parts look, and what becomes of Firefox's own ones: most are put away, and the field for the address stays. |
+| `apps/browser/window/colors.css`, `inside.css`, `reader.css`, `hints.css` | The same colors for what Firefox shows by itself: its pages, its reader for PDFs, and the small hints at the mouse. |
+| `apps/browser/window/glyphs.mjs`, `words.mjs` | The small drawings, and how sizes and times are written. Both are the same as on the desktop and in Files, and a check compares them. |
+| `apps/browser/site.mjs`, `downloads.mjs` | What one site may do, and the files that somebody fetched. |
 | `apps/browser/store.mjs` | Keeps what it knows on this computer. |
 | `apps/browser/parts.mjs` | The way to the parts of Firefox that we use. Firefox moves some of its parts to other folders with every version, and this one finds them again by their names. |
 | `apps/browser/sync.mjs`, `account.mjs` | The way to the box, and who is signed in there. |
 | `apps/browser/passwords.mjs` | Brings Bitwarden, and tells it where the passwords are. Bitwarden asks for that only once, when it is installed, so it must not come before there is an answer. |
 
-**If our part breaks, the browser still opens.** It is a Firefox with our settings then, and
-the open pages are still there. A new version of Firefox can do that, because its own parts
-change now and then. That is what the checks below are for.
+**If our part breaks, the browser still opens.** If only the history or the settings break,
+they close, and the window goes on without them. If the window itself breaks, it looks like
+Firefox until the next start, a line at the top says so, and every page is still there. A new
+version of Firefox can do that, because its own parts change now and then. That is what the
+checks below are for.
+
+**After an update you see the new words at once.** Firefox remembers how its windows were put
+together, and it would go on showing the old ones until there is a new Firefox. So `make.sh`
+writes a short code into the folder (`stamp`), made from all of our files. When it isn't the one
+from the last start, the command that starts the browser tells Firefox to look again.
 
 ---
 
@@ -211,14 +268,16 @@ If something goes wrong, look for lines with `MiracleOS:` in the log:
 
 | Check | What it tries | Where it runs |
 |---|---|---|
-| `node tests/browser-tests.mjs` | The rules in `records.mjs` | anywhere with Node |
+| `node tests/browser-tests.mjs` | The rules in `records.mjs`, and whether the browser draws and says things like the desktop and Files do | anywhere with Node |
+| `python3 tests/test-browser-words.py` | Whether Firefox keeps all of its words when ours go in | anywhere with Python |
 | `node tests/browser-firefox-tests.mjs /usr/lib64/firefox/firefox` | The browser, a pretend box and a pretend phone: pages, groups, favorites, history and settings go to and fro | Linux with Firefox |
 | `node tests/browser-projects-tests.mjs /usr/lib64/firefox` | A day with projects: links from other apps, windows that close and come back, also beside a private one, and what somebody does on the phone meanwhile | Linux with Firefox |
 | `node tests/browser-shown-tests.mjs /usr/lib64/firefox` | What a window gets to show, the way to another project, adding and removing favorites, and the history: searching it, and clearing it | Linux with Firefox |
 | `node tests/browser-app-tests.mjs /usr/lib64/firefox` | The whole browser: its name and its picture, its promises, who it talks to, when Bitwarden comes and what it gets to know, and whether this Firefox still has every part that we use | Linux with Firefox |
+| `node tests/browser-window-tests.mjs /usr/lib64/firefox` | The window, used with keys and a mouse: opening, closing and pulling pages, the address, favorites, history, settings, the lock, a download, private and small windows, by day and by night, and what somebody sees when a part of it breaks | Linux with Firefox |
 
 None of them needs the internet, and none touches your own Firefox. One after the other they
-take about a minute and a half.
+take about two minutes.
 
 The checks use a small stand-in with Bitwarden's name, because Firefox only takes add-ons
 that Mozilla has signed. **The real one was tried by hand** on December 28, 2026: version

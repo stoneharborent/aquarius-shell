@@ -1,15 +1,25 @@
 // SPDX-FileCopyrightText: 2026 Stone Harbor Entertainment
 // SPDX-License-Identifier: Apache-2.0
 // =============================================================================
-// apps/browser/records.mjs: do two devices end up with the same?
+// Our own browser, without a window: is it the same everywhere?
 // =============================================================================
-// The examples are those of the iPhone's own tests (aquarius-browser, SyncTests.swift
-// and BoxSyncTests.swift), so both sides are held to the same answers.
+// Two devices have to end up with the same pages, favorites and history. The examples are
+// those of the iPhone's own tests (aquarius-browser, SyncTests.swift and BoxSyncTests.swift),
+// so both sides are held to the same answers. And on the computer the browser draws and says
+// things the way the desktop and Files do.
 //
 //   node tests/browser-tests.mjs
 // =============================================================================
+import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+import vm from "node:vm";
 import * as r from "../apps/browser/records.mjs";
+import { GLYPHS } from "../apps/browser/window/glyphs.mjs";
+import { clockText, dayText, leftText, sizeText } from "../apps/browser/window/words.mjs";
 import { Device, PretendBox } from "./pretend-box.mjs";
 
 let failed = 0, done = 0;
@@ -153,5 +163,36 @@ check("without the box it says so", await lost.pull(0, 1).catch(error => error.k
 const others = [new Response("<h1>Welcome to our hotel</h1>"), new Response("Bad gateway", { status: 502 }), new Response("{}", { status: 400 })];
 check("and when somebody else answers", await Promise.all(others.map(answer => new r.Box({ server: "https://box.example", token: "good" }, () => Promise.resolve(answer)).pull(0, 1).catch(error => error.kind))), ["away", "away", "refused"]);
 
-console.log(`  ${done - failed} of ${done} checks on apps/browser/records.mjs passed`);
+// --- the same as the desktop and Files ----------------------------------------------------------------
+const here = path => fileURLToPath(new URL(`../${path}`, import.meta.url)), read = path => readFileSync(here(path), "utf8");
+const drawings = Object.fromEntries([...read("miracle/Glyph.qml").matchAll(/^ +"([\w-]+)": "([^"]+)",?$/gm)].map(([, name, path]) => [name, path]));
+const shared = Object.keys(GLYPHS).filter(name => name in drawings);
+check("what has one name is one drawing", [shared.length > 15, shared.filter(name => drawings[name] !== GLYPHS[name])], [true, []]);
+
+const plan = vm.createContext({}), sizes = [0, 1, 2, 999, 1000, 1449, 9949, 9951, 48300000, 999499999, 999500000, 1e12, 3e18];
+vm.runInContext(read("apps/files/plan.js").replace(/^\.pragma library$/m, ""), plan);
+check("a size is written as in Files", sizes.map(sizeText), sizes.map(size => plan.sizeText(size)));
+// The part of Files that says how long it takes, actually run. In there `%1` is filled in by Qt.
+const [, saying] = read("apps/files/Words.qml").match(/^ {4}function left\(.*?(^ {8}if \(seconds < 55\).*?)^ {4}\}$/ms), left = new Function("seconds", "qsTr", saying);
+const inQt = text => ({ arg: value => text.replace("%1", value), toString: () => text }), times = [1, 54, 55, 89, 90, 600, 3569, 3570, 3600, 5400, 7169, 7170, 7200, 90000];
+check("and so is the time that is left", times.map(leftText), times.map(seconds => String(left(seconds, inQt))));
+const now = new Date(2026, 11, 28, 9, 5), back = days => new Date(2026, 11, 28 - days, 18, 30);
+check("days are said the way people say them", [0, 1, 2, 400].map(days => dayText(back(days), now)), ["Today", "Yesterday", "Saturday, December 26", "November 23, 2025"]);
+check("and times too", clockText(now).replace(/\s/g, " "), "9:05 AM");
+
+// --- the launcher -----------------------------------------------------------------------------------------
+// Firefox keeps every word of its windows until there is a new Firefox. So the launcher has to tell it
+// when there is a new version of ours, once.
+const place = mkdtempSync(join(tmpdir(), "miracle-browser-")), app = join(place, "app"), stamp = text => writeFileSync(join(app, "stamp"), text);
+mkdirSync(app);
+writeFileSync(join(app, "firefox"), '#!/bin/sh\necho "${MOZ_PURGE_CACHES:-keeps} $*"\n', { mode: 0o755 });
+const start = (...args) => execFileSync("sh", [here("session/gnome/miracleos-browser"), ...args], { env: { PATH: process.env.PATH, HOME: place, MIRACLE_BROWSER: app } }).toString().trim();
+stamp("one");
+const starts = [start("https://a.example"), start("https://a.example")];
+stamp("two");
+starts.push(start("--private-window"), start());
+check("a new version of ours makes Firefox look again, and only once", starts, ["1 https://a.example", "keeps https://a.example", "1 --private-window", "keeps"]);
+rmSync(place, { recursive: true });
+
+console.log(`  ${done - failed} of ${done} checks on our own browser passed`);
 process.exit(failed ? 1 : 0);

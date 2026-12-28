@@ -17,6 +17,9 @@ const { perms } = Services, { ALLOW, BLOCK, SCOPE_PERSISTENT } = SitePermissions
 // What a site may do, by the name Firefox has for it. A camera can also be allowed alone, with its own
 // name behind this one.
 export const MAY = { camera: "Camera", microphone: "Microphone", geo: "Location", "desktop-notification": "Notifications" };
+// Other windows are a matter of their own. A page that opens one without a click is held back, and a bar
+// over the page asks. Only what somebody allowed there counts here.
+const ALL = { ...MAY, popup: "Other windows" };
 const kindOf = type => type.split("^")[0];
 
 export class Site {
@@ -69,10 +72,10 @@ export class Site {
         this.browser.reload();
     }
     get isUsual() {
-        return this.zoom === 1 && (!this.canBlock || this.blocks) && Object.keys(MAY).every(name => this.may(name) === "ask");
+        return this.zoom === 1 && (!this.canBlock || this.blocks) && Object.keys(ALL).every(name => this.may(name) === "ask");
     }
     async reset() {
-        Object.keys(MAY).forEach(name => this.let(name, "ask"));
+        Object.keys(ALL).forEach(name => this.let(name, "ask"));
         await this.window.FullZoom.reset(this.browser);
         if (this.canBlock && !this.blocks)
             this.block(true);
@@ -84,12 +87,12 @@ export async function sites() {
     const found = new Map(), add = (host, word) => found.set(host, (found.get(host) ?? new Set()).add(word));
     letIn().forEach(({ principal }) => add(principal.host, "Trackers let in"));
     Object.entries(await zooms()).forEach(([host, zoom]) => add(host, `${Math.round(zoom * 100)} %`));
-    for (const { principal, type, capability } of perms.all.filter(({ type, principal }) => kindOf(type) in MAY && !principal.privateBrowsingId && isHost(principal.host)))
-        add(principal.host, `${MAY[kindOf(type)]} ${capability === ALLOW ? "allowed" : "not allowed"}`);
+    for (const { principal, type, capability } of perms.all.filter(({ type, principal }) => kindOf(type) in ALL && !principal.privateBrowsingId && isHost(principal.host)))
+        add(principal.host, `${ALL[kindOf(type)]} ${capability === ALLOW ? "allowed" : "not allowed"}`);
     return [...found].map(([host, words]) => ({ host, words: [...words].join(", ") })).sort((a, b) => a.host.localeCompare(b.host));
 }
 // It is like every other site again.
 export function forget(host) {
-    [...letIn(), ...perms.all.filter(({ type }) => kindOf(type) in MAY)].filter(({ principal }) => principal.host === host).forEach(one => perms.removePermission(one));
+    [...letIn(), ...perms.all.filter(({ type }) => kindOf(type) in ALL)].filter(({ principal }) => principal.host === host).forEach(one => perms.removePermission(one));
     forgetZoom(host);
 }
