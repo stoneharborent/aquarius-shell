@@ -13,7 +13,7 @@
 :root { background: var(--our-ground); }
 
 /* Mozilla's help explains another browser. */
-#learnMoreLink, #learn-more-link, [data-l10n-id="neterror-learn-more-link"], [data-l10n-id="about-httpsonly-link-learn-more"], moz-page-nav-button[support-page],
+#learnMoreLink, #learn-more-link, p:has(> #error-learn-more-link), [data-l10n-id="neterror-learn-more-link"], [data-l10n-id="about-httpsonly-link-learn-more"], moz-page-nav-button[support-page],
 /* So does its fox. */
 img[src*="/kit-"],
 /* The rules in policies.json are ours, and there is no organization. */

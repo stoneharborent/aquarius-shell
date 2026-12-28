@@ -191,6 +191,10 @@ it does at once for that check.
 A normal Firefox also talks to Mozilla's servers for ads, for your location, for messages,
 and for reports about how you use it. All of that is off.
 
+We also left it alone for eleven minutes, next to a normal Firefox, wrote down every call and
+let none through. Ours called four of the places above in its first half minute, and nobody
+after that. The normal one called ten, and didn't stop.
+
 ---
 
 ## What it doesn't do
