@@ -3,7 +3,6 @@ import asyncio
 import compileall
 import contextlib
 import datetime
-import getpass
 import glob
 import importlib.machinery
 import json
@@ -11,6 +10,7 @@ import os
 import pathlib
 import shutil
 import signal
+import subprocess
 import sys
 import time
 
@@ -21,13 +21,14 @@ HERE = PARTS.parent
 RUN = pathlib.Path(press.RUN)
 DIARY = HERE / "diary.jsonl"
 KEEPS = 200  # requests in the diary
+CHOICE = HERE / "thinks.json"  # who does the thinking; the brain writes it
 LISTENER = os.environ.get("AQ_DICTATE_LISTENER", "/usr/libexec/aquarius/vane-dictate")
 ENGINE = os.environ.get("AQ_DICTATE_ENGINE", "/dev/accel/accel*")
 EARS = "aquarius-dictate.service"
 NO_SPEECH = 4
 BRAIN = "miracle-agent-brain.service"
-KEYRING = ("service", "miracle-agent", "account", "claude")
 PYTHON = "/usr/bin/python3"
+BRAINS = PYTHON, "-IS", PARTS / "brain.py"
 
 
 class Trouble(Exception):
@@ -42,16 +43,16 @@ class Stopped(Exception):
     """The key was pressed before anything was done."""
 
 
-async def run(*command, wait=20, given=None):
+async def run(*command, wait=20):
     """(exit code, output, complaints). A missing or stuck program is a failure, not a crash."""
     pipe = asyncio.subprocess.PIPE
     try:
         p = await asyncio.create_subprocess_exec(
-            *map(str, command), stdin=asyncio.subprocess.DEVNULL if given is None else pipe, stdout=pipe, stderr=pipe)
+            *map(str, command), stdin=asyncio.subprocess.DEVNULL, stdout=pipe, stderr=pipe)
     except OSError as problem:
         return 127, "", str(problem)
     try:
-        out, err = await asyncio.wait_for(p.communicate(None if given is None else given.encode()), wait)
+        out, err = await asyncio.wait_for(p.communicate(), wait)
     except TimeoutError:
         with contextlib.suppress(ProcessLookupError):
             p.kill()
@@ -272,14 +273,14 @@ async def wake_brain():
     """Where it listens, and the word it wants to hear."""
     facts = known()
     if await is_there(facts):
-        # Its line to Claude opens while the person still speaks.
+        # Whoever does the thinking gets ready while the person still speaks.
         with contextlib.suppress(ProcessLookupError):
             os.kill(facts["pid"], signal.SIGUSR1)
         return facts
     if facts:
         await run("systemctl", "--user", "stop", BRAIN)
         (RUN / "brain.json").unlink(missing_ok=True)
-    pretend = os.environ.get("MIRACLE_CLAUDE", "")
+    pretend = os.environ.get("MIRACLE_PRETEND", "")
     started, complaint, until = False, "", time.monotonic() + 8
     while not (facts := known()) and time.monotonic() < until:
         if not started:
@@ -287,12 +288,12 @@ async def wake_brain():
             code, _, complaint = await run(
                 "systemd-run", "--user", "--quiet", "--collect", f"--unit={BRAIN}", "--description=Miracle's brain",
                 "-p", "PartOf=graphical-session.target", "-p", "NoNewPrivileges=yes", "-p", "UMask=0077", "-p", "TimeoutStopSec=5",
-                f"--setenv=MIRACLE_APPS={RUN / 'apps.json'}", *([f"--setenv=MIRACLE_CLAUDE={pretend}"] if pretend else []),
-                PYTHON, "-IS", PARTS / "brain.py", RUN)
+                f"--setenv=MIRACLE_APPS={RUN / 'apps.json'}", *([f"--setenv=MIRACLE_PRETEND={pretend}"] if pretend else []),
+                *BRAINS, HERE, RUN)
             started = not code
         await asyncio.sleep(0.05 if started else 0.5)
-    if facts.get("why") == "no key":
-        raise Trouble("I have no key for Claude yet", f"In Terminal: {HERE}/miracle key")
+    if why := facts.get("why"):
+        raise Trouble(why, f"In Terminal: {HERE}/miracle brain")
     if "port" not in facts:
         raise Trouble("My brain doesn't start", last_line(complaint) or f"In Terminal: {HERE}/miracle report")
     return facts
@@ -471,13 +472,13 @@ async def request(key, words):
 
 
 # ------------------------------------------------------------------ the rest
-async def try_key(key=""):
-    """One small request, with this key or the one from the keyring."""
-    code, out, err = await run(PYTHON, "-IS", PARTS / "brain.py", "--try", given=key, wait=60)
+async def try_it():
+    """One small question for whoever does the thinking."""
+    code, out, err = await run(*BRAINS, "--try", HERE, RUN, wait=60)
     try:
         return json.loads(out)
     except ValueError:
-        return {"ok": False, "why": last_line(err) or f"it ended with {code}"}
+        return {"ok": False, "why": last_line(err) or f"The question ended with {code}."}
 
 
 async def setting(what):
@@ -505,30 +506,37 @@ async def check():
         tell(True, "my brain is awake", "")
     except Trouble as t:
         tell(False, "", f"{t.title}. {t.body}")
-    answer = await try_key()
-    tell(answer["ok"], f"Claude answers after {answer.get('seconds')} seconds", f"Claude says no: {answer.get('why')}")
+    answer = await try_it()
+    if answer.get("later"):  # nothing is missing, it only takes time
+        print("  wait " + answer["why"])
+    else:
+        tell(answer["ok"], f"{answer.get('who')} answers after {answer.get('seconds')} seconds", answer.get("why"))
     return 0 if fine else 1
 
 
-def new_key():
-    print("Paste your key for Claude here and press Return. It stays invisible, that is on purpose.")
-    for _ in range(5):
-        key = "".join(getpass.getpass("Key: ").split())
-        if not key.startswith("sk-ant-"):
-            print("That isn't one: a key for Claude starts with sk-ant-. Try again.")
-            continue
-        answer = asyncio.run(try_key(key))
-        if not answer["ok"]:
-            print(f"{answer['why']}\nTry again, or press Control-C to do it later.")
-            continue
-        code, _, err = asyncio.run(run("secret-tool", "store", "--label=Miracle: key for Claude", *KEYRING, given=key, wait=120))
-        if code:
-            print(f"The keyring didn't take it: {last_line(err)}")
-            return 1
+def choose():
+    """Who does the thinking. The brain asks that itself."""
+    RUN.mkdir(mode=0o700, exist_ok=True)
+    with subprocess.Popen([*BRAINS, "--choose", HERE, RUN]) as questions:
+        # Control-C is for the questions, and they say so.
+        signal.signal(signal.SIGINT, signal.SIG_IGN)
+        code = questions.wait()
+    signal.signal(signal.SIGINT, signal.default_int_handler)
+    if not code:
+        # One that is awake still asks somebody else.
         asyncio.run(run("systemctl", "--user", "stop", BRAIN))
-        print("It works, and it is in your keyring now.")
-        return 0
-    return 1
+    return code
+
+
+def still_good():
+    """Somebody was chosen before, and still answers."""
+    if not CHOICE.exists():
+        return False
+    RUN.mkdir(mode=0o700, exist_ok=True)
+    answer = asyncio.run(try_it())
+    if not answer["ok"]:
+        print(answer["why"])
+    return answer["ok"] or answer.get("later")
 
 
 def setup():
@@ -550,10 +558,10 @@ def setup():
         return 1
     # One that still runs may be from before.
     asyncio.run(run("systemctl", "--user", "stop", BRAIN))
-    answer = asyncio.run(try_key())
-    if not answer["ok"]:
-        print(answer["why"])
-        if new_key():
+    if not still_good():
+        print()
+        if choose():
+            print(f"To go on, in Terminal: {HERE}/miracle setup")
             return 1
     print()
     if asyncio.run(check()):
@@ -604,21 +612,25 @@ def remove(sure):
 
     async def clear():
         await run("systemctl", "--user", "stop", BRAIN)
-        await run("secret-tool", "clear", *KEYRING)
         if last := Note.last():
             await Note.close(last)
+        return await run(*BRAINS, "--forget", HERE, RUN, wait=120)
 
-    asyncio.run(clear())
+    code, out, err = asyncio.run(clear())
+    if code:
+        print(f"I couldn't look for your keys, so I stop here: {last_line(err)}")
+        return 1
+    if out.strip():
+        print(out.strip())
     shutil.rmtree(RUN, ignore_errors=True)
-    for ours in (HERE / "miracle", HERE / "README.txt", DIARY):
+    for ours in (HERE / "miracle", HERE / "README.txt", DIARY, CHOICE):
         ours.unlink(missing_ok=True)
     shutil.rmtree(PARTS)
     try:
         HERE.rmdir()
-        print(f"The folder {HERE} is gone, and so is the key in your keyring.")
+        print(f"The folder {HERE} is gone.")
     except OSError:
-        print(f"The key in your keyring is gone. {HERE} holds something of yours, so I left that there.")
-    print("If you don't need the key any more, delete it at platform.claude.com too.")
+        print(f"{HERE} holds something of yours, so I left that there.")
     return 0
 
 
@@ -636,8 +648,8 @@ def main(args, about):
                 return setup()
             case ["check"]:
                 return asyncio.run(check())
-            case ["key"]:
-                return new_key()
+            case ["brain"] | ["key"]:
+                return choose()
             case ["report"]:
                 return asyncio.run(report())
             case ["remove"] | ["remove", "--yes"]:

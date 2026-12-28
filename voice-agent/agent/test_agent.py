@@ -50,10 +50,6 @@ echo "systemd-run $*" >> "$T/calls"
 [ ! -e "$T/no-brain" ] || { echo "Failed to start it" >&2; exit 1; }
 cp "$T/brain" "$XDG_RUNTIME_DIR/miracle-agent/brain.json"
 """
-SECRET = """#!/bin/sh
-echo "secret-tool $*" >> "$T/calls"
-case "$1" in store) cat > "$T/secret" ;; clear) rm -f "$T/secret" ;; esac
-"""
 TELLS = '#!/bin/sh\necho "$(basename "$0") $*" >> "$T/calls"\n'
 WL_COPY = '#!/bin/sh\ncat > "$T/clipboard"\n'
 # Ready, takes the words, then does what is in `events`. A number is a pause.
@@ -88,11 +84,31 @@ for event in json.loads((here / "events").read_text()):
         time.sleep(event)
 """
 APPS = "print('{}')\n"
+# Somebody is chosen by a word: "good", or the reason why they don't answer.
 BRAIN = """import json, os, pathlib, sys
 here = pathlib.Path(os.environ["T"])
-key = sys.stdin.read() or ((here / "secret").read_text() if (here / "secret").exists() else "")
-good = key == "sk-ant-good"
-print(json.dumps({"ok": True, "said": "Orange", "seconds": 0.8} if good else {"ok": False, "why": "This key doesn't work." if key else "There is no key yet."}))
+what, home, folder = sys.argv[1], pathlib.Path(sys.argv[2]), pathlib.Path(sys.argv[3])
+with open(here / "calls", "a") as file:
+    file.write(f"brain {what} {home} {folder}\\n")
+assert folder.stat().st_mode & 0o777 == 0o700
+choice = home / "thinks.json"
+who = choice.read_text() if choice.exists() else ""
+if what == "--try":
+    if (here / "crash").exists():
+        sys.exit("it fell over")
+    print(json.dumps({"ok": True, "who": "Claude", "said": "Orange", "seconds": 0.8} if who == "good" else
+                     {"ok": False, "who": "Claude", "why": who or "Nobody does the thinking yet.", "later": "used up" in who}))
+elif what == "--choose":
+    try:
+        choice.write_text(input("Number: "))
+    except KeyboardInterrupt:
+        print("\\nStopped. Nothing has changed.")
+        sys.exit(130)
+elif (here / "locked").exists():
+    sys.exit("the keyring is locked")
+elif who:
+    choice.unlink()
+    print("Your key for Claude is gone from your keyring.")
 """
 SETTINGS = """import os, pathlib, sys
 here = pathlib.Path(os.environ["T"])
@@ -125,8 +141,7 @@ class TalkKey(unittest.TestCase):
             (parts / name).write_text(text)
         (parts / "hands").chmod(0o755)
         for name, text in {"listener": LISTENER, "systemctl": SYSTEMCTL, "notify-send": NOTIFY, "systemd-run": SYSTEMD_RUN,
-                           "secret-tool": SECRET, "gdbus": TELLS, "journalctl": '#!/bin/sh\necho "turn 1: looked 0.1 s"\n',
-                           "wl-copy": WL_COPY}.items():
+                           "gdbus": TELLS, "journalctl": '#!/bin/sh\necho "turn 1: looked 0.1 s"\n', "wl-copy": WL_COPY}.items():
             (self.bin / name).write_text(text)
             (self.bin / name).chmod(0o755)
         self.put("accel0")
@@ -336,11 +351,11 @@ class TalkKey(unittest.TestCase):
         self.assertEqual(self.notes()[-1][0], 42)
 
     # ------------------------------------------------------------- trouble
-    def test_no_key_for_claude_is_told_at_once(self):
-        self.put("brain", '{"why": "no key"}')
+    def test_when_nobody_can_think_it_is_told_at_once(self):
+        self.put("brain", '{"why": "I have no key for Claude yet"}')
         out = self.ends(self.start(), code=1)
         self.assertIn("I have no key for Claude yet", out)
-        self.assertIn("miracle key", out)
+        self.assertIn(f"In Terminal: {self.agent}/miracle brain", out)
         self.assertEqual(self.get("phase"), "idle")
         self.assertIn("listener cancel", self.get("calls"))
 
@@ -388,20 +403,30 @@ class TalkKey(unittest.TestCase):
 
     # ------------------------------------------------------ the other commands
     def test_check(self):
-        self.put("secret", "sk-ant-good")
+        self.put("miracle-agent/thinks.json", "good")
         out = self.do("check")
         self.assertEqual(out.count("  yes  "), 6, out)
-        self.put("secret", "sk-ant-old")
+        self.assertIn("  yes  Claude answers after 0.8 seconds", out)
+        self.put("miracle-agent/thinks.json", "Claude didn't accept your key.")
         self.put("blind")
         out = self.do("check", code=1)
         self.assertEqual(out.count("  NO   "), 2, out)
-        self.assertIn("This key doesn't work.", out)
+        self.assertIn("  NO   Claude didn't accept your key.", out)
+
+    def test_a_plan_that_is_used_up_is_no_fault(self):
+        self.put("miracle-agent/thinks.json", "Your Claude plan is used up until 3:40 PM.")
+        self.assertIn("  wait Your Claude plan is used up until 3:40 PM.", self.do("check"))
+
+    def test_a_brain_that_falls_over_at_the_question(self):
+        self.put("crash")
+        self.assertIn("  NO   it fell over", self.do("check", code=1))
 
     def in_terminal(self, *command, typed):
         """What the person sees, with what they type at each question."""
         ours, theirs = pty.openpty()
-        p = subprocess.Popen([self.agent / "miracle", *command], env=self.env(), stdin=theirs, stdout=theirs, stderr=theirs,
-                             start_new_session=True)
+        # In a terminal of its own, so that Control-C arrives as there.
+        p = subprocess.Popen(["setsid", "--ctty", self.agent / "miracle", *command], env=self.env(),
+                             stdin=theirs, stdout=theirs, stderr=theirs)
         self.started.append(p)
         os.close(theirs)
         seen, new = "", 0
@@ -416,14 +441,19 @@ class TalkKey(unittest.TestCase):
         self.assertEqual(typed, [], seen)
         return p.wait(timeout=20), seen
 
-    def test_a_key_is_tried_before_it_is_kept(self):
-        code, seen = self.in_terminal("key", typed=[("Key: ", "hunter2"), ("Key: ", "sk-ant-wrong"), ("Key: ", " sk-ant-good ")])
-        self.assertEqual(code, 0, seen)
-        self.assertIn("starts with sk-ant-", seen)
-        self.assertIn("This key doesn't work.", seen)
-        self.assertEqual(self.get("secret"), "sk-ant-good")
-        self.assertNotIn("sk-ant-good", seen)
-        self.assertNotIn("sk-ant-good", self.get("calls"))
+    def test_somebody_else_does_the_thinking(self):
+        for command in ("brain", "key"):  # the second one is how it was called at first
+            (self.here / "calls").unlink(missing_ok=True)
+            code, seen = self.in_terminal(command, typed=[("Number: ", command)])
+            self.assertEqual(code, 0, seen)
+            self.assertEqual(self.get("miracle-agent/thinks.json"), command)
+            self.assertEqual(self.get("calls").splitlines(), [
+                f"brain --choose {self.agent} {self.run}", "systemctl --user stop miracle-agent-brain.service"])
+
+    def test_control_c_at_the_questions(self):
+        code, seen = self.in_terminal("brain", typed=[("Number: ", "\x03")])
+        self.assertEqual((code, seen.count("Stopped"), seen.count("Traceback")), (130, 1, 0), seen)
+        self.assertNotIn("systemctl", self.get("calls"))
 
     def test_setup_only_where_it_can_work(self):
         self.assertIn("another version" if os.getuid() else "Without sudo", self.do("setup", code=1))
@@ -439,13 +469,18 @@ class TalkKey(unittest.TestCase):
         self.assertEqual(stat.S_IMODE((self.agent / "diary.jsonl").stat().st_mode), 0o600)
 
     def test_remove_takes_everything_of_ours(self):
-        self.put("secret", "sk-ant-good")
+        self.put("miracle-agent/thinks.json", "good")
         self.do("--text", "Sort it")
-        self.assertIn("The shortcut is gone.", self.do("remove", "--yes"))
+        self.assertEqual(self.do("remove", "--yes").splitlines(), [
+            "The shortcut is gone.", "Your key for Claude is gone from your keyring.", f"The folder {self.agent} is gone."])
         self.assertFalse(self.agent.exists())
         self.assertFalse(self.run.exists())
-        self.assertIsNone(self.get("secret"))
         self.assertIn("systemctl --user stop miracle-agent-brain.service", self.get("calls"))
+
+    def test_remove_stops_when_the_keys_stay(self):
+        self.put("locked")
+        self.assertIn("the keyring is locked", self.do("remove", "--yes", code=1))
+        self.assertTrue((self.agent / "miracle").exists())
 
     def test_remove_leaves_what_is_yours(self):
         (self.agent / "shot list.txt").write_text("wide, close")
