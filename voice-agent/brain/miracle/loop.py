@@ -35,6 +35,7 @@ TRIES = 3  # for one answer from Claude
 STUCK = 3  # turns in a row without anything done, or with the same thing done
 MOST_WAIT = 5000  # ms, for a `wait`
 PICTURE = 10.0  # seconds until a picture has to be there
+AGAIN = 3.0  # the same for one more, when the window has changed since the last
 LIST = 1.0
 MOMENT = 10.0  # the client gives a busy app five or so, and then says that it didn't answer
 CHECK = 6.0
@@ -124,6 +125,7 @@ class Run:
         self.last: tuple = ()  # what the last turn did, and on which screen
         self.same = 0
         self.posted: tuple[int, float, float | None] | None = None  # the last thing done
+        self.twice = False  # the last look needed a second picture
         self.limit: asyncio.Timeout | None = None
 
     async def go(self) -> str:
@@ -150,8 +152,20 @@ class Run:
                 self.notes.append("the picture may be older than your last line")
         if frame is None:
             raise GaveUp("I can't see the screen, so I stopped.")
+        now = await self.moment()
+        old = now.changed_since
+        self.twice = old is not None
+        if old is not None:
+            # The client answers when nothing moves any more. A question that the
+            # picture still shows can be gone by then. Only one more look: a page
+            # with a clock in it is never the same twice.
+            if await s.ring.wait_for(lambda f: f.seq > old, AGAIN):
+                now = await self.moment()
+            else:
+                self.notes.append("the window has changed since this picture")
+        frame = s.ring.newest() or frame
         table = await s.elements.wait_for(frame.seq, frame.width, frame.height, LIST)
-        return frame, table, await self.moment()
+        return frame, table, now
 
     async def moment(self) -> Now:
         key = "now_" + uuid.uuid4().hex
@@ -210,8 +224,9 @@ class Run:
         timing = self.planner.timing
         first = f"{timing.first_token_at - timing.request_start:.2f}" if timing.first_token_at else "none"
         verbs = " ".join(line.split()[0] for line in t.ran) or "nothing"
+        twice = "twice in " if self.twice else ""
         log(
-            f"turn {number}: looked {looked:.2f} s, first words after {first} s, "
+            f"turn {number}: looked {twice}{looked:.2f} s, first words after {first} s, "
             f"{timing.input_tokens} tokens in ({self.planner.kept} kept), {timing.output_tokens} out, did {verbs}"
         )
 

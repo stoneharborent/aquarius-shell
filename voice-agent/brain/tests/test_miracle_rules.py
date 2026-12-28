@@ -270,12 +270,14 @@ def test_reading_the_moment():
                 "focus": {"role": "cell", "name": "Shoot Day 3. Folder", "about": "", "on": False, "in": None},
                 "chosen": ["Shoot Day 3. Folder", 7, "clip-001.txt. File"],
                 "asks": ["Accept cookies", "Accept", "We use cookies. Accept cookies to go on", "x" * 300],
+                "changed_since": 7,
                 "trouble": None,
             }
         }
     )
     assert now.known and now.home and now.chosen == ("Shoot Day 3", "clip-001.txt")
     assert now.asks == ("We use cookies. Accept cookies to go on", "x" * 159 + "…")
+    assert now.changed_since == 7 and read({"now": {"changed_since": True}}).changed_since is None
     for odd in (None, {}, {"now": None}, {"now": []}, "x"):
         assert read(odd) == Now()
     assert read({"now": {"focus": 3, "chosen": "x", "asks": {}}}).known

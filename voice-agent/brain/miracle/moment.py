@@ -79,6 +79,7 @@ class Now:
     focus: Focus | None = None
     chosen: tuple[str, ...] = ()
     asks: tuple[str, ...] = ()
+    changed_since: int | None = None  # the last picture, when the window looks different by now
     trouble: str = ""
 
     @property
@@ -115,8 +116,7 @@ def read(reply: Any) -> Now:
             web=f.get("web") is True,
             inside=_text(f.get("in")),
         )
-    chosen = d.get("chosen")
-    asks = d.get("asks")
+    chosen, asks, since = d.get("chosen"), d.get("asks"), d.get("changed_since")
     return Now(
         known=True,
         app=_text(d.get("app")),
@@ -126,5 +126,6 @@ def read(reply: Any) -> Now:
         focus=focus,
         chosen=tuple(plain(c) for c in chosen if isinstance(c, str)) if isinstance(chosen, list) else (),
         asks=tidy(asks) if isinstance(asks, list) else (),
+        changed_since=since if type(since) is int else None,
         trouble=_text(d.get("trouble")),
     )

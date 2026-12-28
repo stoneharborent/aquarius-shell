@@ -309,10 +309,10 @@ index f6fde01..45a41ce 100644
                      y: n.rect[1],
                      w: n.rect[2],
 diff --git a/clients/core/src/session.rs b/clients/core/src/session.rs
-index 84066af..cd5bc27 100644
+index 84066af..1fda40b 100644
 --- a/clients/core/src/session.rs
 +++ b/clients/core/src/session.rs
-@@ -91,6 +91,46 @@ fn another_freefall(error: String) -> String {
+@@ -91,6 +91,47 @@ fn another_freefall(error: String) -> String {
  /// Drains the user's input since the last call (the OS monitor).
  pub type UserMonitor = Box<dyn FnMut() -> Vec<UserEvent>>;
  
@@ -353,13 +353,14 @@ index 84066af..cd5bc27 100644
 +pub type Opener = Box<dyn FnMut(&str) -> Result<Opened, String>>;
 +
 +/// Tells what a key would meet at this moment (`Client::set_teller`): what has
-+/// the keyboard, what is chosen, which question is open.
-+pub type Teller = Box<dyn FnMut() -> Value>;
++/// the keyboard, what is chosen, which question is open. It gets the number of
++/// the last frame, to say whether the window has changed since.
++pub type Teller = Box<dyn FnMut(u32) -> Value>;
 +
  /// A key name as the planner reads it: Return or Space, under any alias.
  fn submit_key(key: &str) -> Option<&'static str> {
      match key {
-@@ -202,6 +242,13 @@ pub struct Client<T: Transport> {
+@@ -202,6 +243,13 @@ pub struct Client<T: Transport> {
      /// brain messages and before every command, so takeover and Esc twice
      /// fire while a batch runs.
      monitor: Option<UserMonitor>,
@@ -373,7 +374,7 @@ index 84066af..cd5bc27 100644
      /// The last pixel click this client posted, with the frame it was in:
      /// a password field under it has focus for the `type` after it.
      clicked: Option<((i64, i64), Mapping)>,
-@@ -263,6 +310,10 @@ impl<T: Transport> Client<T> {
+@@ -263,6 +311,10 @@ impl<T: Transport> Client<T> {
              finished: Vec::new(),
              stopped: false,
              monitor: None,
@@ -384,7 +385,7 @@ index 84066af..cd5bc27 100644
              clicked: None,
              secure_focus: false,
              log: Vec::new(),
-@@ -340,6 +391,9 @@ impl<T: Transport> Client<T> {
+@@ -340,6 +392,9 @@ impl<T: Transport> Client<T> {
          if target_app.is_some() {
              capabilities.push(CAPABILITIES[1].to_string()); // element tables need a bound target
          }
@@ -394,7 +395,7 @@ index 84066af..cd5bc27 100644
          // The brain uses the first display until the frame metadata arrives.
          let mut displays = self.b.capture.displays();
          if self.cfg.platform.as_deref() == Some("windows")
-@@ -593,7 +647,14 @@ impl<T: Transport> Client<T> {
+@@ -593,7 +648,14 @@ impl<T: Transport> Client<T> {
                  self.run_queue()?;
              }
              BrainEvent::ConfirmRequest(r) => {
@@ -410,11 +411,11 @@ index 84066af..cd5bc27 100644
                  // The summary is the line asked about: a typed value prints as its length.
                  self.log
                      .push(without_typed_text(&format!("confirm {:?}: {}", approved, r.summary)));
-@@ -606,10 +667,12 @@ impl<T: Transport> Client<T> {
+@@ -606,10 +668,12 @@ impl<T: Transport> Client<T> {
                  )?;
              }
              BrainEvent::AxQuery(q) => {
-+                let now = self.teller.as_mut().filter(|_| q.now).map(|tell| tell());
++                let now = self.teller.as_mut().filter(|_| q.now).map(|tell| tell(self.seq));
                  // Only the bound target's elements; without one, nothing (no other app is read).
                  let (elements, frame) = match (self.binding(), self.frames.back().map(|(_, m)| *m)) {
 -                    (Some(target), Some(m)) => {
@@ -425,7 +426,7 @@ index 84066af..cd5bc27 100644
                          (privacy::element_table(&tree, target, m.frame).0, Some(m.frame))
                      }
                      _ => (Vec::new(), None),
-@@ -625,6 +688,7 @@ impl<T: Transport> Client<T> {
+@@ -625,6 +689,7 @@ impl<T: Transport> Client<T> {
                          app,
                          elements,
                          frame,
@@ -433,7 +434,7 @@ index 84066af..cd5bc27 100644
                      },
                  )?;
              }
-@@ -866,6 +930,80 @@ impl<T: Transport> Client<T> {
+@@ -866,6 +931,80 @@ impl<T: Transport> Client<T> {
          self.monitor = Some(monitor);
      }
  
@@ -514,7 +515,7 @@ index 84066af..cd5bc27 100644
      /// Feed everything the user did since the last poll to the session.
      /// Returns the strongest decision (KillAll over Interrupt over Ignore).
      pub fn poll_user(&mut self) -> Result<Decision, String> {
-@@ -887,7 +1025,19 @@ impl<T: Transport> Client<T> {
+@@ -887,7 +1026,19 @@ impl<T: Transport> Client<T> {
      /// `open "name"`: no input events. A session with a target app opens only
      /// that app (`Notepad` is `notepad.exe`). Dry-run plans it; the clients
      /// have no launcher yet, so acting says so instead of acknowledging it.
@@ -535,7 +536,7 @@ index 84066af..cd5bc27 100644
          let app = |s: &str| s.trim().to_lowercase().trim_end_matches(".exe").to_string();
          if let CaptureScope::Private { name: target, .. } = &self.cfg.scope
              && app(name) != app(target)
-@@ -1046,9 +1196,13 @@ impl<T: Transport> Client<T> {
+@@ -1046,9 +1197,13 @@ impl<T: Transport> Client<T> {
          pointer: Point,
          frontmost: Option<TargetBinding>,
      ) -> Result<(), String> {
@@ -552,10 +553,10 @@ index 84066af..cd5bc27 100644
              ax_focus: self.reported_focus.clone(),
 diff --git a/clients/core/tests/session_follow.rs b/clients/core/tests/session_follow.rs
 new file mode 100644
-index 0000000..8c9b71a
+index 0000000..7eb8469
 --- /dev/null
 +++ b/clients/core/tests/session_follow.rs
-@@ -0,0 +1,259 @@
+@@ -0,0 +1,260 @@
 +//! A client that asks the person and goes on in another app: `set_asker`,
 +//! `set_opener`, `retarget`, `set_target_in_front`. The brain is a script in
 +//! memory, the OS a fake.
@@ -802,7 +803,7 @@ index 0000000..8c9b71a
 +#[test]
 +fn it_tells_what_a_key_would_meet() {
 +    let (mut c, mut brain, _) = session(|c| {
-+        c.set_teller(Box::new(|| json!({"chosen": ["Shoot Day 3"]})));
++        c.set_teller(Box::new(|frame| json!({"chosen": ["Shoot Day 3"], "changed_since": frame})));
 +    });
 +    c.capture_once().unwrap();
 +    brain.heard();
@@ -810,6 +811,7 @@ index 0000000..8c9b71a
 +    c.pump(T).unwrap();
 +    let r = brain.last("ax.result");
 +    assert_eq!((&r["query_id"], &r["now"]["chosen"][0], &r["elements"]), (&json!("q_1"), &json!("Shoot Day 3"), &json!([])));
++    assert_eq!(r["now"]["changed_since"], json!(1), "the number of the last frame");
 +    // Without `now` it is the question it always was.
 +    brain.say("ax.query", json!({"query_id": "q_2"}));
 +    c.pump(T).unwrap();
@@ -927,6 +929,20 @@ index 0a61cb0..4d59257 100644
      let (args, max_width) = match take_max_width(args) {
          Ok(split) => split,
          Err(e) => {
+diff --git a/clients/protocol/src/brain.rs b/clients/protocol/src/brain.rs
+index eca86b9..b2fc717 100644
+--- a/clients/protocol/src/brain.rs
++++ b/clients/protocol/src/brain.rs
+@@ -309,6 +309,9 @@ pub struct AxResult {
+     pub covers: Option<Vec<[i64; 4]>>,
+     #[serde(default, skip_serializing_if = "Option::is_none")]
+     pub frame: Option<[u32; 2]>,
++    /// Asked with `now`: what a key would meet at this moment.
++    #[serde(default, skip_serializing_if = "Option::is_none")]
++    pub now: Option<Value>,
+ }
+ 
+ #[derive(Serialize, Deserialize, Debug, Clone, PartialEq)]
 diff --git a/clients/protocol/src/lib.rs b/clients/protocol/src/lib.rs
 index e245dcc..c9e82e1 100644
 --- a/clients/protocol/src/lib.rs
@@ -973,7 +989,7 @@ index e245dcc..c9e82e1 100644
  
  #[derive(Serialize, Deserialize, Debug, Clone, PartialEq)]
 diff --git a/protocol/freefall-protocol.v1.json b/protocol/freefall-protocol.v1.json
-index 9269953..9a8468e 100644
+index 9269953..5b6aeec 100644
 --- a/protocol/freefall-protocol.v1.json
 +++ b/protocol/freefall-protocol.v1.json
 @@ -23,7 +23,7 @@
@@ -991,7 +1007,7 @@ index 9269953..9a8468e 100644
          "covers": {"type": "array", "description": "Every window that can put something in front of the app: its windows on every layer (alerts, sheets, panels) and system permission, password and save prompts; not the menu bar, the clock, the Dock, notifications or the client's own windows. The replan check skips a change outside them only when this is sent.", "items": {"$ref": "#/$defs/Rect"}},
 -        "frame": {"$ref": "#/$defs/Size"}
 +        "frame": {"$ref": "#/$defs/Size"},
-+        "now": {"type": "object", "description": "What a key would meet at this moment: the app in front, whether it is private, whether a panel of the desktop has the keyboard, what has the keyboard, what is chosen, and the words of an open question. Names are app text."}
++        "now": {"type": "object", "description": "What a key would meet at this moment: the app in front, whether it is private, whether a panel of the desktop has the keyboard, what has the keyboard, what is chosen, the words of an open question, and the number of the last frame when the window has changed since. Names are app text."}
        },
        "examples": [{"query_id": "ax_1", "app": "FixtureApp", "elements": [{"role": "button", "title": "Search", "x": 700, "y": 130, "w": 68, "h": 28}], "frame": [1280, 800]}]
      },

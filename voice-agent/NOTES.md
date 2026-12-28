@@ -31,6 +31,8 @@ Firefox, Python 3.15, in the image `aquarius-os-mac:miracle-testing` (desktop `b
   it lands on the page behind, over everything that was there. So `surprise` in `loop.py` compares what was asking in the
   picture with what is asking now, before every line. The other way round, after Control-S nothing is typed until there is a
   field for a name.
+- The hands say what a key would meet only once nothing moves any more, so that can be newer than the picture: Claude saw a
+  save panel that had just closed. `changed_since` in their answer tells, and `look` in `loop.py` then takes one more.
 - Which window has the keyboard: `zwlr_foreign_toplevel_manager_v1`. It also brings a window to the front.
 - The save panel is a layer window of the desktop, not a window of the app.
 

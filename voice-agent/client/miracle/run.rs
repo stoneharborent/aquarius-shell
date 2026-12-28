@@ -30,6 +30,9 @@ use super::world::{Moved, Shared, World, backends};
 const AFTER: [Duration; 2] = [Duration::from_millis(300), Duration::from_millis(750)];
 /// And without anything done: a page may still be loading.
 const STEADY: Duration = Duration::from_secs(1);
+/// And this long after an answer that says that the last one is too old. An
+/// order that comes sooner goes first.
+const SOON: Duration = Duration::from_millis(30);
 /// Errors after which no task will ever start.
 const REFUSED: [&str; 4] = ["missing_key", "dry_run_only", "bad_config", "bad_request"];
 
@@ -194,7 +197,7 @@ fn work<T: Transport>(setup: &Setup, apps: &Rc<Apps>, world: &Shared, transport:
         Ok(opened)
     }));
     let w = world.clone();
-    c.set_teller(Box::new(move || w.borrow_mut().now()));
+    c.set_teller(Box::new(move |frame| w.borrow_mut().now(frame)));
     c.start(Duration::from_secs(5))?;
     // Which app this is about, before anything has the keyboard in it.
     c.send_state(Vec::new(), Point { x: 0.0, y: 0.0 }, None)?;
@@ -248,6 +251,10 @@ fn attend<T: Transport>(c: &mut Client<T>, world: &Shared, most: Duration, told:
             // The brain takes the first picture that is newer than the act. One
             // from right after it would still show the time before.
             steady = steady.max(soon.first().copied().unwrap_or(steady));
+        }
+        if world.borrow_mut().is_behind() {
+            let next = Instant::now() + SOON;
+            steady = steady.min(last.map_or(next, |t| next.max(t + AFTER[0])));
         }
         if Instant::now() < next {
             continue;

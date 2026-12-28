@@ -77,8 +77,8 @@ with a real key can tell.
 
 ## Good to know
 
-- Our desktop takes a note out of the bar after six seconds, even one marked as
-  urgent. `Note.say` in `agent.py` works around that.
+- Up to `bd5e325` our desktop takes a note out of the bar after six seconds, even
+  one marked as urgent. `Note.say` in `agent.py` works around that.
 - A shortcut that is held down fires thirty times a second. `Key` in `agent.py`
   counts a press only after a pause.
 - Mutter drops letters that no key of the layout has, so text goes in through the

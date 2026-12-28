@@ -74,6 +74,9 @@ class Desk:
         self.panel = False
         self.private = False
         self.elements = []
+        self.pictured = []  # the elements that went out with the last picture
+        self.meanwhile = []  # what happens between a picture and the moment
+        self.frozen = False  # no new picture when the window has changed
         self.lines = []  # what arrived, in order
         self.items = []
         self.questions = []
@@ -88,9 +91,10 @@ class Desk:
 
     def now(self):
         app, name = self.front
+        since = self.seq if self.pictured != self.elements else None
         return dict(
             app=app, name=name, private=self.private, panel=self.panel, focus=self.focus,
-            chosen=self.chosen, asks=self.asks, trouble=None,
+            chosen=self.chosen, asks=self.asks, changed_since=since, trouble=None,
         )  # fmt: skip
 
     async def picture(self):
@@ -102,6 +106,7 @@ class Desk:
             self.ws, "ax.elements", table=f"t{self.seq}", frame_seq=self.seq, frame=list(SIZE),
             elements=self.elements, truncated=False,
         )  # fmt: skip
+        self.pictured = list(self.elements)
 
     async def act(self, item):
         line = item["line"]
@@ -128,7 +133,12 @@ class Desk:
             data = event["data"]
             match event["type"]:
                 case "ax.query" if data.get("now"):
-                    await send(self.ws, "ax.result", query_id=data["query_id"], now=self.now())
+                    if self.meanwhile:
+                        self.meanwhile.pop(0)(self)
+                    now = self.now()
+                    await send(self.ws, "ax.result", query_id=data["query_id"], now=now)
+                    if now["changed_since"] and not self.frozen:
+                        await self.picture()
                 case "computer.commands":
                     for item in data["cmds"]:
                         await self.act(item)
@@ -339,6 +349,40 @@ def test_a_save_panel_after_its_key_and_a_question_that_nobody_expected(monkeypa
             assert d.lines == ["press ctrl+s", 'type "shoot list"', "press return"]
             assert "something has come up that asks Replace “shoot list.txt”?" in d.planner.seen[1]
             assert "It waits for an answer to: Replace “shoot list.txt”?" in d.planner.seen[1]
+
+    go(run)
+
+
+def test_a_window_that_has_changed_since_its_picture(monkeypatch):
+    page = [el(1, "field", "", value="Buy two SD cards.")]
+    panel = [el(1, "field", "What is it called?", value="shoot list", layer="dialog"), el(2, "button", "Save")]
+
+    def looks(d, things):
+        d.elements = [*things]
+
+    async def run():
+        # The panel is still fading away in the picture, and gone when the hands say what is there.
+        async with desktop(monkeypatch, "press return\n", 'done "Saved."') as d:
+            d.front, d.focus, d.elements = EDITOR, dict(FIELD), [*panel]
+            d.on["press return"] = lambda d: d.meanwhile.append(lambda d: looks(d, page))
+            assert await d.ask("Save this") == "done"
+            assert "in open dialog" in d.planner.seen[0]
+            assert "in open dialog" not in d.planner.seen[1] and "Buy two SD cards." in d.planner.seen[1]
+            assert d.lines == ["press return"] and d.seq == 3
+        # With a clock in it no two pictures are the same: one more look has to do.
+        async with desktop(monkeypatch, 'done "Ten past nine."') as d:
+            d.front, d.elements = FIREFOX, [el(1, "text", "9:00")]
+            d.meanwhile = [lambda d, m=m: looks(d, [el(1, "text", f"9:{m:02}")]) for m in range(1, 9)]
+            assert await d.ask("What time is it?") == "done"
+            assert "9:01" in d.planner.seen[0] or "9:02" in d.planner.seen[0]
+            assert len(d.meanwhile) == 6
+        # And without a new picture Claude hears that this one is old.
+        monkeypatch.setattr(loop, "AGAIN", 0.1)
+        async with desktop(monkeypatch, 'done "Fine."') as d:
+            d.front, d.elements, d.frozen = EDITOR, [*panel], True
+            d.meanwhile = [lambda d: looks(d, page)]
+            assert await d.ask("Is it saved?") == "done"
+            assert "Note: the window has changed since this picture" in d.planner.seen[0]
 
     go(run)
 

@@ -105,6 +105,19 @@ pub struct Shown {
     pub asking: usize,
 }
 
+impl Shown {
+    /// Whether a person would see the same. A thing can be another node by now.
+    pub fn same(&self, other: &Shown) -> bool {
+        fn rest(s: &Shown) -> (&[Rect], &[(String, Rect)], &[Rect], bool, usize) {
+            (&s.popups, &s.dialogs, &s.panels, s.taken, s.asking)
+        }
+        let alike = |(a, b): (&Item, &Item)| Item { node: b.node, ..a.clone() } == *b;
+        self.items.len() == other.items.len()
+            && self.items.iter().zip(&other.items).all(alike)
+            && rest(self) == rest(other)
+    }
+}
+
 const NAME: usize = 160;
 /// A question lies over its whole window, or at least this part of it.
 const COVERS: f64 = 0.8;
@@ -730,6 +743,23 @@ mod tests {
         has(&menu, "menuitem \"Paste\" disabled in menu");
         hasnt(&menu, "New Folder… New Document");
         assert_eq!(menu.popups.len(), 1);
+    }
+
+    #[test]
+    fn whether_a_window_still_looks_the_same() {
+        let before = seen(include_str!("seen/files-new-folder.json"));
+        let mut now = before.clone();
+        now.items.iter_mut().for_each(|i| i.node += 1);
+        assert!(before.same(&now), "the same things, read in another order");
+        now.items[0].value = Some("Shoot Day 3".into());
+        assert!(!before.same(&now), "words were typed");
+        let without = Shown {
+            dialogs: Vec::new(),
+            asking: 0,
+            ..before.clone()
+        };
+        assert!(!before.same(&without), "the question is gone");
+        assert!(!before.same(&Shown::default()));
     }
 
     #[test]

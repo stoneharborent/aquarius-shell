@@ -226,6 +226,10 @@ pub struct World {
     names: HashMap<String, String>,
     target: Target,
     look: Look,
+    /// What the last picture was taken of.
+    pictured: Option<Shown>,
+    /// It has changed since, and the brain knows that.
+    behind: bool,
     /// The last thing the agent itself did.
     acted: Option<Instant>,
     /// The last thing it did that nobody has waited for yet.
@@ -299,6 +303,8 @@ impl World {
             names,
             target: Target::desktop(me),
             look: Look::default(),
+            pictured: None,
+            behind: false,
             acted: None,
             stir: None,
             tells: None,
@@ -313,6 +319,11 @@ impl World {
     /// When the agent did something itself.
     pub fn last_act(&self) -> Option<Instant> {
         self.acted
+    }
+
+    /// Whether the brain has just heard that the last picture is too old.
+    pub fn is_behind(&mut self) -> bool {
+        std::mem::take(&mut self.behind)
     }
 
     pub fn name_of(&self, app: &str) -> String {
@@ -368,6 +379,7 @@ impl World {
     /// Work in the app this window belongs to from now on.
     pub fn aim(&mut self, win: Option<&Win>) -> Result<Target, String> {
         self.tells = None;
+        self.pictured = None;
         self.stir = None;
         let Some(win) = win else {
             self.target = Target::desktop(self.me);
@@ -732,10 +744,11 @@ impl World {
 
     /// What a key would meet now: for the last check before something can go
     /// wrong, when the brain has to know what is chosen and what has the
-    /// keyboard.
-    pub fn now(&mut self) -> Value {
+    /// keyboard. `frame`: the last picture it got.
+    pub fn now(&mut self, frame: u32) -> Value {
         let trouble = self.settle().and_then(|_| self.look()).err().or(self.look.trouble.clone());
         self.look.fresh = false;
+        self.behind = !self.pictured.as_ref().is_some_and(|p| p.same(&self.look.shown));
         let Look { raw, shown, .. } = &self.look;
         let on = self.look.focused();
         let dialog = on.and_then(|i| i.dialog).or(shown.asking.checked_sub(1));
@@ -760,6 +773,7 @@ impl World {
             })),
             "chosen": elements::chosen(raw, shown),
             "asks": dialog.map(words).unwrap_or_default(),
+            "changed_since": self.behind.then_some(frame),
             "trouble": trouble,
         })
     }
@@ -1054,6 +1068,8 @@ impl Capture for Eyes {
     fn grab(&mut self, _display: u32, plan: &CapturePlan) -> Result<Frame, String> {
         let mut world = self.0.borrow_mut();
         let c = world.picture(plan)?;
+        world.pictured = Some(world.look.shown.clone());
+        world.behind = false;
         Ok(Frame {
             jpeg: c.jpeg(JPEG_QUALITY)?,
             width: c.width,
