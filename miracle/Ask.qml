@@ -36,6 +36,18 @@ Singleton {
             root.about.does();
     }
 
+    // The search and the star's menu both end here.
+    function restart(screen: var): void {
+        root.end(screen, qsTr("Restart the computer?"), qsTr("Restart"), "reboot");
+    }
+    function shutDown(screen: var): void {
+        root.end(screen, qsTr("Shut the computer down?"), qsTr("Shut down"), "poweroff");
+    }
+    function end(screen: var, title: string, yes: string, how: string): void {
+        root.sure(screen, { glyph: "power", title: title, about: root.closing, yes: yes, does: () => Quickshell.execDetached(["systemctl", how]) });
+    }
+    readonly property string closing: qsTr("Every app closes first. Save what you are working on.")
+
     Timer {
         interval: Look.fade
         running: !root.open && root.shown

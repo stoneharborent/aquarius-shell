@@ -106,9 +106,13 @@ PanelWindow {
                         Qt.callLater(() => Panels.toggle("shot", root.screen));
                         return;
                     }
+                    if (action.go) {
+                        action.go();
+                        return;
+                    }
                     const go = () => Quickshell.execDetached(action.command);
                     if (action.sure)
-                        Ask.sure(root.screen, { glyph: "power", title: action.sure, about: qsTr("Every app closes first. Save what you are working on."), yes: action.words[0], does: go });
+                        Ask.sure(root.screen, { glyph: "power", title: action.sure, about: Ask.closing, yes: action.words[0], does: go });
                     else
                         go();
                 }
@@ -137,8 +141,8 @@ PanelWindow {
         { words: [qsTr("Video of the screen"), "screen recording", "record", "capture"], about: qsTr("All of it, a window or a part"), glyph: "video", shot: "video" },
         { words: [qsTr("Lock the screen"), "lock"], about: qsTr("Your windows stay open"), command: ["loginctl", "lock-session"].concat(root.session || []) },
         { words: [qsTr("Sleep"), "suspend", "standby"], about: qsTr("Your windows stay open"), command: ["systemctl", "suspend"] },
-        { words: [qsTr("Restart"), "reboot"], about: qsTr("Closes everything first"), sure: qsTr("Restart the computer?"), command: ["systemctl", "reboot"] },
-        { words: [qsTr("Shut down"), "power off", "turn off"], about: qsTr("Closes everything first"), sure: qsTr("Shut the computer down?"), command: ["systemctl", "poweroff"] }
+        { words: [qsTr("Restart"), "reboot"], about: qsTr("Closes everything first"), go: () => Ask.restart(root.screen) },
+        { words: [qsTr("Shut down"), "power off", "turn off"], about: qsTr("Closes everything first"), go: () => Ask.shutDown(root.screen) }
     ].concat(root.session === "" ? [] : [
         { words: [qsTr("Log out"), "sign out"], about: qsTr("Closes everything first"), sure: qsTr("Log out?"), command: ["loginctl", "terminate-session", root.session] }
     ])

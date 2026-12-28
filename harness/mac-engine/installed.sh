@@ -253,6 +253,10 @@ same "apps know which desktop this is" "$(sed -n 's/^XDG_CURRENT_DESKTOP=//p' "$
 if running org.gnome.Shell@aquarius.service; then ok "the engine draws nothing itself"; else bad "the engine is in another mode"; fi
 same "our desktop hears the notifications" "$(owner org.freedesktop.Notifications)" quickshell
 same "our desktop opens and saves files" "$(me busctl --user call org.freedesktop.DBus /org/freedesktop/DBus org.freedesktop.DBus NameHasOwner s org.freedesktop.impl.portal.desktop.miracleos)" "b true"
+# Asked from where the desktop itself runs, which has fewer rights than a terminal.
+may() { me systemd-run --user --quiet --pipe --wait --collect busctl call org.freedesktop.login1 /org/freedesktop/login1 org.freedesktop.login1.Manager "$1"; }
+same "the desktop may restart the computer without a password" "$(may CanReboot)" 's "yes"'
+same "and shut it down" "$(may CanPowerOff)" 's "yes"'
 me gnome-extensions list --enabled | tee "${OUT}/extensions.txt" | sed 's/^/  /'
 if grep -qE 'dash-to-dock|caffeine|gsconnect|appindicator' "${OUT}/extensions.txt"; then bad "GNOME's bar additions are on"; else ok "GNOME's bar additions are off"; fi
 

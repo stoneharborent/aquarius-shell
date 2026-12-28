@@ -3,7 +3,7 @@
 // =============================================================================
 // Bar: the one bar on top, with the project first
 // =============================================================================
-// From the left: the mark, the project's name, that project's apps, a plus for
+// From the left: the mark with Restart and Shut down, the project's name, that project's apps, a plus for
 // any other app. On the right: search, Wi-Fi, sound, battery, notifications,
 // and the time.
 //
@@ -81,7 +81,38 @@ PanelWindow {
         anchors.verticalCenter: parent.verticalCenter
         spacing: 12
 
-        Mark { anchors.verticalCenter: parent.verticalCenter }
+        Mark {
+            id: star
+
+            readonly property bool open: Panels.open === "star" && Panels.screen === root.screen
+            function use(): void {
+                Panels.toggle("star", root.screen);
+            }
+
+            anchors.verticalCenter: parent.verticalCenter
+            Accessible.role: Accessible.Button
+            Accessible.name: qsTr("Restart or shut down")
+            Accessible.onPressAction: star.use()
+
+            Rectangle {
+                z: -1
+                anchors.centerIn: parent
+                width: Look.tile
+                height: Look.tile
+                radius: Look.tileRadius
+                color: star.open ? Look.opened : "transparent"
+                border.width: star.open ? 1 : 0
+                border.color: Look.openedEdge
+            }
+            // Up to the corner of the screen, where the hand stops by itself.
+            Item {
+                x: -Look.barPadding
+                anchors.verticalCenter: parent.verticalCenter
+                width: Look.barPadding + parent.width + 10
+                height: Look.barHeight
+                Tap { onTapped: star.use() }
+            }
+        }
 
         Rectangle {
             id: pill
@@ -204,6 +235,11 @@ PanelWindow {
     readonly property real plusLeft: left.x + apps.x + last.x + plus.x
     // On a MacBook with a notch no icon stands under it.
     readonly property var skip: Notch.skip(notch.notch, root.firstTile, Look.tile + Look.tileGap, Look.tile, 10)
+
+    LazyLoader {
+        active: Panels.shown === "star" && Panels.screen === root.screen
+        StarMenu { screen: root.screen }
+    }
 
     LazyLoader {
         active: Panels.shown === "plus" && Panels.screen === root.screen

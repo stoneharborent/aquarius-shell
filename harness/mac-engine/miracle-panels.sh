@@ -79,6 +79,23 @@ picture /tmp/with.ppm "${edge}"
 if same /tmp/without.ppm /tmp/with.ppm; then ok "nothing of it stays behind"; else bad "something of it stays behind"; fi
 is "and goes away again" 's["level"] == ""'
 
+say "The star's menu"
+opens 4-star press 27 24
+is "a click on the star opens it" 's["panel"] == "star"'
+AQ_HOLD=2 hands key Escape; sleep 1
+is "Escape puts it away" 's["panel"] == ""'
+press 1 1; sleep 2; settle
+is "a click in the very corner opens it too" 's["panel"] == "star"'
+press 27 24; sleep 1
+is "a second click on the star closes it" 's["panel"] == ""'
+press 27 24; sleep 2; press 60 81; sleep 1; settle; shot 4-star-sure
+is "Restart asks first" 's["panel"] == "" and s["asks"] == "Restart the computer?"'
+AQ_HOLD=2 hands key Escape; sleep 1; settle
+press 27 24; sleep 2; press 60 115; sleep 1; settle
+is "Shut down asks first" 's["panel"] == "" and s["asks"] == "Shut the computer down?"'
+AQ_HOLD=2 hands key Escape; sleep 1; settle
+is "and Escape says no" 's["asks"] == ""'
+
 say "Search"
 touch "${HOME}/tower wide, take 3.mov"
 opens 4-search press 1013 24
@@ -108,6 +125,7 @@ shot 6-day
 notify org.gnome.Nautilus "Footage copied" "38 clips from the card"; sleep 8
 opens 6-day-notices press 1082 24; AQ_HOLD=2 hands key Escape; sleep 1
 opens 6-day-quick press 1047 24; AQ_HOLD=2 hands key Escape; sleep 1
+opens 6-day-star press 27 24; AQ_HOLD=2 hands key Escape; sleep 1
 opens 6-day-plus press 382 24; AQ_HOLD=2 hands key Escape; sleep 1
 opens 6-day-search press 1013 24; AQ_HOLD=2 hands type files; settle; shot 6-day-search
 AQ_HOLD=2 hands key Escape; AQ_HOLD=2 hands key Escape; sleep 2
