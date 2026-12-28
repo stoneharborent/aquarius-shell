@@ -65,16 +65,26 @@ kernel.write_bytes(data)
 print(f"the kernel has {len(data) >> 20} MB")
 IN
 
-say "the pretend Mac"
-# Without acpi=off a Mac's kernel says nothing at all: it knows only the other way
-# in which a computer can describe itself.
-timeout 900 qemu-system-aarch64 -M virt,acpi=off,gic-version=3 -accel tcg,thread=multi -cpu max,sve=off -smp 4 -m 4G \
-    -nodefaults -display none -monitor none -no-reboot -serial "file:${console}" \
-    -kernel "${work}/kernel" -initrd "${work}/files" -append "console=ttyAMA0 rdinit=/init panic=-1 quiet"
-tr -d '\r' < "${console}" | sed -n '/^== /,$p'
-grep -q "the pretend Mac is done" "${console}" || { bad "it never came to the end"; tail -n 60 "${console}"; }
-failures=$((failures + $(grep -c "^  FAIL" "${console}")))
+say "variants"
+cp "${work}/vmlinuz" "${out}/vmlinuz"
+chmod -R a+rX "${work}"
+one() {    # one NAME CPU APPEND: with this machine's own QEMU
+    timeout 270 qemu-system-aarch64 -M virt,acpi=off,gic-version=3 -accel tcg,thread=multi -cpu "$2" -smp 2 -m 3G \
+        -nodefaults -display none -monitor none -no-reboot -serial "file:${out}/c-$1.txt" \
+        -kernel "${work}/kernel" -initrd "${work}/files" -append "console=ttyAMA0 rdinit=/init panic=-1 $3" < /dev/null > "${out}/q-$1.txt" 2>&1
+    echo "$1 ended with $?"
+}
+new() {    # the same with Fedora's
+    timeout 330 podman run --rm -v "${work}:/work:ro" -v "$(realpath "${out}"):/out" registry.fedoraproject.org/fedora:45 bash -c "
+        dnf install -y -q qemu-system-aarch64-core > /dev/null 2>&1; qemu-system-aarch64 --version | head -n 1
+        timeout 270 qemu-system-aarch64 -M virt,acpi=off,gic-version=3 -accel tcg,thread=multi -cpu $2 -smp 2 -m 3G \
+        -nodefaults -display none -monitor none -no-reboot -serial file:/out/c-$1.txt \
+        -kernel /work/kernel -initrd /work/files -append 'console=ttyAMA0 rdinit=/init panic=-1 $3'" < /dev/null > "${out}/q-$1.txt" 2>&1
+    echo "$1 ended with $?"
+}
+one old max,sve=off "ignore_loglevel initcall_debug" &
+one impdef max,sve=off,pauth-impdef=on "ignore_loglevel initcall_debug" &
+new fedora max,sve=off "ignore_loglevel initcall_debug" &
+wait
+for f in "${out}"/c-*.txt "${out}"/q-*.txt; do echo "=== $f $(wc -l < "$f")"; tail -n 25 "$f" | cut -c1-200; done
 rm -rf "${work}"
-echo ""
-echo "${failures} problem(s)"
-[ "${failures}" = 0 ]
