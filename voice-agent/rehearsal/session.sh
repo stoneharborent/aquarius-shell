@@ -31,6 +31,8 @@ start() {
     local image="$1" folder; shift
     local folders=(); for folder in "$@"; do folders+=(-v "$(realpath "${folder}"):/$(basename "${folder}")"); done
     if [ -n "${desktop:-}" ]; then folders+=(-v "$(realpath "${desktop}"):/desktop:ro"); fi
+    # Its tag moves on with every new version.
+    echo "The image is $(podman image inspect --format '{{.Digest}}, made {{.Created}}' "${image}")."
     podman rm -f mac > /dev/null 2>&1
     # A desktop with some apps has more threads than podman allows by itself.
     podman run -d --name mac --privileged --pids-limit=-1 --systemd=always "${folders[@]}" "${image}" /sbin/init > /dev/null || return 1

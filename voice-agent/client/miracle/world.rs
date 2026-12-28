@@ -26,7 +26,7 @@ use super::desk::{Desk, Rect, Screen, Win, contains, fit, overlap};
 use super::elements::{self, Item, Place, Shown};
 use super::hands::Hands;
 use super::stop;
-use super::toplevels::Toplevels;
+use super::toplevels::{Top, Toplevels};
 use crate::input;
 use crate::pixels::{Canvas, JPEG_QUALITY};
 use crate::proc::ProcProbe;
@@ -77,6 +77,10 @@ const STAYS: Duration = Duration::from_millis(120);
 /// How long an app may take to show its first window. Steam needs longer, and
 /// then says so itself.
 const START: Duration = Duration::from_secs(12);
+/// Something opens in a window that looks as it did before: for how long to
+/// wait for a new one, if the name of the window fits and if it doesn't.
+const SAME: Duration = Duration::from_millis(1200);
+const LATE: Duration = Duration::from_secs(6);
 /// Another app in front this soon after the agent did something: that is what
 /// it did. Later it was the person.
 const ITS_DOING: Duration = Duration::from_secs(3);
@@ -370,13 +374,17 @@ impl World {
         Ok(self.sort_out(&windows))
     }
 
-    /// Bring a window to the front that is open already. False: there is none.
+    /// Bring a window to the front that is open already: of several, the one
+    /// that was used last. False: there is none.
     pub fn bring(&mut self, own: impl Fn(&str) -> bool) -> Result<bool, String> {
+        let last = self.desk.windows()?.into_iter().find(|w| own(&w.app));
+        self.raise(own, last.map(|w| w.title).as_deref())
+    }
+
+    /// The same with the one that has this title.
+    fn raise(&mut self, own: impl Fn(&str) -> bool, title: Option<&str>) -> Result<bool, String> {
         let Some(tops) = &mut self.tops else { return Ok(false) };
-        let all = tops.list()?;
-        // One that shows before one that is put away.
-        let nth = all.iter().position(|t| own(&t.app) && !t.minimized).or_else(|| all.iter().position(|t| own(&t.app)));
-        match nth {
+        match pick(&tops.list()?, own, title) {
             Some(n) => tops.activate(n).map(|()| true),
             None => Ok(false),
         }
@@ -499,33 +507,42 @@ impl World {
         let start = Instant::now();
         let mut behind: Option<Instant> = None;
         let mut came: Option<(u64, Instant)> = None;
+        let own = |w: &Win| wanted.is(&w.app);
+        let changed = |w: &Win| !before.iter().any(|(id, title)| *id == w.id && *title == w.title);
+        // Where there is nothing new: it may have opened in a window that is
+        // there already, and looks the same.
+        let the_same = |w: &Win| {
+            let called = wanted.title.as_ref().is_none_or(|t| *t == w.title);
+            start.elapsed() > if called { SAME } else { LATE }
+        };
         while start.elapsed() < START {
             let windows = self.desk.windows()?;
             let front = self.sort_out(&windows);
-            let own = |w: &Win| wanted.is(&w.app);
-            let changed = |w: &Win| !before.iter().any(|(id, title)| *id == w.id && *title == w.title);
-            if front.has_keys
-                && let Some(w) = front.window
-            {
-                // A folder may open in the window that is there already.
-                let it = own(&w) && (wanted.any_window || changed(&w) || start.elapsed() > Duration::from_millis(1200));
+            let front = front.window.filter(|_| front.has_keys);
+            if let Some(w) = &front {
+                let it = own(w) && (wanted.any_window || changed(w) || the_same(w));
                 // Some windows go by another name than their app.
                 let new = !before.iter().any(|(id, _)| *id == w.id);
-                let odd = new && !own(&w) && start.elapsed() > Duration::from_millis(1500) && !windows.iter().any(own);
+                let odd = new && !own(w) && start.elapsed() > Duration::from_millis(1500) && !windows.iter().any(own);
                 if it || odd {
                     // Another app that has just started can still come over it.
                     let since = came.filter(|(id, _)| *id == w.id).map_or_else(Instant::now, |(_, t)| t);
                     if since.elapsed() >= STAYS {
-                        return Ok(w);
+                        return Ok(w.clone());
                     }
                     came = Some((w.id, since));
                 } else {
                     came = None;
                 }
             }
-            if windows.iter().any(own) && behind.get_or_insert_with(Instant::now).elapsed() > Duration::from_millis(250) {
-                self.bring(|app| wanted.is(app))?;
-                behind = Some(Instant::now());
+            // The new one first. An old one of the same app must not come over it.
+            let old = |w: &&Win| own(w) && (wanted.title.is_none() || the_same(w));
+            let next = windows.iter().find(|w| own(w) && changed(w)).or_else(|| windows.iter().find(old));
+            if let Some(w) = next.filter(|w| front.as_ref().is_none_or(|f| f.id != w.id)) {
+                if behind.get_or_insert_with(Instant::now).elapsed() > Duration::from_millis(250) {
+                    self.raise(|app| wanted.is(app), Some(&w.title))?;
+                    behind = Some(Instant::now());
+                }
             }
             if !stop::nap(Duration::from_millis(50)) {
                 return Err(STOPPED.into());
@@ -979,7 +996,9 @@ fn brings(events: &[PlannedEvent]) -> Option<bool> {
     let held = |k: &&str| matches!(k.trim_start_matches("right"), "control" | "option" | "cmd");
     if !keys.iter().any(held) {
         let f_key = last.len() > 1 && last.starts_with('f') && last[1..].parse::<u8>().is_ok();
-        return (f_key || matches!(last, "return" | "escape" | "space")).then_some(false);
+        // Files asks before it deletes something for good.
+        let for_good = matches!(last, "delete" | "forwarddelete") && keys.iter().any(|k| k.ends_with("shift"));
+        return (f_key || for_good || matches!(last, "return" | "escape" | "space")).then_some(false);
     }
     match last {
         // They only change the text, or what is chosen in it.
@@ -987,6 +1006,13 @@ fn brings(events: &[PlannedEvent]) -> Option<bool> {
         "left" | "right" | "up" | "down" | "home" | "end" | "backspace" | "delete" | "forwarddelete" => None,
         k => Some(matches!(k, "n" | "o" | "p" | "s" | "t")),
     }
+}
+
+/// Which window to bring to the front: the newest with this title, or else the
+/// newest that shows, or else one that is put away.
+fn pick(all: &[Top], own: impl Fn(&str) -> bool, title: Option<&str>) -> Option<usize> {
+    let newest = |fits: &dyn Fn(&Top) -> bool| all.iter().rposition(|t| own(&t.app) && fits(t));
+    newest(&|t| Some(t.title.as_str()) == title).or_else(|| newest(&|t| !t.minimized)).or_else(|| newest(&|_| true))
 }
 
 /// Start a program that lives on without us, also when somebody ends us and
@@ -1171,15 +1197,39 @@ mod tests {
     fn what_can_bring_up_another_window() {
         assert_eq!(brings(&press("ctrl+s")), Some(true));
         assert_eq!(brings(&press("ctrl+shift+n")), Some(true));
-        for other in ["ctrl+l", "ctrl+w", "alt+f4", "return", "esc", "f2", "space"] {
+        for other in ["ctrl+l", "ctrl+w", "alt+f4", "return", "esc", "f2", "space", "shift+delete", "shift+del"] {
             assert_eq!(brings(&press(other)), Some(false), "{other}");
         }
-        for text in ["ctrl+a", "ctrl+shift+z", "shift+left", "backspace", "del", "f", "tab", "ctrl+end"] {
+        for text in ["ctrl+a", "ctrl+shift+z", "shift+left", "backspace", "delete", "del", "f", "tab", "ctrl+end"] {
             assert_eq!(brings(&press(text)), None, "{text}");
         }
         let words = |text: &str| [PlannedEvent::Unicode { text: text.into() }];
         assert_eq!(brings(&words("two SD cards")), None);
         assert_eq!(brings(&words("24*18\n")), Some(false));
+    }
+
+    #[test]
+    fn which_window_comes_to_the_front() {
+        let top = |app: &str, title: &str, minimized| Top {
+            app: app.into(),
+            title: title.into(),
+            minimized,
+            ..Default::default()
+        };
+        let mut all = vec![
+            top("files", "Home", false),
+            top("text", "Notes", false),
+            top("files", "Downloads", false),
+            top("files", "Trash", true),
+        ];
+        let files = |app: &str| app == "files";
+        assert_eq!(pick(&all, files, Some("Home")), Some(0), "the one that was used last");
+        assert_eq!(pick(&all, files, Some("Trash")), Some(3));
+        assert_eq!(pick(&all, files, Some("Notes")), Some(2), "another app's name says nothing");
+        all.push(top("files", "Downloads", false));
+        assert_eq!(pick(&all, files, Some("Downloads")), Some(4), "the new one of two with the same name");
+        assert_eq!(pick(&all[3..4], files, None), Some(0), "it is put away, but there is no other");
+        assert_eq!(pick(&all, |app| app == "web", None), None);
     }
 
     #[test]

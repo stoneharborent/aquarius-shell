@@ -49,7 +49,9 @@ Learned from `miracleos-files` as it is in `484ee19`. Every other app of ours wi
 - A line of its menu with a second list ignores a press through the accessibility service. A real click opens it.
 - A new folder is there at once and gets its name in place. GNOME's asks for the name first.
 - Nothing says by which heading the list is sorted. Downloads and the Trash begin with the newest first.
-- Opening a folder always opens one more window.
+- Opening a folder always opens one more window, and that takes a moment. Whoever pulls "the" window of Files to the front in the
+  meantime pulls an old one over the new one. So `arrival` in `world.rs` waits for the new one, and `bring` takes the one that
+  was used last.
 - GNOME's Files stays installed beside it. `apps.py` leaves out GNOME's where ours is shown, or "Files" would mean two apps.
 
 ## Apps

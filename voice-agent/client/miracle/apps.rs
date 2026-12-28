@@ -58,6 +58,8 @@ pub struct Wanted {
     pub run: Vec<String>,
     /// A window of it that is open already will do.
     pub any_window: bool,
+    /// How the window of a folder will be called.
+    pub title: Option<String>,
 }
 
 impl Wanted {
@@ -134,16 +136,17 @@ impl Apps {
 
     /// What is meant by these words.
     pub fn find(&self, said: &str, home: &Path) -> Result<Wanted, String> {
-        let through = |way: &Way, kind, place: String| Wanted {
+        let through = |way: &Way, kind, place: String, title| Wanted {
             kind,
             classes: way.classes.clone(),
             run: way.run.iter().cloned().chain([place]).collect(),
             any_window: false,
+            title,
         };
         let said = said.trim();
         if let Some((scheme, _)) = said.split_once("://") {
             return match scheme.to_lowercase().as_str() {
-                "http" | "https" if !self.links.run.is_empty() => Ok(through(&self.links, "url", said.into())),
+                "http" | "https" if !self.links.run.is_empty() => Ok(through(&self.links, "url", said.into(), None)),
                 _ => Err("open_scheme_refused: only web pages can be opened".into()),
             };
         }
@@ -153,12 +156,14 @@ impl Apps {
                 classes: a.classes.iter().chain([&a.id]).cloned().collect(),
                 run: a.run.clone(),
                 any_window: !a.page,
+                title: None,
             });
         }
         if let Some(p) = self.folder(said, home)
             && !self.folders.run.is_empty()
         {
-            return Ok(through(&self.folders, "folder", p.to_string_lossy().into_owned()));
+            let name = if p == home { Some("Home".into()) } else { p.file_name().map(|n| n.to_string_lossy().into_owned()) };
+            return Ok(through(&self.folders, "folder", p.to_string_lossy().into_owned(), name));
         }
         Err(format!("open_not_found: there is no app or folder called {said:?} here"))
     }
@@ -223,6 +228,10 @@ mod tests {
         assert_eq!(find("~/Shoot Day 3"), in_home("Shoot Day 3"));
         assert_eq!(find("pictures"), in_home("Shoot Day 3"));
         assert_eq!(find("https://nikonusa.com"), Ok(("url", "https://nikonusa.com".into())));
+        let title = |said: &str| apps.find(said, &home).unwrap().title;
+        assert_eq!(title("pictures").as_deref(), Some("Shoot Day 3"));
+        assert_eq!(title("~").as_deref(), Some("Home"));
+        assert_eq!(title("https://nikonusa.com"), None);
         assert!(find(".hidden").is_err());
         assert!(find("~/nowhere").is_err());
         assert!(find("file:///etc/passwd").unwrap_err().starts_with("open_scheme_refused:"));

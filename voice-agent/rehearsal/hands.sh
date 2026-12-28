@@ -67,7 +67,9 @@ if grep -q '"miracleos-files"' "${out}/apps.json"; then
     # This question is one of Files itself, and it covers the screen.
     try for-good 'press [row:Shoot Day 3]' 'press shift+delete' 'has for good?' 'now' 'see' 'press [Keep it]' 'lacks for good?' 'now' \
         'press shift+delete' 'now' 'press escape' 'lacks for good?' 'press shift+delete' 'has for good?' 'press [button:Delete]' 'lacks row:Shoot Day 3' 'see'
-    if grep -q '"asks":\["Delete “Shoot Day 3” for good?","This can.t be undone."\]' "${out}/for-good.log"; then ok "its question is seen"; else bad "its question isn't seen"; fi
+    # Both times when they are asked about it.
+    if [ "$(grep -c '"asks":\["Delete “Shoot Day 3” for good?","This can.t be undone."\]' "${out}/for-good.log")" = 2 ]; then
+        ok "its question is seen"; else bad "its question isn't seen"; fi
     if me test -e "${home}/Shoot Day 3"; then bad "the folder is still there"; else ok "the folder is gone"; fi
     try downloads 'open "Downloads"' 'has clip-001' 'press [List]' 'see' 'press [Changed]' 'see' 'press [button:Downloads]' 'has menuitem:Order' 'press [Order]' \
         'has Newest first' 'see' 'press [Newest first]' 'lacks Newest first' 'see'
