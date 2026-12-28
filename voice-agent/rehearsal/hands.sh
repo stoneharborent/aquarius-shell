@@ -52,10 +52,10 @@ try calculator 'open "Calculator"' 'press [2]' 'press [4]' 'press [×]' 'press [
 
 try text 'open "Text Editor"' 'type "buy two SD cards and charge the Komodo batteries"' 'has Komodo' 'press ctrl+s' 'press ctrl+a' 'type "shoot list"' \
     'now' 'see' 'press [Save]' 'lacks What is it called?' 'see'
-me find /home/tester /var/home/tester -name 'shoot list*' -not -path '*/.*' 2> /dev/null | sort -u | while read -r f; do echo "  ${f}: $(me cat "${f}")"; done
+me find "${home}" -name 'shoot list*' -not -path '*/.*' 2> /dev/null | sort -u | while read -r f; do echo "  ${f}: $(me cat "${f}")"; done
 try text-again 'press ctrl+t' 'type "naïve café – “quoted”"' 'has naïve café' 'press ctrl+s' 'has What is it called?' 'press ctrl+a' 'type "shoot list"' \
     'press [Save]' 'has Replace' 'now' 'press escape' 'lacks Replace' 'now' 'press [Save]' 'has Replace' 'press return' 'lacks What is it called?' 'see'
-me find /home/tester /var/home/tester -name 'shoot list*' -not -path '*/.*' 2> /dev/null | sort -u | while read -r f; do echo "  ${f}: $(me cat "${f}")"; done
+me find "${home}" -name 'shoot list*' -not -path '*/.*' 2> /dev/null | sort -u | while read -r f; do echo "  ${f}: $(me cat "${f}")"; done
 
 answer Return Escape
 try files 'open "Files"' 'press ctrl+shift+n' 'has Folder Name' 'type "Shoot Day 3"' 'press [Create]' 'has Shoot Day 3. Folder' \
@@ -70,7 +70,7 @@ try settings 'open "Sound settings"' 'has Volume' 'click [slider: Volume]' 'now'
     'press [Screen]' 'has Bigger' 'see' 'open "Settings"' 'in Settings'
 
 try web 'open "web"' 'press ctrl+l' 'type "127.0.0.1:8000/page.html"' 'now' 'press enter' 'has C 3.21' 'see' 'type [Email address] a@b.example' 'now' \
-    'press [Tell me about new versions]' 'fails secure_field: type [password:] secret' 'scroll [document: Pretend camera firmware] 0 1500' 'has Better sound' 'press [Send]' 'now' 'see'
+    'press [Tell me about new versions]' 'fails secure_field: type [password:] secret' 'scroll [document: Pretend camera firmware] 0 4000' 'has Better sound' 'scroll [document: Pretend camera firmware] 0 -4000' 'press [Send]' 'now' 'see'
 try link 'open "http://127.0.0.1:8000/page.html?older"' 'has C 3.21'
 
 # Real pages have hundreds of things on them. Only to look at: a site may be slow

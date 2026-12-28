@@ -481,10 +481,18 @@ pub fn shown(raw: &Raw, places: &[(usize, Place)], keys: bool) -> Shown {
         w.node(root, window);
         w.settle();
         // Only what is in the last question can be used.
-        if let Some(top) = w.dialogs.iter().rposition(|d| area(d.1) >= COVERS * area(place.window)) {
-            for f in w.found.iter_mut().filter(|f| f.item.dialog != Some(top)) {
-                f.item.seen = false;
+        let mut asking = w.dialogs.len();
+        while let Some(top) = w.dialogs[..asking].iter().rposition(|d| area(d.1) >= COVERS * area(place.window)) {
+            let its = |f: &Found| f.item.dialog == Some(top);
+            // Unless the keyboard is back behind it: then it has its answer
+            // and is only fading out.
+            let mut keys = w.found.iter().filter(|f| f.item.focused).peekable();
+            if keys.peek().is_none() || keys.any(its) {
+                w.found.iter_mut().filter(|f| !its(f)).for_each(|f| f.item.seen = false);
+                break;
             }
+            w.found.iter_mut().filter(|f| its(f)).for_each(|f| f.gone = true);
+            asking = top;
         }
         out.dialogs = w.dialogs;
         if place.panel {
@@ -497,7 +505,7 @@ pub fn shown(raw: &Raw, places: &[(usize, Place)], keys: bool) -> Shown {
             }
         }
         if !(place.panel && keys) {
-            out.asking = out.dialogs.len();
+            out.asking = asking;
         }
         out.popups.extend(w.popups);
         out.items.extend(w.found.into_iter().filter(|f| !f.gone).map(|f| f.item).filter(|i| {
@@ -736,6 +744,25 @@ mod tests {
                 "button \"Close\" about \"Close the window\" in dialog of 0",
             ]
         );
+    }
+
+    #[test]
+    fn a_question_with_an_answer_is_only_fading_out() {
+        let mut s: Seen = serde_json::from_str(include_str!("seen/files-new-folder.json")).unwrap();
+        let look = |s: &Seen| {
+            let place = place(s.raw.nodes[0].rect.unwrap(), &s.window);
+            shown(&s.raw, &[(s.raw.roots[0], place)], true)
+        };
+        let open = look(&s);
+        assert_eq!(open.asking, 1);
+        let behind = open.items.iter().find(|i| i.role == "cell").unwrap().node;
+        s.raw.nodes.iter_mut().for_each(|n| n.states &= !(1 << state::FOCUSED));
+        assert_eq!(look(&s).asking, 1, "nothing has the keyboard");
+        s.raw.nodes[behind].states |= 1 << state::FOCUSED;
+        let after = look(&s);
+        assert_eq!(after.asking, 0);
+        has(&after, "cell ");
+        hasnt(&after, "dialog");
     }
 
     #[test]

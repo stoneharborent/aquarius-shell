@@ -80,8 +80,10 @@ const START: Duration = Duration::from_secs(12);
 /// Another app in front this soon after the agent did something: that is what
 /// it did. Later it was the person.
 const ITS_DOING: Duration = Duration::from_secs(3);
-/// Nothing has moved for this long: then nothing is about to.
-const CALM: Duration = Duration::from_millis(250);
+/// Nothing has moved for this long, and for a few turns of the app itself:
+/// then nothing is about to.
+const CALM: Duration = Duration::from_millis(150);
+const TURNS: u32 = 4;
 /// How long to wait for that after a key or a press, and how long for what a
 /// key like Control-S is there to bring up.
 const SETTLE: Duration = Duration::from_millis(1000);
@@ -664,14 +666,27 @@ impl World {
         if stir.at.elapsed() >= if stir.brings { COMES + CALM } else { SETTLE } {
             return Ok(false);
         }
+        let asked = Instant::now();
         let mut last = self.stand()?;
+        // An app that is busy drawing answers late, and moves late as well.
+        let mut slow = asked.elapsed();
         let mut moved = last != stir.before;
         let mut since = if moved { Instant::now() } else { stir.at };
-        while since.elapsed() < if stir.brings && !moved { COMES } else { CALM } && stir.at.elapsed() < COMES + SETTLE {
+        while since.elapsed() < if stir.brings && !moved { COMES } else { CALM + slow * TURNS }
+            && stir.at.elapsed() < COMES + SETTLE
+        {
             if !stop::nap(Duration::from_millis(40)) {
                 return Err(STOPPED.into());
             }
+            if stir.brings && last.kept.is_none() {
+                // Nothing in the window had the keyboard, as in a folder that
+                // was just opened. What comes up takes it.
+                self.look()?;
+                self.look.fresh = false;
+            }
+            let asked = Instant::now();
             let now = self.stand()?;
+            slow = slow.max(asked.elapsed());
             if now != last {
                 (last, moved, since) = (now, true, Instant::now());
             }

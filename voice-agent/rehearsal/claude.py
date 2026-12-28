@@ -6,11 +6,12 @@ words to the mouse is the real thing and only the cleverness is missing: it
 finds buttons by their names in the list it is sent, as the real one would,
 and it says so when they aren't there. It needs no key and no internet.
 
-    claude.py PORT [--keep FOLDER] [--by-hand] [--first SECONDS]
+    claude.py PORT [--keep FOLDER] [--by-hand] [--first SECONDS] [--page URL]
 
 --keep     every request as NN.txt and NN.jpg, and the answer as NN.answer
 --by-hand  waits for somebody to write NN.answer (for a sentence it doesn't know)
 --first    how long the first words take (the real one needs about 0.7)
+--page     the web page that stands in for the search and the maker's page
 """
 
 import argparse
@@ -85,6 +86,11 @@ class See:
         except Missing:
             return None
 
+    @property
+    def last(self):
+        """The last thing that was done in this request."""
+        return self.did[-1] if self.did else ""
+
 
 # ------------------------------------------------------------ the sentences
 def times(see):
@@ -124,9 +130,9 @@ def sort(see):
     if see.turn == 1:
         return 'open "Downloads"'
     if see.has("Last Modified"):
-        if see.did[-1].startswith('press the button "View Options'):
+        if see.last.startswith('press the button "View Options'):
             return f"press #{see.find('Last Modified').n}"
-    elif see.turn > 2 and not see.did[-1].startswith("open"):
+    elif see.turn > 2 and not see.last.startswith("open"):
         return 'done "Downloads now shows the newest first."'
     return f"press #{see.find('View Options', 'button').n}"
 
@@ -134,7 +140,7 @@ def sort(see):
 def delete(see):
     if see.turn == 1:
         return 'open "Home"'
-    if see.did[-1] == "press delete":
+    if see.last == "press delete":
         return 'done "Shoot Day 3 is in the trash."'
     return f"press #{see.find('Shoot Day 3', 'cell').n}\npress delete"
 
@@ -152,7 +158,7 @@ def accent(see):
     if see.turn == 1:
         return 'open "Color and look settings"'
     coral = see.find("Coral", "radio")
-    if see.did[-1].startswith("press"):
+    if see.last.startswith("press"):
         return 'done "There is no orange, so I took Coral, the closest one."'
     return f"press #{coral.n}"
 
@@ -160,7 +166,7 @@ def accent(see):
 def firmware(see):
     # The page stands in for the search and for the maker's page.
     if see.turn == 1:
-        return f'open "{PAGE}?q=Nikon%20ZR%20firmware"'
+        return f'open "{ARGS.page}?q=Nikon%20ZR%20firmware"'
     if found := re.search(r"Nikon ZR firmware (\d[\d.]*\d)", see.text.split("In it", 1)[-1]):
         return f'done "The newest firmware for the Nikon ZR is {found[1]}."'
     if see.turn > 8:
@@ -177,7 +183,6 @@ def endless(see):
     return f'type "{see.turn} sheep, "\nwait 1000'
 
 
-PAGE = "http://127.0.0.1:8099/page.html"
 PLAYS = {
     "24 times 18": times,
     "komodo batteries": write,
@@ -291,7 +296,7 @@ class Claude(BaseHTTPRequestHandler):
             self.close_connection = True  # stopped, or the rest wasn't wanted
 
 
-ARGS = argparse.Namespace(keep="", by_hand=False, first=0.0)
+ARGS = argparse.Namespace(keep="", by_hand=False, first=0.0, page="")
 
 
 def main():
@@ -301,6 +306,7 @@ def main():
     p.add_argument("--keep", default="")
     p.add_argument("--by-hand", action="store_true")
     p.add_argument("--first", type=float, default=0.7)
+    p.add_argument("--page", default="http://127.0.0.1:8000/search.html")
     ARGS = p.parse_args()
     if ARGS.keep:
         Path(ARGS.keep).mkdir(parents=True, exist_ok=True)

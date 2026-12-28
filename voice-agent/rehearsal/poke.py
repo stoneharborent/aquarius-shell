@@ -2,6 +2,7 @@
 
     poke.py click X Y | right X Y | double X Y      in points
     poke.py key Control s                           hold all but the last
+    poke.py keep 2 Control s                        hold them all for two seconds
     poke.py type "some words"
     poke.py hold                                    until it is stopped: be there, like a real keyboard
 
@@ -67,6 +68,12 @@ elif what == "key":
     tap(KEYS.get(rest[-1]) or ord(rest[-1]))
     for one in reversed(rest[:-1]):
         do("NotifyKeyboardKeysym", "(ub)", KEYS[one], False)
+elif what == "keep":
+    for one in rest[1:]:
+        do("NotifyKeyboardKeysym", "(ub)", KEYS.get(one) or ord(one), True)
+    time.sleep(float(rest[0]))
+    for one in reversed(rest[1:]):
+        do("NotifyKeyboardKeysym", "(ub)", KEYS.get(one) or ord(one), False)
 elif what == "type":
     for letter in rest[0]:
         tap(ord(letter))

@@ -70,6 +70,10 @@ systemctl daemon-reload
 systemctl start --no-block gdm
 systemctl start "user@$(id -u tester).service"
 IN
+    # The container's own way to look up names is not the one that the system asks.
+    root sh -c 'mkdir -p /etc/systemd/resolved.conf.d
+        sed -n "s/^nameserver /DNS=/p" /etc/resolv.conf | grep -v "=127\." | head -1 | sed "1i [Resolve]" > /etc/systemd/resolved.conf.d/pretend.conf
+        systemctl restart systemd-resolved'
     id="$(root id -u tester)"
     home="$(root getent passwd tester | cut -d: -f6)"
     # Nobody touches anything for minutes here, and it would lock.

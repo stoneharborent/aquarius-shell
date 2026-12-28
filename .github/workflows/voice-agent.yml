@@ -4,6 +4,9 @@
 # Builds the agent's program on one of GitHub's ARM machines and tries it in the
 # finished Mac image, with systemd and a login, in the size of a MacBook Neo. No
 # Mac is involved and nothing is published. voice-agent/README.md says more.
+#
+# try/voice-agent-NAME runs voice-agent/rehearsal/NAME.sh, any other name the
+# one for the hands.
 # =============================================================================
 name: Voice agent
 
@@ -23,8 +26,8 @@ env:
   IMAGE: ghcr.io/stoneharborent/aquarius-os-mac:miracle-testing
 
 jobs:
-  hands:
-    name: Eyes and hands (Mac image)
+  rehearsal:
+    name: In the Mac image
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 40
     # Only for the last step.
@@ -33,6 +36,11 @@ jobs:
     steps:
       - name: Get the code
         uses: actions/checkout@v4
+      - name: Which rehearsal
+        run: |
+          what="${GITHUB_REF_NAME#try/voice-agent-}"
+          [ -e "voice-agent/rehearsal/${what}.sh" ] || what=hands
+          echo "WHAT=${what}" | tee -a "${GITHUB_ENV}"
       - name: Make room on the build machine
         run: |
           sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc \
@@ -52,24 +60,29 @@ jobs:
         run: |
           set -o pipefail
           mkdir -p results
-          sudo bash voice-agent/rehearsal/hands.sh "${IMAGE}" /tmp/agent-source/clients/target/release/freefall-linux results 2>&1 | tee results/log.txt
+          sudo bash "voice-agent/rehearsal/${WHAT}.sh" "${IMAGE}" /tmp/agent-source/clients/target/release/freefall-linux results 2>&1 | tee results/log.txt
       - name: Keep the pictures and logs
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: voice-agent-hands
+          name: voice-agent-${{ env.WHAT }}
           path: results/
       # Also as a branch, so that they can be looked at in the browser.
       - name: Put the pictures where they can be seen
         if: always()
         run: |
           set -euo pipefail
-          sudo chown -R "$(id -u)" results; cd results
-          git init -q -b voice-agent-results
+          sudo chown -R "$(id -u)" results
+          # Each rehearsal keeps its own folder there, and nothing older.
+          from="https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          git clone -q --depth=1 --branch voice-agent-results "${from}" there || git init -q there
+          cd there
+          git checkout -q --orphan new
+          rm -rf "${WHAT:?}"; mv ../results "${WHAT}"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
-          git commit -q -m "Voice agent: run ${GITHUB_RUN_ID}, commit ${GITHUB_SHA}"
-          git push -q --force "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" voice-agent-results
+          git commit -q -m "Voice agent: ${WHAT}, run ${GITHUB_RUN_ID}, commit ${GITHUB_SHA}"
+          git push -q --force "${from}" new:voice-agent-results
         env:
           GH_TOKEN: ${{ github.token }}
