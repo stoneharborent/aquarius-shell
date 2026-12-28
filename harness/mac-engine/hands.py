@@ -19,8 +19,13 @@ a person's click takes, which calling into our shell directly would not.
     hands.py key F2 + type "a name" + key Return
                                 one after the other with the same hands, because a
                                 window notices when they are unplugged in between
+    hands.py stay               plugged in and still until it is ended, beside all the
+                                others. Real ones are always there. An app that is busy
+                                doesn't notice at once that there are new ones, and
+                                never hears of a click that came before that
 """
 import os
+import signal
 import sys
 import time
 
@@ -120,6 +125,8 @@ def act(what, *rest):
         tap(named(rest[-1]))
         for held in reversed(rest[:-1]):
             key(KEYS[held], False)
+    elif what == "stay":
+        signal.pause()
     else:
         sys.exit(f"hands.py does not know how to {what}")
 

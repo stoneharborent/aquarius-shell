@@ -10,6 +10,10 @@
 say "Every way to copy, move, throw away and undo"
 if node "${SHELL_DIR}/tests/files-worker-tests.mjs" /dev/shm; then ok "no file gets lost"; else bad "something went wrong with a file"; fi
 
+# Files has clips to look into while it is used, and would miss a press of a mouse that
+# was plugged in a moment ago. A real one is always there.
+python3 "${HERE}/hands.py" stay & stays=$!
+
 gsettings set org.gnome.mutter center-new-windows true
 mkdir -p "${HOME}/.config" "${HOME}"/{Videos,Pictures,Documents,Downloads}
 cat > "${HOME}/.config/user-dirs.dirs" <<'DIRS'
@@ -44,7 +48,7 @@ gone() { if [ -e "${FILM}/$2" ]; then bad "$1. ${2} is still there"; else ok "$1
 # clip NAME SECONDS PICTURE PART WHEN: a part of one of our wallpapers, as a clip from the ZR
 clip() {
     ffmpeg -v error -y -loop 1 -framerate 24000/1001 -i "${SHELL_DIR}/miracle/art/wallpaper/$3.jpg" -t 1 -vf "crop=$4,scale=3840:2160,format=yuv420p" -preset ultrafast /tmp/second.mov < /dev/null
-    ffmpeg -v error -stream_loop "$(($2 - 1))" -i /tmp/second.mov -c copy -metadata com.apple.quicktime.model="NIKON ZR" -movflags use_metadata_tags "${FILM}/Footage/$1.mov" < /dev/null
+    ffmpeg -v error -y -stream_loop "$(($2 - 1))" -i /tmp/second.mov -c copy -metadata com.apple.quicktime.model="NIKON ZR" -movflags use_metadata_tags "${FILM}/Footage/$1.mov" < /dev/null
     touch -d "$5" "${FILM}/Footage/$1.mov"
 }
 
@@ -98,9 +102,12 @@ shows "into the Trash" "f['bin'] == ${bin} + 1"
 cmd z; there "and Undo brings it back" "Footage/Dawn.mov"
 
 say "Pulled with the mouse"
+# On a slow machine it always hangs there for so long that the folder opens. Undo brings the
+# clip back but stays in that folder, so each of these begins with a click on Footage.
 pull 461 125 309 125 0.2
 there "onto a folder, and it goes in there" "Footage/Day 2/Clouds, drift.mov"
 cmd z; there "and back" "Footage/Clouds, drift.mov"
+at 99 112; sleep 1
 # Held there for a while the folder opens, and what lies under the mouse is another place.
 pull 461 125 309 125 4
 there "it also goes in there once the folder has opened" "Footage/Day 2/Clouds, drift.mov"
@@ -111,7 +118,6 @@ AQ_KEY=Control pull 461 125 99 226 0.2; until_it 10 'not f["jobs"]'
 there "with Control, pressed on the way, it is copied" "Exports/Clouds, drift.mov"
 there "and the first one stays" "Footage/Clouds, drift.mov"
 cmd z; gone "Undo takes the copy back" "Exports/Clouds, drift.mov"
-# On a slow machine it can hang there for so long that Exports opens too.
 at 99 112; sleep 1
 pull 461 125 99 419 5 &
 sleep 5; shot 20-files-pulled; wait $!
@@ -126,6 +132,10 @@ cmd v; settle; shot 20-files-asks
 shows "nothing is written over without a question" 'f["asks"] != ""'
 AQ_HOLD=2 hands key Escape; sleep 2
 if cmp -s "${FILM}/Footage/Folds.mov" "${FILM}/Footage/Day 2/Dawn.mov"; then ok "Escape leaves both as they are"; else bad "Escape changed a file"; fi
+cp -p "${FILM}/Footage/Dawn.mov" "${FILM}/Footage/Day 2/Dawn.mov"; sleep 1
+cmd v; settle; shot 20-files-asks-again
+AQ_HOLD=2 hands key Return; sleep 2
+shows "with the very same clip Return skips it" 'f["asks"] == "" and f["names"] == ["Dawn.mov"]'
 
 say "Lists and menus"
 at 99 112; sleep 1; AQ_HOLD=3 hands rightclick $((137 + 461)) $((58 + 125)); sleep 1; settle; shot 20-files-menu
@@ -153,8 +163,7 @@ for tries in $(seq 40); do
     python3 -c 'import json,sys; s=json.loads(sys.argv[1]); sys.exit(not eval(sys.argv[2]))' "$(status)" "${quick}" 2> /dev/null && break; sleep 1
 done
 note "it took ${tries} looks: $(pgrep -af NautilusPreviewer | head -n 2 | tr '\n' ' ')"
-# It gets as wide as the clip once that is loaded. Until then it doesn't notice that the
-# pretend keyboard was plugged in, and a real one always is.
+# It gets as wide as the clip once that is loaded.
 for tries in $(seq 40); do [ "$(wide Previewer)" -gt 500 ] && break; sleep 1; done
 sleep 1; shot 20-files-quick
 is "Space gives a quick look" "${quick}"
@@ -185,3 +194,4 @@ pkill -f files.qml; sleep 2
 say "What Files complained about"
 grep -E 'WARN|ERROR|TypeError|ReferenceError' "${OUT}/files.log" | sed 's/^[^A-Z]*//' | sort | uniq -c | sort -rn | head -n 30
 if grep -qE 'is not a type|TypeError|ReferenceError' "${OUT}/files.log"; then bad "a part of Files is broken"; fi
+kill "${stays}"
