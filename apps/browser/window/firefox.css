@@ -77,7 +77,12 @@
     }
 
     /* --- menus, and the small windows that hang from a button --------------------------------------------- */
-    & :is(menupopup, panel) { font: 500 14px Figtree, sans-serif !important; }
+    /* Firefox gives each of them its color, so the ones in colors.css don't get here, and the menu
+       on a page would be light or dark like that page. The round sign for scrolling has a picture there. */
+    & :is(menupopup, panel):not(.autoscroller) {
+        --panel-background-color: var(--our-pane) !important; --panel-text-color: var(--our-ink) !important;
+        color-scheme: inherit !important; font: 500 14px Figtree, sans-serif !important;
+    }
     & panel { --panel-border-radius: 18px !important; & * { font-family: Figtree, sans-serif !important; } }
     & .our-panel { --panel-padding: 18px 20px 20px !important; --panel-padding-block: 0 !important; width: 372px !important; }
     & menupopup {

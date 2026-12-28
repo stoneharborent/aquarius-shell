@@ -61,7 +61,7 @@ const onPhone = async () => {
 };
 
 // The colors that the desktop writes down for its apps.
-const DAY = { ink: "#14212A", ground: "#EDF3F5", chosen: "#4ED7C6", chosenInk: "#14212A" }, NIGHT = { ...DAY, ink: "#EAF1F4", ground: "#181F25" };
+const DAY = { ink: "#14212A", ground: "#EDF3F5", pane: "#F3F7F9", chosen: "#4ED7C6", chosenInk: "#14212A" }, NIGHT = { ...DAY, ink: "#EAF1F4", ground: "#181F25", pane: "#1C262E" };
 const paper = colors => writeFileSync(join(ours.place, "miracleos-look.json"), JSON.stringify(colors));
 const look = colors => {
     paper(colors);
@@ -441,6 +441,18 @@ try {
     await sees("it has the colors of the desktop", "rgb(237, 243, 245)", paint);
     await look(NIGHT);
     await sees("and changes with it", "rgb(24, 31, 37)", paint);
+    const coat = () => firefox.run(() => {
+        const popup = [...document.querySelectorAll("menupopup, panel")].find(({ state }) => state === "open");
+        const { backgroundColor, color } = popup ? getComputedStyle(popup.shadowRoot.querySelector("[part~=content]")) : {};
+        // One that was worked out has its numbers from 0 to 1.
+        return [backgroundColor?.replace(/^color\(srgb (.*)\)$/, (all, parts) => `rgb(${parts.split(" ").map(part => Math.round(part * 255)).join(", ")})`), color];
+    });
+    await click(".our-page", "docs");
+    for (const [what, open] of Object.entries({ "the menu under the name": () => click(".our-name"), "the panel at the lock": () => click(".our-lock"), "the menu on a page, whatever the page looks like": () => clickOnPage("p", 2) })) {
+        await open();
+        await sees(`so does ${what}`, ["rgb(28, 38, 46)", "rgb(234, 241, 244)"], coat);
+        await press(ESCAPE);
+    }
     // What Firefox's own pages and a website know of our colors.
     const inside = async address => {
         await begin();
@@ -449,6 +461,13 @@ try {
     };
     const insides = [await inside(site("docs")), await inside(site("agreement.pdf")), await inside("about:preferences")];
     await sees("so do Firefox's reader for PDFs and its own pages, but no website", [false, true, true], () => insides);
+    await sees("and nothing stands behind Firefox's drawings", 0, () => firefox.run(async () => {
+        const drawing = new Image(16, 16), paper = new OffscreenCanvas(16, 16).getContext("2d");
+        drawing.src = "chrome://global/skin/icons/arrow-right.svg";
+        await drawing.decode();
+        paper.drawImage(drawing, 0, 0);
+        return paper.getImageData(0, 0, 1, 1).data[3];
+    }));
     await sees("no word of Firefox's got lost under ours", [true, []], () => firefox.run(async () => {
         const lost = [];
         let all = 0;

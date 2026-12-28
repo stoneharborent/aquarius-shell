@@ -342,7 +342,7 @@ me systemctl --user stop files.service; sleep 2
 say "Files"
 ask() { me systemd-run --user --quiet --pipe --wait --collect "$@"; }        # as another app would
 show_in_folder() { ask busctl --user call org.freedesktop.FileManager1 /org/freedesktop/FileManager1 org.freedesktop.FileManager1 ShowItems ass 1 "file://${home}/Videos/Reel/Tower.mov" ""; sleep 8; }
-folders_open() { ask gio mime inode/directory | sed -n '1s/.*: //p'; }
+opens_in() { ask gio mime "$1" | sed -n '1s/.*: //p'; }
 files() {            # files "what" 'python about f'
     local now; now="$(me qs --no-color -p /usr/share/aquarius-shell/files.qml ipc call files status 2>&1 | tail -n 1)"
     if python3 -c 'import json, sys; f = json.loads(sys.argv[1]); sys.exit(not eval(sys.argv[2]))' "${now}" "$2" 2> /dev/null
@@ -350,7 +350,7 @@ files() {            # files "what" 'python about f'
 }
 lives() { root mac cat "/proc/$(me pgrep -f "$1" | head -n 1)/cgroup" | sed 's|.*/||'; }
 me bash -c 'mkdir -p ~/Videos/Reel && touch ~/Videos/Reel/Hands.mov ~/Videos/Reel/Tower.mov'
-same "folders open in our own" "$(folders_open)" miracleos-files.desktop
+same "folders open in our own" "$(opens_in inode/directory)" miracleos-files.desktop
 ask xdg-open "${home}/Videos"; sleep 8
 files "another app opens one" 'f["windows"] == 1 and f["names"] == ["Reel"]'
 show_in_folder
@@ -370,6 +370,19 @@ case "$(lives gnome-control-center)" in
     app-*.scope) ok "an app from the bar doesn't belong to the desktop";;
     *) bad "an app from the bar belongs to: $(lives gnome-control-center)";;
 esac
+
+say "The browser"
+same "links open in our own" "$(opens_in x-scheme-handler/https)" miracleos-browser.desktop
+me systemd-run --user --quiet --collect --unit=site bash -c 'cd "$(mktemp -d)" && echo "<title>Call sheet</title><h1>Call sheet</h1>" > index.html && exec python3 -m http.server 8123 --bind 127.0.0.1'
+sleep 2; ask xdg-open http://127.0.0.1:8123/; sleep 25; shot 4-browser
+is "a link from another app opens there" 'any(app["id"] == "miracleos-browser" and app["windows"] == 1 and app["front"] for app in s["apps"])'
+if [ "$(me bash -c 'cat ~/.local/share/miracleos/browser/miracle.sqlite* | grep -ac "Call sheet"')" -gt 0 ]; then ok "and our part of it knows the page"; else bad "our part of it doesn't know the page"; fi
+case "$(lives /usr/lib/miracleos-browser/firefox)" in
+    app-miracleos*browser*.scope) ok "it doesn't end together with the app that asked for it";;
+    *) bad "it ends together with whoever asked for it: $(lives /usr/lib/miracleos-browser/firefox)";;
+esac
+if me journalctl --user -b --no-pager -o cat | grep "MiracleOS:"; then bad "our part of it complained"; else ok "it had nothing to complain about"; fi
+me pkill -f /usr/lib/miracleos-browser/firefox; me systemctl --user stop site; sleep 3
 
 say "Settings stay apart"
 same "it knows what was set in GNOME" "$(setting miracleos get org.gnome.desktop.interface cursor-size)" 33
@@ -430,7 +443,8 @@ for _ in $(seq 6); do me gnome-extensions list --enabled > "${OUT}/extensions-gn
 if grep -q dash-to-dock "${OUT}/extensions-gnome.txt"; then ok "GNOME has its dock"; else bad "GNOME lost its dock"; fi
 me gdbus call --session --dest org.freedesktop.Notifications --object-path /org/freedesktop/Notifications --method org.freedesktop.Notifications.GetServerInformation | sed 's/^/  /'
 case "$(owner org.freedesktop.Notifications)" in gjs*|gnome-shell*) ok "GNOME hears its notifications";; *) bad "nobody hears GNOME's notifications: $(owner org.freedesktop.Notifications)";; esac
-same "GNOME opens folders in its own Files" "$(folders_open)" org.gnome.Nautilus.desktop
+same "GNOME opens folders in its own Files" "$(opens_in inode/directory)" org.gnome.Nautilus.desktop
+case "$(opens_in x-scheme-handler/https)" in miracleos*) bad "GNOME opens links in our browser";; *) ok "and links in $(opens_in x-scheme-handler/https)";; esac
 show_in_folder
 same "and shows files there" "$(owner org.freedesktop.FileManager1)" nautilus
 if me pgrep -f files.qml > /dev/null; then bad "our Files runs in GNOME"; else ok "ours stays out of it"; fi

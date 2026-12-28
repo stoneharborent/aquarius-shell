@@ -16,8 +16,9 @@ const FILE = PathUtils.join(Services.env.get("XDG_RUNTIME_DIR") || "/", "miracle
 // Our style sheets, and how much each of them counts.
 const SHEETS = [["window.css", "AUTHOR_SHEET"], ["colors.css", "USER_SHEET"], ["firefox.css", "USER_SHEET"], ["hints.css", "AGENT_SHEET"]];
 // Where Firefox's own pages are. Left out: the two that belong to websites, the red one about a
-// dangerous site, and the tools for those who build websites.
-const INSIDE = "(about:(?!blank|srcdoc|blocked|debugging|devtools)|chrome://(?!devtools/|browser/content/browser[.]xhtml)).*";
+// dangerous site, and the tools for those who build websites. Its drawings would count as pages too,
+// and each would get a ground behind it.
+const INSIDE = "(about:(?!blank|srcdoc|blocked|debugging|devtools)|chrome://(?!devtools/|browser/content/browser[.]xhtml|.*[.]svg)).*";
 // Its reader for PDFs shows each of them under the address that the file has. Only this tells its page from
 // a website.
 const READER = ':root[mozdisallowselectionprint]:has(> head > link[href="resource://pdf.js/web/viewer.css"])';

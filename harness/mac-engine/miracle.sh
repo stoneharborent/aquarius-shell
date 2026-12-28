@@ -19,8 +19,8 @@ export QT_QPA_PLATFORM=wayland QT_QUICK_BACKEND=software
 # Settings and Files are in the lists of apps too. Their commands are these.
 export PATH="${SHELL_DIR}/session/gnome:${SHELL_DIR}/session/miracleos:${PATH}" MIRACLE_SHELL="${SHELL_DIR}" MIRACLE_QS="${QS}"
 
-# A project to show. It names GNOME's Files, as everybody's did before there was one
-# of our own. Our own apps are not in the Mac image yet, so for their
+# A project to show. It names GNOME's Files and Firefox, as everybody's did before there
+# were two of our own. The Editor and the Writer are not in the Mac image yet, so for their
 # icons there are stand-ins that open nothing.
 apps_folder="${HOME}/.local/share/applications"
 mkdir -p "${apps_folder}" "${HOME}/.config/miracleos"
@@ -28,10 +28,6 @@ for stand_in in aquarius-editor:Editor aquarius-writer:Writer; do
     printf '[Desktop Entry]\nType=Application\nName=%s\nExec=true\n' "${stand_in#*:}" \
         > "${apps_folder}/${stand_in%:*}.desktop"
 done
-if ! ls /usr/share/applications/{firefox,org.mozilla.firefox}.desktop > /dev/null 2>&1; then
-    note "Firefox is not in this image, so its icon is a stand-in too"
-    printf '[Desktop Entry]\nType=Application\nName=Web\nExec=true\n' > "${apps_folder}/firefox.desktop"
-fi
 cat > "${HOME}/.config/miracleos/desktop.json" <<'JSON'
 {
   "project": "short-film",

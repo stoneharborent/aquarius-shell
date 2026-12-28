@@ -21,8 +21,13 @@ with all other updates. We change nothing inside of it, so we never have to buil
 ourselves, and nobody waits for us to be safe. Bitwarden works in it, and of the three
 engines we measured it needs the least memory.
 
+**Its icon is the planet.** It stands in your projects where Firefox used to be, and links from
+other apps open in it.
+
 **The normal Firefox stays as it is.** Ours has its own folder, its own data and its own
-icon. You can have both open, and neither knows of the other.
+icon. You can have both open, and neither knows of the other. You find Firefox in the list
+behind the plus in the bar at the top, and you can put it into a project from there. If you
+would rather have your links open in Firefox, choose it in Settings, under "Projects and apps".
 
 ---
 

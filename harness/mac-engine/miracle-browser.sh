@@ -25,11 +25,12 @@ export MIRACLE_BROWSER=/tmp/our-browser
 mkdir -p /tmp/site
 for page in Script Casting Words; do printf '<!doctype html><title>%s</title><h1>%s</h1>' "${page}" "${page}" > "/tmp/site/${page}.html"; done
 python3 -m http.server 8123 --bind 127.0.0.1 --directory /tmp/site > "${OUT}/site.log" 2>&1 & site=$!
+# The first project is from the time before our browser.
 cat > "${HOME}/.config/miracleos/desktop.json" <<'JSON'
 {
   "project": "short-film",
   "projects": {
-    "short-film": { "name": "Short film", "apps": ["aquarius-editor", "aquarius-writer", "miracleos-browser", "miracleos-files"] },
+    "short-film": { "name": "Short film", "apps": ["aquarius-editor", "aquarius-writer", "org.mozilla.firefox", "miracleos-files"] },
     "novel": { "name": "Novel", "apps": ["aquarius-writer", "miracleos-browser"] }
   }
 }
@@ -68,7 +69,7 @@ say "In a project"
 start_at 2026-12-26T18:40; settle
 opens 21-browser press 307 24
 sleep 4; settle; shot 21-browser-open
-is "its icon on the bar opens it, and the engine knows it by its own name" 'apps["miracleos-browser"]["windows"] == 1 and apps["miracleos-browser"]["front"]'
+is "its icon stands where Firefox was and opens it, and the engine knows it by its own name" 'apps["miracleos-browser"]["windows"] == 1 and apps["miracleos-browser"]["front"] and len(apps) == 4'
 link Script
 is "a link from another app opens in that window" 's["projects"][0]["windows"] == 1'
 has "and belongs to the project" '{"Short film": ["Script"]}'
