@@ -68,10 +68,13 @@ pub fn is_private(app: &str) -> bool {
 /// How long an app may take to tell what is in its window. Most need a few
 /// hundredths of a second, but not while they draw something big.
 const READ: Duration = Duration::from_millis(2500);
-/// How long the agent's app or its question may take to get the keyboard, and
-/// how long another one may have it before the agent believes it.
+/// How long the agent's app may take to get the keyboard back, and how long
+/// another one may have it before the agent believes it.
 const RETURNS: Duration = Duration::from_millis(3000);
 const PASSES: Duration = Duration::from_millis(900);
+/// How long a question of an app of ours may take to get on the screen, or off
+/// it. It does for sure, but a computer that is busy draws late.
+const APPEARS: Duration = Duration::from_secs(8);
 /// How long a new window has to stay in front before the agent works in it.
 const STAYS: Duration = Duration::from_millis(120);
 /// How long an app may take to show its first window. Steam needs longer, and
@@ -559,7 +562,7 @@ impl World {
         loop {
             self.glance()?;
             let passing = self.look.shown.passing && self.tops.is_some();
-            if !passing || start.elapsed() > RETURNS || !stop::nap(Duration::from_millis(40)) {
+            if !passing || start.elapsed() > APPEARS || !stop::nap(Duration::from_millis(40)) {
                 return Ok(());
             }
         }
