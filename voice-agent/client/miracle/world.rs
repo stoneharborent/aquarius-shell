@@ -1,0 +1,817 @@
+//! The desktop as the agent knows it: the app it works in, what is in its
+//! window, and what may be touched there.
+//!
+//! Eyes and hands share this. What was read is what may be pressed, and
+//! before anything goes out, the app it was meant for has to be in front.
+
+use std::cell::RefCell;
+use std::collections::HashMap;
+use std::path::Path;
+use std::process::{Command, Stdio};
+use std::rc::Rc;
+use std::time::{Duration, Instant};
+
+use freefall_client_core::backend::{Accessibility, AxAction, Backends, Capture, Frame, Input};
+use freefall_client_core::plan::{Held, PlannedEvent};
+use freefall_client_core::privacy::{self, AxNode, CapturePlan, ProcessProbe, TargetBinding, WindowInfo};
+use freefall_client_core::protocol::{AxElement, DisplayInfo, Mode};
+use freefall_client_core::session::Opened;
+
+use super::access::{Access, App, Node, Obj, Raw, state};
+use super::apps::{Apps, Wanted};
+use super::desk::{Desk, Rect, Screen, Win, contains, fit, overlap};
+use super::elements::{self, Item, Place, Shown};
+use super::hands::Hands;
+use super::stop;
+use super::toplevels::Toplevels;
+use crate::input;
+use crate::pixels::{Canvas, JPEG_QUALITY};
+use crate::proc::ProcProbe;
+
+/// What the agent calls the screen when no window is open.
+pub const DESKTOP: &str = "Desktop";
+
+/// Apps that keep secrets. The agent never looks at them, whatever anyone says.
+const SECRETS: [&str; 10] = [
+    "bitwarden",
+    "1password",
+    "onepassword",
+    "keepass",
+    "seahorse",
+    "proton.pass",
+    "protonpass",
+    "world.secrets",
+    "dashlane",
+    "lastpass",
+];
+
+pub fn keeps_secrets(app: &str) -> bool {
+    let app = app.to_lowercase();
+    SECRETS.iter().any(|s| app.contains(s))
+}
+
+/// How long an app may take to tell what is in its window.
+const READ: Duration = Duration::from_millis(1500);
+/// How long an app may take to show its first window. Steam needs longer, and
+/// then says so itself.
+const START: Duration = Duration::from_secs(12);
+/// Another app in front this soon after the agent did something: that is what
+/// it did. Later it was the person.
+const ITS_DOING: Duration = Duration::from_secs(3);
+const STOPPED: &str = "bad_command: stopped by the user";
+
+/// The app the agent works in.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Target {
+    /// What its windows say they belong to. Empty: the desktop without a window.
+    pub app: String,
+    /// What a person calls it.
+    pub name: String,
+    pub binding: TargetBinding,
+    /// Which screen, counted from 1.
+    pub display: u32,
+}
+
+/// What is in front now.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct Front {
+    pub window: Option<Win>,
+    /// The engine says that this window has the keyboard. Otherwise it only
+    /// lies on top, and the keyboard is in a panel or nowhere.
+    pub has_keys: bool,
+}
+
+/// What became of the app the agent works in.
+#[derive(Debug, Clone, PartialEq)]
+pub enum Moved {
+    No,
+    /// The agent's own order led to another app. It goes on there.
+    To(Target),
+    /// The person went to this app.
+    Away(String),
+}
+
+/// The app on the accessibility bus that draws our desktop.
+const DESKTOP_PROCESS: &str = "quickshell";
+
+/// One look at the window the agent works in.
+#[derive(Default)]
+struct Look {
+    window: Option<Win>,
+    /// Windows of other apps lying over it.
+    over: Vec<Rect>,
+    raw: Raw,
+    shown: Shown,
+    /// Nobody has asked for it yet.
+    fresh: bool,
+    /// The picture its places were counted in last.
+    frame: Option<(Rect, [u32; 2])>,
+    /// Why the app's words are missing.
+    trouble: Option<String>,
+}
+
+impl Look {
+    /// Everything of the agent's app that lies on the screen: the window
+    /// itself, then what sticks out of it.
+    fn places(&self) -> Vec<Rect> {
+        let whole = |r: Rect| {
+            let (x, y) = (r[0].floor(), r[1].floor());
+            [x, y, (r[0] + r[2]).ceil() - x, (r[1] + r[3]).ceil() - y]
+        };
+        let window = self.window.as_ref().map(Win::rect);
+        window.into_iter().chain(self.on_top().map(whole)).collect()
+    }
+
+    /// Open menus and panels: over every window.
+    fn on_top(&self) -> impl Iterator<Item = Rect> {
+        self.shown.popups.iter().chain(&self.shown.panels).copied()
+    }
+
+    /// Whether a click there goes to the agent's app.
+    fn may_click(&self, x: f64, y: f64) -> bool {
+        if let Some(panel) = self.shown.panels.last() {
+            return contains(*panel, x, y);
+        }
+        if self.shown.popups.iter().any(|p| contains(*p, x, y)) {
+            return true;
+        }
+        self.window.as_ref().is_some_and(|w| contains(w.rect(), x, y)) && !self.over.iter().any(|o| contains(*o, x, y))
+    }
+}
+
+pub struct World {
+    desk: Desk,
+    tops: Option<Toplevels>,
+    access: Access,
+    hands: Hands,
+    screens: Vec<Screen>,
+    /// App id to what a person calls it.
+    names: HashMap<String, String>,
+    target: Target,
+    look: Look,
+    /// The last thing the agent itself did.
+    acted: Option<Instant>,
+    /// For what has no process we can name: ourselves.
+    me: TargetBinding,
+}
+
+pub type Shared = Rc<RefCell<World>>;
+
+fn process(pid: u32) -> Option<TargetBinding> {
+    ProcProbe.start_time(pid).map(|start_time| TargetBinding { pid, start_time })
+}
+
+/// Which app on the accessibility bus this window belongs to.
+fn owner<'a>(apps: &'a [App], win: &Win) -> Option<&'a App> {
+    let titled = |n: &Node| !win.title.is_empty() && n.name == win.title;
+    let sized = |n: &Node| elements::fits(n, win);
+    let rules: [&dyn Fn(&Node) -> bool; 4] = [
+        &|n| titled(n) && n.is(state::ACTIVE),
+        &|n| titled(n) && sized(n),
+        &|n| titled(n),
+        &|n| n.is(state::ACTIVE) && sized(n),
+    ];
+    rules.iter().find_map(|rule| apps.iter().find(|a| a.windows.iter().any(|w| rule(w))))
+}
+
+/// The desktop's own windows that can belong to an app for a while: the panel
+/// that opens and saves files stands at the right, and a question about it
+/// covers the screen. The wallpaper does too, so what comes back for that
+/// size is only a maybe.
+fn panels<'a>(apps: &'a [App], windows: &[Win], screen: Rect) -> Vec<&'a Node> {
+    let untitled = |n: &&Node| !windows.iter().any(|w| !w.title.is_empty() && w.title == n.name);
+    let size = |n: &Node| n.rect.map_or((0.0, 0.0), |r| (f64::from(r[2]), f64::from(r[3])));
+    let own = || apps.iter().filter(|a| a.name == DESKTOP_PROCESS).flat_map(|a| &a.windows).filter(untitled);
+    let stands = |n: &&Node| {
+        let (w, h) = size(n);
+        (300.0..=0.5 * screen[2]).contains(&w) && h >= 0.7 * screen[3] && h < screen[3]
+    };
+    let covers = |n: &&Node| size(n) == (screen[2], screen[3]);
+    let Some(files) = own().rfind(stands) else { return Vec::new() };
+    std::iter::once(files).chain(own().filter(covers)).collect()
+}
+
+impl World {
+    pub fn connect(names: HashMap<String, String>) -> Result<World, String> {
+        let session = zbus::blocking::Connection::session().map_err(|e| format!("desktop: {e}"))?;
+        let runtime = std::env::var("XDG_RUNTIME_DIR").map_err(|_| "desktop: no XDG_RUNTIME_DIR")?;
+        let desk = Desk::connect(session.clone(), std::path::Path::new(&runtime))?;
+        let screens = desk.screens()?;
+        let me = process(std::process::id()).ok_or("desktop: no /proc")?;
+        Ok(World {
+            hands: Hands::connect(session.clone(), &screens)?,
+            access: Access::connect(&session)?,
+            tops: Toplevels::connect().ok(),
+            desk,
+            screens,
+            names,
+            target: Target {
+                app: String::new(),
+                name: DESKTOP.into(),
+                binding: me,
+                display: 1,
+            },
+            look: Look::default(),
+            acted: None,
+            me,
+        })
+    }
+
+    pub fn target(&self) -> &Target {
+        &self.target
+    }
+
+    /// When the agent did something itself.
+    pub fn last_act(&self) -> Option<Instant> {
+        self.acted
+    }
+
+    pub fn name_of(&self, app: &str) -> String {
+        if app.is_empty() {
+            return DESKTOP.into();
+        }
+        let short = || app.rsplit('.').next().unwrap_or(app).to_string();
+        self.names.get(&app.to_lowercase()).cloned().unwrap_or_else(short)
+    }
+
+    fn sort_out(&mut self, windows: &[Win]) -> Front {
+        let Some(tops) = &mut self.tops else {
+            // Engines without that protocol: whatever lies on top.
+            return Front {
+                window: windows.first().cloned(),
+                has_keys: true,
+            };
+        };
+        let active = tops.list().ok().and_then(|all| all.into_iter().find(|t| t.activated));
+        let window = active.as_ref().and_then(|a| {
+            let named = |w: &&Win| w.app == a.app && w.title == a.title;
+            windows.iter().find(named).or_else(|| windows.iter().find(|w| w.app == a.app))
+        });
+        Front {
+            has_keys: window.is_some(),
+            window: window.or(windows.first()).cloned(),
+        }
+    }
+
+    pub fn front(&mut self) -> Result<Front, String> {
+        let windows = self.desk.windows()?;
+        Ok(self.sort_out(&windows))
+    }
+
+    /// Bring a window to the front that is open already. False: there is none.
+    pub fn bring(&mut self, own: impl Fn(&str) -> bool) -> Result<bool, String> {
+        let Some(tops) = &mut self.tops else { return Ok(false) };
+        let all = tops.list()?;
+        // One that shows before one that is put away.
+        let nth = all.iter().position(|t| own(&t.app) && !t.minimized).or_else(|| all.iter().position(|t| own(&t.app)));
+        match nth {
+            Some(n) => tops.activate(n).map(|()| true),
+            None => Ok(false),
+        }
+    }
+
+    /// The process that tells about this window.
+    fn bind(&mut self, win: &Win) -> Option<TargetBinding> {
+        let apps = self.access.apps().unwrap_or_default();
+        owner(&apps, win).and_then(|a| process(a.pid))
+    }
+
+    /// Work in the app this window belongs to from now on.
+    pub fn aim(&mut self, win: Option<&Win>) -> Result<Target, String> {
+        let Some(win) = win else {
+            self.target = Target {
+                app: String::new(),
+                name: DESKTOP.into(),
+                binding: self.me,
+                display: 1,
+            };
+            self.look = Look::default();
+            return Ok(self.target.clone());
+        };
+        if keeps_secrets(&win.app) {
+            return Err(format!("private_app: {} keeps your passwords", self.name_of(&win.app)));
+        }
+        let binding = match self.bind(win) {
+            Some(b) => b,
+            None => {
+                // It may have been late too often while it was starting.
+                self.access.forgive();
+                self.bind(win).unwrap_or(self.me)
+            }
+        };
+        let area = |s: &Screen| overlap(s.rect, win.rect()).map_or(0.0, |r| r[2] * r[3]);
+        let on = (0..self.screens.len()).max_by(|a, b| area(&self.screens[*a]).total_cmp(&area(&self.screens[*b])));
+        self.target = Target {
+            app: win.app.clone(),
+            name: self.name_of(&win.app),
+            binding,
+            display: on.unwrap_or(0) as u32 + 1,
+        };
+        self.look = Look::default();
+        Ok(self.target.clone())
+    }
+
+    /// Work in what is in front now.
+    pub fn aim_front(&mut self) -> Result<Target, String> {
+        let front = self.front()?;
+        if let Some(w) = &front.window
+            && !front.has_keys
+        {
+            // Nothing has the keyboard: a click on the wallpaper is enough.
+            let windows = self.desk.windows()?;
+            if !self.saving(&windows) {
+                self.bring(|app| app == w.app)?;
+            }
+        }
+        self.aim(front.window.as_ref())
+    }
+
+    /// Whether the agent's app is still the one in front.
+    pub fn follow(&mut self) -> Result<Moved, String> {
+        let windows = self.desk.windows()?;
+        let front = self.sort_out(&windows);
+        let its_doing = self.acted.is_some_and(|t| t.elapsed() < ITS_DOING);
+        match &front.window {
+            Some(w) if front.has_keys && w.app != self.target.app => {
+                if its_doing {
+                    self.aim(Some(w)).map(Moved::To)
+                } else {
+                    Ok(Moved::Away(self.name_of(&w.app)))
+                }
+            }
+            // The same app, but another process of it, or one that has only
+            // just begun to tell about its windows.
+            Some(w) if front.has_keys => match self.bind(w) {
+                Some(b) if b != self.target.binding => self.aim(Some(w)).map(Moved::To),
+                _ => Ok(Moved::No),
+            },
+            // It closed the last window.
+            None if !self.target.app.is_empty() => self.aim(None).map(Moved::To),
+            _ => Ok(Moved::No),
+        }
+    }
+
+    /// Open an app, a folder or a web page, and work in its window from now on.
+    pub fn open(&mut self, said: &str, apps: &Apps) -> Result<Opened, String> {
+        let home = std::env::var("HOME").unwrap_or_default();
+        let wanted = apps.find(said, Path::new(&home))?;
+        if let Some(c) = wanted.classes.iter().find(|c| keeps_secrets(c)) {
+            return Err(format!("private_app: {} keeps your passwords", self.name_of(c)));
+        }
+        let before: Vec<(u64, String)> = self.desk.windows()?.into_iter().map(|w| (w.id, w.title)).collect();
+        let there = wanted.any_window && self.bring(|app| wanted.is(app))?;
+        if !there {
+            start(&wanted.run)?;
+        }
+        let win = self.arrival(&wanted, &before)?;
+        let mut target = self.aim(Some(&win))?;
+        // An app tells about its window a moment after it shows it.
+        let until = Instant::now() + Duration::from_millis(1800);
+        while target.binding == self.me && Instant::now() < until && stop::nap(Duration::from_millis(80)) {
+            target = self.aim(Some(&win))?;
+        }
+        self.acted = Some(Instant::now());
+        Ok(Opened {
+            kind: wanted.kind,
+            via: if there { "activate" } else { "launch" },
+            display: target.display,
+            binding: target.binding,
+            name: target.name,
+        })
+    }
+
+    /// Wait until a window of this app is in front, and help it there.
+    fn arrival(&mut self, wanted: &Wanted, before: &[(u64, String)]) -> Result<Win, String> {
+        let start = Instant::now();
+        let mut behind: Option<Instant> = None;
+        while start.elapsed() < START {
+            let windows = self.desk.windows()?;
+            let front = self.sort_out(&windows);
+            let own = |w: &Win| wanted.is(&w.app);
+            let changed = |w: &Win| !before.iter().any(|(id, title)| *id == w.id && *title == w.title);
+            if front.has_keys
+                && let Some(w) = front.window
+            {
+                // A folder may open in the window that is there already.
+                if own(&w) && (wanted.any_window || changed(&w) || start.elapsed() > Duration::from_millis(1200)) {
+                    return Ok(w);
+                }
+                // Some windows go by another name than their app.
+                let new = !before.iter().any(|(id, _)| *id == w.id);
+                if new && !own(&w) && start.elapsed() > Duration::from_millis(1500) && !windows.iter().any(own) {
+                    return Ok(w);
+                }
+            }
+            if windows.iter().any(own) && behind.get_or_insert_with(Instant::now).elapsed() > Duration::from_millis(250) {
+                self.bring(|app| wanted.is(app))?;
+                behind = Some(Instant::now());
+            }
+            if !stop::nap(Duration::from_millis(50)) {
+                return Err(STOPPED.into());
+            }
+        }
+        let name = wanted.classes.first().map_or("it".into(), |c| self.name_of(c));
+        Err(format!("open_failed: {name} didn't show a window"))
+    }
+
+    /// Look at the window now: where it is, what lies over it, what is in it.
+    fn look(&mut self) -> Result<(), String> {
+        self.look = Look::default();
+        if self.target.app.is_empty() {
+            self.look.fresh = true;
+            return Ok(());
+        }
+        let windows = self.desk.windows()?;
+        let front = self.sort_out(&windows).window.filter(|w| w.app == self.target.app);
+        let Some(window) = front.or_else(|| windows.iter().find(|w| w.app == self.target.app).cloned()) else {
+            return Err("the window is gone".into());
+        };
+        let over = windows.iter().take_while(|w| w.id != window.id).map(Win::rect).collect();
+        let mut look = Look {
+            window: Some(window.clone()),
+            over,
+            fresh: true,
+            ..Default::default()
+        };
+        if let Err(why) = self.read(&window, &windows, &mut look) {
+            look.trouble = Some(why);
+        }
+        self.look = look;
+        Ok(())
+    }
+
+    fn screen(&self) -> Rect {
+        let nth = (self.target.display as usize).saturating_sub(1);
+        self.screens.get(nth).or(self.screens.first()).map_or([0.0; 4], |s| s.rect)
+    }
+
+    fn read(&mut self, window: &Win, windows: &[Win], look: &mut Look) -> Result<(), String> {
+        let apps = self.access.apps()?;
+        let app = apps
+            .iter()
+            .find(|a| a.pid == self.target.binding.pid)
+            .or_else(|| owner(&apps, window))
+            .ok_or("silent_app: this app doesn't tell what is in its window")?;
+        let pairs = elements::pair(&app.windows, std::slice::from_ref(window));
+        let Some((nth, place)) = pairs.first() else {
+            return Err("silent_app: this app doesn't tell about this window".into());
+        };
+        let screen = self.screen();
+        let mut wanted = vec![(app.windows[*nth].obj.clone(), *place)];
+        for p in panels(&apps, windows, screen) {
+            wanted.push((p.obj.clone(), elements::panel_place(p.rect.unwrap_or_default(), screen)));
+        }
+        if wanted.len() == 1 && elements::twins(&app.windows, window) {
+            return Err("silent_app: this app has two windows that look the same".into());
+        }
+        let objs: Vec<Obj> = wanted.iter().map(|(o, _)| o.clone()).collect();
+        let raw = self.access.read(&objs, READ);
+        let answered = |(o, p): &(Obj, Place)| Some((*raw.roots.iter().find(|r| raw.nodes[**r].obj == *o)?, *p));
+        let places: Vec<(usize, Place)> = wanted.iter().filter_map(answered).collect();
+        if places.first().is_none_or(|(root, _)| raw.nodes[*root].obj != wanted[0].0) {
+            return Err("silent_app: this app didn't answer".into());
+        }
+        look.shown = elements::shown(&raw, &places);
+        look.raw = raw;
+        Ok(())
+    }
+
+    /// A picture of what the plan allows, black everywhere else.
+    fn picture(&mut self, plan: &CapturePlan) -> Result<Canvas, String> {
+        let [x, y, w, h] = plan.region;
+        if self.target.app.is_empty() {
+            // Plain, not black: black reads as "the screen is off".
+            let mut c = Canvas::black((w / 2.0).max(1.0) as u32, (h / 2.0).max(1.0) as u32);
+            c.rgb.fill(0x60);
+            return Ok(c);
+        }
+        let mut c = self.desk.picture([x as i32, y as i32, w as i32, h as i32])?;
+        let keep = plan.keep.clone().unwrap_or_default();
+        let mut hide = privacy::visible_parts(plan.region, &keep);
+        let on_top: Vec<Rect> = self.look.on_top().collect();
+        for o in &self.look.over {
+            hide.extend(privacy::visible_parts(*o, &on_top));
+        }
+        privacy::black_out(&mut c.rgb, c.width, c.height, 3, plan.region, &hide);
+        Ok(fit(c))
+    }
+
+    /// Whether these events reach the agent's app and nothing else.
+    fn may_post(&mut self, events: &[PlannedEvent]) -> Result<(), String> {
+        let windows = self.in_front()?;
+        let places: Vec<(f64, f64)> = events
+            .iter()
+            .filter_map(|e| match e {
+                PlannedEvent::MouseMove { x, y } => Some((*x, *y)),
+                _ => None,
+            })
+            .collect();
+        if places.is_empty() {
+            return Ok(());
+        }
+        let was = self.look.window.as_ref().ok_or("stale_target")?;
+        let now = windows.iter().find(|w| w.id == was.id).ok_or("stale_target")?;
+        if now.rect() != was.rect() {
+            return Err("stale_target".into());
+        }
+        self.look.over = windows.iter().take_while(|w| w.id != was.id).map(Win::rect).collect();
+        if places.iter().all(|(x, y)| self.look.may_click(*x, *y)) {
+            Ok(())
+        } else {
+            Err("off_target_window".into())
+        }
+    }
+
+    /// The panel that opens and saves files is up now.
+    fn saving(&mut self, windows: &[Win]) -> bool {
+        let screen = self.screen();
+        self.access.apps().is_ok_and(|apps| !panels(&apps, windows, screen).is_empty())
+    }
+
+    /// The agent's app has to be in front. After a question it takes a moment
+    /// until it is again.
+    fn in_front(&mut self) -> Result<Vec<Win>, String> {
+        let until = Instant::now() + Duration::from_millis(900);
+        loop {
+            let windows = self.desk.windows()?;
+            let front = self.sort_out(&windows);
+            let mine = front.window.as_ref().is_some_and(|w| w.app == self.target.app);
+            if mine && (front.has_keys || self.saving(&windows)) {
+                return Ok(windows);
+            }
+            if Instant::now() >= until {
+                return Err("not_in_front: another window is in front now".into());
+            }
+            if !stop::nap(Duration::from_millis(40)) {
+                return Err(STOPPED.into());
+            }
+        }
+    }
+
+    /// Which of the things read last this element is.
+    fn item(&self, el: &AxElement, region: Rect, frame: [u32; 2]) -> Option<&Item> {
+        let words = |s: &Option<String>| s.clone().unwrap_or_default();
+        self.look.shown.items.iter().find(|i| {
+            i.seen
+                && i.role == el.role
+                && elements::dots(i.rect, region, frame) == [el.x, el.y, el.w, el.h]
+                && (i.secure || (i.name == words(&el.title) && i.about == words(&el.label)))
+        })
+    }
+
+    fn click_middle(&mut self, r: Rect) -> Result<(), String> {
+        let window = self.look.window.as_ref().ok_or("stale_target")?.rect();
+        // Half of a long row can lie outside.
+        let inside = if self.look.on_top().any(|p| overlap(p, r).is_some()) {
+            r
+        } else {
+            overlap(r, window).unwrap_or(r)
+        };
+        let (x, y) = (inside[0] + inside[2] / 2.0, inside[1] + inside[3] / 2.0);
+        let click = [
+            PlannedEvent::MouseMove { x, y },
+            PlannedEvent::MouseDown {
+                button: freefall_client_core::lines::Button::Left,
+            },
+            PlannedEvent::MouseUp {
+                button: freefall_client_core::lines::Button::Left,
+            },
+        ];
+        self.may_post(&click)?;
+        input::drive_post(&mut Held::default(), &click, |e| self.hands.send(e)).map(|_| ())
+    }
+
+    /// The keyboard goes to this thing, by its own means or by a click.
+    fn focus(&mut self, node: &Node, rect: Rect) -> Result<&'static str, String> {
+        let there = |w: &mut World| {
+            (0..8).any(|i| {
+                if i > 0 {
+                    stop::nap(Duration::from_millis(25));
+                }
+                w.access.look(&node.obj).is_some_and(|n| n.is(state::FOCUSED))
+            })
+        };
+        if node.is(state::FOCUSED) || (self.access.focus(&node.obj)? && there(self)) {
+            return Ok("ax-focus");
+        }
+        self.click_middle(rect)?;
+        Ok("hid-events")
+    }
+
+    fn act(&mut self, item: Item, action: &AxAction) -> Result<&'static str, String> {
+        self.in_front()?;
+        let node = self.look.raw.nodes.get(item.node).cloned().ok_or("stale_target")?;
+        self.acted = Some(Instant::now());
+        let writes = matches!(item.role, "field" | "document" | "terminal") || item.secure;
+        match action {
+            AxAction::Focus => self.focus(&node, item.rect),
+            // Return is what a GTK field makes of a press.
+            AxAction::Press if writes => self.focus(&node, item.rect),
+            AxAction::Press => match self.access.press(&node.obj) {
+                Ok(true) => Ok("ax-press"),
+                // Rows and check boxes of GTK 4 have no such thing.
+                Ok(false) | Err(_) => self.click_middle(item.rect).map(|()| "hid-events"),
+            },
+            AxAction::Insert(text) => {
+                self.focus(&node, item.rect)?;
+                self.write(text, Some(&node))
+            }
+        }
+    }
+
+    /// Write where the keyboard is. The engine leaves out letters that are on
+    /// no key without a word, so those go straight into the field.
+    fn write(&mut self, text: &str, into: Option<&Node>) -> Result<&'static str, String> {
+        let mut text = std::borrow::Cow::from(text);
+        if !on_a_keyboard(&text) {
+            if let Some(node) = into
+                && self.access.insert(&node.obj, &text)?
+            {
+                return Ok("ax-insert");
+            }
+            text = plainly(&text).into();
+            if !on_a_keyboard(&text) {
+                return Err("bad_command: this field only takes letters that are on the keyboard".into());
+            }
+        }
+        let keys = [PlannedEvent::Unicode { text: text.into() }];
+        input::drive_post(&mut Held::default(), &keys, |e| self.hands.send(e))
+    }
+
+    fn focused(&self) -> Option<Node> {
+        let on = self.look.shown.items.iter().find(|i| i.focused && !i.secure)?;
+        self.look.raw.nodes.get(on.node).cloned()
+    }
+}
+
+/// Start a program that lives on without us.
+fn start(run: &[String]) -> Result<(), String> {
+    let (program, rest) = run.split_first().ok_or("open_failed: nothing to start")?;
+    let mut child = Command::new(program)
+        .args(rest)
+        // What only the brain and we may know.
+        .env_remove(freefall_client_core::owner::TOKEN_ENV)
+        .stdin(Stdio::null())
+        .stdout(Stdio::null())
+        .stderr(Stdio::null())
+        .spawn()
+        .map_err(|e| format!("open_failed: {program}: {e}"))?;
+    std::thread::spawn(move || child.wait());
+    Ok(())
+}
+
+/// Letters every keyboard has, and Return and Tab.
+fn on_a_keyboard(text: &str) -> bool {
+    text.chars().all(|c| matches!(c, ' '..='~' | '\n' | '\t'))
+}
+
+/// The printer's signs as a keyboard writes them.
+fn plainly(text: &str) -> String {
+    let mut out = String::new();
+    for c in text.chars() {
+        match c {
+            '\u{2018}' | '\u{2019}' | '\u{201a}' | '\u{2032}' => out.push('\''),
+            '\u{201c}' | '\u{201d}' | '\u{201e}' | '\u{2033}' => out.push('"'),
+            '\u{2010}'..='\u{2015}' | '\u{2212}' => out.push('-'),
+            '\u{a0}' | '\u{2009}' | '\u{202f}' => out.push(' '),
+            '\u{2026}' => out.push_str("..."),
+            c => out.push(c),
+        }
+    }
+    out
+}
+
+struct Eyes(Shared);
+struct Touch(Shared);
+struct Keys {
+    world: Shared,
+    held: Held,
+}
+
+/// The three as the session wants them.
+pub fn backends(world: &Shared) -> Backends {
+    Backends {
+        capture: Box::new(Eyes(world.clone())),
+        ax: Box::new(Touch(world.clone())),
+        input: Box::new(Keys {
+            world: world.clone(),
+            held: Held::default(),
+        }),
+        probe: Box::new(ProcProbe),
+    }
+}
+
+impl Capture for Eyes {
+    fn refresh(&mut self) {
+        // Without a window there is no picture either, and the session says so.
+        let _ = self.0.borrow_mut().look();
+    }
+
+    fn displays(&self) -> Vec<DisplayInfo> {
+        let world = self.0.borrow();
+        let as_told = |(i, s): (usize, &Screen)| DisplayInfo {
+            id: i as u32 + 1,
+            width_pt: s.rect[2],
+            height_pt: s.rect[3],
+            scale: s.scale,
+            origin: [s.rect[0], s.rect[1]],
+        };
+        world.screens.iter().enumerate().map(as_told).collect()
+    }
+
+    fn display_bounds(&self, display: u32) -> Option<[f64; 4]> {
+        let world = self.0.borrow();
+        world.screens.get((display as usize).checked_sub(1)?).map(|s| s.rect)
+    }
+
+    fn windows(&self) -> Vec<WindowInfo> {
+        let world = self.0.borrow();
+        let owner = world.target.binding;
+        let places = if world.target.app.is_empty() {
+            world.screens.iter().take(1).map(|s| s.rect).collect()
+        } else {
+            world.look.places()
+        };
+        places
+            .into_iter()
+            .map(|rect| WindowInfo {
+                owner,
+                rect,
+                on_screen: true,
+            })
+            .collect()
+    }
+
+    fn grab(&mut self, _display: u32, plan: &CapturePlan) -> Result<Frame, String> {
+        let mut world = self.0.borrow_mut();
+        let c = world.picture(plan)?;
+        Ok(Frame {
+            jpeg: c.jpeg(JPEG_QUALITY)?,
+            width: c.width,
+            height: c.height,
+            owner: Some(world.target.binding),
+        })
+    }
+}
+
+impl Accessibility for Touch {
+    fn tree(&mut self, target: TargetBinding, region: [f64; 4], frame: [u32; 2]) -> Result<Vec<AxNode>, String> {
+        let mut world = self.0.borrow_mut();
+        // The picture was made a moment ago from the same look. Everything
+        // else that asks is about to act and needs to know how it is now.
+        if !std::mem::take(&mut world.look.fresh) {
+            world.look()?;
+            world.look.fresh = false;
+        }
+        if let Some(why) = &world.look.trouble {
+            return Err(why.clone());
+        }
+        // What is missing could be the password field that has the keyboard.
+        if world.look.raw.partial && !world.look.shown.items.iter().any(|i| i.focused) {
+            return Err("unread_window: the app was too slow to tell what is in its window".into());
+        }
+        world.look.frame = Some((region, frame));
+        Ok(elements::to_nodes(&world.look.shown, target, region, frame))
+    }
+
+    fn act(&mut self, _target: TargetBinding, element: &AxElement, action: &AxAction) -> Result<&'static str, String> {
+        let mut world = self.0.borrow_mut();
+        let (region, frame) = world.look.frame.ok_or("stale_target")?;
+        let item = world.item(element, region, frame).cloned().ok_or("stale_target")?;
+        world.act(item, action)
+    }
+}
+
+impl Input for Keys {
+    fn name(&self) -> &'static str {
+        "miracle"
+    }
+
+    fn post(&mut self, events: &[PlannedEvent], mode: Mode, target: Option<TargetBinding>) -> Result<&'static str, String> {
+        if mode != Mode::Drive {
+            return input::ElementsOnly.post(events, mode, target);
+        }
+        let mut world = self.world.borrow_mut();
+        world.may_post(events)?;
+        world.acted = Some(Instant::now());
+        if let [PlannedEvent::Unicode { text }] = events {
+            let into = world.focused();
+            return world.write(text, into.as_ref());
+        }
+        input::drive_post(&mut self.held, events, |e| world.hands.send(e))
+    }
+
+    fn held(&self) -> Vec<String> {
+        self.held.names()
+    }
+
+    fn release_all(&mut self) -> Result<Vec<String>, String> {
+        let hands = &mut self.world.borrow_mut().hands;
+        input::release_with(&mut self.held, Held::release_events, |e| hands.send(e))
+    }
+
+    fn let_go(&mut self) -> Result<Vec<String>, String> {
+        let hands = &mut self.world.borrow_mut().hands;
+        input::release_with(&mut self.held, Held::let_go_events, |e| hands.send(e))
+    }
+}

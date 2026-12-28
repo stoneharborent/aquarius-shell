@@ -3,9 +3,13 @@
     poke.py click X Y | right X Y | double X Y      in points
     poke.py key Control s                           hold all but the last
     poke.py type "some words"
-    poke.py measured WIDTH                          the stream counts in this many units across
+    poke.py hold                                    until it is stopped: be there, like a real keyboard
+
+A session without a screen has no keyboard and no mouse. Without a keyboard no
+app says that its window is active, and the first click of a new mouse is lost.
+So one `hold` runs through every rehearsal.
 """
-import os, sys, time
+import os, signal, sys, time
 from gi.repository import Gio, GLib
 
 RD, SC, DC = "org.gnome.Mutter.RemoteDesktop", "org.gnome.Mutter.ScreenCast", "org.gnome.Mutter.DisplayConfig"
@@ -44,7 +48,10 @@ what, rest = sys.argv[1], sys.argv[2:]
 time.sleep(0.3)
 tap(KEYS["Shift"])
 time.sleep(0.5)
-if what in ("click", "right", "double", "move"):
+if what == "hold":
+    do("NotifyPointerMotionRelative", "(dd)", 1, 0)
+    signal.sigwait([signal.SIGTERM, signal.SIGINT])
+elif what in ("click", "right", "double", "move"):
     x, y = float(rest[0]) * by, float(rest[1]) * by
     do("NotifyPointerMotionAbsolute", "(sdd)", stream, x - 1, y)
     time.sleep(0.3)

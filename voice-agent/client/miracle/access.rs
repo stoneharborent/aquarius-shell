@@ -6,7 +6,7 @@
 //! time an app needs for a turn of its own loop is paid once for each level of
 //! the window and not once for each button.
 
-use std::collections::{HashMap, HashSet};
+use std::collections::HashMap;
 use std::time::{Duration, Instant};
 
 use futures_util::StreamExt;
@@ -95,6 +95,7 @@ pub mod role {
 pub mod state {
     pub const ACTIVE: u32 = 1;
     pub const CHECKED: u32 = 4;
+    pub const EDITABLE: u32 = 7;
     pub const ENABLED: u32 = 8;
     pub const FOCUSED: u32 = 12;
     pub const PRESSED: u32 = 20;
@@ -115,6 +116,7 @@ pub struct Obj {
 /// What an app says about one thing in its window.
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 pub struct Node {
+    #[serde(default)]
     pub obj: Obj,
     pub role: u32,
     pub name: String,
@@ -165,9 +167,15 @@ pub struct App {
 pub struct Access {
     conn: zbus::Connection,
     answers: MessageStream,
-    /// Things of an app that never answered in time are not waited for again.
-    silent: HashSet<String>,
+    /// How often in a row an app didn't answer in time.
+    late: HashMap<String, u32>,
 }
+
+/// How long an app may take for one answer, and how often it may be late
+/// before nobody waits for it any more: one frozen app must not hold up the
+/// others for good.
+const PATIENCE: Duration = Duration::from_millis(1000);
+const LATE: u32 = 2;
 
 fn e<E: std::fmt::Display>(err: E) -> String {
     format!("accessibility: {err}")
@@ -253,12 +261,12 @@ fn node(obj: Obj, answers: &[Option<Message>]) -> Option<(Node, Vec<Obj>)> {
     Some((node, kids))
 }
 
-fn holds_text(role: u32) -> bool {
+fn holds_text(n: &Node) -> bool {
     use role::*;
     matches!(
-        role,
+        n.role,
         TEXT | ENTRY | EDITBAR | AUTOCOMPLETE | TERMINAL | DOCUMENT_TEXT | SPIN_BUTTON
-    )
+    ) || n.role == COMBO_BOX && n.is(state::EDITABLE)
 }
 
 fn holds_words(role: u32) -> bool {
@@ -314,7 +322,7 @@ impl Access {
         Ok(Access {
             conn,
             answers,
-            silent: HashSet::new(),
+            late: HashMap::new(),
         })
     }
 
@@ -360,16 +368,20 @@ impl Access {
         read(&self.ask(vec![m], Instant::now() + patience).0[0])
     }
 
-    /// The apps on the bus with their windows. Those that don't answer at once
-    /// are left out from then on: one frozen app must not hold up the others.
+    /// Wait again for apps that were late too often.
+    pub fn forgive(&mut self) {
+        self.late.clear();
+    }
+
+    /// The apps on the bus with their windows.
     pub fn apps(&mut self) -> Result<Vec<App>, String> {
         let registry = Obj {
             bus: REGISTRY.into(),
             path: ROOT.into(),
         };
-        let patience = Duration::from_millis(400);
-        let (all, _) = self.ask(vec![call(&registry, ACCESSIBLE, "GetChildren", &())?], Instant::now() + patience);
-        let all: Vec<Obj> = read_things(&all[0]).into_iter().filter(|o| !self.silent.contains(&o.bus)).collect();
+        let (all, _) = self.ask(vec![call(&registry, ACCESSIBLE, "GetChildren", &())?], Instant::now() + PATIENCE);
+        let mut all = read_things(&all[0]);
+        all.retain(|o| self.late.get(&o.bus).is_none_or(|n| *n < LATE));
         let mut calls = Vec::new();
         for o in &all {
             let bus = Obj {
@@ -380,15 +392,16 @@ impl Access {
             calls.push(property(o, ACCESSIBLE, "Name")?);
             calls.push(call(o, ACCESSIBLE, "GetChildren", &())?);
         }
-        let (answers, _) = self.ask(calls, Instant::now() + patience);
+        let (answers, _) = self.ask(calls, Instant::now() + PATIENCE);
         let mut apps = Vec::new();
         let mut windows = Vec::new();
         for (o, a) in all.iter().zip(answers.chunks_exact(3)) {
             let Some(pid) = read(&a[0]) else { continue };
             if a[2].is_none() {
-                self.silent.insert(o.bus.clone());
+                *self.late.entry(o.bus.clone()).or_default() += 1;
                 continue;
             }
+            self.late.remove(&o.bus);
             // Only what the app itself holds, never a part on another connection.
             for w in read_things(&a[2]).into_iter().filter(|w| w.bus == o.bus).take(40) {
                 windows.push((apps.len(), w));
@@ -404,7 +417,7 @@ impl Access {
         for (_, w) in &windows {
             calls.extend(questions(w)?);
         }
-        let (answers, _) = self.ask(calls, Instant::now() + patience);
+        let (answers, _) = self.ask(calls, Instant::now() + PATIENCE);
         for ((app, w), a) in windows.into_iter().zip(answers.chunks_exact(QUESTIONS)) {
             if let Some((n, _)) = node(w, a)
                 && n.is(state::SHOWING)
@@ -476,18 +489,28 @@ impl Access {
         }
         let mut calls = Vec::new();
         let mut what = Vec::new();
+        let has_text = |n: &Node| !n.secure() && (holds_text(n) || (n.name.trim().is_empty() && holds_words(n.role)));
+        let texts: Vec<usize> = (0..raw.nodes.len()).filter(|i| has_text(&raw.nodes[*i])).collect();
+        // How long first: Firefox gives nothing at all when asked for more
+        // than there is.
+        let long = |i: &usize| property(&raw.nodes[*i].obj, TEXT, "CharacterCount").ok();
+        let lengths: Vec<Message> = texts.iter().filter_map(long).collect();
+        if lengths.len() == texts.len() {
+            for (&i, a) in texts.iter().zip(&self.ask(lengths, until).0) {
+                let n = &raw.nodes[i];
+                let most = if holds_text(n) { FIELD_TEXT } else { WORDS };
+                let end = read_int(a).unwrap_or(most).clamp(0, most);
+                if let Ok(m) = call(&n.obj, TEXT, "GetText", &(0i32, end)) {
+                    calls.push(m);
+                    what.push(What::Text(i));
+                }
+            }
+        }
         for (i, n) in raw.nodes.iter().enumerate() {
             if n.secure() {
                 continue;
             }
             let nameless = n.name.trim().is_empty();
-            if holds_text(n.role) || (nameless && holds_words(n.role)) {
-                let most = if holds_text(n.role) { FIELD_TEXT } else { WORDS };
-                if let Ok(m) = call(&n.obj, TEXT, "GetText", &(0i32, most)) {
-                    calls.push(m);
-                    what.push(What::Text(i));
-                }
-            }
             if matches!(n.role, role::SLIDER | role::SPIN_BUTTON) {
                 for p in ["CurrentValue", "MinimumValue", "MaximumValue"] {
                     if let Ok(m) = property(&n.obj, VALUE, p) {
@@ -583,18 +606,34 @@ impl Access {
         Ok(self.one::<bool>(call(o, COMPONENT, "GrabFocus", &())?, Duration::from_millis(800)) == Some(true))
     }
 
-    /// Put text in at the writing mark, without keys.
+    /// Put text in at the writing mark, in place of what is selected there,
+    /// without keys. False: this thing doesn't take any.
     pub fn insert(&mut self, o: &Obj, text: &str) -> Result<bool, String> {
         let patience = Duration::from_millis(1200);
-        let asked = vec![property(o, TEXT, "CaretOffset")?, property(o, TEXT, "CharacterCount")?];
+        let asked = vec![
+            property(o, TEXT, "CaretOffset")?,
+            property(o, TEXT, "CharacterCount")?,
+            call(o, TEXT, "GetSelection", &(0i32,))?,
+        ];
         let (a, _) = self.ask(asked, Instant::now() + patience);
-        let at = read_int(&a[0]).filter(|c| *c >= 0).or(read_int(&a[1])).unwrap_or(0);
-        let long = text.chars().count() as i32;
-        let took = self.one::<bool>(call(o, EDITABLE, "InsertText", &(at, text, long))?, patience) == Some(true);
-        if took {
-            let _ = self.one::<bool>(call(o, TEXT, "SetCaretOffset", &(at + long,))?, patience);
+        let mut at = read_int(&a[0]).filter(|c| *c >= 0).or(read_int(&a[1])).unwrap_or(0);
+        if let Some((from, to)) = read::<(i32, i32)>(&a[2])
+            && (0..to).contains(&from)
+        {
+            if self.one::<bool>(call(o, EDITABLE, "DeleteText", &(from, to))?, patience) != Some(true) {
+                return Ok(false);
+            }
+            at = from;
         }
-        Ok(took)
+        // The length counts in bytes. Toolkits that count letters stop at the
+        // end of the text.
+        let put = call(o, EDITABLE, "InsertText", &(at, text, text.len() as i32))?;
+        if self.one::<bool>(put, patience) != Some(true) {
+            return Ok(false);
+        }
+        let after = at + text.chars().count() as i32;
+        let _ = self.one::<bool>(call(o, TEXT, "SetCaretOffset", &(after,))?, patience);
+        Ok(true)
     }
 
     /// Whether the thing is still there and what it is now.

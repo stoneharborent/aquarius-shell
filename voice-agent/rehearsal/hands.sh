@@ -1,0 +1,83 @@
+#!/usr/bin/env bash
+# =============================================================================
+# hands.sh: the agent's eyes and hands in the real image, without a model
+# =============================================================================
+#     hands.sh IMAGE PROGRAM OUTPUT_FOLDER
+#
+# Goes through the apps of the ten test sentences with written orders
+# (`miracle try`): opens them, presses, clicks, types, asks. Everything a model
+# could order runs through the same code here, only that a list decides.
+# =============================================================================
+set -uo pipefail
+here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# shellcheck source=voice-agent/rehearsal/session.sh
+. "${here}/session.sh"
+image="$1" program="$2" out="$3"
+mkdir -p "${out}" /tmp/tools && cp "${program}" /tmp/tools/agent
+cp "${here}/poke.py" "${here}/page.html" "${here}/../agent/ask.js" "${here}/../agent/apps.py" /tmp/tools/ && chmod -R a+rX /tmp/tools
+start "${image}" /tmp/tools || exit 1
+# Our own windows and Firefox only tell about themselves when somebody listens.
+me gsettings set org.gnome.desktop.interface toolkit-accessibility true
+me bash -s <<'IN'
+mkdir -p ~/Downloads ~/Documents
+cd ~/Downloads || exit
+for n in 1 2 3 4 5 6; do echo "take ${n}" > "clip-00${n}.txt"; touch -d "2026-12-0${n} 10:0${n}" "clip-00${n}.txt"; done
+IN
+log_in || exit 1
+hold
+start_page
+
+me python3 -I /tools/apps.py | me tee /tmp/apps.json > "${out}/apps.json"
+python3 - "${out}/apps.json" <<'PY'
+import json, sys
+d = json.load(open(sys.argv[1]))
+for a in d["apps"]:
+    print(f"  {a['name']}: {a['id']}" + (f"  windows {a['classes']}" if a["classes"] != [a["id"]] else "") + (f"  also {a['also']}" if a["also"] else ""))
+print("  folders:", d.get("folders"), "links:", d.get("links"), "places:", d["places"])
+PY
+
+try() {    # try NAME ORDER...: a list of orders, and every picture the brain would get
+    local name="$1"; shift
+    say "${name}"
+    me mkdir -p "/tmp/keep/${name}"
+    if ! me timeout 100 /tools/agent miracle try --apps /tmp/apps.json --ask /tools/ask.js --keep "/tmp/keep/${name}" "$@" \
+        | grep --line-buffered -v '"event":"\(picture\|did\)"'; then bad "${name}"; fi
+    podman cp "mac:/tmp/keep/${name}" "${out}/${name}" > /dev/null 2>&1
+}
+is_there() { if me test -e "$1"; then ok "$2"; else bad "$2"; fi; }
+
+try calculator 'open "Calculator"' 'press [2]' 'press [4]' 'press [×]' 'press [1]' 'press [8]' 'press [=]' 'has 432' \
+    'click [C]' 'click [7]' 'has field: 7' 'type "*6"' 'press enter' 'has 42' 'press [Main Menu]' 'has Preferences' 'press escape' 'lacks Preferences'
+
+try text 'open "Text Editor"' 'type "buy two SD cards and charge the Komodo batteries"' 'has Komodo' 'press ctrl+s' 'has What is it called?' \
+    'see' 'press ctrl+a' 'type "shoot list"' 'press [Save]' 'lacks What is it called?' 'see'
+me find /home/tester /var/home/tester -name 'shoot list*' -not -path '*/.*' 2> /dev/null | sort -u | while read -r f; do echo "  ${f}: $(me cat "${f}")"; done
+try text-again 'press ctrl+t' 'type "naïve café – “quoted”"' 'has naïve café' 'press ctrl+s' 'has What is it called?' 'press ctrl+a' 'type "shoot list"' \
+    'press [Save]' 'has Replace' 'see' 'press escape' 'see' 'press escape' 'lacks What is it called?' 'see'
+
+answer Return Escape
+try files 'open "Files"' 'press ctrl+shift+n' 'has Folder Name' 'type "Shoot Day 3"' 'press [Create]' 'has Shoot Day 3. Folder' \
+    'click [Shoot Day 3. Folder]' 'has “Shoot Day 3” selected' 'ask Move the folder “Shoot Day 3” to the trash?' 'press delete' \
+    'lacks Shoot Day 3. Folder' 'fails no: ask And everything else too?'
+try downloads 'open "Downloads"' 'has clip-001' 'press [View Options]' 'press [Last Modified]' 'see'
+
+try settings 'open "Settings: Sound"' 'has Volume' 'click [slider: Volume]' 'see' 'open "Settings: Color and look"' 'see' \
+    'press [Screen]' 'see' 'open "Settings"' 'in Settings'
+
+try web 'open "web"' 'press ctrl+l' 'type "127.0.0.1:8000/page.html"' 'press enter' 'has C 3.21' 'see' 'type [Email address] a@b.example' \
+    'press [Tell me about new versions]' 'fails secure_field: type [password:] secret' 'scroll [Pretend camera firmware] 0 1500' 'has Better sound' 'press [Send]' 'see'
+try link 'open "http://127.0.0.1:8000/page.html?older"' 'has C 3.21'
+
+try switching 'open "Calculator"' 'in Calculator' 'open "Files"' 'in Files' 'open "Text Editor"' 'in Text Editor' 'open "Calculator"' 'in Calculator' \
+    'fails open_not_found: open "Photoshop"'
+
+# The person goes to another app in the middle of it.
+(sleep 6; me gtk-launch org.gnome.TextEditor) > /dev/null 2>&1 &
+try away 'in Calculator' 'fails the session is over: wait 9000' > "${out}/away.txt"
+cat "${out}/away.txt"
+if grep -q 'You went to Text Editor' "${out}/away.txt"; then ok "it stopped"; else bad "it went on"; fi
+
+root journalctl -b --no-pager > "${out}/journal.txt"
+echo ""
+echo "${failures} problem(s)"
+[ "${failures}" = 0 ]

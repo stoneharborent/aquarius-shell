@@ -23,8 +23,8 @@ env:
   IMAGE: ghcr.io/stoneharborent/aquarius-os-mac:miracle-testing
 
 jobs:
-  look:
-    name: What the eyes see (Mac image)
+  hands:
+    name: Eyes and hands (Mac image)
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 40
     # Only for the last step.
@@ -47,15 +47,17 @@ jobs:
           bash voice-agent/build.sh /tmp/agent-source 2>&1 | tail -n 5
           wait "${pull}"
           ls -la /tmp/agent-source/clients/target/release/freefall-linux
-      - name: Look
+      - name: Try them
         timeout-minutes: 20
         run: |
-          sudo bash voice-agent/rehearsal/look.sh "${IMAGE}" /tmp/agent-source/clients/target/release/freefall-linux results
+          set -o pipefail
+          mkdir -p results
+          sudo bash voice-agent/rehearsal/hands.sh "${IMAGE}" /tmp/agent-source/clients/target/release/freefall-linux results 2>&1 | tee results/log.txt
       - name: Keep the pictures and logs
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: voice-agent-look
+          name: voice-agent-hands
           path: results/
       # Also as a branch, so that they can be looked at in the browser.
       - name: Put the pictures where they can be seen

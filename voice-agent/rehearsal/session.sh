@@ -15,7 +15,7 @@ root() { podman exec -i mac "$@"; }
 me() {
     podman exec -i --user tester -w "${home}" -e HOME="${home}" -e LANG=en_US.UTF-8 -e WAYLAND_DISPLAY=wayland-0 \
         -e XDG_RUNTIME_DIR="/run/user/${id}" -e DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/${id}/bus" \
-        -e DCONF_PROFILE=miracleos mac "$@"
+        -e DCONF_PROFILE=miracleos -e XDG_SESSION_TYPE=wayland -e XDG_CURRENT_DESKTOP="${names:-}" mac "$@"
 }
 wait_for() { local n="$1"; shift; for _ in $(seq "${n}"); do "$@" > /dev/null 2>&1 && return 0; sleep 1; done; return 1; }
 
@@ -80,5 +80,21 @@ log_in() {
     sleep 20
     me gdctl set --logical-monitor --primary --monitor Meta-0 --scale 2
     sleep 5
-    ok "logged in to MiracleOS"
+    names="$(me systemctl --user show-environment | sed -n 's/^XDG_CURRENT_DESKTOP=//p')"
+    ok "logged in to MiracleOS (${names})"
 }
+
+# A keyboard and a mouse that stay plugged in, see poke.py. It needs /tools.
+hold() { (me python3 -I /tools/poke.py hold > /dev/null 2>&1 &); sleep 2; }
+
+# answer KEY...: a pretend person who answers each question with one key.
+answer() {
+    (for key in "$@"; do
+        wait_for 90 me pgrep -f 'gjs.* /tools/ask.js'
+        sleep 1.5; me python3 -I /tools/poke.py key "${key}"
+        for _ in $(seq 20); do me pgrep -f 'gjs.* /tools/ask.js' || break; sleep 0.5; done
+    done > /dev/null 2>&1 &)
+}
+
+# A page to look at, for a computer without internet.
+start_page() { (me python3 -m http.server --bind 127.0.0.1 --directory /tools 8000 > /dev/null 2>&1 &); }

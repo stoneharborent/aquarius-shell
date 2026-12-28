@@ -309,7 +309,7 @@ index f6fde01..45a41ce 100644
                      y: n.rect[1],
                      w: n.rect[2],
 diff --git a/clients/core/src/session.rs b/clients/core/src/session.rs
-index 84066af..f06987e 100644
+index 84066af..66a3f13 100644
 --- a/clients/core/src/session.rs
 +++ b/clients/core/src/session.rs
 @@ -91,6 +91,40 @@ fn another_freefall(error: String) -> String {
@@ -401,7 +401,17 @@ index 84066af..f06987e 100644
                  // The summary is the line asked about: a typed value prints as its length.
                  self.log
                      .push(without_typed_text(&format!("confirm {:?}: {}", approved, r.summary)));
-@@ -866,6 +918,72 @@ impl<T: Transport> Client<T> {
+@@ -609,7 +661,8 @@ impl<T: Transport> Client<T> {
+                 // Only the bound target's elements; without one, nothing (no other app is read).
+                 let (elements, frame) = match (self.binding(), self.frames.back().map(|(_, m)| *m)) {
+                     (Some(target), Some(m)) => {
+-                        let tree = self.b.ax.tree(target, m.region, m.frame)?;
++                        // An app that doesn't answer has no elements to tell of.
++                        let tree = self.b.ax.tree(target, m.region, m.frame).unwrap_or_default();
+                         (privacy::element_table(&tree, target, m.frame).0, Some(m.frame))
+                     }
+                     _ => (Vec::new(), None),
+@@ -866,6 +919,72 @@ impl<T: Transport> Client<T> {
          self.monitor = Some(monitor);
      }
  
@@ -474,7 +484,7 @@ index 84066af..f06987e 100644
      /// Feed everything the user did since the last poll to the session.
      /// Returns the strongest decision (KillAll over Interrupt over Ignore).
      pub fn poll_user(&mut self) -> Result<Decision, String> {
-@@ -887,7 +1005,19 @@ impl<T: Transport> Client<T> {
+@@ -887,7 +1006,19 @@ impl<T: Transport> Client<T> {
      /// `open "name"`: no input events. A session with a target app opens only
      /// that app (`Notepad` is `notepad.exe`). Dry-run plans it; the clients
      /// have no launcher yet, so acting says so instead of acknowledging it.
@@ -495,7 +505,7 @@ index 84066af..f06987e 100644
          let app = |s: &str| s.trim().to_lowercase().trim_end_matches(".exe").to_string();
          if let CaptureScope::Private { name: target, .. } = &self.cfg.scope
              && app(name) != app(target)
-@@ -1046,6 +1176,7 @@ impl<T: Transport> Client<T> {
+@@ -1046,6 +1177,7 @@ impl<T: Transport> Client<T> {
          pointer: Point,
          frontmost: Option<TargetBinding>,
      ) -> Result<(), String> {
@@ -503,6 +513,246 @@ index 84066af..f06987e 100644
          let state = ClientState {
              held,
              frontmost_app: privacy::frontmost_for_wire(frontmost, &self.cfg.scope),
+diff --git a/clients/core/tests/session_follow.rs b/clients/core/tests/session_follow.rs
+new file mode 100644
+index 0000000..05b374e
+--- /dev/null
++++ b/clients/core/tests/session_follow.rs
+@@ -0,0 +1,234 @@
++//! A client that asks the person and goes on in another app: `set_asker`,
++//! `set_opener`, `retarget`, `set_target_in_front`. The brain is a script in
++//! memory, the OS a fake.
++
++use std::cell::RefCell;
++use std::rc::Rc;
++use std::time::Duration;
++
++use freefall_client_core::fakes::{self, FakeHandles};
++use freefall_client_core::privacy::{AxNode, CaptureScope, TargetBinding};
++use freefall_client_core::protocol::Mode;
++use freefall_client_core::safety::{UserEvent, UserEventKind};
++use freefall_client_core::session::{Asker, Opened};
++use freefall_client_core::transport::{Incoming, MemTransport, Transport, mem_pair};
++use freefall_client_core::{Client, ClientConfig};
++use serde_json::{Value, json};
++
++const NOTES: TargetBinding = TargetBinding { pid: 1, start_time: 1 };
++const MAIL: TargetBinding = TargetBinding { pid: 2, start_time: 1 };
++const T: Duration = Duration::from_millis(200);
++
++struct Brain(MemTransport);
++
++impl Brain {
++    fn say(&mut self, kind: &str, data: Value) {
++        let env = json!({"type": kind, "id": "evt_b", "session": "s_1", "ts": 1.0, "data": data});
++        self.0.send_text(env.to_string()).unwrap();
++    }
++    /// Everything the client said so far, pictures left out.
++    fn heard(&mut self) -> Vec<(String, Value)> {
++        let mut all = Vec::new();
++        while let Some(m) = self.0.recv(Duration::from_millis(5)).unwrap() {
++            if let Incoming::Text(t) = m {
++                let v: Value = serde_json::from_str(&t).unwrap();
++                all.push((v["type"].as_str().unwrap().to_string(), v["data"].clone()));
++            }
++        }
++        all
++    }
++    fn last(&mut self, kind: &str) -> Value {
++        let all = self.heard();
++        let found = all.iter().rev().find(|(k, _)| k == kind);
++        found.unwrap_or_else(|| panic!("no {kind} in {all:?}")).1.clone()
++    }
++}
++
++fn session(set_up: impl FnOnce(&mut Client<MemTransport>)) -> (Client<MemTransport>, Brain, FakeHandles) {
++    let (here, there) = mem_pair();
++    let (backends, handles) = fakes::backends(Some(NOTES));
++    let mut cfg = ClientConfig::new("test-linux/0.1");
++    cfg.mode = Mode::Drive;
++    cfg.drive_consent = true;
++    cfg.scope = CaptureScope::Private {
++        display: 1,
++        binding: NOTES,
++        name: "Notes".into(),
++    };
++    let mut brain = Brain(there);
++    brain.say("session.created", json!({"session": "s_1", "brain": "freefall/0.3"}));
++    let mut c = Client::new(cfg, here, backends);
++    set_up(&mut c);
++    c.start(Duration::from_secs(1)).unwrap();
++    (c, brain, handles)
++}
++
++/// Answers after some looks, and writes down what happened to the question.
++struct Person {
++    answer: Option<bool>,
++    after: u32,
++    seen: Rc<RefCell<Vec<String>>>,
++}
++
++impl Asker for Person {
++    fn ask(&mut self, question: &str) -> Result<(), String> {
++        self.seen.borrow_mut().push(question.into());
++        if question.is_empty() { Err("no screen".into()) } else { Ok(()) }
++    }
++    fn answer(&mut self) -> Option<bool> {
++        self.after = self.after.saturating_sub(1);
++        if self.after == 0 { self.answer } else { None }
++    }
++    fn cancel(&mut self) {
++        self.seen.borrow_mut().push("cancelled".into());
++    }
++}
++
++fn person(answer: Option<bool>) -> (Box<Person>, Rc<RefCell<Vec<String>>>) {
++    let seen = Rc::default();
++    let p = Person {
++        answer,
++        after: 3,
++        seen: Rc::clone(&seen),
++    };
++    (Box::new(p), seen)
++}
++
++fn ask(brain: &mut Brain, c: &mut Client<MemTransport>, question: &str) -> bool {
++    brain.heard();
++    brain.say(
++        "confirm.request",
++        json!({"confirm_id": "q1", "summary": question, "countdown_s": 60}),
++    );
++    c.pump(T).unwrap();
++    let reply = brain.last("confirm.reply");
++    assert_eq!(reply["confirm_id"], "q1");
++    reply["approved"].as_bool().unwrap()
++}
++
++#[test]
++fn the_person_answers_the_question() {
++    for answer in [true, false] {
++        let (p, seen) = person(Some(answer));
++        let (mut c, mut brain, _) = session(|c| c.set_asker(p));
++        assert_eq!(ask(&mut brain, &mut c, "Delete it?"), answer);
++        assert_eq!(*seen.borrow(), ["Delete it?"]);
++    }
++    let (p, _) = person(Some(true));
++    let (mut c, mut brain, _) = session(|c| c.set_asker(p));
++    assert!(!ask(&mut brain, &mut c, ""), "a question nobody saw is a no");
++}
++
++#[test]
++fn a_stop_takes_the_question_away_and_is_a_no() {
++    let (p, seen) = person(None);
++    let (mut c, mut brain, _) = session(|c| c.set_asker(p));
++    let mut looks = 0;
++    c.set_user_monitor(Box::new(move || {
++        looks += 1;
++        let escape = UserEvent {
++            kind: UserEventKind::KeyDown { escape: true },
++            tag: 0,
++            t: 1.0,
++        };
++        if looks == 4 { vec![escape; 2] } else { vec![] }
++    }));
++    assert!(!ask(&mut brain, &mut c, "Send it?"));
++    assert_eq!(*seen.borrow(), ["Send it?", "cancelled"]);
++    assert!(c.stopped());
++}
++
++#[test]
++fn a_lost_brain_ends_the_question() {
++    let (p, seen) = person(None);
++    let (mut c, mut brain, _) = session(|c| c.set_asker(p));
++    brain.say(
++        "confirm.request",
++        json!({"confirm_id": "q1", "summary": "Pay?", "countdown_s": 60}),
++    );
++    drop(brain);
++    assert!(c.pump(T).is_err(), "nobody is there to hear the answer");
++    assert_eq!(*seen.borrow(), ["Pay?", "cancelled"]);
++}
++
++#[test]
++fn open_goes_on_in_the_app_it_opened() {
++    let opener = |name: &str| match name {
++        "Mail" => Ok(Opened {
++            kind: "app",
++            via: "launch",
++            display: 1,
++            binding: MAIL,
++            name: "Mail".into(),
++        }),
++        _ => Err(format!("open_not_found: no {name}")),
++    };
++    let (mut c, mut brain, h) = session(|c| {
++        c.set_opener(Box::new(opener));
++        c.set_target_in_front();
++    });
++    let hello = brain.last("session.create");
++    assert!(hello["capabilities"].as_array().unwrap().contains(&json!("target.follow")), "{hello}");
++    h.alive.borrow_mut().insert(MAIL.pid, MAIL.start_time);
++    c.capture_once().unwrap();
++    brain.heard();
++
++    let run = |c: &mut Client<MemTransport>, brain: &mut Brain, id: &str, line: &str| {
++        brain.say(
++            "computer.commands",
++            json!({"cmds": [{"cmd_id": id, "line": line, "mode": "drive", "frame_seq": 1}]}),
++        );
++        c.pump(T).unwrap();
++        brain.heard()
++    };
++    let result = |said: &[(String, Value)]| {
++        let (_, r) = said.iter().find(|(k, _)| k == "computer.command.results").unwrap();
++        r["results"][0].clone()
++    };
++
++    let said = run(&mut c, &mut brain, "c1", "open \"Mail\"");
++    let state = said.iter().position(|(k, d)| k == "client.state" && d["frontmost_app"] == "Mail");
++    let done = said.iter().position(|(k, _)| k == "computer.command.results");
++    assert!(state.unwrap() < done.unwrap(), "the brain hears of the new app before the result: {said:?}");
++    assert_eq!(
++        result(&said)["observed"],
++        json!({"via": "launch", "open": "app", "opened_app": "Mail", "retargeted": true})
++    );
++    // What was planned on a picture of the app before must not land in this one.
++    let r = result(&run(&mut c, &mut brain, "c2", "click 200 200"));
++    assert_eq!((r["ok"].clone(), r["error"].clone()), (json!(false), json!("no_frame_mapping")));
++    assert!(h.posted.borrow().is_empty());
++
++    let r = result(&run(&mut c, &mut brain, "c3", "open \"Nothing\""));
++    assert_eq!(r["error"], "open_not_found: no Nothing");
++}
++
++#[test]
++fn elements_are_read_from_the_app_it_went_to() {
++    let (mut c, mut brain, h) = session(|c| c.set_target_in_front());
++    h.tree.borrow_mut().push(AxNode {
++        role: "button".into(),
++        title: Some("Send".into()),
++        enabled: true,
++        owner: Some(MAIL),
++        rect: [200, 200, 50, 20],
++        ..Default::default()
++    });
++    h.alive.borrow_mut().insert(MAIL.pid, MAIL.start_time);
++    c.retarget(1, MAIL, "Mail").unwrap();
++    assert_eq!(brain.last("client.state")["frontmost_app"], "Mail");
++    // The fake still photographs Notes: nothing of it may go out.
++    let _ = c.capture_once();
++    assert!(!brain.heard().iter().any(|(k, _)| k == "ax.elements"));
++}
++
++#[test]
++fn an_app_that_does_not_answer_has_no_elements() {
++    let (mut c, mut brain, h) = session(|_| {});
++    c.capture_once().unwrap();
++    brain.heard();
++    *h.ax_fail.borrow_mut() = Some("silent_app".into());
++    brain.say("ax.query", json!({"query_id": "a1"}));
++    c.pump(T).unwrap();
++    assert_eq!(brain.last("ax.result")["elements"], json!([]));
++}
 diff --git a/clients/linux/Cargo.toml b/clients/linux/Cargo.toml
 index 9869650..37d144b 100644
 --- a/clients/linux/Cargo.toml

@@ -1,0 +1,231 @@
+//! What can be opened: the apps on this computer, folders and links.
+//!
+//! The program behind the key writes the list (`apps.json`) from the desktop's
+//! own one, with the names people read there. Nothing outside of it is ever
+//! started.
+
+use std::collections::HashMap;
+use std::fs;
+use std::path::{Path, PathBuf};
+
+use serde::Deserialize;
+
+/// One app, or one page of the settings.
+#[derive(Debug, Clone, Default, PartialEq, Deserialize)]
+pub struct App {
+    /// The name of its desktop entry.
+    pub id: String,
+    pub name: String,
+    /// What its windows can say they belong to.
+    #[serde(default)]
+    pub classes: Vec<String>,
+    /// How to start it.
+    pub run: Vec<String>,
+    /// Other words for it.
+    #[serde(default)]
+    pub also: Vec<String>,
+    /// It always has to be started, because its window can show something else.
+    #[serde(default)]
+    pub page: bool,
+}
+
+/// What opens folders or links. The place is added as the last word.
+#[derive(Debug, Clone, Default, PartialEq, Deserialize)]
+pub struct Way {
+    #[serde(default)]
+    pub classes: Vec<String>,
+    pub run: Vec<String>,
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Deserialize)]
+pub struct Apps {
+    pub apps: Vec<App>,
+    #[serde(default)]
+    pub folders: Way,
+    #[serde(default)]
+    pub links: Way,
+    /// Folders with a name of their own: Downloads, Documents ...
+    #[serde(default)]
+    pub places: HashMap<String, PathBuf>,
+}
+
+/// What to start, and whose window comes of it.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Wanted {
+    /// app, folder or url: the brain's words.
+    pub kind: &'static str,
+    pub classes: Vec<String>,
+    pub run: Vec<String>,
+    /// A window of it that is open already will do.
+    pub any_window: bool,
+}
+
+impl Wanted {
+    /// Whether a window that says this belongs to it.
+    pub fn is(&self, class: &str) -> bool {
+        self.classes.iter().any(|c| c.eq_ignore_ascii_case(class))
+    }
+}
+
+fn plain(s: &str) -> String {
+    let s = s.trim().to_lowercase();
+    let s = s.strip_prefix("the ").unwrap_or(&s);
+    let s = [" application", " app", " folder"].iter().find_map(|end| s.strip_suffix(end)).unwrap_or(s);
+    s.split_whitespace().collect::<Vec<_>>().join(" ")
+}
+
+impl Apps {
+    pub fn load(file: &Path) -> Result<Apps, String> {
+        let text = fs::read_to_string(file).map_err(|e| format!("{}: {e}", file.display()))?;
+        serde_json::from_str(&text).map_err(|e| format!("{}: {e}", file.display()))
+    }
+
+    /// The name people read for each app a window can belong to.
+    pub fn names(&self) -> HashMap<String, String> {
+        let mut names = HashMap::new();
+        for a in self.apps.iter().filter(|a| !a.page) {
+            for key in a.classes.iter().chain([&a.id]) {
+                names.entry(key.to_lowercase()).or_insert_with(|| a.name.clone());
+            }
+        }
+        names
+    }
+
+    fn app(&self, said: &str) -> Option<&App> {
+        let said = plain(said);
+        let rules: [&dyn Fn(&&App) -> bool; 3] = [
+            &|a| plain(&a.name) == said,
+            &|a| a.also.iter().any(|w| plain(w) == said),
+            &|a| a.id.to_lowercase() == said,
+        ];
+        if let Some(a) = rules.iter().find_map(|rule| self.apps.iter().find(rule)) {
+            return Some(a);
+        }
+        // "Text" for Text Editor, as long as nothing else could be meant.
+        let mut near = self.apps.iter().filter(|a| {
+            let name = plain(&a.name);
+            said.len() > 2 && name.split(' ').any(|w| w == said) || name.len() > 2 && said.starts_with(&format!("{name} "))
+        });
+        near.next().filter(|_| near.next().is_none())
+    }
+
+    fn folder(&self, said: &str, home: &Path) -> Option<PathBuf> {
+        let path = match said.trim() {
+            "~" => Some(home.to_path_buf()),
+            s if s.starts_with("~/") => Some(home.join(&s[2..])),
+            s if s.starts_with('/') => Some(PathBuf::from(s)),
+            _ => None,
+        };
+        if path.is_some() {
+            return path.filter(|p| p.is_dir());
+        }
+        let name = plain(said);
+        let known = self.places.iter().find(|(n, _)| plain(n) == name).map(|(_, p)| p.clone());
+        known.filter(|p| p.is_dir()).or_else(|| {
+            let mut own = fs::read_dir(home).ok()?.flatten();
+            let is = |e: &fs::DirEntry| {
+                let n = e.file_name();
+                let n = n.to_string_lossy();
+                !n.starts_with('.') && plain(&n) == name && e.path().is_dir()
+            };
+            own.find(is).map(|e| e.path())
+        })
+    }
+
+    /// What is meant by these words.
+    pub fn find(&self, said: &str, home: &Path) -> Result<Wanted, String> {
+        let through = |way: &Way, kind, place: String| Wanted {
+            kind,
+            classes: way.classes.clone(),
+            run: way.run.iter().cloned().chain([place]).collect(),
+            any_window: false,
+        };
+        let said = said.trim();
+        if let Some((scheme, _)) = said.split_once("://") {
+            return match scheme.to_lowercase().as_str() {
+                "http" | "https" if !self.links.run.is_empty() => Ok(through(&self.links, "url", said.into())),
+                _ => Err("open_scheme_refused: only web pages can be opened".into()),
+            };
+        }
+        if let Some(a) = self.app(said) {
+            return Ok(Wanted {
+                kind: "app",
+                classes: a.classes.iter().chain([&a.id]).cloned().collect(),
+                run: a.run.clone(),
+                any_window: !a.page,
+            });
+        }
+        if let Some(p) = self.folder(said, home)
+            && !self.folders.run.is_empty()
+        {
+            return Ok(through(&self.folders, "folder", p.to_string_lossy().into_owned()));
+        }
+        Err(format!("open_not_found: there is no app or folder called {said:?} here"))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn list() -> Apps {
+        serde_json::from_str(
+            r#"{"apps":[
+              {"id":"org.gnome.Nautilus","name":"Files","classes":["org.gnome.Nautilus"],"run":["start","files"],"also":["File Manager"]},
+              {"id":"org.gnome.TextEditor","name":"Text Editor","classes":["org.gnome.TextEditor"],"run":["start","text"]},
+              {"id":"org.mozilla.firefox","name":"Firefox","classes":["org.mozilla.firefox"],"run":["start","web"],"also":["Web","browser"]},
+              {"id":"miracleos-settings","name":"Settings","classes":["miracleos-settings"],"run":["settings"]},
+              {"id":"miracleos-settings","name":"Settings: Sound","classes":["miracleos-settings"],"run":["settings","sound"],"also":["Sound settings","volume"],"page":true},
+              {"id":"com.steam.Steam","name":"Steam","run":["start","steam"]},
+              {"id":"com.steam.Link","name":"Steam Link","run":["start","link"]}],
+             "folders":{"classes":["org.gnome.Nautilus"],"run":["gio","open"]},
+             "links":{"classes":["org.mozilla.firefox"],"run":["gio","open"]}}"#,
+        )
+        .unwrap()
+    }
+
+    #[test]
+    fn apps_go_by_the_names_people_use() {
+        let (apps, home) = (list(), Path::new("/nonexistent"));
+        let run = |said: &str| apps.find(said, home).map(|w| w.run[1..].join(" "));
+        for (said, want) in [
+            ("Files", "files"),
+            ("the files app", "files"),
+            ("file manager", "files"),
+            ("Text", "text"),
+            ("org.gnome.TextEditor", "text"),
+            ("web", "web"),
+            ("Firefox browser", "web"),
+            ("Steam", "steam"),
+        ] {
+            assert_eq!(run(said).as_deref(), Ok(want), "{said}");
+        }
+        for unknown in ["Photoshop", "", "e", "../../bin/sh"] {
+            assert!(run(unknown).unwrap_err().starts_with("open_not_found:"), "{unknown:?}");
+        }
+        let page = apps.find("volume", home).unwrap();
+        assert_eq!((page.run.join(" ").as_str(), page.any_window), ("settings sound", false));
+        assert_eq!(apps.names()["miracleos-settings"], "Settings");
+        assert!(apps.find("Steam", home).unwrap().is("com.Steam.steam"));
+    }
+
+    #[test]
+    fn folders_and_web_pages_open_too() {
+        let home = std::env::temp_dir().join(format!("miracle-apps-{}", std::process::id()));
+        for d in ["Downloads", "Shoot Day 3", ".hidden"] {
+            fs::create_dir_all(home.join(d)).unwrap();
+        }
+        let mut apps = list();
+        apps.places.insert("Pictures".into(), home.join("Shoot Day 3"));
+        let find = |said: &str| apps.find(said, &home).map(|w| (w.kind, w.run.last().unwrap().clone()));
+        let in_home = |d: &str| Ok(("folder", home.join(d).to_string_lossy().into_owned()));
+        assert_eq!(find("downloads folder"), in_home("Downloads"));
+        assert_eq!(find("~/Shoot Day 3"), in_home("Shoot Day 3"));
+        assert_eq!(find("pictures"), in_home("Shoot Day 3"));
+        assert_eq!(find("https://nikonusa.com"), Ok(("url", "https://nikonusa.com".into())));
+        assert!(find(".hidden").is_err());
+        assert!(find("~/nowhere").is_err());
+        assert!(find("file:///etc/passwd").unwrap_err().starts_with("open_scheme_refused:"));
+        fs::remove_dir_all(&home).unwrap();
+    }
+}

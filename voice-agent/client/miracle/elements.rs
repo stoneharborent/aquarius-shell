@@ -19,6 +19,9 @@ pub struct Place {
     pub origin: [f64; 2],
     /// App units for each point.
     pub scale: f64,
+    /// A panel of the desktop that belongs to the app for now: opening and
+    /// saving a file, or a question about it.
+    pub panel: bool,
 }
 
 impl Place {
@@ -54,6 +57,38 @@ pub struct Item {
     pub node: usize,
 }
 
+impl Item {
+    /// One line for a person who checks what the eyes see.
+    pub fn line(&self) -> String {
+        let mut s = String::new();
+        if !self.seen {
+            s.push_str("(out of view) ");
+        }
+        s.push_str(&format!("{} {:?}", self.role, self.name));
+        if !self.about.is_empty() {
+            s.push_str(&format!(" about {:?}", self.about));
+        }
+        if let Some(v) = &self.value {
+            s.push_str(&format!(" = {v:?}"));
+        }
+        if !self.enabled {
+            s.push_str(" disabled");
+        }
+        if self.focused {
+            s.push_str(" focused");
+        }
+        if let Some(l) = self.layer {
+            s.push_str(&format!(" in {l}"));
+        }
+        if let Some(d) = self.dialog {
+            s.push_str(&format!(" of {d}"));
+        }
+        let r = self.rect.map(|v| v.round() as i64);
+        s.push_str(&format!(" {r:?}"));
+        s
+    }
+}
+
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct Shown {
     pub items: Vec<Item>,
@@ -61,13 +96,20 @@ pub struct Shown {
     pub popups: Vec<Rect>,
     /// Questions and boxes inside a window: name and place.
     pub dialogs: Vec<(String, Rect)>,
+    /// Panels of the desktop that belong to the app for now, the one on top
+    /// last. Behind them nothing can be used.
+    pub panels: Vec<Rect>,
 }
 
 const NAME: usize = 160;
+/// A question lies over its whole window, or at least this part of it.
+const COVERS: f64 = 0.8;
 
-fn kind(r: u32) -> &'static str {
+fn kind(n: &Node) -> &'static str {
     use role::*;
-    match r {
+    match n.role {
+        // The address line of a browser.
+        COMBO_BOX if n.is(state::EDITABLE) => "field",
         BUTTON | TOGGLE_BUTTON | PUSH_BUTTON_MENU => "button",
         TEXT | ENTRY | EDITBAR | AUTOCOMPLETE | SPIN_BUTTON => "field",
         LINK => "link",
@@ -99,9 +141,16 @@ fn is_control(role: &str) -> bool {
     takes_words(role) || matches!(role, "field" | "slider" | "terminal" | SECURE_ROLE)
 }
 
+/// Where a browser has a link or a picture in the middle of its text.
+const HOLE: char = '\u{fffc}';
+
 fn tidy(s: &str) -> String {
-    // U+FFFC stands where a browser has a picture or a link in the text.
-    let words: Vec<&str> = s.split(|c: char| c.is_whitespace() || c == '\u{fffc}').filter(|w| !w.is_empty()).collect();
+    let mut words: Vec<&str> = s.split(|c: char| c.is_whitespace() || c == HOLE).filter(|w| !w.is_empty()).collect();
+    // The words on it and the words for its picture, one after the other.
+    let half = words.len() / 2;
+    if half > 0 && words.len() % 2 == 0 && words[..half] == words[half..] {
+        words.truncate(half);
+    }
     words.join(" ").chars().take(NAME).collect()
 }
 
@@ -110,8 +159,9 @@ struct Found {
     up: Option<usize>,
     kids: Vec<usize>,
     gone: bool,
-    /// A menu or the like opened from it lies on top and is described inside it.
-    opened: bool,
+    /// A menu or the like opened from it lies on top and is described inside
+    /// it: what it holds starts here.
+    opened: Option<usize>,
 }
 
 struct Walk<'a> {
@@ -142,6 +192,16 @@ fn middle(r: Rect) -> (f64, f64) {
     (r[0] + r[2] / 2.0, r[1] + r[3] / 2.0)
 }
 
+fn area(r: Rect) -> f64 {
+    r[2] * r[3]
+}
+
+/// The part that can be seen, when that is most of it or most of what can be
+/// seen at all.
+fn in_view(r: Rect, clip: Rect) -> Option<Rect> {
+    overlap(r, clip).filter(|v| area(*v) > 0.55 * area(r) || area(*v) > 0.5 * area(clip))
+}
+
 fn same_place(a: Rect, b: Rect) -> bool {
     a.iter().zip(&b).all(|(a, b)| (a - b).abs() <= 3.0)
 }
@@ -153,7 +213,7 @@ impl Walk<'_> {
         let own = n.rect.unwrap_or([0; 4]).map(f64::from);
         let rect = self.place.on_screen([own[0] + at.shift[0], own[1] + at.shift[1], own[2], own[3]]);
         let there = own[2] > 1.0 && own[3] > 1.0;
-        let what = if n.secure() { SECURE_ROLE } else { kind(n.role) };
+        let what = if n.secure() { SECURE_ROLE } else { kind(n) };
 
         // A page of a GTK stack passes on its own place as that of what it
         // holds, so everything in it is counted one margin too far.
@@ -177,11 +237,17 @@ impl Walk<'_> {
             at.layer = Some(if list { "menu" } else { "popover" });
             at.clip = grown(rect, 8.0);
             if let Some(c) = at.control.take() {
-                self.found[c].opened = true;
+                self.found[c].opened = Some(self.found.len());
             }
             self.popups.push(rect);
         }
-        if matches!(n.role, role::ALERT | role::DIALOG | role::FILE_CHOOSER) && there {
+        // A small alert in a window only tells something ("moved to the trash").
+        let asks = match n.role {
+            role::DIALOG | role::FILE_CHOOSER => true,
+            role::ALERT => self.place.panel || area(rect) >= COVERS * area(self.place.window),
+            _ => false,
+        };
+        if asks && there {
             at.dialog = Some(self.dialogs.len());
             at.layer = Some("dialog");
             self.dialogs.push((tidy(&n.name), rect));
@@ -192,8 +258,8 @@ impl Walk<'_> {
 
         let what = if submenu { "menuitem" } else { what };
         if there && (is_control(what) || matches!(what, "text" | "image" | "document")) {
-            let (x, y) = middle(rect);
             let me = self.found.len();
+            let seen = in_view(rect, at.clip);
             self.found.push(Found {
                 item: Item {
                     role: what,
@@ -205,14 +271,14 @@ impl Walk<'_> {
                     secure: n.secure(),
                     layer: at.layer,
                     dialog: at.dialog,
-                    rect,
-                    seen: contains(at.clip, x, y),
+                    rect: seen.unwrap_or(rect),
+                    seen: seen.is_some(),
                     node: i,
                 },
                 up: at.control,
                 kids: Vec::new(),
                 gone: false,
-                opened: false,
+                opened: None,
             });
             if let Some(c) = at.control {
                 self.found[c].kids.push(me);
@@ -233,10 +299,20 @@ impl Walk<'_> {
 
     fn name(&self, n: &Node, what: &str) -> String {
         let name = tidy(&n.name);
-        if name.is_empty() && what == "text" {
-            return tidy(n.text.as_deref().unwrap_or(""));
+        if !name.is_empty() || what != "text" {
+            return name;
         }
-        name
+        // A browser leaves a hole for each thing in the text, in their order.
+        let words = |n: &Node| if n.name.is_empty() { n.text.clone().unwrap_or_default() } else { n.name.clone() };
+        let mut inside = n.kids.iter().map(|k| words(&self.raw.nodes[*k]));
+        let mut all = String::new();
+        for c in n.text.as_deref().unwrap_or("").chars() {
+            match c {
+                HOLE => all.push_str(&inside.next().unwrap_or_default()),
+                c => all.push(c),
+            }
+        }
+        tidy(&all)
     }
 
     fn value(&self, n: &Node, what: &str) -> Option<String> {
@@ -250,10 +326,13 @@ impl Walk<'_> {
             }
             "button" if on => words("on"),
             "row" | "cell" | "tab" if n.is(state::SELECTED) => words("selected"),
-            "slider" => n.amount.map(|[now, least, most]| {
+            "slider" => {
                 let short = |v: f64| format!("{}", (v * 100.0).round() / 100.0);
-                format!("{} of {} to {}", short(now), short(least), short(most))
-            }),
+                let told = |[now, least, most]: [f64; 3]| format!("{} of {} to {}", short(now), short(least), short(most));
+                // Qt gives three zeros, and the amount in words.
+                let amount = n.amount.filter(|[_, least, most]| least < most).map(told);
+                amount.or(Some(tidy(&n.about))).filter(|a| !a.is_empty())
+            }
             _ => None,
         }
     }
@@ -295,15 +374,36 @@ impl Walk<'_> {
                 self.found[k].gone = true;
             }
         }
+        // While its menu is open, a GTK 4 menu button is named by all of it,
+        // and so is the button in that button.
+        let around = self.found[i].up.map(|u| &self.found[u]);
+        let around = around.filter(|u| same_place(u.item.rect, self.found[i].item.rect));
+        let opened = self.found[i].opened.or(around.and_then(|u| u.opened));
+        let first_in_menu = opened.and_then(|from| {
+            let named = |f: &&Found| f.item.layer.is_some() && !f.item.name.is_empty();
+            self.found[from..].iter().find(named).map(|f| f.item.name.clone())
+        });
         let f = &mut self.found[i];
         let own = f.item.name.clone();
-        // While its menu is open, a GTK 4 menu button is named by all of it.
-        let swallowed = f.opened && words.first().is_some_and(|w| own.len() > w.len() && own.starts_with(w.as_str()));
-        if own.is_empty() || swallowed {
-            f.item.name = tidy(&words.join(", "));
+        if first_in_menu.is_some_and(|w| own.len() > w.len() && own.starts_with(&w)) {
+            f.item.name.clear();
+        }
+        let words_are_the_name = f.item.role == "row" && words.first().is_some_and(|w| *w != own);
+        if f.item.name.is_empty() || words_are_the_name {
+            // A row may be named by its help text, or by where a folder is.
+            let help = std::mem::replace(&mut f.item.name, tidy(&words.join(", ")));
+            if f.item.about.is_empty() && !help.starts_with('/') {
+                f.item.about = help;
+            }
         } else if f.item.about.is_empty() {
             let more: Vec<String> = words.into_iter().filter(|w| !own.contains(w.as_str())).collect();
             f.item.about = tidy(&more.join(", "));
+        }
+        if f.item.name.is_empty() {
+            f.item.name = std::mem::take(&mut f.item.about);
+        }
+        if f.item.about == f.item.name {
+            f.item.about.clear();
         }
     }
 
@@ -352,11 +452,12 @@ impl Walk<'_> {
     }
 }
 
-/// The list for these windows. `places` holds, for each window of the read,
-/// where it is on the screen.
+/// The list for these windows, the one on top last. `places` holds, for each
+/// window of the read, where it is on the screen.
 pub fn shown(raw: &Raw, places: &[(usize, Place)]) -> Shown {
     let mut out = Shown::default();
     for &(root, place) in places {
+        let before = out.dialogs.len();
         let mut w = Walk {
             raw,
             place,
@@ -374,15 +475,19 @@ pub fn shown(raw: &Raw, places: &[(usize, Place)]) -> Shown {
         };
         w.node(root, window);
         w.settle();
-        // A question lies over its whole window: only what is in the last one
-        // can be used.
-        let covering = |d: &(String, Rect)| d.1[2] * d.1[3] >= 0.8 * place.window[2] * place.window[3];
-        if let Some(top) = w.dialogs.iter().rposition(covering) {
+        // Only what is in the last question can be used.
+        if let Some(top) = w.dialogs.iter().rposition(|d| area(d.1) >= COVERS * area(place.window)) {
             for f in w.found.iter_mut().filter(|f| f.item.dialog != Some(top)) {
                 f.item.seen = false;
             }
         }
         out.dialogs = w.dialogs;
+        if place.panel {
+            // The bar and the wallpaper are windows like that as well.
+            let Some((_, pane)) = out.dialogs.get(before) else { continue };
+            out.panels.push(*pane);
+            out.items.iter_mut().for_each(|i| i.seen = false);
+        }
         out.popups.extend(w.popups);
         out.items.extend(w.found.into_iter().filter(|f| !f.gone).map(|f| f.item).filter(|i| {
             // Words and pictures without a name say nothing.
@@ -392,18 +497,17 @@ pub fn shown(raw: &Raw, places: &[(usize, Place)]) -> Shown {
     out
 }
 
-/// Which windows of the app belong to which windows on the screen: by title
-/// and size first, then by one of the two, then whatever is left over.
+/// Which windows of the app belong to which windows on the screen (the one in
+/// front first): by title and size first, then by one of the two, then
+/// whatever is left over. Of two that look the same, the one the app itself
+/// calls active is the one in front.
 pub fn pair(raw_windows: &[Node], on_screen: &[Win]) -> Vec<(usize, Place)> {
     let mut left: Vec<usize> = (0..on_screen.len()).collect();
     let mut out = Vec::new();
     let mut open: Vec<usize> = (0..raw_windows.len()).collect();
-    let fits = |n: &Node, w: &Win| {
-        let r = n.rect.unwrap_or([0; 4]);
-        fit(r, w).is_some()
-    };
     let titled = |n: &Node, w: &Win| !n.name.is_empty() && n.name == w.title;
-    let rules: [&dyn Fn(&Node, &Win) -> bool; 4] = [
+    let rules: [&dyn Fn(&Node, &Win) -> bool; 5] = [
+        &|n, w| titled(n, w) && fits(n, w) && n.is(state::ACTIVE),
         &|n, w| titled(n, w) && fits(n, w),
         &|n, w| titled(n, w),
         &|n, w| fits(n, w),
@@ -422,6 +526,18 @@ pub fn pair(raw_windows: &[Node], on_screen: &[Win]) -> Vec<(usize, Place)> {
     }
     out.sort_by_key(|(i, _)| *i);
     out
+}
+
+/// Two windows of the app could be this one, and nothing tells them apart:
+/// a press could go into the wrong one.
+pub fn twins(raw_windows: &[Node], win: &Win) -> bool {
+    let alike = || raw_windows.iter().filter(|n| n.name == win.title && fits(n, win));
+    alike().count() > 1 && !alike().any(|n| n.is(state::ACTIVE))
+}
+
+/// Whether this window of an app has the size of that one on the screen.
+pub fn fits(n: &Node, w: &Win) -> bool {
+    n.rect.is_some_and(|r| fit(r, w).is_some())
 }
 
 /// How many app units a point has, when the sizes fit together: 1 on nearly
@@ -445,21 +561,36 @@ fn place(r: [i32; 4], w: &Win) -> Place {
             f64::from(r[1]) + shadow(r[3], w.height),
         ],
         scale,
+        panel: false,
     }
+}
+
+/// Where a panel of the desktop is on its screen. They reach from edge to
+/// edge, or stand at the right and end at the bottom.
+pub fn panel_place(r: [i32; 4], screen: Rect) -> Place {
+    let (w, h) = (f64::from(r[2]), f64::from(r[3]));
+    Place {
+        window: [screen[0] + (screen[2] - w).max(0.0), screen[1] + (screen[3] - h).max(0.0), w, h],
+        origin: [f64::from(r[0]), f64::from(r[1])],
+        scale: 1.0,
+        panel: true,
+    }
+}
+
+/// A place on the screen as a place in the picture that shows `region`.
+pub fn dots(r: Rect, region: Rect, frame: [u32; 2]) -> [i64; 4] {
+    let (sx, sy) = (f64::from(frame[0]) / region[2], f64::from(frame[1]) / region[3]);
+    [
+        ((r[0] - region[0]) * sx).round() as i64,
+        ((r[1] - region[1]) * sy).round() as i64,
+        (r[2] * sx).round() as i64,
+        (r[3] * sy).round() as i64,
+    ]
 }
 
 /// For the session: places in dots of the picture, and dialogs around what
 /// they hold, so the brain reads "Delete Report 12?" with every button in it.
 pub fn to_nodes(shown: &Shown, owner: TargetBinding, region: Rect, frame: [u32; 2]) -> Vec<AxNode> {
-    let dots = |r: Rect| -> [i64; 4] {
-        let (sx, sy) = (f64::from(frame[0]) / region[2], f64::from(frame[1]) / region[3]);
-        [
-            ((r[0] - region[0]) * sx).round() as i64,
-            ((r[1] - region[1]) * sy).round() as i64,
-            (r[2] * sx).round() as i64,
-            (r[3] * sy).round() as i64,
-        ]
-    };
     let words = |s: &str| Some(s.to_string()).filter(|s| !s.is_empty());
     let mut dialogs: Vec<AxNode> = shown
         .dialogs
@@ -469,7 +600,7 @@ pub fn to_nodes(shown: &Shown, owner: TargetBinding, region: Rect, frame: [u32; 
             title: words(name),
             enabled: true,
             owner: Some(owner),
-            rect: dots(*rect),
+            rect: dots(*rect, region, frame),
             dialog: true,
             ..Default::default()
         })
@@ -485,7 +616,7 @@ pub fn to_nodes(shown: &Shown, owner: TargetBinding, region: Rect, frame: [u32; 
             secure: i.secure,
             focused: i.focused,
             owner: Some(owner),
-            rect: dots(i.rect),
+            rect: dots(i.rect, region, frame),
             layer: i.layer.map(str::to_string),
             offscreen: !i.seen,
             first_read: true,
@@ -498,4 +629,236 @@ pub fn to_nodes(shown: &Shown, owner: TargetBinding, region: Rect, frame: [u32; 
     }
     out.extend(dialogs);
     out
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use serde::Deserialize;
+
+    /// A window as it really was, from the MiracleOS image (`miracle look`).
+    #[derive(Deserialize)]
+    struct Seen {
+        window: Win,
+        raw: Raw,
+    }
+
+    fn seen(text: &str) -> Shown {
+        let s: Seen = serde_json::from_str(text).unwrap();
+        let roots: Vec<Node> = s.raw.roots.iter().map(|r| s.raw.nodes[*r].clone()).collect();
+        let places: Vec<(usize, Place)> =
+            pair(&roots, &[s.window]).into_iter().map(|(i, p)| (s.raw.roots[i], p)).collect();
+        shown(&s.raw, &places)
+    }
+
+    fn lines(s: &Shown) -> Vec<String> {
+        s.items.iter().filter(|i| i.seen).map(Item::line).collect()
+    }
+
+    fn has(s: &Shown, line: &str) {
+        let all = lines(s);
+        assert!(all.iter().any(|l| l.starts_with(line)), "no {line:?} in\n{}", all.join("\n"));
+    }
+
+    fn hasnt(s: &Shown, part: &str) {
+        let all = lines(s);
+        assert!(!all.iter().any(|l| l.contains(part)), "{part:?} in\n{}", all.join("\n"));
+    }
+
+    #[test]
+    fn rows_are_called_what_a_person_reads_on_them() {
+        let files = seen(include_str!("seen/files-downloads.json"));
+        has(&files, "row \"Home\" about \"Open Personal Folder\"");
+        has(&files, "row \"Trash\" about \"Open Trash\"");
+        has(&files, "row \"Documents\" [");
+        has(&files, "row \"Downloads\" = \"selected\"");
+        has(&files, "button \"Home\" [");
+        has(&files, "cell \"clip-006.txt. File\"");
+        hasnt(&files, "/var/home");
+    }
+
+    #[test]
+    fn an_open_menu_is_on_top_and_its_button_keeps_its_name() {
+        let menu = seen(include_str!("seen/files-menu.json"));
+        has(&menu, "button \"Current Folder Menu\"");
+        has(&menu, "menuitem \"New Folder…\" in menu");
+        has(&menu, "menuitem \"Paste\" disabled in menu");
+        hasnt(&menu, "New Folder… New Document");
+        assert_eq!(menu.popups.len(), 1);
+    }
+
+    #[test]
+    fn a_question_covers_its_window() {
+        let ask = seen(include_str!("seen/files-new-folder.json"));
+        assert_eq!(
+            lines(&ask).iter().map(|l| l.split(" [").next().unwrap()).collect::<Vec<_>>(),
+            [
+                "field \"Folder Name\" in dialog of 0",
+                "button \"Create\" disabled in dialog of 0",
+                "text \"New Folder\" in dialog of 0",
+                "button \"Close\" about \"Close the window\" in dialog of 0",
+            ]
+        );
+    }
+
+    #[test]
+    fn a_note_in_a_window_is_no_question() {
+        let after = seen(include_str!("seen/files-deleted.json"));
+        assert!(after.dialogs.is_empty(), "{:?}", after.dialogs);
+        has(&after, "text \"“Shoot Day 3” moved to trash\" [");
+        has(&after, "button \"Undo\" [");
+        has(&after, "cell \"Downloads. Folder\"");
+    }
+
+    #[test]
+    fn a_slider_of_ours_tells_its_amount() {
+        let sound = seen(include_str!("seen/settings-sound.json"));
+        has(&sound, "slider \"Volume\" about \"100%\" = \"100%\"");
+        has(&sound, "checkbox \"Small sounds\" = \"on\"");
+        has(&sound, "tab \"Sound\" = \"selected\"");
+        has(&sound, "field \"Find a setting\" focused");
+    }
+
+    #[test]
+    fn a_browser_has_an_address_line_and_one_set_of_window_buttons() {
+        let web = seen(include_str!("seen/web.json"));
+        has(&web, "field \"Search with Google or enter address\"");
+        has(&web, "button \"Reload\"");
+        has(&web, "tab \"Problem loading page\" = \"selected\"");
+        assert_eq!(lines(&web).iter().filter(|l| l.contains("\"Minimize\"")).count(), 1);
+    }
+
+    #[test]
+    fn a_text_window_is_one_field_with_its_text() {
+        let text = seen(include_str!("seen/text.json"));
+        let fields: Vec<&Item> = text.items.iter().filter(|i| i.role == "field").collect();
+        assert_eq!(fields.len(), 1, "{:?}", lines(&text));
+        assert_eq!(fields[0].value.as_deref(), Some("buy two SD cards"));
+    }
+
+    #[test]
+    fn what_hangs_out_of_view_is_not_there() {
+        let clip = [0.0, 48.0, 1204.0, 705.0];
+        assert_eq!(in_view([1089.0, 36.0, 37.0, 24.0], clip), None, "half of a button");
+        assert_eq!(in_view([0.0, 700.0, 200.0, 80.0], clip), Some([0.0, 700.0, 200.0, 53.0]), "most of a row");
+        assert_eq!(in_view([0.0, 48.0, 1204.0, 9000.0], clip), Some(clip), "a long page");
+    }
+
+    #[test]
+    fn links_are_read_where_they_stand_in_the_text() {
+        let node = |role, name: &str, text: Option<&str>, kids: &[usize]| Node {
+            role,
+            name: name.into(),
+            text: text.map(str::to_string),
+            states: 1 << state::ENABLED | 1 << state::SHOWING,
+            rect: Some([10, 10, 300, 20]),
+            kids: kids.to_vec(),
+            ..Default::default()
+        };
+        let mut window = node(role::FRAME, "Page", None, &[1]);
+        window.rect = Some([0, 0, 400, 300]);
+        let raw = Raw {
+            nodes: vec![
+                window,
+                node(role::PARAGRAPH, "", Some("Can’t reach \u{fffc}. \u{fffc} for help."), &[2, 3]),
+                node(role::STATIC, "", Some("example.org"), &[]),
+                node(role::LINK, "Ask here", None, &[]),
+            ],
+            roots: vec![0],
+            partial: false,
+        };
+        let win = Win {
+            id: 1,
+            title: "Page".into(),
+            app: "browser".into(),
+            x: 0.0,
+            y: 0.0,
+            width: 400.0,
+            height: 300.0,
+        };
+        let s = shown(&raw, &pair(&raw.nodes[..1], &[win]));
+        has(&s, "text \"Can’t reach example.org. Ask here for help.\"");
+        has(&s, "link \"Ask here\"");
+    }
+
+    #[test]
+    fn of_two_equal_windows_the_active_one_is_in_front() {
+        let window = |active| Node {
+            role: role::FRAME,
+            name: "Calculator".into(),
+            states: u64::from(active) << state::ACTIVE | 1 << state::SHOWING,
+            rect: Some([0, 0, 360, 600]),
+            ..Default::default()
+        };
+        let front = Win {
+            id: 2,
+            title: "Calculator".into(),
+            app: "calc".into(),
+            x: 100.0,
+            y: 50.0,
+            width: 360.0,
+            height: 600.0,
+        };
+        let two = [window(false), window(true)];
+        assert_eq!(pair(&two, std::slice::from_ref(&front))[0].0, 1);
+        assert!(!twins(&two, &front));
+        assert!(twins(&[window(false), window(false)], &front));
+        assert!(!twins(&[window(false)], &front));
+    }
+
+    #[test]
+    fn a_panel_with_a_question_takes_over_and_the_bar_does_not() {
+        let node = |role, name: &str, rect, kids: &[usize]| Node {
+            role,
+            name: name.into(),
+            states: 1 << state::ENABLED | 1 << state::SHOWING,
+            rect: Some(rect),
+            kids: kids.to_vec(),
+            ..Default::default()
+        };
+        let raw = Raw {
+            nodes: vec![
+                node(role::FRAME, "Notes", [0, 0, 700, 520], &[1]),
+                node(role::BUTTON, "New", [10, 10, 60, 30], &[]),
+                node(role::FRAME, "", [0, 0, 453, 705], &[3]),
+                node(role::DIALOG, "Save it", [10, 10, 433, 300], &[4]),
+                node(role::BUTTON, "Save", [300, 250, 128, 40], &[]),
+                node(role::FRAME, "", [0, 0, 1204, 753], &[6]),
+                node(role::BUTTON, "Search", [600, 10, 60, 30], &[]),
+                node(role::FRAME, "", [0, 0, 1204, 753], &[8]),
+                node(role::ALERT, "Replace “shoot list”?", [372, 260, 460, 230], &[9]),
+                node(role::BUTTON, "Replace", [640, 430, 128, 40], &[]),
+            ],
+            roots: vec![0, 2, 5, 7],
+            partial: false,
+        };
+        let screen = [0.0, 0.0, 1204.0, 753.0];
+        let win = Win {
+            id: 1,
+            title: "Notes".into(),
+            app: "notes".into(),
+            x: 51.0,
+            y: 140.0,
+            width: 700.0,
+            height: 520.0,
+        };
+        let notes = pair(&raw.nodes[..1], &[win])[0].1;
+        let (saving, whole) = (panel_place([0, 0, 453, 705], screen), panel_place([0, 0, 1204, 753], screen));
+
+        let s = shown(&raw, &[(0, notes)]);
+        assert_eq!(lines(&s), ["button \"New\" [61, 150, 60, 30]"]);
+        let s = shown(&raw, &[(0, notes), (2, saving), (5, whole)]);
+        assert_eq!(lines(&s), ["button \"Save\" in dialog of 0 [1051, 298, 128, 40]"]);
+        assert_eq!(s.panels, [[761.0, 58.0, 433.0, 300.0]], "the pane, not the glass around it");
+        let s = shown(&raw, &[(0, notes), (2, saving), (5, whole), (7, whole)]);
+        assert_eq!(lines(&s), ["button \"Replace\" in dialog of 1 [640, 430, 128, 40]"]);
+        assert_eq!(s.panels.len(), 2);
+    }
+
+    #[test]
+    fn panels_stand_at_the_right_and_reach_the_bottom() {
+        let screen = [0.0, 0.0, 1204.0, 753.0];
+        assert_eq!(panel_place([0, 0, 453, 705], screen).window, [751.0, 48.0, 453.0, 705.0]);
+        assert_eq!(panel_place([0, 0, 1204, 753], screen).window, screen);
+    }
 }

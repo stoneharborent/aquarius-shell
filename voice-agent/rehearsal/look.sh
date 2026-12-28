@@ -13,7 +13,7 @@ here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck source=voice-agent/rehearsal/session.sh
 . "${here}/session.sh"
 image="$1" program="$2" out="$3"
-mkdir -p "${out}" /tmp/tools && cp "${program}" /tmp/tools/agent && cp "${here}/poke.py" /tmp/tools/ && chmod -R a+rX /tmp/tools
+mkdir -p "${out}" /tmp/tools && cp "${program}" /tmp/tools/agent && cp "${here}/poke.py" "${here}/page.html" /tmp/tools/ && chmod -R a+rX /tmp/tools
 start "${image}" /tmp/tools || exit 1
 # Our own windows and Firefox only tell about themselves when somebody listens.
 me gsettings set org.gnome.desktop.interface toolkit-accessibility true
@@ -24,6 +24,7 @@ for n in 1 2 3 4 5 6; do echo "take ${n}" > "clip-00${n}.txt"; touch -d "2026-12
 echo "INT. KITCHEN - NIGHT" > ../Documents/Scripts/first-draft.txt
 IN
 log_in || exit 1
+hold
 
 look() {    # look NAME [APP]: what the eyes make of it, and a picture
     me timeout 30 /tools/agent miracle look ${2:+"$2"} > "${out}/$1.json" 2> "${out}/$1.err"
@@ -55,7 +56,7 @@ except Exception as wrong:
 PY
 }
 poke() { me python3 -I /tools/poke.py "$@"; }
-open() { me systemd-run --user --quiet --collect gtk-launch "$1"; wait_for 40 shows "$2"; sleep "${3:-3}"; }
+open() { me systemd-run --user --quiet --collect --scope --slice=app.slice gtk-launch "$1"; wait_for 40 shows "$2"; sleep "${3:-3}"; }
 shows() { me gdbus call --session -d org.gnome.Shell -o /io/github/stoneharborent/Miracle/Pictures -m io.github.stoneharborent.Miracle.Pictures.Windows | grep -q "\"$1\""; }
 close() { me pkill -f "$1"; sleep 1.5; }
 
@@ -94,11 +95,11 @@ close nautilus
 
 say "Settings"
 me miracleos-desktop settings sound; sleep 4; look settings-sound miracleos-settings; tree settings-sound quickshell
-me miracleos-desktop settings look; sleep 3; look settings-look miracleos-settings; tree settings-look quickshell
+me miracleos-desktop settings color; sleep 3; look settings-color miracleos-settings; tree settings-color quickshell
 me miracleos-desktop status | head -c 1500
 
 say "Web"
-me systemd-run --user --quiet --collect firefox --new-window "https://en.wikipedia.org/wiki/Nikon"; wait_for 60 shows org.mozilla.firefox; sleep 15
+start_page; me systemd-run --user --quiet --collect --scope --slice=app.slice firefox --new-window "http://127.0.0.1:8000/page.html" > /dev/null 2>&1 & wait_for 60 shows org.mozilla.firefox; sleep 15
 look web; look web-again; tree web Firefox
 root journalctl -b --no-pager > "${out}/journal.txt"
 echo "${failures} problem(s)"

@@ -1,9 +1,16 @@
 //! The client for MiracleOS: our own eyes and hands for the agent.
 
 pub mod access;
+pub mod apps;
+pub mod ask;
 pub mod desk;
 pub mod elements;
+pub mod hands;
+pub mod run;
+pub mod script;
+pub mod stop;
 pub mod toplevels;
+pub mod world;
 
 use std::time::{Duration, Instant};
 
@@ -54,21 +61,7 @@ fn look(app: Option<&str>) -> Result<serde_json::Value, String> {
         "partial": raw.partial,
         "popups": shown.popups,
         "dialogs": shown.dialogs,
-        "items": shown.items.iter().map(|i| {
-            let r = i.rect.map(|v| v.round() as i64);
-            format!(
-                "{}{} {:?}{}{}{}{}{}{} {r:?}",
-                if i.seen { "" } else { "(out of view) " },
-                i.role,
-                i.name,
-                if i.about.is_empty() { String::new() } else { format!(" about {:?}", i.about) },
-                i.value.as_ref().map(|v| format!(" = {v:?}")).unwrap_or_default(),
-                if i.enabled { "" } else { " disabled" },
-                if i.focused { " focused" } else { "" },
-                i.layer.map(|l| format!(" in {l}")).unwrap_or_default(),
-                i.dialog.map(|d| format!(" of {d}")).unwrap_or_default(),
-            )
-        }).collect::<Vec<_>>(),
+        "items": shown.items.iter().map(elements::Item::line).collect::<Vec<_>>(),
         "raw": raw,
     }))
 }
@@ -93,6 +86,8 @@ fn tree(name: &str) -> Result<serde_json::Value, String> {
 
 pub fn main(args: &[String]) -> i32 {
     match args.first().map(String::as_str) {
+        Some("run") => run::main(&args[1..]),
+        Some("try") => run::script(&args[1..]),
         Some("tree") => match tree(args.get(1).map_or("", String::as_str)) {
             Ok(v) => {
                 println!("{v}");
@@ -114,7 +109,7 @@ pub fn main(args: &[String]) -> i32 {
             }
         },
         _ => {
-            eprintln!("miracle look [APP]");
+            eprintln!("miracle run|try --apps FILE --ask FILE [--brain URL] [ORDER...] | look [APP] | tree NAME");
             2
         }
     }
