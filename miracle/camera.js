@@ -17,6 +17,9 @@ import GLib from "gi://GLib";
 import Gst from "gi://Gst?version=1.0";
 import System from "system";
 
+// See record.js: without this it can fall on a Mac.
+if (!GLib.getenv("ORC_CODE"))
+    GLib.setenv("ORC_CODE", "backup", true);
 Gst.init(null);
 
 const out = Gio.File.new_for_path("/dev/stdout").append_to(Gio.FileCreateFlags.NONE, null);

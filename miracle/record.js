@@ -30,6 +30,13 @@ import Gst from "gi://Gst?version=1.0";
 import "gi://GstVideo?version=1.0";
 import System from "system";
 
+// GStreamer writes small bits of machine code while it runs, with a helper called
+// ORC. Its version for Arm loses count where a picture lies across a 4 GB border in
+// memory, and then the program falls, about once in twenty videos in our test. The
+// helper's plain version doesn't. (neon_add_strides in ORC up to 0.4.44 at least: it
+// adds the stride to the lower half of the address only.)
+if (!GLib.getenv("ORC_CODE"))
+    GLib.setenv("ORC_CODE", "backup", true);
 Gst.init(null);
 
 // print() keeps its words to itself for a while when a program is listening.
@@ -319,7 +326,7 @@ class Video {
             GLib.source_remove(this.late);
         if (this.waits)
             GLib.source_remove(this.waits);
-        this.late = this.waits = 0;
+        this.late = this.waits = this.soon = 0;
         const bus = this.line.get_bus();
         bus.disconnect(this.heard);
         bus.remove_signal_watch();
@@ -385,20 +392,29 @@ function screen(ask, ready) {
     const [stream] = (ask.window
         ? call(session, ".Session", "RecordWindow", new GLib.Variant("(a{sv})", [{ ...how, "window-id": new GLib.Variant("t", ask.window) }]))
         : call(session, ".Session", "RecordArea", new GLib.Variant("(iiiia{sv})", [...ask.area, how]))).deepUnpack();
-    let older = 0;
+    // Two ways to say which stream it is, right after each other. The second is the
+    // one that can't be mistaken for another, but older engines only have the first,
+    // so that one waits a moment. Whatever is said after that changes nothing: a
+    // second video would write into the same files.
+    let older = 0, known = false;
+    const once = where => {
+        if (known)
+            return;
+        known = true;
+        if (older)
+            GLib.source_remove(older);
+        older = 0;
+        ready(where);
+    };
     bus.signal_subscribe(NAME, `${NAME}.Stream`, null, stream, null, Gio.DBusSignalFlags.NONE, (_bus, _from, _path, _place, name, values) => {
-        // Two ways to say which stream it is. The second is the one that can't
-        // be mistaken for another, but older engines only have the first.
-        if (name === "PipeWireStreamAdded")
+        if (name === "PipeWireStreamAdded" && !known && !older)
             older = GLib.timeout_add(GLib.PRIORITY_DEFAULT, 300, () => {
-                ready(`path=${values.deepUnpack()[0]}`);
+                older = 0;
+                once(`path=${values.deepUnpack()[0]}`);
                 return GLib.SOURCE_REMOVE;
             });
-        if (name === "PipeWireStreamAddedV2") {
-            if (older)
-                GLib.source_remove(older);
-            ready(`target-object=${values.recursiveUnpack()[0]["node-serial"]}`);
-        }
+        if (name === "PipeWireStreamAddedV2")
+            once(`target-object=${values.recursiveUnpack()[0]["node-serial"]}`);
     });
     call(session, ".Session", "Start", null);
 }

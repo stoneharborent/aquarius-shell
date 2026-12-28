@@ -22,10 +22,14 @@ Item {
     Connections {
         target: Notices
         function onShownChanged(): void {
-            if (Notices.shown)
+            if (Notices.shown) {
                 root.item = Notices.shown;
+                fresh.restart();
+            }
         }
     }
+    // A click just as it appears was meant for what was there before, like "Stop".
+    Timer { id: fresh; interval: 600 }
 
     readonly property int full: 5 + 24 + 9 + title.width + (body.visible ? 8 + body.width : 0) + 14 + button.width + 4
 
@@ -48,7 +52,7 @@ Item {
         color: Look.chosen
 
         // All of it, not only the button.
-        Tap { onTapped: if (root.here) Notices.show(root.item) }
+        Tap { onTapped: if (root.here && !fresh.running) Notices.show(root.item) }
 
         AppPicture {
             id: picture
