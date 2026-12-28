@@ -56,7 +56,7 @@ check("without a connection it waits", (await card(one => one.state === "far", "
 Object.assign(pretend, { connected: true });
 pretend.arrive("Films/Moon rise.mov");
 pretend.changed();
-check("and goes on", (await card(one => one.state === "busy", "that it goes on")).done, 9);
+check("and goes on", (await card(one => one.done > 5, "that it goes on")).state, "busy");
 pretend.arrive("Films/Raw");
 pretend.arrive("Films/Night.mov");
 pretend.changed();
@@ -67,7 +67,7 @@ check("until all of it is here", [job.all, job.done, job.wrong, text(moon.path),
 pretend.put("Films/Day/B001.mov", { text: "b001", here: false });
 pretend.put("Films/Day/B002.mov", { text: "b002!", here: false });
 const day = pretend.named("Films/Day");
-pretend.asked.length = 0;
+heard.length = pretend.asked.length = 0;
 tell({ keep: [{ path: inDrive("Films/Day"), id: day.id }], here: true });
 await card(one => one.state === "busy", "the card");
 pretend.arrive("Films/Day/B001.mov");
@@ -78,6 +78,7 @@ await card(one => one.state === "stopped", "that it has stopped");
 await still(100);
 check("stopped, what has come stays and nothing more comes", [pretend.asked.at(-1), pretend.holds("Films/Day"), pretend.named("Films/Day/B002.mov").kept], [["POST /keep", { ids: [day.id], paths: [], keep: "here" }], ["B001.mov", "~B002.mov"], false]);
 // One that is no longer there doesn't hold up the others.
+heard.length = 0;
 tell({ keep: [{ path: inDrive("Films/Day/B002.mov"), id: day.id }], here: true });
 await card(one => one.state === "busy", "the card");
 tell({ stop: "fetch" });
@@ -116,7 +117,7 @@ heard.length = 0;
 Object.assign(pretend, { says: { toSend: { files: 3, bytes: 900 }, uploading: [{ path: inDrive("Films/New.mov"), name: "New.mov", sentBytes: 300, totalBytes: 600 }] } });
 pretend.changed();
 await still(300);
-check("a short way isn't told", heard.filter(one => one.job).length, 0);
+check("a short way isn't told", heard.filter(one => one.job?.kind === "send").length, 0);
 await still(1900);
 pretend.says.uploading[0].sentBytes = 500;
 pretend.changed();

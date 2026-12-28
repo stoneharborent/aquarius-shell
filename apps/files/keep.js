@@ -25,7 +25,7 @@ const wish = (files, keep) => Cloud.ask("POST", "/keep", { ids: files.filter(fil
 
 // --- a card ----------------------------------------------------------------------------------
 // `left` is what there still is to do. It can become more on the way, and that is added.
-const card = kind => ({ kind, left: 0, done: 0, began: now(), last: now(), told: 0 });
+const card = kind => ({ kind, left: 0, done: 0, began: now(), last: now(), told: "" });
 function count(one, left) {
     one.done += Math.max(0, one.left - left);
     one.left = left;
@@ -35,12 +35,11 @@ function count(one, left) {
     one.last = now();
     one.isFar = !Cloud.isConnected();
 }
-function tell(one, state) {
-    if (!state && now() - one.told < 0.2)
-        return;
-    const { kind, done, left, number, word, first, wrong = [], need } = one;
-    one.told = now();
-    say({ job: { id: kind, kind, state: state ?? (one.isFar ? "far" : "busy"), to: "", all: done + left, done, number, word, first, at: 0, name: "", wrong, need, made: [], seconds: one.last - one.began } });
+function tell(one, state = one.isFar ? "far" : "busy") {
+    const { kind, done, left, number, word, first, wrong = [], need } = one, was = one.told;
+    const job = { id: kind, kind, state, to: "", all: done + left, done, number, word, first, at: 0, name: "", wrong, need, made: [] };
+    if (was !== (one.told = JSON.stringify(job)))
+        say({ job: { ...job, seconds: one.last - one.began } });
 }
 
 // --- to this computer ----------------------------------------------------------------------------

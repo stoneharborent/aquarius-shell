@@ -108,8 +108,9 @@ async function pictureOf(by, maker = small) {
     return maker.lookup(uri, changed) ?? "";
 }
 // The same for something that isn't here, in both sizes at once: of a clip one picture from a
-// third of it, and the nearest one that stands on its own. The others need all that comes
-// before them. Anything else has to come as a whole, so it can't be large.
+// third of it, and the nearest one before that stands on its own. The others need all that
+// comes before them. With one thread and without looking at the clock ffmpeg gives us the first
+// one it has, and reads no further. Anything else has to come as a whole, so it can't be large.
 const MOST = 40 * 1024 * 1024;
 async function fetchPicture(by, uri) {
     const { type, when: changed, id, size } = by;
@@ -118,8 +119,8 @@ async function fetchPicture(by, uri) {
     try {
         let made = null;
         if (type.startsWith("video/")) {
-            await run(["ffmpeg", "-v", "error", "-nostdin", ...LITTLE, "-noaccurate_seek", "-ss", String(await lengthOf(by) / 3), "-i", await Cloud.link(id, "proxy"),
-                "-map", "0:V:0", "-frames:v", "1", "-vf", "scale=1024:1024:force_original_aspect_ratio=decrease", "-c:v", "png", "-f", "image2pipe", "-y", part.get_path()], 60);
+            await run(["ffmpeg", "-v", "error", "-nostdin", ...LITTLE, "-threads", "1", "-noaccurate_seek", "-ss", String(await lengthOf(by) / 3), "-i", await Cloud.link(id, "proxy"), "-map", "0:V:0",
+                "-frames:v", "1", "-fps_mode", "passthrough", "-vf", "scale=1024:1024:force_original_aspect_ratio=decrease", "-pix_fmt", "rgb24", "-c:v", "png", "-f", "image2pipe", "-y", part.get_path()], 60);
             made = Pixbuf.new_from_file(part.get_path());
         } else if (size <= MOST) {
             await Cloud.fetch(id, part);
