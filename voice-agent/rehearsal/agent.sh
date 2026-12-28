@@ -138,7 +138,7 @@ say "the page where one signs in to Claude"
 terminal "env -u MIRACLE_PRETEND ${agent} brain"
 sees "Number: " && types 1
 sees "Sign in with your Claude account"
-in_front '*irefox *laude*' 40
+in_front "${web} *laude*" 40
 shot sign-in 753
 me pkill -INT -f 'claude auth login'
 sees "You aren't signed in with your plan."

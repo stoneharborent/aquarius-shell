@@ -22,7 +22,7 @@ use serde_json::{Value, json};
 use super::access::{Access, App, Node, Obj, Raw, role, state};
 use super::apps::{Apps, Wanted};
 use super::ask;
-use super::desk::{Desk, Rect, Screen, Win, contains, fit, overlap};
+use super::desk::{Desk, Rect, Screen, Win, contains, fit, is_untold, overlap};
 use super::elements::{self, Item, Place, Shown};
 use super::hands::Hands;
 use super::stop;
@@ -35,7 +35,8 @@ use crate::proc::ProcProbe;
 pub const DESKTOP: &str = "Desktop";
 
 /// Apps the agent never looks at and never touches, whatever anyone says: they
-/// keep secrets, or a line typed there can do anything to the computer.
+/// keep secrets, or a line typed there can do anything to the computer. The
+/// private windows of a browser are left alone in the same way.
 const PRIVATE: [&str; 21] = [
     "bitwarden",
     "1password",
@@ -62,7 +63,7 @@ const PRIVATE: [&str; 21] = [
 
 pub fn is_private(app: &str) -> bool {
     let app = app.to_lowercase();
-    app == "foot" || PRIVATE.iter().any(|s| app.contains(s))
+    app == "foot" || is_untold(&app) || PRIVATE.iter().any(|s| app.contains(s))
 }
 
 /// How long an app may take to tell what is in its window. Most need a few
@@ -354,6 +355,9 @@ impl World {
     pub fn name_of(&self, app: &str) -> String {
         if app.is_empty() {
             return DESKTOP.into();
+        }
+        if is_untold(app) {
+            return "a private window".into();
         }
         let short = || app.rsplit('.').next().unwrap_or(app).to_string();
         self.names.get(&app.to_lowercase()).cloned().unwrap_or_else(short)
@@ -1294,7 +1298,8 @@ mod tests {
 
     #[test]
     fn apps_the_agent_leaves_alone() {
-        for app in ["com.bitwarden.desktop", "org.gnome.World.Secrets", "org.gnome.Ptyxis", "org.gnome.Terminal", "foot"] {
+        let mail = crate::miracle::desk::app_of("org.mozilla.firefox", "Mail — Mozilla Firefox Private Browsing");
+        for app in ["com.bitwarden.desktop", "org.gnome.World.Secrets", "org.gnome.Ptyxis", "org.gnome.Terminal", "foot", &mail] {
             assert!(is_private(app), "{app}");
         }
         for app in ["org.gnome.TextEditor", "org.mozilla.firefox", "com.footballmanager", "miracleos-settings", ""] {

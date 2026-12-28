@@ -30,12 +30,12 @@ talk "What is 24 times 18?"; expect "24 times 18 is 432."; by openai
 talk "Turn the volume down to half"; expect "The volume is at half."
 
 say "Web is open already"
-(me firefox http://127.0.0.1:8000/page.html > /dev/null 2>&1 &)
-in_front '*irefox *' 60
+(me "${browser}" http://127.0.0.1:8000/page.html > /dev/null 2>&1 &)
+in_front "${web} *" 60
 change "a ChatGPT plan" 3
 sees "Continue with ChatGPT"
 wait_for 60 grep -q "the page of ChatGPT is open" "${out}/thinkers.log" || bad "the page doesn't open"
-in_front '*irefox *'
+in_front "${web} *"
 sleep 6; shot chatgpt-page 753
 poke key Return    # "Allow" has the keyboard
 sees "It works: ChatGPT answered" 30

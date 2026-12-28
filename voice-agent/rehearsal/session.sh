@@ -27,6 +27,24 @@ me() {
 }
 wait_for() { local n="$1"; shift; for _ in $(seq "${n}"); do "$@" > /dev/null 2>&1 && return 0; sleep 1; done; return 1; }
 
+# A new Firefox greets with pages of its own, and the first words that are typed
+# get lost in them. A person clicks that away once. Our own browser has no such
+# pages, and with this file it would leave its own rules aside.
+no_greeting() {
+    root python3 -I - <<'PY'
+import json, pathlib
+file = pathlib.Path("/etc/firefox/policies/policies.json")
+have = json.loads(file.read_text()) if file.exists() else {}
+have.setdefault("policies", {}).update(
+    OverrideFirstRunPage="", OverridePostUpdatePage="", SkipTermsOfUse=True, DisableTelemetry=True,
+    DontCheckDefaultBrowser=True, NoDefaultBookmarks=True, UserMessaging={"SkipOnboarding": True},
+    Preferences={"browser.aboutwelcome.enabled": {"Value": False, "Status": "locked"}},
+)
+file.parent.mkdir(parents=True, exist_ok=True)
+file.write_text(json.dumps(have))
+PY
+}
+
 start() {
     local image="$1" folder; shift
     local folders=(); for folder in "$@"; do folders+=(-v "$(realpath "${folder}"):/$(basename "${folder}")"); done
@@ -90,20 +108,13 @@ IN
     home="$(root getent passwd tester | cut -d: -f6)"
     # Nobody touches anything for minutes here, and it would lock.
     me gsettings set org.gnome.desktop.session idle-delay 0
-    # A new Firefox greets with pages of its own, and the first words that are
-    # typed get lost in them. A person clicks that away once.
-    root python3 -I - <<'PY'
-import json, pathlib
-file = pathlib.Path("/etc/firefox/policies/policies.json")
-have = json.loads(file.read_text()) if file.exists() else {}
-have.setdefault("policies", {}).update(
-    OverrideFirstRunPage="", OverridePostUpdatePage="", SkipTermsOfUse=True, DisableTelemetry=True,
-    DontCheckDefaultBrowser=True, NoDefaultBookmarks=True, UserMessaging={"SkipOnboarding": True},
-    Preferences={"browser.aboutwelcome.enabled": {"Value": False, "Status": "locked"}},
-)
-file.parent.mkdir(parents=True, exist_ok=True)
-file.write_text(json.dumps(have))
-PY
+    # The web is our own browser, or Firefox in a test version from before it.
+    # shellcheck disable=SC2034  # for whoever sources this
+    if root test -x /usr/bin/miracleos-browser; then
+        browser=miracleos-browser web=miracleos-browser
+    else
+        browser=firefox web=org.mozilla.firefox; no_greeting
+    fi
     # The questions of the first start were answered.
     me mkdir -p "${home}/.config/miracleos"
     me tee "${home}/.config/miracleos/desktop.json" > /dev/null \

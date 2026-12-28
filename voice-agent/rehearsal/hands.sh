@@ -16,7 +16,7 @@ image="$1" program="$2" out="$3"
 mkdir -p "${out}" /tmp/tools && cp "${program}" /tmp/tools/agent
 cp "${here}/poke.py" "${here}/page.html" "${here}/../agent/ask.js" "${here}/../agent/apps.py" /tmp/tools/ && chmod -R a+rX /tmp/tools
 start "${image}" /tmp/tools || exit 1
-# Our own windows and Firefox only tell about themselves when somebody listens.
+# Our own windows and the browser only tell about themselves when somebody listens.
 me gsettings set org.gnome.desktop.interface toolkit-accessibility true
 me bash -s <<'IN'
 mkdir -p ~/Downloads ~/Documents
@@ -93,6 +93,9 @@ try settings 'open "Sound settings"' 'has Volume' 'click [slider: Volume]' 'now'
 try web 'open "web"' 'press ctrl+l' 'type "127.0.0.1:8000/page.html"' 'now' 'press enter' 'has C 3.21' 'see' 'type [Email address] a@b.example' 'now' \
     'press [Tell me about new versions]' 'fails secure_field: type [password:] secret' 'scroll [document: Pretend camera firmware] 0 4000' 'has Better sound' 'scroll [document: Pretend camera firmware] 0 -4000' 'press [Send]' 'now' 'see'
 try link 'open "http://127.0.0.1:8000/page.html?older"' 'has C 3.21'
+# It leaves a private window alone, and works in another one.
+try private 'press ctrl+shift+p' 'in a private window' 'fails private_app: press ctrl+l' 'now' 'see' 'open "web"' 'has field:' \
+    'press ctrl+shift+p' 'in a private window' 'open "http://127.0.0.1:8000/page.html?newer"' 'has C 3.21'
 
 # Real pages have hundreds of things on them. Only to look at: a site may be slow
 # today, or take this computer for a robot.

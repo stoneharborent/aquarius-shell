@@ -12,6 +12,8 @@ use wayland_protocols_wlr::foreign_toplevel::v1::client::{
     zwlr_foreign_toplevel_manager_v1::{self as manager, ZwlrForeignToplevelManagerV1 as Manager},
 };
 
+use super::desk::app_of;
+
 /// `state` of a window: has the keyboard, is minimized.
 const MINIMIZED: u32 = 1;
 const ACTIVATED: u32 = 2;
@@ -70,7 +72,8 @@ impl Toplevels {
     /// Every window there is now, minimized ones too.
     pub fn list(&mut self) -> Result<Vec<Top>, String> {
         self.queue.roundtrip(&mut self.known).map_err(e)?;
-        Ok(self.known.all.iter().map(|(_, t)| t.clone()).collect())
+        let own = |t: &Top| Top { app: app_of(&t.app, &t.title), ..t.clone() };
+        Ok(self.known.all.iter().map(|(_, t)| own(t)).collect())
     }
 
     /// Bring the `nth` window of the last [`Toplevels::list`] to the front.

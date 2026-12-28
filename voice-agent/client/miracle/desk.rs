@@ -29,6 +29,11 @@ const DISPLAYS_PATH: &str = "/org/gnome/Mutter/DisplayConfig";
 /// is halved, which leaves one pixel for every point.
 const LONGEST_EDGE: u32 = 1280;
 
+/// How Firefox and our own browser end the title of a private window.
+const UNTOLD: [&str; 2] = ["Private Browsing", "private window"];
+/// Stands behind the app of such a window.
+const PRIVATELY: &str = "/private";
+
 pub type Rect = [f64; 4];
 
 /// A window as the engine lists it, in points. The one in front comes first.
@@ -60,6 +65,17 @@ pub struct Screen {
 
 fn e<E: std::fmt::Display>(err: E) -> String {
     format!("desktop: {err}")
+}
+
+/// The app this window belongs to. A browser's private windows count as an app
+/// of their own, so the agent can leave them alone and work in the others.
+pub fn app_of(app: &str, title: &str) -> String {
+    let privately = UNTOLD.iter().any(|end| title.ends_with(end));
+    format!("{app}{}", if privately { PRIVATELY } else { "" })
+}
+
+pub fn is_untold(app: &str) -> bool {
+    app.ends_with(PRIVATELY)
 }
 
 pub fn contains(r: Rect, x: f64, y: f64) -> bool {
@@ -126,7 +142,9 @@ impl Desk {
             .call_method(Some(SHELL), PICTURES_PATH, Some(PICTURES), "Windows", &())
             .map_err(e)?;
         let text: String = reply.body().deserialize().map_err(e)?;
-        serde_json::from_str(&text).map_err(e)
+        let mut all: Vec<Win> = serde_json::from_str(&text).map_err(e)?;
+        all.iter_mut().for_each(|w| w.app = app_of(&w.app, &w.title));
+        Ok(all)
     }
 
     pub fn screens(&self) -> Result<Vec<Screen>, String> {
@@ -209,6 +227,16 @@ mod tests {
             vec![(0, 0, scale, transform, true, vec![spec("eDP-1")], HashMap::new())],
             props,
         )
+    }
+
+    #[test]
+    fn a_private_window_is_an_app_of_its_own() {
+        for title in ["Browse, private window", "Mail — Mozilla Firefox Private Browsing", "Mozilla Firefox Private Browsing"] {
+            assert!(is_untold(&app_of("web", title)), "{title}");
+        }
+        for title in ["Mail — Browse", "Private Browsing — Mozilla Firefox", "A private window — Browse", ""] {
+            assert_eq!(app_of("web", title), "web", "{title}");
+        }
     }
 
     #[test]

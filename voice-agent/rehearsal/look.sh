@@ -16,7 +16,7 @@ here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 image="$1" program="$2" out="$3" screen=2408x1506 scale=2
 mkdir -p "${out}" /tmp/tools && cp "${program}" /tmp/tools/agent && cp "${here}/poke.py" "${here}/page.html" /tmp/tools/ && chmod -R a+rX /tmp/tools
 start "${image}" /tmp/tools || exit 1
-# Our own windows and Firefox only tell about themselves when somebody listens.
+# Our own windows and the browser only tell about themselves when somebody listens.
 me gsettings set org.gnome.desktop.interface toolkit-accessibility true
 me bash -s <<'IN'
 mkdir -p ~/Downloads ~/Documents/Scripts
@@ -100,7 +100,7 @@ me miracleos-desktop settings color; sleep 3; look settings-color miracleos-sett
 me miracleos-desktop status | head -c 1500
 
 say "Web"
-start_page; me systemd-run --user --quiet --collect --scope --slice=app.slice firefox --new-window "http://127.0.0.1:8000/page.html" > /dev/null 2>&1 & wait_for 60 shows org.mozilla.firefox; sleep 15
+start_page; me systemd-run --user --quiet --collect --scope --slice=app.slice "${browser}" --new-window "http://127.0.0.1:8000/page.html" > /dev/null 2>&1 & wait_for 60 shows "${web}"; sleep 15
 look web; look web-again; tree web Firefox
 root journalctl -b --no-pager > "${out}/journal.txt"
 echo "${failures} problem(s)"

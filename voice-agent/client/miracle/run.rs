@@ -266,7 +266,9 @@ fn attend<T: Transport>(c: &mut Client<T>, world: &Shared, most: Duration, told:
                 return Ok(End::Stopped(format!("You went to {name}, so I stopped.")));
             }
             Moved::To(t) => {
-                tell(json!({ "event": "app", "name": t.name }));
+                if !t.is_unseen() {
+                    tell(json!({ "event": "app", "name": t.name }));
+                }
                 c.retarget(t.display, t.binding, &t.name, &t.app)?;
             }
         }

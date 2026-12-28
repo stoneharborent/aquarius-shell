@@ -59,6 +59,18 @@ Learned from `miracleos-files` as it is in `484ee19`. Every other app of ours wi
   was used last.
 - GNOME's Files stays installed beside it. `apps.py` leaves out GNOME's where ours is shown, or "Files" would mean two apps.
 
+## Browse, our own browser
+
+Tried on the test desktop as it is in `5580594`. No image has it yet.
+
+- It is Firefox with a start-up file of ours. The app id of its windows is `miracleos-browser`, and on the accessibility bus it
+  is called "Firefox". What is said about Firefox here is true for it too.
+- "The web" is whatever opens links, so `apps.py` finds it by itself. Firefox stays on the list under its own name.
+- A private window has the app id and the process of the others. Only the end of its title tells: "private window", and in
+  Firefox "Private Browsing". Out of that `app_of` in `desk.rs` makes an app of its own, which is left alone, so the way back to
+  a normal window is the way to any other app. In other languages the title ends in other words, and those aren't there yet.
+- With `/etc/firefox/policies/policies.json` it leaves its own rules aside. So the rehearsals write that file only for Firefox.
+
 ## Apps
 
 - Start them in a scope of their own (`systemd-run --user --scope`), or they end together with whoever started them.
