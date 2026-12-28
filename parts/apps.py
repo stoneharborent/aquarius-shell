@@ -11,6 +11,9 @@ import shutil
 from gi.repository import Gio, GLib
 
 SETTINGS = "miracleos-settings"
+FILES = "miracleos-files"
+# GNOME's own ones, which have the same names. Where ours is there, it is the one.
+INSTEAD = {SETTINGS: "org.gnome.Settings", FILES: "org.gnome.Nautilus"}
 # The pages of our Settings: `miracleos-desktop settings PAGE`.
 PAGES = {
     "color": ("Color and look", ["appearance", "accent color", "wallpaper", "dark mode"]),
@@ -28,7 +31,8 @@ PAGES = {
 }
 # Names from other computers, and from other parts of this one.
 ALSO = {
-    "org.gnome.Nautilus": ["file manager", "finder"],
+    INSTEAD[FILES]: ["file manager", "finder"],
+    FILES: ["file manager", "finder"],
     "org.gnome.TextEditor": ["text", "notepad", "textedit"],
     SETTINGS: ["system settings", "preferences"],
 }
@@ -66,8 +70,9 @@ def everything():
             default[kind] = app
             also.setdefault(plain_id(app), []).extend(words)
     shown = {plain_id(a): a for a in Gio.AppInfo.get_all() if a.should_show()}
-    if SETTINGS in shown:
-        shown.pop("org.gnome.Settings", None)
+    for ours, other in INSTEAD.items():
+        if ours in shown:
+            shown.pop(other, None)
     apps = [
         {"id": key, "name": app.get_display_name(), "classes": classes(app),
          "run": [*START, "gtk-launch", key], "also": also.get(key, [])}
