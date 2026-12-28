@@ -229,14 +229,44 @@ function framed(x1, y1, x2, y2, across, cellWidth, cellHeight, tileWidth, tileHe
     return out;
 }
 
+// The rows of a list that such a frame touches, measured from the first one.
+function rowsIn(y1, y2, high, count) {
+    var out = [], last = Math.min(count - 1, Math.floor(Math.max(y1, y2) / high));
+    for (var at = Math.max(0, Math.floor(Math.min(y1, y2) / high)); at <= last; at++)
+        out.push(at);
+    return out;
+}
+// How far up and how far down a list can go, with the air around it.
+function ends(list) {
+    var first = list.originY - list.topMargin;
+    return [first, Math.max(first, list.originY + list.contentHeight + list.bottomMargin - list.height)];
+}
+// Brings one of them into view and moves no further than it has to. Behind the first and
+// the last row nothing comes any more, and there that can be seen.
+function bring(list, at, across, contain) {
+    var last = list.count - 1;
+    list.positionViewAtIndex(at, contain);
+    if (at < across)
+        list.contentY = ends(list)[0];
+    else if (Math.floor(at / across) === Math.floor(last / across))
+        list.contentY = ends(list)[1];
+}
+// Where a strip as long as `all` has to stand behind a window as wide as `room`, so that
+// everything from `left` to `right` can be seen. It moves no further than it has to, and
+// when there isn't room for all of that, the left side counts.
+function slid(now, room, all, left, right) {
+    return Math.max(0, Math.min(Math.min(Math.max(now, right - room), left), all - room));
+}
+
 // --- where things are -----------------------------------------------------------------------
 
 function nameOf(path) {
     return String(path).replace(/\/+$/, "").split("/").pop();
 }
+// Above the top there is nothing. The Trash writes its own with three lines: "trash:///".
 function parentOf(path) {
-    var text = String(path).replace(/\/+$/, "");
-    return text.slice(0, Math.max(1, text.lastIndexOf("/")));
+    var top = /^trash:/.test(path) ? 9 : 1, text = String(path).replace(/\/+$/, "");
+    return text.length < top ? String(path) : text.slice(0, Math.max(top, text.lastIndexOf("/")));
 }
 function isInside(path, folder) {
     return path === folder || String(path).indexOf(String(folder).replace(/\/+$/, "") + "/") === 0;
@@ -251,12 +281,17 @@ function trail(folder, known) {
     var root = known.filter(function (one) { return one.folder && isInside(folder, one.folder); })
         .sort(function (a, b) { return b.folder.length - a.folder.length; })[0];
     var out = [root ? { name: root.name, folder: root.folder } : { name: "", folder: "/" }];
-    var at = out[0].folder.replace(/\/+$/, "");
+    var at = out[0].folder;
     String(folder).slice(at.length).split("/").filter(function (part) { return part !== ""; }).forEach(function (part) {
-        at += "/" + part;
+        at += (/\/$/.test(at) ? "" : "/") + part;
         out.push({ name: part, folder: at });
     });
     return out;
+}
+// The folders that stand beside each other in columns: from the first one down to
+// `folder`, and then the one that is open from there, "" for none.
+function columns(first, folder, into) {
+    return trail(folder, [{ name: "", folder: first }]).map(function (one) { return one.folder; }).concat(into ? [into] : []);
 }
 // What can go to a folder. Nothing goes into itself, and moving something to
 // where it already is does nothing.

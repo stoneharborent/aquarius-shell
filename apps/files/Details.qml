@@ -3,7 +3,8 @@
 // =============================================================================
 // Details: everything about what is chosen, and what can be done with it
 // =============================================================================
-// One file, several together, or the folder itself when nothing is chosen.
+// One file, several together, or the folder itself when nothing is chosen. It stands
+// at the right of the grid and the list, and it is the last one of the columns.
 // =============================================================================
 import QtQuick
 
@@ -14,10 +15,16 @@ Item {
     id: root
 
     required property var view
+    // All of a picture, as large as there is room for. Otherwise it always has the same
+    // size, and what doesn't fit is cut off.
+    property bool whole: false
 
     readonly property var files: root.view.picked
     readonly property var one: root.files.length === 1 ? root.files[0] : null
     readonly property bool none: root.files.length === 0
+    // The last one there was. Its picture stays until the next one can be shown.
+    property var shown: null
+    onOneChanged: if (root.one) root.shown = root.one
     readonly property bool film: root.one !== null && Plan.isClip(root.one)
     // Otherwise every one of them opens in the app it always opens in.
     readonly property bool together: !root.files.some(file => file.folder) && Plan.alike(root.files)
@@ -28,11 +35,18 @@ Item {
     property var sum: ({})
     property var uses: ({})
     property int tag: 0
+    // The small pictures are 512 points wide. Where there is more room a sharp one takes over.
+    property var large: ({})
+    readonly property bool wide: root.whole && root.one !== null && !root.one.folder && !root.one.writing && stage.width * Screen.devicePixelRatio > 560
+    onWideChanged: if (root.wide) later.restart()
     // Only a folder with others in it holds more than what is seen.
     readonly property bool deep: root.none && root.view.projectFolder !== "" && Plan.isInside(root.view.folder, root.view.projectFolder) && root.view.all.some(file => file.folder)
     readonly property string which: root.none ? root.view.folder + (root.deep ? root.view.all.length : "") : root.files.map(file => file.path + (file.writing ? "" : file.changed)).join("\n")
     onWhichChanged: later.restart()
-    Component.onCompleted: later.restart()
+    Component.onCompleted: {
+        root.shown = root.one;
+        later.restart();
+    }
     Timer {
         id: later
         interval: 90
@@ -47,11 +61,14 @@ Item {
                 Worker.tell({ sum: [root.view.folder], tag: root.tag });
             if (root.film)
                 Worker.tell({ used: root.one.path, in: root.view.projectFolder });
+            if (root.wide)
+                Worker.tell({ large: root.one.path, real: root.one.real, changed: root.one.changed });
         }
     }
     Connections {
         target: Worker
         function onDescribed(path: string, facts: var): void { if (root.one && path === root.one.path) root.facts = facts; }
+        function onEnlarged(path: string, said: var): void { if (root.one && path === root.one.path) root.large = said; }
         function onSummed(tag: int, sum: var): void { if (tag === root.tag) root.sum = sum; }
         function onUsed(path: string, names: var): void { if (root.one && path === root.one.path) root.uses = { path: path, names: names }; }
     }
@@ -117,25 +134,45 @@ Item {
             y: 20
             width: parent.width
 
-            // The picture, or two of them behind each other when there are several.
+            // The picture, or some of them behind each other when there are several.
             Item {
+                id: stage
+                // The name and the buttons below it stay in view.
+                readonly property int most: Math.max(128, root.height - 340)
+                property real shape: 1.6
                 width: parent.width
-                height: 128
+                height: root.whole && root.one ? Math.round(Math.min(stage.most, stage.width / stage.shape)) : 128
+                Loader {
+                    active: root.shown !== null
+                    visible: root.one !== null
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    width: root.whole ? Math.min(stage.width, Math.round(stage.height * stage.shape)) : stage.width
+                    height: parent.height
+                    sourceComponent: FilePicture {
+                        radius: 12
+                        glyph: 40
+                        badge: false
+                        file: root.shown
+                        room: stage.width
+                        large: root.large.large === file.path && root.large.changed === file.changed ? Worker.address(root.large) : ""
+                        onShapeChanged: stage.shape = shape
+                    }
+                }
                 Repeater {
-                    model: root.one ? [root.one] : root.files.slice(0, 3).reverse()
+                    model: root.one ? [] : root.files.slice(0, 3).reverse()
                     Rectangle {
                         id: sheet
                         required property var modelData
                         required property int index
-                        readonly property int behind: root.one ? 0 : Math.min(3, root.files.length) - 1 - index
-                        x: behind * 9
-                        y: root.one ? 0 : (2 - behind) * 9
-                        width: root.one ? 204 : 186
-                        height: root.one ? 128 : 110
+                        readonly property int behind: Math.min(3, root.files.length) - 1 - index
+                        x: Math.round((stage.width - width - 18) / 2) + behind * 9
+                        y: (2 - behind) * 9
+                        width: Math.min(186, stage.width - 18)
+                        height: 110
                         radius: 14
-                        color: root.one ? "transparent" : Look.ground
+                        color: Look.ground
                         FilePicture {
-                            anchors { fill: parent; margins: root.one ? 0 : 2 }
+                            anchors { fill: parent; margins: 2 }
                             radius: 12
                             glyph: 40
                             badge: false

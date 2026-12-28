@@ -9,6 +9,7 @@
 //   hears {"look": folder} {"leave": folder}        begin and stop telling about it
 //         {"inside": folder} {"outside": folder}    the same for the folders in it
 //         {"about": [file]}                         pictures and lengths, please
+//         {"large": path, "real", "changed"}        a sharp picture of the one that is looked at
 //         {"facts": path, "real"} {"sum": [path], "tag"} {"used": path, "in": folder}
 //         {"apps": path, "real"} {"open": [path], "app"} {"always": type, "app"}
 //         {"peek": path, "stays", "tag"} {"unpeek": true}    a quick look, and the end of it
@@ -26,7 +27,8 @@
 //   says  {"list": folder, files, more, odd, wrong} {"changed": folder, files, gone}
 //         {"inside": folder, rows: [{ name, path, count }], wrong}
 //         {"places": { home, own: { documents, ... }, drives, bin }} {"can": { zip, ready }}
-//         {"about": path, changed, picture, seconds} {"facts": path, ...} {"sum": tag, size, files, folders}
+//         {"about": path, changed, picture, seconds} {"large": path, changed, picture}
+//         {"facts": path, ...} {"sum": tag, size, files, folders}
 //         {"used": path, in: [name]} {"apps": path, type, first, usual, all, more} {"closed": path}
 //         {"step": "left" "right" "up" "down" "open" "rename" "trash", tag}   what the quick look wants
 //         {"job": {...}} {"ask": {...}} {"cannot": [path], number, word, first} {"past": { undo, redo }}
@@ -194,6 +196,7 @@ await hear({
     inside: folder => Folders.inside(folder),
     outside: folder => Folders.outside(folder),
     about: files => About.about(files),
+    large: (path, all) => About.large(path, all.real, all.changed),
     facts: (path, all) => About.facts(path, all.real),
     sum: (paths, all) => sum(paths, all.tag),
     used: (path, all) => Edits.used(path, all.in),

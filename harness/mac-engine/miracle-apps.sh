@@ -156,6 +156,34 @@ if [ "$(wide files)" = 1204 ]; then ok "the square fills the screen with it"; el
 press 73 74; sleep 2; settle
 if [ "$(wide files)" = 930 ]; then ok "and makes it small again"; else bad "it is $(wide files) wide, not 930"; fi
 
+say "Folders beside each other"
+# The first column begins at 221 and each of them is 221 wide. The first row is at 79, and
+# the next one 38 below it: in Footage that is Day 2, and then Clouds, drift.
+folders='[column["folder"].rsplit("/", 1)[-1] for column in f["columns"]]'
+cmd 3; until_it 10 'f["columns"]'
+shows "Command 3 shows columns" "f['shape'] == 'columns' and ${folders} == ['Footage']"
+at 331 117; until_it 10 '"ZR" in str(f["details"])'; settle; shot 20-files-columns
+shows "a clip that is clicked is looked at beside them" "f['chosen'] == ['Clouds, drift.mov'] and dict(f['details'])['Length'] == '2:10' and ${folders} == ['Footage']"
+at 331 79; until_it 10 'len(f["columns"]) == 2'
+shows "a folder that is clicked opens beside them" "f['chosen'] == ['Day 2'] and ${folders} == ['Footage', 'Day 2'] and f['columns'][0]['own'] and f['title'] == 'Day 2'"
+AQ_HOLD=2 hands key Right; until_it 10 '"ZR" in str(f["details"])'; settle; shot 20-files-columns-two
+shows "the right arrow goes into it" "f['chosen'] == ['Dawn.mov'] and ${folders} == ['Footage', 'Day 2'] and f['columns'][1]['own']"
+AQ_HOLD=2 hands key Left; sleep 1
+shows "and the left one back" "f['chosen'] == ['Day 2'] and ${folders} == ['Footage', 'Day 2'] and f['columns'][0]['own']"
+pull 331 117 552 330 0.2; until_it 10 'f["columns"][-1]["files"] == 2'
+there "a clip pulled from one column to the other goes there" "Footage/Day 2/Clouds, drift.mov"
+cmd z; there "and Undo brings it back" "Footage/Clouds, drift.mov"
+AQ_HOLD=2 hands drag $((137 + 442)) $((58 + 400)) $((137 + 522)) $((58 + 400)); sleep 2; settle; shot 20-files-columns-wide
+kept="${XDG_STATE_HOME:-${HOME}/.local/state}/miracleos/files.json"
+if python3 -c 'import json,sys; sys.exit(not any(290 < one.get("wide", 0) < 310 for one in json.load(open(sys.argv[1]))["views"].values()))' "${kept}" 2> /dev/null
+then ok "a column can be pulled wider, and Files remembers it"; else bad "the column is not 300 wide: $(cat "${kept}")"; fi
+cmd 1; at 99 112; sleep 1
+shows "Command 1 is the grid again" 'f["shape"] == "grid" and f["title"] == "Footage"'
+picture="$( (python3 -c 'import json,os,sys; print(json.dumps({"large": sys.argv[1], "changed": int(os.stat(sys.argv[1]).st_mtime)}))' "${FILM}/Footage/Dawn.mov"; sleep 12) \
+    | gjs -m "${SHELL_DIR}/apps/files/worker.js" 2> /dev/null | python3 -c 'import json,sys; print(next((one["picture"] for one in map(json.loads, sys.stdin) if "large" in one), ""))')"
+if [ "$(ffprobe -v error -show_entries stream=width -of csv=p=0 "${picture}" 2>&1)" = 1024 ]; then ok "a sharp picture can be made for a wide look at a clip"
+else bad "no sharp picture: ${picture} $(ffprobe -v error -show_entries stream=width -of csv=p=0 "${picture}" 2>&1)"; fi
+
 say "With other apps"
 at 461 125; AQ_HOLD=2 hands key space
 # A machine without a graphics chip needs a while for it. Its window is there then, but it

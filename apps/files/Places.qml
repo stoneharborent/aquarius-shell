@@ -65,7 +65,7 @@ Item {
             { text: qsTr("Eject"), off: !drive.lets, does: () => Worker.tell({ eject: drive.id }) }]);
     }
     function giveRows(): var {
-        const view = root.view, here = view.folder, own = Object.values(Worker.places.own).concat([Worker.places.home, "/"]);
+        const view = root.view, here = view.where, own = Object.values(Worker.places.own).concat([Worker.places.home, "/"]);
         const drive = Worker.places.drives.some(one => one.folder === here);
         return [{ text: qsTr("Make a new folder for it"), does: () => view.giveNew() },
             { text: qsTr("Use “%1”").arg(view.title), off: view.bin || own.includes(here) || drive, does: () => view.give(here) }];
@@ -97,7 +97,7 @@ Item {
                     Item {
                         id: head
                         readonly property string folder: group.index === 0 ? root.view.projectFolder : ""
-                        readonly property bool on: head.folder !== "" && root.view.folder === head.folder
+                        readonly property bool on: head.folder !== "" && root.view.place === head.folder
                         width: parent.width
                         height: 42
                         Accessible.role: head.folder !== "" ? Accessible.Link : Accessible.Heading

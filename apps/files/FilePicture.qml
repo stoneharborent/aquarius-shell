@@ -18,11 +18,27 @@ Item {
     property int radius: 9
     property int glyph: 30
     property bool lit: false
+    // The drawing of something that has no picture.
+    property color ink: root.file.folder ? Look.accent : Look.quiet
     // The length in its corner. Not in a list, that has a column for it.
     property bool badge: true
+    // The address of a sharp one, for a place that is wider than the small ones are.
+    property string large: ""
+    property string broken: ""
 
     readonly property var fact: root.file.writing ? Worker.nothing : Worker.fact(root.file.path)
     readonly property alias seen: picture.visible
+    // How wide it is for its height. A drawing takes the room of a photo.
+    property real shape: 1.6
+    // The sharp one of the same picture is a hair narrower or wider: nothing moves for that.
+    function shapeTo(shape: real): void {
+        if (Math.abs(shape / root.shape - 1) > 0.01)
+            root.shape = shape;
+    }
+    readonly property bool sharp: root.large !== "" && root.large !== root.broken
+    // How wide it can become. That decides which one is read, before its shape is known.
+    property real room: root.width
+    readonly property real points: root.room * Screen.devicePixelRatio
 
     // Once for every version of the file.
     readonly property string which: [root.file.path, root.file.changed, root.file.writing].join("\n")
@@ -50,15 +66,24 @@ Item {
             size: root.glyph
             line: 1.4
             name: Plan.glyphOf(root.file)
-            color: root.file.folder ? Look.accent : Look.quiet
+            color: root.ink
         }
         Image {
             id: picture
             anchors.fill: parent
-            visible: status === Image.Ready
-            source: root.file.writing ? "" : Worker.pictureOf(root.file.path)
-            sourceSize.width: root.width * Screen.devicePixelRatio > 190 ? 512 : 256
+            // The one before stays for a moment, when this place gets another file.
+            retainWhileLoading: true
+            visible: status === Image.Ready || reads.running && paintedHeight > 0
+            onStatusChanged: {
+                if (status === Image.Error && String(source) === root.large)
+                    root.broken = root.large;
+                else if (status !== Image.Loading)
+                    root.shapeTo(status === Image.Ready && implicitHeight > 0 ? implicitWidth / implicitHeight : 1.6);
+            }
+            source: root.file.writing || root.room === 0 ? "" : root.sharp ? root.large : Worker.pictureOf(root.file.path)
+            sourceSize.width: root.points > 560 ? 1024 : root.points > 190 ? 512 : 256
             asynchronous: true
+            autoTransform: true
             fillMode: Image.PreserveAspectCrop
             // The first lines of a page say more than its middle.
             verticalAlignment: ["video", "image"].includes(root.file.kind) ? Image.AlignVCenter : Image.AlignTop

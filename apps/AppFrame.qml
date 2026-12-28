@@ -137,7 +137,10 @@ Item {
         Rectangle {
             id: choice
             visible: root.tabs.length > 0
-            anchors.centerIn: parent
+            // In the middle. In a narrow window further to the right, or hardly anything is
+            // left of the name.
+            x: Math.round(Math.max((parent.width - width) / 2, Math.min((add.visible ? add.x : parent.width) - width - 12, 275)))
+            anchors.verticalCenter: parent.verticalCenter
             width: each.width + 6
             height: 38
             radius: 12

@@ -15,11 +15,14 @@ import GLib from "gi://GLib";
 import { complain, later, run, say, wait } from "../talk.js";
 import { kindOf, places, plan } from "./folders.js";
 
-let maker = null;
+let small = null, wide = null;
 try {
     const { default: GnomeDesktop } = await import("gi://GnomeDesktop?version=4.0");
-    // 512 points wide, because on the screen of a Mac every point is four.
-    maker = GnomeDesktop.DesktopThumbnailFactory.new(GnomeDesktop.DesktopThumbnailSize.XLARGE);
+    // 512 points wide, because on the screen of a Mac every point is four. And 1024 for the
+    // one that somebody looks at. GNOME throws the oldest away when they take too much room.
+    const { DesktopThumbnailFactory: Maker, DesktopThumbnailSize: Size } = GnomeDesktop;
+    small = Maker.new(Size.XLARGE);
+    wide = Maker.new(Size.XXLARGE);
 } catch {
     printerr("small pictures of videos can't be made here");
 }
@@ -77,7 +80,7 @@ async function lengthOf(path, changed) {
 // --- a picture of what is in it ------------------------------------------------------------
 // The picture itself will do if nothing makes a small one of it.
 const PLAIN = /^image\/(png|jpeg|webp|gif|bmp|svg\+xml)$/;
-async function pictureOf(path, type, changed) {
+async function pictureOf(path, type, changed, maker = small) {
     const plain = PLAIN.test(type) ? path : "";
     if (!maker)
         return plain;
@@ -89,6 +92,11 @@ async function pictureOf(path, type, changed) {
     const made = await later(maker, "generate_thumbnail_async", uri, type, null);
     await later(maker, "save_thumbnail_async", made, uri, changed, null);
     return maker.lookup(uri, changed) ?? "";
+}
+// What a file is shown by, and the time that belongs to it.
+function shownBy(own, real, changed) {
+    const from = isRaw(own) && smallOne(own) || own;
+    return [from, typeOf(from), from === own && !real ? changed : changedOf(from)];
 }
 const typeOf = path => Gio.content_type_guess(path, null)[0];
 const changedOf = path => Gio.File.new_for_path(path).query_info("time::modified", Gio.FileQueryInfoFlags.NONE, null).get_modification_date_time().to_unix();
@@ -106,10 +114,9 @@ async function next() {
     busy++;
     let picture = "", seconds = 0;
     try {
-        const own = real ?? path, from = isRaw(own) && smallOne(own) || own, when = from === own && !real ? changed : changedOf(from);
-        const kind = kindOf(from, typeOf(from));
+        const [from, type, when] = shownBy(real ?? path, real, changed), kind = kindOf(from, type);
         try {
-            picture = await pictureOf(from, typeOf(from), when);
+            picture = await pictureOf(from, type, when);
         } catch {
             // Then it keeps the drawing of its kind.
         }
@@ -124,6 +131,26 @@ async function next() {
     busy--;
     if (wanted.length > 0)
         next();
+}
+
+// A sharp one of the file that somebody looks at. Who walks past many of them gets the last.
+let looked = null, looking = false;
+export async function large(path, real, changed) {
+    looked = { path, real, changed };
+    if (looking)
+        return;
+    looking = true;
+    while (looked) {
+        const one = looked;
+        looked = null;
+        try {
+            const [from, type, when] = shownBy(one.real ?? one.path, one.real, one.changed);
+            say({ large: one.path, changed: one.changed, picture: PLAIN.test(type) ? from : await pictureOf(from, type, when, wide) });
+        } catch {
+            // Then the small one stays.
+        }
+    }
+    looking = false;
 }
 
 // Somebody wants to unplug a drive: nothing on it is read any more.

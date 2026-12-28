@@ -3,8 +3,12 @@ singleton Memory 1.0 Memory.qml
 singleton Words 1.0 Words.qml
 singleton Worker 1.0 Worker.qml
 
+ColumnRow 1.0 ColumnRow.qml
+Columns 1.0 Columns.qml
 Crumbs 1.0 Crumbs.qml
 Details 1.0 Details.qml
+Drift 1.0 Drift.qml
+FileColumn 1.0 FileColumn.qml
 FilePicture 1.0 FilePicture.qml
 FilesView 1.0 FilesView.qml
 FilesWindow 1.0 FilesWindow.qml
@@ -14,6 +18,7 @@ JobCard 1.0 JobCard.qml
 Landing 1.0 Landing.qml
 Line 1.0 Line.qml
 Lines 1.0 Lines.qml
+Listing 1.0 Listing.qml
 Load 1.0 Load.qml
 NameField 1.0 NameField.qml
 PlaceRow 1.0 PlaceRow.qml

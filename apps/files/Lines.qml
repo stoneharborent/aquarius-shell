@@ -12,6 +12,7 @@ import Quickshell
 
 import "../../miracle"
 import ".."
+import "plan.js" as Plan
 
 Item {
     id: root
@@ -28,7 +29,7 @@ Item {
         : { "new": 14, size: 116, length: 200, name: 262 }
 
     function page(): int { return Math.max(1, Math.floor(list.height / 50)); }
-    function reveal(at: int): void { list.positionViewAtIndex(at, ListView.Contain); }
+    function reveal(at: int): void { Plan.bring(list, at, 1, ListView.Contain); }
     function gone(): real { return list.contentY - list.originY; }
     function goTo(far: real): void { list.contentY = list.originY + far; }
 
@@ -77,12 +78,7 @@ Item {
         anchors { fill: parent; topMargin: 42 }
         view: root.view
         list: list
-        touched: (x1, y1, x2, y2) => {
-            const from = Math.max(0, Math.floor((Math.min(y1, y2) - list.originY) / 50)), to = Math.min(list.count - 1, Math.floor((Math.max(y1, y2) - list.originY) / 50)), out = [];
-            for (let at = from; at <= to; at++)
-                out.push(at);
-            return out;
-        }
+        touched: (x1, y1, x2, y2) => Plan.rowsIn(y1 - list.originY, y2 - list.originY, 50, list.count)
     }
     ListView {
         id: list
@@ -106,4 +102,5 @@ Item {
         }
     }
     AppScroll { list: list; anchors.right: root.right }
+    Drift { view: root.view; list: list }
 }

@@ -26,10 +26,11 @@ Item {
 
     // `hand` pulls. Who has let go before the picture was there pulls nothing any more, and
     // the engine wouldn't take it.
+    // Columns stay as they are, because one of them can be where it has to go.
     function carry(file: var, hand: DragHandler): void {
-        if (!root.view.isChosen[file.path])
+        if (!root.view.isChosen[file.path] && !root.view.beside)
             root.view.pick(file.path, "only");
-        Memory.carried = root.view.picked;
+        Memory.carried = root.view.isChosen[file.path] ? root.view.picked : [file];
         stack.grabToImage(result => {
             if (!hand || !hand.active) {
                 Memory.carried = [];
@@ -46,9 +47,9 @@ Item {
             : Array.from(event.urls || []).map(String).filter(url => url.startsWith("file:///")).map(url => decodeURIComponent(url.slice(7)));
     }
     // Whether they can go into this folder.
-    function fits(event: var, folder: string): bool {
-        const paths = root.pathsOf(event), copying = !root.ours || event.proposedAction === Qt.CopyAction;
-        return folder.startsWith("trash:") ? paths.some(path => !path.startsWith("trash:")) : Plan.goingTo(paths, folder, copying).length > 0;
+    function fits(folder: string): bool {
+        const paths = root.hanging.paths;
+        return folder.startsWith("trash:") ? paths.some(path => !path.startsWith("trash:")) : Plan.goingTo(paths, folder, root.hanging.copying).length > 0;
     }
     function letGo(event: var, folder: string): void {
         event.accept(root.ours ? event.proposedAction : Qt.CopyAction);
@@ -59,23 +60,36 @@ Item {
     // --- where they would go ---------------------------------------------------------
     readonly property var landings: []
     property Item over: null                    // the one under the mouse, if they fit
+    property var hanging: null                  // { paths, copying }, while something hangs over the window
     property point mouse                        // where that is, in the window
-    property var opened: null                   // where it was when a folder opened under it
+    property var opened: null                   // { folder, x, y }: one has just opened, with the mouse there
 
     function aim(event: var): void {
         root.mouse = area.mapToItem(null, event.x, event.y);
-        // A folder that has just opened takes them itself, and not the one that happens to
-        // lie under the mouse now.
+        root.hanging = { paths: root.pathsOf(event), copying: !root.ours || event.proposedAction === Qt.CopyAction };
         if (root.opened && Math.abs(root.mouse.x - root.opened.x) + Math.abs(root.mouse.y - root.opened.y) > 8)
             root.opened = null;
-        const under = root.landings.filter(one => one.holds(root.mouse.x, root.mouse.y)), wide = under.find(one => one.wide), small = under.find(one => !one.wide);
-        const landing = (root.opened ? wide || small : small || wide) || null;
-        root.over = landing && root.fits(event, landing.folder) ? landing : null;
+        root.look();
         event.accepted = root.over !== null;
+    }
+    // Also needed when the mouse stands still and what lies under it moves.
+    function look(): void {
+        if (!root.hanging)
+            return;
+        const under = root.landings.filter(one => one.holds(root.mouse.x, root.mouse.y));
+        let landing = under.find(one => !one.wide) || under[0];
+        // A folder that has just opened takes them itself, and not the one that happens to
+        // lie under the mouse now.
+        if (root.opened) {
+            const same = one => one.folder === root.opened.folder;
+            landing = under.find(same) || root.landings.find(one => one.wide && same(one));
+        }
+        root.over = landing && root.fits(landing.folder) ? landing : null;
     }
     function leave(): void {
         root.over = null;
         root.opened = null;
+        root.hanging = null;
     }
     // Held over a folder for a while, it opens. The Trash doesn't. Counted in small steps,
     // because a window that was busy hears late that somebody let go long ago.
@@ -88,8 +102,8 @@ Item {
         onTriggered: {
             if (++root.held !== 9)
                 return;
-            root.opened = root.mouse;
-            root.view.go(root.over.folder);
+            root.opened = { folder: root.over.folder, x: root.mouse.x, y: root.mouse.y };
+            root.over.held();
         }
     }
     DropArea {

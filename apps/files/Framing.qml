@@ -10,6 +10,7 @@
 import QtQuick
 
 import "../../miracle"
+import "plan.js" as Plan
 
 MouseArea {
     id: root
@@ -17,8 +18,11 @@ MouseArea {
     required property var view
     required property Flickable list
     required property var touched
+    // In columns, the folder whose column it is.
+    property string folder: ""
 
     property bool framing: false
+    onFramingChanged: root.view.framing = root.framing
     property real startX: 0
     property real startY: 0
     property var before: []
@@ -31,6 +35,7 @@ MouseArea {
 
     onPressed: event => {
         root.view.takeKeys();
+        root.view.reach(root.folder);
         root.framing = false;
         root.startX = event.x;
         root.startY = event.y + root.list.contentY;
@@ -68,7 +73,7 @@ MouseArea {
         repeat: true
         running: root.framing && beyond !== 0
         onTriggered: {
-            const list = root.list, first = list.originY - list.topMargin, last = Math.max(first, list.originY + list.contentHeight + list.bottomMargin - list.height);
+            const list = root.list, [first, last] = Plan.ends(list);
             list.contentY = Math.max(first, Math.min(last, list.contentY + Math.max(-24, Math.min(24, beyond * 0.4))));
             root.choose();
         }

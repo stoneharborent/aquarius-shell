@@ -16,7 +16,7 @@ Rectangle {
     required property var view
     required property var place
 
-    readonly property bool on: !!root.place.path && root.view.way.length > 0 && root.view.way[0].folder === root.place.path
+    readonly property bool on: !!root.place.path && root.view.place === root.place.path
     readonly property color ink: root.on ? Look.chosenInk : Look.ink
     readonly property bool ejects: !!root.place.drive && root.place.drive.lets && hover.hovered
 
@@ -79,5 +79,5 @@ Rectangle {
         HoverHandler { id: out }
         Tap { gesturePolicy: TapHandler.WithinBounds; onTapped: Worker.tell({ eject: root.place.drive.id }) }
     }
-    Landing { id: landing; view: root.view; folder: root.place.path || "" }
+    Landing { id: landing; view: root.view; folder: root.place.path || ""; onHeld: root.view.go(landing.folder) }
 }
