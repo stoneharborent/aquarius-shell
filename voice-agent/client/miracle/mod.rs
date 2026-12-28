@@ -85,6 +85,53 @@ fn tree(name: &str) -> Result<serde_json::Value, String> {
     Ok(json!(out))
 }
 
+/// Throwaway: who has the keyboard, each time that changes.
+fn watch(seconds: u64) -> Result<(), String> {
+    use std::io::Write;
+    let session = zbus::blocking::Connection::session().map_err(|e| e.to_string())?;
+    let mut tops = toplevels::Toplevels::connect()?;
+    let mut access = access::Access::connect(&session)?;
+    let start = Instant::now();
+    let mut last = String::new();
+    let mut looks = 0;
+    let mut worst = (0, 0);
+    while start.elapsed() < Duration::from_secs(seconds) {
+        let began = Instant::now();
+        let all = tops.list()?;
+        let first = began.elapsed().as_millis();
+        let apps = access.apps()?;
+        let both = began.elapsed().as_millis();
+        worst = (worst.0.max(first), worst.1.max(both - first));
+        let mut now = String::from("on:");
+        for t in all.iter().filter(|t| t.activated) {
+            now += &format!(" {} \u{201c}{}\u{201d}", t.app, t.title);
+        }
+        for a in apps.iter().filter(|a| a.name == "quickshell" || a.windows.iter().any(|w| w.is(access::state::ACTIVE))) {
+            now += &format!(" | {}:", a.pid);
+            for w in &a.windows {
+                let r = w.rect.unwrap_or_default();
+                let is = |s, sign| if w.is(s) { sign } else { "" };
+                now += &format!(
+                    " {}{}x{}{}{}",
+                    if w.name.is_empty() { String::new() } else { format!("\u{201c}{}\u{201d} ", w.name) },
+                    r[2], r[3], is(access::state::ACTIVE, " ACTIVE"), is(access::state::FOCUSED, " FOCUSED"),
+                );
+                now += ",";
+            }
+        }
+        looks += 1;
+        if now != last {
+            let clock = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap_or_default().as_millis() % 1_000_000;
+            println!("{:>6} [{clock}] ({first}+{} ms) {now}", start.elapsed().as_millis(), both - first);
+            let _ = std::io::stdout().flush();
+            last = now;
+        }
+        std::thread::sleep(Duration::from_millis(50));
+    }
+    println!("{looks} looks, the longest {} + {} ms", worst.0, worst.1);
+    Ok(())
+}
+
 pub fn main(args: &[String]) -> i32 {
     let said = match args.iter().map(String::as_str).collect::<Vec<_>>()[..] {
         ["run", ..] => return run::main(&args[1..]),
@@ -92,6 +139,7 @@ pub fn main(args: &[String]) -> i32 {
         ["page", "--apps", file] => page::run(std::path::Path::new(file)),
         ["tree"] => tree("").map(|v| println!("{v}")),
         ["tree", name, ..] => tree(name).map(|v| println!("{v}")),
+        ["watch", seconds] => watch(seconds.parse().unwrap_or(10)),
         ["look"] => look(None).map(|v| println!("{v}")),
         ["look", app, ..] => look(Some(app)).map(|v| println!("{v}")),
         _ => {
