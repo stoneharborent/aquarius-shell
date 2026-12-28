@@ -63,16 +63,23 @@ is "a click in the list starts an app that had gone" 'apps["org.gnome.calculator
 if [ "$(clicks)" = 2 ]; then ok "after asking it first"; else bad "the app heard $(clicks) clicks"; fi
 pkill -x gnome-calculato; pkill -x gnome-text-edit; kill "${listener}"; sleep 2; settle
 # A window that another app wants to bring to the front stays where it is, because
-# nobody clicked. The engine only marks it, so our desktop has to say so.
-echo "a page" > /tmp/page.txt
+# nobody clicked. The engine only marks it, and then the bar says so. Every time.
+for page in one two three; do echo "page ${page}" > "/tmp/page-${page}.txt"; done
+page() { gnome-text-editor "/tmp/page-$1.txt" > /dev/null 2>&1; sleep 4; }
 gnome-text-editor > /dev/null 2>&1 & sleep 6; gnome-calculator > /dev/null 2>&1 & sleep 5; settle
 is "an app waits behind another one" 'not apps["org.gnome.texteditor"]["front"] and s["notices"] == []'
-gnome-text-editor /tmp/page.txt > /dev/null 2>&1; sleep 3; shot 4-notice-ready
-is "a page that opens in it doesn't push itself in front" 'not apps["org.gnome.texteditor"]["front"]'
-is "but the bar says that it is there" 's["inBar"] == "Text Editor"'
-echo "  it says: $(status | cut -c1-900)"
+page one
+is "when a page opens in it, the bar says so" 's["inBar"] == "Text Editor" and not apps["org.gnome.texteditor"]["front"]'
+is "and it belongs to its project" 's["notices"][0]["project"] == "Short film"'
+shot 4-notice-ready; sleep 6
+page two
+is "a second page is news as well" 's["inBar"] == "Text Editor" and len(s["notices"][0]["titles"]) == 1'
+sleep 6; opens 4-notices-ready press 1082 24; press 1142 93; sleep 1; AQ_HOLD=2 hands key Escape; sleep 1
+is "it can be cleared away" 's["notices"] == []'
+page three
+is "and the next page is news again" 's["inBar"] == "Text Editor"'
 press 800 24; sleep 2
-is "and a click on that brings it" 'apps["org.gnome.texteditor"]["front"] and s["notices"] == []'
+is "a click on it brings the app to the front" 'apps["org.gnome.texteditor"]["front"] and s["notices"] == []'
 pkill -x gnome-calculato; pkill -x gnome-text-edit; sleep 2; settle
 # GNOME's own apps have a way of their own.
 gnome_way() { gdbus call --session --dest org.gtk.Notifications --object-path /org/gtk/Notifications --method "org.gtk.Notifications.$1" org.gnome.Nautilus copying "${@:2}" > /dev/null; }

@@ -10,6 +10,7 @@
 
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
+import Shell from 'gi://Shell';
 
 import {Extension} from 'resource:///org/gnome/shell/extensions/extension.js';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
@@ -27,6 +28,10 @@ const PATH = '/org/freedesktop/Notifications';
 // own, and GNOME Shell keeps that way to itself. Since it draws nothing here,
 // they would never be seen. So each of them is passed on to our desktop, the way
 // every other app does it, and what a person does with it is passed back.
+//
+// The same goes for a window that wants to come to the front while nobody clicked,
+// like Web when another app opens a page in it. The engine leaves it where it is and
+// marks it, and GNOME makes a notification of that.
 class PassOn {
     constructor() {
         this._out = new Map();      // our desktop's number -> GNOME's notification
@@ -35,7 +40,7 @@ class PassOn {
         this._heard = this._bus.signal_subscribe(PLACE, PLACE, null, PATH, null,
             Gio.DBusSignalFlags.NONE, (_bus, _from, _path, _place, name, values) => {
                 const [id, what] = values.deepUnpack();
-                const notification = this._out.get(id);
+                const {notification, window} = this._out.get(id) ?? {};
                 if (!notification)
                     return;
                 if (name === 'ActionInvoked') {
@@ -46,7 +51,11 @@ class PassOn {
                         notification.activate();
                 } else if (name === 'NotificationClosed') {
                     this._out.delete(id);
-                    notification.destroy();
+                    // As long as a window is marked, the engine doesn't say so again.
+                    if (window)
+                        window.unset_demands_attention();
+                    else
+                        notification.destroy();
                 }
             });
         this._added = Main.messageTray.connect('source-added', (_tray, source) => this._listen(source));
@@ -67,34 +76,54 @@ class PassOn {
             // GNOME has four steps, everybody else three: low, normal, critical.
             'urgency': new GLib.Variant('y', [0, 1, 1, 2][notification.urgency] ?? 1),
         };
-        if (source._appId)
-            hints['desktop-entry'] = new GLib.Variant('s', source._appId);
+        const window = source._window ?? null;
+        const app = source._appId ??
+            (window && Shell.WindowTracker.get_default().get_window_app(window)?.get_id().replace(/\.desktop$/, ''));
+        if (app)
+            hints['desktop-entry'] = new GLib.Variant('s', app);
         const icon = notification.gicon ?? source.icon;
-        let gone = false;
+        let gone = false, number = 0, later = 0;
         notification.connect('destroy', () => {
             gone = true;
+            if (later)
+                GLib.source_remove(later);
             for (const [id, other] of this._out) {
-                if (other === notification) {
+                if (other.notification === notification) {
                     this._out.delete(id);
                     this._close(id);
                 }
             }
         });
-        this._bus.call(PLACE, PATH, PLACE, 'Notify',
-            new GLib.Variant('(susssasa{sv}i)', [source.title ?? '', 0,
+        const tell = () => this._bus.call(PLACE, PATH, PLACE, 'Notify',
+            new GLib.Variant('(susssasa{sv}i)', [source.title ?? '', number,
                 icon instanceof Gio.ThemedIcon ? icon.names[0] : '',
                 notification.title ?? '', notification.body ?? '', actions, hints, -1]),
             new GLib.VariantType('(u)'), Gio.DBusCallFlags.NO_AUTO_START, -1, null, (bus, result) => {
                 try {
-                    const [id] = bus.call_finish(result).deepUnpack();
+                    [number] = bus.call_finish(result).deepUnpack();
                     if (gone)
-                        this._close(id);
+                        this._close(number);
                     else
-                        this._out.set(id, notification);
+                        this._out.set(number, {notification, window});
                 } catch (error) {
                     logError(error, 'our desktop did not take a notification');
                 }
             });
+        tell();
+        // Other words are news too, like the next page in Web. A page changes its title
+        // a few times while it opens, so this waits until it has settled.
+        const changed = () => {
+            if (later)
+                GLib.source_remove(later);
+            later = GLib.timeout_add(GLib.PRIORITY_DEFAULT, 1500, () => {
+                later = 0;
+                if (this._out.has(number))
+                    tell();
+                return GLib.SOURCE_REMOVE;
+            });
+        };
+        notification.connect('notify::title', changed);
+        notification.connect('notify::body', changed);
     }
 
     _close(id) {
