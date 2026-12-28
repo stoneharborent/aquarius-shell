@@ -104,7 +104,8 @@ it does at once for that check.
 | `addons.mozilla.org` | Bitwarden, once, and its updates (`versioncheck-bg.addons.mozilla.org`) |
 | `firefox.settings.services.mozilla.com`, `shavar.services.mozilla.com` | the lists of trackers, and of certificates that don't count any more |
 | `safebrowsing.googleapis.com` | the list of dangerous sites. The browser compares addresses with its own copy. Only when one looks like a match does it ask Google, and then with a short code that stands for many addresses. |
-| `aus5.mozilla.org`, `update.googleapis.com`, `ciscobinary.openh264.org` | what plays protected video and the video in calls |
+| `aus5.mozilla.org`, `ciscobinary.openh264.org` | the part that plays the video in calls |
+| `update.googleapis.com`, and the server of Google's that it names, like `dl.google.com` or `www.google.com` | the part that plays protected video, once. On a Mac there is none yet. |
 
 A normal Firefox also talks to Mozilla's servers for ads, for your location, for messages,
 and for reports about how you use it. All of that is off.

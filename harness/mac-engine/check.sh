@@ -19,9 +19,9 @@
 #              on screen, and GNOME is the hidden engine. Stage 1 of the plan.
 #
 #   miracle-desk, miracle-panels, miracle-computer, miracle-record, miracle-files,
-#   miracle-first, miracle-settings, miracle-screens, miracle-apps
+#   miracle-first, miracle-settings, miracle-screens, miracle-apps, miracle-browser
 #              The new MiracleOS desktop (miracle.qml) in place of the old one,
-#              also with GNOME drawing nothing. Nine passes, because there is a
+#              also with GNOME drawing nothing. Ten passes, because there is a
 #              lot to try: each has its own file, and miracle.sh is what they share.
 #
 # WHAT IT SHOWS
@@ -36,7 +36,7 @@
 set -uo pipefail
 
 OUT="${1:?which folder should the results go in?}"
-PASS="${2:-gnome aquarius miracle-desk miracle-panels miracle-computer miracle-record miracle-files miracle-first miracle-settings miracle-screens miracle-apps}"
+PASS="${2:-gnome aquarius miracle-desk miracle-panels miracle-computer miracle-record miracle-files miracle-first miracle-settings miracle-screens miracle-apps miracle-browser}"
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SHELL_DIR="$(cd "${HERE}/../.." && pwd)"
 SIZE="${AQ_TRIAL_SCREEN:-2408x1506}"   # the MacBook Neo's screen
