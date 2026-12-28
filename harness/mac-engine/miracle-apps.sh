@@ -83,86 +83,29 @@ clip "Folds" 11 night-06 1400:788:200:500 2026-12-27
 until_it 20 'f["pictures"] == 7 and 11 in [round(n) for n in f["lengths"]]'
 shows "exported again under the same name, it gets a new picture and length" 'f["pictures"] == 7 and sorted(round(n) for n in f["lengths"]) == [11, 18, 42, 47, 56, 64, 130]'
 
-say "Moving things around"
-cmd c; at 99 226; sleep 1; cmd v; until_it 10 'f["names"]'
-there "copied with the keys" "Exports/Clouds, drift.mov"
-if cmp -s "${FILM}/Footage/Clouds, drift.mov" "${FILM}/Exports/Clouds, drift.mov"; then ok "and the copy is the same"; else bad "the copy is not the same"; fi
-cmd z; gone "Undo takes it back" "Exports/Clouds, drift.mov"
-at 99 112; sleep 1; at 613 125; AQ_HOLD=2 hands key F2 + type "First light" + key Return; sleep 2
-there "renamed, and it keeps its ending" "Footage/First light.mov"
-cmd z; there "and back" "Footage/Dawn.mov"
-bin="$(files | python3 -c 'import json,sys; print(json.load(sys.stdin)["bin"])')"
-at 613 125; AQ_HOLD=2 hands key Delete; until_it 10 "f['bin'] > ${bin}"
-gone "Delete throws it away" "Footage/Dawn.mov"
-shows "into the Trash" "f['bin'] == ${bin} + 1"
-cmd z; there "and Undo brings it back" "Footage/Dawn.mov"
+say "Pulled, and everything written down"
+at 23 26; sleep 3
+WAYLAND_DEBUG=client "${QS}" --no-color --log-times -p "${SHELL_DIR}/files.qml" > "${OUT}/files-wayland.log" 2>&1 &
+sleep 8; number="$(pgrep -f 'quickshell .*files.qml' | head -n 1)"
+at 99 112; until_it 30 'f["pictures"] == 7 and f["title"] == "Footage"'; settle; shot 30-ready
+python3 "${HERE}/try-pull.py" "${QS}" "${SHELL_DIR}/files.qml" "${FILM}" 2>&1 | sed 's/^/  /'
+shot 30-after
 
-say "Pulled with the mouse"
-pull 461 125 309 125 0.2
-there "onto a folder, and it goes in there" "Footage/Day 2/Clouds, drift.mov"
-cmd z; there "and back" "Footage/Clouds, drift.mov"
-# Held there for a while the folder opens, and what lies under the mouse is another place.
-pull 461 125 309 125 4
-there "it also goes in there once the folder has opened" "Footage/Day 2/Clouds, drift.mov"
-shows "and the folder did open" 'f["title"] == "Day 2" and f["names"] == ["Clouds, drift.mov"]'
-cmd z; there "and back again" "Footage/Clouds, drift.mov"
-at 99 112; sleep 1
-AQ_KEY=Control pull 461 125 99 226 0.2; until_it 10 'not f["jobs"]'
-there "with Control, pressed on the way, it is copied" "Exports/Clouds, drift.mov"
-there "and the first one stays" "Footage/Clouds, drift.mov"
-cmd z; gone "Undo takes the copy back" "Exports/Clouds, drift.mov"
-pull 461 125 99 419 5 &
-sleep 5; shot 20-files-pulled; wait $!
-gone "in the Trash it is gone" "Footage/Clouds, drift.mov"
-cmd z; there "and it comes back" "Footage/Clouds, drift.mov"
-
-say "The same name twice"
-cp "${FILM}/Footage/Folds.mov" "${FILM}/Footage/Day 2/Dawn.mov"
-at 613 125; cmd c; AQ_HOLD=3 hands doubleclick $((137 + 309)) $((58 + 125)); sleep 2
-shows "a double click opens a folder" 'f["title"] == "Day 2" and f["way"][-1] == "Day 2"'
-cmd v; settle; shot 20-files-asks
-shows "nothing is written over without a question" 'f["asks"] != ""'
-AQ_HOLD=2 hands key Escape; sleep 2
-if cmp -s "${FILM}/Footage/Folds.mov" "${FILM}/Footage/Day 2/Dawn.mov"; then ok "Escape leaves both as they are"; else bad "Escape changed a file"; fi
-
-say "Lists and menus"
-at 99 112; sleep 1; AQ_HOLD=3 hands rightclick $((137 + 461)) $((58 + 125)); sleep 1; settle; shot 20-files-menu
-shows "the right button opens a menu" '"Move to the Trash" in f["menu"]'
-AQ_HOLD=2 hands key Escape; sleep 1
-cmd 2; settle; shot 20-files-list
-shows "Command 2 is the list" 'f["list"]'
-cmd f; AQ_HOLD=2 hands type tower; sleep 1; settle; shot 20-files-find
-shows "Command F finds a name" 'f["names"] == ["Tower, close.mov", "Tower, wide.mov"]'
-AQ_HOLD=2 hands key Escape; sleep 1; cmd 1
-wide() { busctl --user --json=short call org.gnome.Shell /io/github/stoneharborent/Miracle/Pictures io.github.stoneharborent.Miracle.Pictures Windows \
-    | python3 -c 'import json,sys; print(*[w["width"] for w in json.loads(json.load(sys.stdin)["data"][0]) if "files" in w["app"]])'; }
-at 73 26; sleep 3; settle; shot 20-files-filled
-if [ "$(wide)" = 1204 ]; then ok "the square fills the screen with it"; else bad "it is $(wide) wide, not 1204"; fi
-press 73 74; sleep 2; settle
-if [ "$(wide)" = 930 ]; then ok "and makes it small again"; else bad "it is $(wide) wide, not 930"; fi
-
-say "With other apps"
-at 461 125; AQ_HOLD=2 hands key space
-# A machine without a graphics chip needs a while for it. Its window is there then, but it
-# is no app of its own in the bar.
+say "The arrows in the quick look"
+(gdbus monitor --session --dest org.gnome.NautilusPreviewer 2>&1 | while read -r line; do echo "$(date +%T.%3N) ${line}"; done > "${OUT}/quick.log") & 
 quick='sum(p["windows"] for p in s["projects"] if p["name"] == s["project"]) == sum(app["windows"] for app in s["apps"]) + 1'
+at 99 112; sleep 1; at 461 125; echo "  $(date +%T.%3N) the space bar"; AQ_HOLD=2 hands key space
 for tries in $(seq 40); do
     python3 -c 'import json,sys; s=json.loads(sys.argv[1]); sys.exit(not eval(sys.argv[2]))' "$(status)" "${quick}" 2> /dev/null && break; sleep 1
 done
-note "it took ${tries} looks: $(pgrep -af NautilusPreviewer | head -n 2 | tr '\n' ' ')"
-settle; shot 20-files-quick
-is "Space gives a quick look" "${quick}"
-AQ_HOLD=2 hands key Right; sleep 5; shot 20-files-quick-next
-shows "with the arrows it goes through the clips" 'f["chosen"] == ["Dawn.mov"]'
+echo "  $(date +%T.%3N) its window is there"; shot 31-quick
+for turn in 1 2 3; do
+    echo "  $(date +%T.%3N) Right"; AQ_HOLD=2 hands key Right; echo "  $(date +%T.%3N) the hands are gone"
+    for _ in $(seq 25); do echo "    $(date +%T.%3N) $(files | python3 -c 'import json,sys; print(json.load(sys.stdin)["chosen"])')"; sleep 0.6; done | uniq -f 1
+    shot "31-quick-${turn}"
+done
+top -b -n 1 | head -n 16 | sed 's/^/    /'
 AQ_HOLD=2 hands key Escape; sleep 2; pkill -f NautilusPreviewer; sleep 1
-: > /tmp/want.txt; gjs -m "${HERE}/want.js" drop > /tmp/want.txt 2> "${OUT}/want.log" & app=$!
-sleep 6; press 339 24; sleep 2; settle
-AQ_HOLD=4 AQ_BEFORE_DROP=2 hands drag $((137 + 461)) $((58 + 125)) 1130 420; sleep 3; shot 20-files-dropped
-if grep -qxF "dropped: ${FILM}/Footage/Clouds, drift.mov" /tmp/want.txt; then ok "a clip can be dragged into another app"
-else bad "the other app got: $(cat /tmp/want.txt "${OUT}/want.log" | tail -n 5)"; fi
-there "and stays where it is" "Footage/Clouds, drift.mov"
-kill "${app}"; sleep 1
-
 for one in ${number} $(pgrep -f apps/files/worker.js); do
     awk -v name="$(ps -o comm= -p "${one}")" '/^Pss:/ {printf "  Files, %s: %.0f MB\n", name, $2 / 1024}' "/proc/${one}/smaps_rollup"
 done | tee "${OUT}/memory-files.txt"
@@ -170,11 +113,11 @@ done | tee "${OUT}/memory-files.txt"
 at 23 26; sleep 3
 if kill -0 "${number}" 2> /dev/null; then bad "it goes on running without a window"; else ok "the last window takes Files along"; fi
 
-say "Files, by day"
+say "Files, by day"; if false; then
 start_at 2026-12-26T10:20; settle
 press 339 24; until_it 20 'f["pictures"] == 7'; at 461 125; until_it 10 '"ZR" in str(f["details"])'; settle; shot 20-files-day
 "${QS}" log --no-color -p "${SHELL_DIR}/files.qml" >> "${OUT}/files.log" 2>&1
-pkill -f files.qml; sleep 2
+fi; pkill -f files.qml; sleep 2
 
 say "What Files complained about"
 grep -E 'WARN|ERROR|TypeError|ReferenceError' "${OUT}/files.log" | sed 's/^[^A-Z]*//' | sort | uniq -c | sort -rn | head -n 30

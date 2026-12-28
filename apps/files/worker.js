@@ -149,12 +149,15 @@ async function eject(id) {
 // only heard by the engine: an app isn't told about keys during a drag.
 async function drop(paths, to, twin) {
     let copying = false;
+    printerr("PULL the helper hears of a drop", Date.now() % 1000000);
     try {
         const [found] = (await later(Gio.DBus.session, "call", "org.gnome.Shell", "/io/github/stoneharborent/Miracle/Pictures",
             "io.github.stoneharborent.Miracle.Pictures", "Under", null, null, Gio.DBusCallFlags.NO_AUTO_START, 1000, null)).deepUnpack();
         copying = JSON.parse(found).control === true;
+        printerr("PULL the engine says", Date.now() % 1000000, found);
     } catch {
         // Another desktop than ours doesn't tell.
+        printerr("PULL the engine says nothing", Date.now() % 1000000);
     }
     await (copying ? Jobs.transfer("copy", paths, to, twin) : Jobs.drop(paths, to));
 }

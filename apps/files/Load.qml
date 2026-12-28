@@ -58,6 +58,7 @@ Item {
 
     function aim(event: var): void {
         root.mouse = area.mapToItem(null, event.x, event.y);
+        Qt.callLater(() => console.info("PULL aim", Date.now() % 1000000, Math.round(root.mouse.x), Math.round(root.mouse.y), "over", root.over ? root.over.folder + (root.over.wide ? " wide" : "") : "nothing", "opened", root.opened, "carried", Memory.carried.length, "landings", root.landings.length));
         // A folder that has just opened takes them itself, and not the one that happens to
         // lie under the mouse now.
         if (root.opened && Math.abs(root.mouse.x - root.opened.x) + Math.abs(root.mouse.y - root.opened.y) > 8)
@@ -78,6 +79,7 @@ Item {
         interval: 900
         onTriggered: {
             root.opened = root.mouse;
+            console.info("PULL opens", Date.now() % 1000000, root.over.folder);
             root.view.go(root.over.folder);
         }
     }
@@ -90,10 +92,11 @@ Item {
             event.accepted = true;              // or it isn't told where the mouse goes from here
         }
         onPositionChanged: event => root.aim(event)
-        onExited: root.leave()
+        onExited: { console.info("PULL left", Date.now() % 1000000); root.leave(); }
         onDropped: event => {
             root.aim(event);
             const landing = root.over;
+            console.info("PULL dropped", Date.now() % 1000000, landing ? landing.folder : "nowhere", event.proposedAction);
             root.leave();
             if (landing)
                 root.letGo(event, landing.folder);
@@ -108,7 +111,9 @@ Item {
         // Below the pointer, so that the name of the place it is over can still be read.
         Drag.hotSpot: Qt.point(-14, -6)
         Drag.mimeData: ({ "text/uri-list": Memory.carried.map(file => "file://" + (file.real || file.path).split("/").map(encodeURIComponent).join("/")).join("\r\n") + "\r\n" })
-        Drag.onDragFinished: {
+        Drag.onDragStarted: console.info("PULL starts", Date.now() % 1000000)
+        Drag.onDragFinished: action => {
+            console.info("PULL finished", Date.now() % 1000000, action);
             source.Drag.active = false;
             Memory.carried = [];
         }
