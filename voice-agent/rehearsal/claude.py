@@ -227,7 +227,7 @@ class Claude(BaseHTTPRequestHandler):
         with self.lock:
             Claude.count += 1
             number = Claude.count
-        if self.headers.get("x-api-key") == "wrong":
+        if (self.headers.get("x-api-key") or "wrong").endswith("wrong"):
             return self.refuse(401, "authentication_error", "invalid x-api-key")
         for never in ("temperature", "top_p", "top_k", "fallbacks"):
             if never in body:

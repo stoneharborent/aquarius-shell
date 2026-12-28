@@ -21,6 +21,9 @@ FOR = 600.0
 
 # What was said and answered, for as long as this program runs. Never on disk.
 _earlier: deque[tuple[float, str, str]] = deque(maxlen=REMEMBERS)
+# How many requests run now, and when somebody last wanted something.
+_busy = 0
+_last = time.monotonic()
 
 
 def ours(session) -> bool:
@@ -56,12 +59,32 @@ async def start(session, text: str) -> dict:
     return s.describe(t)
 
 
+def awake() -> None:
+    global _last
+    _last = time.monotonic()
+
+
+def quiet_for() -> float:
+    """Seconds since anybody wanted something."""
+    return 0.0 if _busy else time.monotonic() - _last
+
+
 def earlier() -> list[tuple[str, str]]:
     now = time.monotonic()
     return [(asked, answer) for at, asked, answer in _earlier if now - at < FOR]
 
 
 async def _work(s, t, run) -> None:
+    global _busy
+    _busy += 1
+    try:
+        await _request(s, t, run)
+    finally:
+        _busy -= 1
+        awake()
+
+
+async def _request(s, t, run) -> None:
     from ..server.session import log
     from .loop import GaveUp
 

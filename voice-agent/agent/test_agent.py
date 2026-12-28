@@ -1,0 +1,438 @@
+#!/usr/bin/env python3
+"""Tests the talk key with stand-ins. Needs no Mac, no microphone and no Claude.
+
+    python3 voice-agent/agent/test_agent.py
+
+The stand-ins write down how they were called. The real hands and the real brain
+have tests of their own, and rehearsal/agent.sh tries all of it together.
+"""
+import contextlib
+import json
+import os
+import pathlib
+import pty
+import shutil
+import socket
+import stat
+import subprocess
+import tempfile
+import time
+import unittest
+
+HERE = pathlib.Path(__file__).resolve().parent
+
+# Keeps its phase in a file. No file means that the service isn't running.
+LISTENER = """#!/bin/sh
+echo "listener $*" >> "$T/calls"
+[ -e "$T/phase" ] || { echo '{"phase":"stopped"}'; exit 3; }
+case "$1" in
+    status) echo "{\\"phase\\":\\"$(cat "$T/phase")\\"}" ;;
+    start) [ ! -e "$T/no-microphone" ] || { echo "error: no microphone" >&2; exit 1; }
+           echo recording > "$T/phase" ;;
+    cancel) echo idle > "$T/phase" ;;
+    stop) echo idle > "$T/phase"; [ -s "$T/speech" ] || exit 4; cat "$T/speech" ;;
+esac
+"""
+SYSTEMCTL = """#!/bin/sh
+echo "systemctl $*" >> "$T/calls"
+case "$*" in *start*) echo idle > "$T/phase" ;; esac
+"""
+# Gives a new note a number, and one that is replaced keeps its own.
+NOTIFY = """#!/bin/sh
+printf '%s|' "$@" | tr '\\n' ' ' >> "$T/notes"; echo >> "$T/notes"
+for word; do case "$word" in --replace-id=*) id="${word#*=}" ;; esac; done
+[ "$id" != 0 ] || { id=$(($(cat "$T/last-note" 2> /dev/null || echo 40) + 1)); echo "$id" > "$T/last-note"; }
+echo "$id"
+"""
+SYSTEMD_RUN = """#!/bin/sh
+echo "systemd-run $*" >> "$T/calls"
+[ ! -e "$T/no-brain" ] || { echo "Failed to start it" >&2; exit 1; }
+cp "$T/brain" "$XDG_RUNTIME_DIR/miracle-agent/brain.json"
+"""
+SECRET = """#!/bin/sh
+echo "secret-tool $*" >> "$T/calls"
+case "$1" in store) cat > "$T/secret" ;; clear) rm -f "$T/secret" ;; esac
+"""
+TELLS = '#!/bin/sh\necho "$(basename "$0") $*" >> "$T/calls"\n'
+WL_COPY = '#!/bin/sh\ncat > "$T/clipboard"\n'
+# Ready, takes the words, then does what is in `events`. A number is a pause.
+HANDS = """#!/usr/bin/env python3
+import json, os, pathlib, signal, sys, time
+here = pathlib.Path(os.environ["T"])
+def tell(**event):
+    print(json.dumps(event), flush=True)
+def stop(*_):
+    tell(event="end", state="stopped", why="")
+    os._exit(0)
+if sys.argv[2] == "look":
+    sys.exit("no windows here" if (here / "blind").exists() else 0)
+if (here / "blind").exists():
+    tell(event="end", state="failed", why="no windows here")
+    sys.exit(1)
+if not (here / "deaf").exists():
+    signal.signal(signal.SIGUSR1, stop)
+else:
+    signal.signal(signal.SIGUSR1, signal.SIG_IGN)
+tell(event="ready")
+line = sys.stdin.readline()
+if not line:
+    sys.exit(0)
+with open(here / "heard", "a") as file:
+    file.write(json.loads(line)["text"] + "\\n")
+(here / "owner").write_text(os.environ["FREEFALL_OWNER_TOKEN"] + " " + os.environ["FREEFALL_OWNER_BRAIN"])
+for event in json.loads((here / "events").read_text()):
+    if isinstance(event, dict):
+        tell(**event)
+    else:
+        time.sleep(event)
+"""
+APPS = "print('{}')\n"
+BRAIN = """import json, os, pathlib, sys
+here = pathlib.Path(os.environ["T"])
+key = sys.stdin.read() or ((here / "secret").read_text() if (here / "secret").exists() else "")
+good = key == "sk-ant-good"
+print(json.dumps({"ok": True, "said": "Orange", "seconds": 0.8} if good else {"ok": False, "why": "This key doesn't work." if key else "There is no key yet."}))
+"""
+SETTINGS = """import os, pathlib, sys
+here = pathlib.Path(os.environ["T"])
+with open(here / "calls", "a") as file:
+    file.write(f"settings {sys.argv[1]}\\n")
+if (here / "stubborn").exists():
+    sys.exit("no settings here")
+print({"on": "", "off": "The shortcut is gone.", "status": "yes the key works\\nyes your apps talk"}[sys.argv[1]])
+"""
+DONE = [{"event": "app", "name": "Files"}, {"event": "did", "ok": True, "error": None}, {"event": "picture", "ms": 90},
+        {"event": "say", "text": "It is sorted by date."}, {"event": "end", "state": "done", "why": ""}]
+
+
+class TalkKey(unittest.TestCase):
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.here = pathlib.Path(folder.name)
+        self.bin, self.agent, run = self.here / "bin", self.here / "miracle-agent", self.here / "run"
+        parts = self.agent / "parts"
+        for one in (self.bin, parts, run):
+            one.mkdir(parents=True)
+        run.chmod(0o700)
+        self.run = run / "miracle-agent"
+        shutil.copy(HERE / "miracle", self.agent)
+        shutil.copy(HERE / "README.txt", self.agent)
+        for name in ("press.py", "agent.py"):
+            shutil.copy(HERE / name, parts)
+        for name, text in {"apps.py": APPS, "brain.py": BRAIN, "settings.py": SETTINGS, "hands": HANDS, "ask.js": ""}.items():
+            (parts / name).write_text(text)
+        (parts / "hands").chmod(0o755)
+        for name, text in {"listener": LISTENER, "systemctl": SYSTEMCTL, "notify-send": NOTIFY, "systemd-run": SYSTEMD_RUN,
+                           "secret-tool": SECRET, "gdbus": TELLS, "journalctl": '#!/bin/sh\necho "turn 1: looked 0.1 s"\n',
+                           "wl-copy": WL_COPY}.items():
+            (self.bin / name).write_text(text)
+            (self.bin / name).chmod(0o755)
+        self.put("accel0")
+        self.put("phase", "idle")
+        self.put("speech", "Sort it by date")
+        self.put("events", json.dumps(DONE))
+        # A line that somebody listens on, and a program that hears the knock.
+        door = socket.create_server(("127.0.0.1", 0))
+        self.addCleanup(door.close)
+        self.sleeper = subprocess.Popen(["sh", "-c", 'trap "echo knock >> $T/knocks" USR1; while :; do sleep 0.05; done'],
+                                        env={"PATH": "/usr/bin:/bin", "T": str(self.here)})
+        self.addCleanup(self.sleeper.wait)
+        self.addCleanup(self.sleeper.kill)
+        self.put("brain", json.dumps({"port": door.getsockname()[1], "word": "w" * 64, "pid": self.sleeper.pid}))
+        self.started = []
+        self.addCleanup(lambda: [p.kill() for p in self.started if p.poll() is None])
+
+    def put(self, name, text="x"):
+        (self.here / name).write_text(text)
+
+    def get(self, name):
+        path = self.here / name
+        return path.read_text().strip() if path.exists() else None
+
+    def env(self):
+        return {"PATH": f"{self.bin}:/usr/bin:/bin", "T": str(self.here), "XDG_RUNTIME_DIR": str(self.run.parent),
+                "XDG_SESSION_DESKTOP": "miracleos", "HOME": str(self.here),
+                "AQ_DICTATE_LISTENER": str(self.bin / "listener"), "AQ_DICTATE_ENGINE": str(self.here / "accel*")}
+
+    def start(self, *words):
+        p = subprocess.Popen([self.agent / "miracle", *words], env=self.env(), text=True,
+                             stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        self.started.append(p)
+        return p
+
+    def ends(self, p, code=0):
+        out, err = p.communicate(timeout=20)
+        self.assertEqual(p.returncode, code, out + err)
+        self.assertEqual(err, "")
+        return out
+
+    def do(self, *words, code=0):
+        return self.ends(self.start(*words), code)
+
+    def until(self, what, within=8):
+        end = time.monotonic() + within
+        while not what():
+            self.assertLess(time.monotonic(), end, "this never happened")
+            time.sleep(0.02)
+
+    def listen(self):
+        """The first press, until it listens and the finger has left the key."""
+        p = self.start()
+        self.until(lambda: self.get("phase") == "recording" and "Listening" in (self.get("notes") or ""))
+        time.sleep(0.8)
+        return p
+
+    def notes(self):
+        """(number it replaces, urgency, title, text) of each."""
+        found = []
+        for line in (self.get("notes") or "").splitlines():
+            words = line.rstrip("|").split("|")
+            options = dict(w[2:].split("=", 1) for w in words if w.startswith("--") and "=" in w)
+            title, *text = words[words.index("--") + 1:]
+            found.append((int(options["replace-id"]), options["urgency"], title, "".join(text)))
+        return found
+
+    # -------------------------------------------------------------- the key
+    def test_two_presses_do_what_was_said(self):
+        first = self.listen()
+        self.do()
+        self.assertIn("It is sorted by date.", self.ends(first))
+        self.assertEqual(self.get("heard"), "Sort it by date")
+        self.assertEqual(self.get("phase"), "idle")
+        words = "“Sort it by date”"
+        self.assertEqual(self.notes(), [
+            (0, "critical", "Listening…", "Same keys when you're done"),
+            (41, "normal", "Listening…", "Same keys when you're done"),
+            (41, "critical", "Listening…", "Same keys when you're done"),
+            (41, "critical", "One moment…", ""),
+            (41, "critical", words, "One moment…"),
+            (41, "critical", words, "Working in Files…"),
+            (41, "normal", "It is sorted by date.", ""),
+        ])
+
+    def test_only_our_hands_get_the_word(self):
+        self.do("--text", "Sort it")
+        word, where = self.get("owner").split()
+        self.assertEqual(word, "w" * 64)
+        self.assertTrue(where.startswith("ws://127.0.0.1:"))
+        self.assertEqual(stat.S_IMODE(self.run.stat().st_mode), 0o700)
+        self.assertNotIn(word, self.get("calls") + self.get("miracle-agent/diary.jsonl"))
+
+    def test_a_key_held_down_is_one_press(self):
+        first = self.start()
+        self.until(lambda: self.get("phase") == "recording")
+        for _ in range(12):
+            self.do()
+            time.sleep(0.05)
+        self.assertEqual(self.get("phase"), "recording")
+        self.assertIsNone(self.get("heard"))
+        time.sleep(0.8)
+        self.do()
+        self.ends(first)
+        self.assertEqual(self.get("heard"), "Sort it by date")
+
+    def test_the_key_stops_the_work(self):
+        self.put("events", json.dumps([*DONE[:1], 30]))
+        first = self.listen()
+        self.do()
+        self.until(lambda: "Working in Files" in self.get("notes"))
+        time.sleep(0.8)
+        start = time.monotonic()
+        self.do()
+        # Held a little long: it may not start the next request.
+        for _ in range(8):
+            self.do()
+            time.sleep(0.05)
+        self.ends(first)
+        self.assertLess(time.monotonic() - start, 3)
+        self.assertEqual(self.notes()[-1], (41, "normal", "Stopped", "What is done so far stays."))
+        self.assertEqual(self.get("phase"), "idle")
+        self.assertEqual(self.get("calls").count("listener start"), 1)
+
+    def test_hands_that_do_not_stop_are_stopped(self):
+        self.put("deaf")
+        self.put("events", json.dumps([*DONE[:1], 30]))
+        first = self.start("--text", "Sort it")
+        self.until(lambda: "Working in Files" in (self.get("notes") or ""))
+        time.sleep(0.8)
+        self.do()
+        self.ends(first)
+        self.assertEqual(self.notes()[-1][2], "Stopped")
+
+    def test_silence(self):
+        self.put("speech", "")
+        first = self.listen()
+        self.do()
+        self.assertIn("I didn't hear any words", self.ends(first))
+        self.assertIsNone(self.get("heard"))
+
+    def test_the_key_of_dictation_takes_the_words(self):
+        first = self.listen()
+        self.put("phase", "transcribing")
+        self.ends(first)
+        self.assertIsNone(self.get("heard"))
+        self.assertIn("CloseNotification 41", self.get("calls"))
+        self.assertNotIn("listener stop", self.get("calls"))
+
+    def test_words_that_dictation_is_recording(self):
+        self.put("phase", "recording")
+        self.assertIn("It is sorted by date.", self.do())
+        self.assertEqual(self.get("heard"), "Sort it by date")
+
+    def test_an_answer_too_long_for_a_title(self):
+        long = "The newest firmware for the Nikon ZR is version 2.00, and it is from December."
+        self.put("events", json.dumps([{"event": "say", "text": long}, DONE[-1]]))
+        self.do("--text", "Look it up")
+        self.assertEqual(self.notes()[-1], (41, "normal", "Miracle", long))
+
+    def test_the_last_answer_leaves_when_a_new_request_comes(self):
+        self.do("--text", "Sort it")
+        self.do("--text", "Sort it again")
+        self.assertIn("CloseNotification 41", self.get("calls"))
+        self.assertEqual(self.notes()[-1][0], 42)
+
+    # ------------------------------------------------------------- trouble
+    def test_no_key_for_claude_is_told_at_once(self):
+        self.put("brain", '{"why": "no key"}')
+        out = self.ends(self.start(), code=1)
+        self.assertIn("I have no key for Claude yet", out)
+        self.assertIn("miracle key", out)
+        self.assertEqual(self.get("phase"), "idle")
+        self.assertIn("listener cancel", self.get("calls"))
+
+    def test_a_brain_that_does_not_start(self):
+        self.put("no-brain")
+        self.assertIn("Failed to start it", self.do("--text", "Sort it", code=1))
+
+    def test_a_brain_that_is_awake_hears_the_knock(self):
+        self.do("--text", "Sort it")
+        self.do("--text", "Sort it")
+        self.assertEqual(self.get("calls").count("systemd-run"), 1)
+        self.until(lambda: self.get("knocks"))
+
+    def test_a_brain_that_is_gone_is_started_again(self):
+        self.run.mkdir(mode=0o700)
+        (self.run / "brain.json").write_text('{"port": 1, "word": "old", "pid": 1}')
+        self.do("--text", "Sort it")
+        self.assertIn("systemctl --user stop miracle-agent-brain.service", self.get("calls"))
+        self.assertEqual(self.get("heard"), "Sort it")
+
+    def test_no_neural_engine(self):
+        (self.here / "accel0").unlink()
+        self.assertIn("Neural Engine", self.do(code=1))
+
+    def test_a_microphone_that_does_not_work(self):
+        self.put("no-microphone")
+        self.assertIn("error: no microphone", self.do(code=1))
+
+    def test_ears_that_sleep_are_woken(self):
+        (self.here / "phase").unlink()
+        first = self.listen()
+        self.do()
+        self.ends(first)
+        self.assertIn("systemctl --user start aquarius-dictate.service", self.get("calls"))
+
+    def test_windows_that_can_not_be_seen(self):
+        self.put("blind")
+        self.assertIn("no windows here", self.do("--text", "Sort it", code=1))
+
+    def test_hands_that_break_off(self):
+        self.put("events", json.dumps(DONE[:1]))
+        out = self.do("--text", "Sort it", code=1)
+        self.assertIn("That didn't work", out)
+        self.assertIn("I lost my hands", out)
+
+    # ------------------------------------------------------ the other commands
+    def test_check(self):
+        self.put("secret", "sk-ant-good")
+        out = self.do("check")
+        self.assertEqual(out.count("  yes  "), 6, out)
+        self.put("secret", "sk-ant-old")
+        self.put("blind")
+        out = self.do("check", code=1)
+        self.assertEqual(out.count("  NO   "), 2, out)
+        self.assertIn("This key doesn't work.", out)
+
+    def in_terminal(self, *command, typed):
+        """What the person sees, with what they type at each question."""
+        ours, theirs = pty.openpty()
+        p = subprocess.Popen([self.agent / "miracle", *command], env=self.env(), stdin=theirs, stdout=theirs, stderr=theirs,
+                             start_new_session=True)
+        self.started.append(p)
+        os.close(theirs)
+        seen, new = "", 0
+        # It hangs up when it ends.
+        with contextlib.suppress(OSError):
+            while True:
+                seen += os.read(ours, 4096).decode()
+                if typed and typed[0][0] in seen[new:]:
+                    new = len(seen)
+                    os.write(ours, typed.pop(0)[1].encode() + b"\n")
+        os.close(ours)
+        self.assertEqual(typed, [], seen)
+        return p.wait(timeout=20), seen
+
+    def test_a_key_is_tried_before_it_is_kept(self):
+        code, seen = self.in_terminal("key", typed=[("Key: ", "hunter2"), ("Key: ", "sk-ant-wrong"), ("Key: ", " sk-ant-good ")])
+        self.assertEqual(code, 0, seen)
+        self.assertIn("starts with sk-ant-", seen)
+        self.assertIn("This key doesn't work.", seen)
+        self.assertEqual(self.get("secret"), "sk-ant-good")
+        self.assertNotIn("sk-ant-good", seen)
+        self.assertNotIn("sk-ant-good", self.get("calls"))
+
+    def test_setup_only_where_it_can_work(self):
+        self.assertIn("another version" if os.getuid() else "Without sudo", self.do("setup", code=1))
+        self.assertIsNone(self.get("calls"))
+
+    def test_report(self):
+        self.do("--text", "Sort it by date")
+        out = self.do("report")
+        self.assertIn("“Sort it by date”", out)
+        self.assertIn("done: It is sorted by date.", out)
+        self.assertIn("turn 1: looked 0.1 s", out)
+        self.assertIn("“Sort it by date”", self.get("clipboard"))
+        self.assertEqual(stat.S_IMODE((self.agent / "diary.jsonl").stat().st_mode), 0o600)
+
+    def test_remove_takes_everything_of_ours(self):
+        self.put("secret", "sk-ant-good")
+        self.do("--text", "Sort it")
+        self.assertIn("The shortcut is gone.", self.do("remove", "--yes"))
+        self.assertFalse(self.agent.exists())
+        self.assertFalse(self.run.exists())
+        self.assertIsNone(self.get("secret"))
+        self.assertIn("systemctl --user stop miracle-agent-brain.service", self.get("calls"))
+
+    def test_remove_leaves_what_is_yours(self):
+        (self.agent / "shot list.txt").write_text("wide, close")
+        self.assertIn("something of yours", self.do("remove", "--yes"))
+        self.assertEqual([one.name for one in self.agent.iterdir()], ["shot list.txt"])
+
+    def test_remove_asks_first(self):
+        code, seen = self.in_terminal("remove", typed=[("Type yes: ", "")])
+        self.assertEqual(code, 0, seen)
+        self.assertIn("Nothing changed.", seen)
+        self.assertTrue((self.agent / "parts/hands").exists())
+
+    def test_remove_stops_when_the_settings_stay(self):
+        self.put("stubborn")
+        self.assertIn("no settings here", self.do("remove", "--yes", code=1))
+        self.assertTrue((self.agent / "parts/hands").exists())
+
+    def test_remove_ends_what_is_going_on(self):
+        self.put("events", json.dumps([*DONE[:1], 30]))
+        first = self.start("--text", "Sort it")
+        self.until(lambda: "Working in Files" in (self.get("notes") or ""))
+        time.sleep(0.8)
+        self.do("remove", "--yes")
+        self.ends(first)
+        self.assertFalse(self.agent.exists())
+
+    def test_a_word_it_does_not_know(self):
+        self.assertIn("miracle report", self.do("dance", code=2))
+        self.assertIn("miracle report", self.do("--help"))
+
+
+if __name__ == "__main__":
+    unittest.main()

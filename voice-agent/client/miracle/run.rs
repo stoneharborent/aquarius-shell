@@ -127,7 +127,6 @@ fn run(args: &[String]) -> Result<End, String> {
     let words = listen();
     let apps = Rc::new(Apps::load(&setup.apps)?);
     let world: Shared = Rc::new(RefCell::new(World::connect(apps.names())?));
-    let transport = WsTransport::connect(&setup.brain, Duration::from_secs(5))?;
     tell(json!({ "event": "ready" }));
     let request = loop {
         match words.recv_timeout(Duration::from_millis(50)) {
@@ -136,6 +135,8 @@ fn run(args: &[String]) -> Result<End, String> {
             Err(_) => return Ok(End::Stopped(String::new())),
         }
     };
+    // Not before: the brain closes a line on which nothing comes.
+    let transport = WsTransport::connect(&setup.brain, Duration::from_secs(5))?;
     work(&setup, &apps, &world, transport, &request.text)
 }
 

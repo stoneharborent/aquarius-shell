@@ -116,9 +116,9 @@ hold() { (me python3 -I /tools/poke.py hold > /dev/null 2>&1 &); sleep 2; }
 # answer KEY...: a pretend person who answers each question with one key.
 answer() {
     (for key in "$@"; do
-        wait_for 90 me pgrep -f 'gjs.* /tools/ask.js'
+        wait_for 90 me pgrep -f 'gjs.*/ask[.]js'
         sleep 1.5; me python3 -I /tools/poke.py key "${key}"
-        for _ in $(seq 20); do me pgrep -f 'gjs.* /tools/ask.js' || break; sleep 0.5; done
+        for _ in $(seq 20); do me pgrep -f 'gjs.*/ask[.]js' || break; sleep 0.5; done
     done > /dev/null 2>&1 &)
 }
 
