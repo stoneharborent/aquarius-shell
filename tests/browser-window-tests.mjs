@@ -246,8 +246,8 @@ try {
     await sees("while a page is on its way the line at the top already has its name", ["", "127.0.0.1", "Stop"], () => one("onItsWay"));
     await click(".our-again");
     await sees("one that doesn't come can be stopped", ["Load it again", ["open", "Not secure  ", "lightjournal.example"]], async () => [await firefox.run(() => document.querySelector(".our-again").title), await one("address")]);
-    await click(".our-back");
-    await sees("back to where it began", "lock", async () => (await one("address"))[0]);
+    await press(CMD, "[");
+    await sees("back to where it began, with the keys", "lock", async () => (await one("address"))[0]);
     await begin();
     await write(site("slow"));
     await sees("a new one has a name before it comes, and its place is at the end", [["location", "casting", "docs", "**127.0.0.1**"], "New page", ["", "127.0.0.1", "Stop"]], () => see("pages", "fresh", "onItsWay"));
@@ -299,6 +299,14 @@ try {
     await press(DOWN);
     await press(ENTER);
     await sees("with the keys, too", ["docs", "**location**"], () => one("pages"));
+    await press(CMD, "1");
+    await sees("or by its place in the column", ["**docs**", "location"], () => one("pages"));
+    await begin();
+    await press(CMD, "h");
+    await press(CMD, "3");
+    await sees("where nothing is, nobody goes", ["History", ["docs", "location"], "New page"], () => see("layer", "pages", "fresh"));
+    await press(CMD, "9");
+    await sees("and 9 is the last one, also from the history", [null, ["docs", "**location**"], false], () => see("layer", "pages", "isInField"));
     await begin();
     await go(site("tower"));
     await click(".our-page", "docs");

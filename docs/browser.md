@@ -61,7 +61,9 @@ projects, and it forgets everything when you close the last one.
 |---|---|
 | Cmd T, Cmd W, Shift Cmd T | A new page, close this one, bring back the last one that was closed |
 | Cmd N, Shift Cmd N | A new window, a private window |
+| Cmd 1 to Cmd 8, Cmd 9 | The first eight pages of the column, and the last one |
 | Cmd L | To the address |
+| Cmd [, Cmd ], Cmd R | Back, forward, load the page again |
 | Cmd D | Make this page a favorite, or stop that |
 | Cmd F | Find something on this page |
 | Cmd H, Shift Cmd Y, Cmd , | History, Downloads, Settings |
