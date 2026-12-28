@@ -56,6 +56,10 @@ PanelWindow {
         Qt.callLater(root.hands);
         Qt.callLater(field.all);
     }
+    // What a window asks of the engine only leaves with its next picture, and Qt paints no
+    // picture when nothing looks different. This always does, though nobody can see it.
+    Rectangle { x: pane.x + 40; y: pane.y + 40; width: 1; height: 1; opacity: 0.01; color: root.fresh ? "black" : "white" }
+
     // The answer "no" goes back to the name. Without this the app would get the keys.
     property bool asked: false
     Connections {
