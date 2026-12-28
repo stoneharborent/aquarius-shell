@@ -11,6 +11,7 @@ say "Settings"
 gsettings set org.gnome.mutter center-new-windows true
 touch /tmp/first.please /tmp/radios.please
 for _ in $(seq 20); do [ -e /tmp/first.ready ] && break; sleep 1; done
+export MIRACLE_DRIVE_PATIENCE=900000    # this machine is slow: only closing Settings tells Drive what was chosen
 start_at 2026-12-26T18:40; settle
 
 at() { press $((137 + $1)) $((58 + $2)); }
