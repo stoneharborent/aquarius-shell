@@ -66,21 +66,32 @@ Singleton {
         void root.told;
         return root.facts[path] || root.nothing;
     }
-    // Says whether it still has to be found out. Then it can be forgotten again, by
-    // everything that asked for it: the same file can be seen in two places.
-    function want(file: var): bool {
-        const known = root.facts[file.path], before = root.wishes.get(file.path);
-        if (file.folder || known && known.changed === file.changed)
-            return false;
-        root.wishes.set(file.path, { file: file, many: before ? before.many + 1 : 1 });
-        wish.restart();
-        return true;
+    // Its time belongs to it: the same name can hold something else later, on a card
+    // that was wiped or after a second export, and then it has to be read again.
+    function pictureOf(path: string): string {
+        const fact = root.fact(path);
+        return fact.picture === "" ? "" : "file://" + fact.picture.split("/").map(encodeURIComponent).join("/") + "?" + fact.changed;
     }
-    function forget(path: string): void {
-        const one = root.wishes.get(path);
-        if (!one || --one.many > 0)
+    // Gives a wish, if it still has to be found out. It can be forgotten again, by
+    // everything that asked for it: the same file can be seen in two places. A file
+    // that changes gets a new one. What is being written has nothing to show yet.
+    function want(file: var): var {
+        const known = root.facts[file.path], before = root.wishes.get(file.path);
+        if (file.folder || file.writing || known && known.changed === file.changed)
+            return null;
+        if (before && before.file.changed === file.changed) {
+            before.many++;
+            return before;
+        }
+        const one = { file: file, many: 1 };
+        root.wishes.set(file.path, one);
+        wish.restart();
+        return one;
+    }
+    function forget(one: var): void {
+        if (--one.many > 0 || root.wishes.get(one.file.path) !== one)
             return;
-        root.wishes.delete(path);
+        root.wishes.delete(one.file.path);
         wish.restart();
     }
     Timer { id: wish; interval: 60; onTriggered: root.tell({ about: [...root.wishes.values()].map(one => ({ path: one.file.path, real: one.file.real, changed: one.file.changed })) }) }
@@ -115,6 +126,10 @@ Singleton {
         } else if (said.changed !== undefined && said.gone) {
             root.changed(said.changed, said.files, said.gone);
         } else if (said.about !== undefined) {
+            // An answer about what it was before says nothing about what it is now.
+            const wished = root.wishes.get(said.about), now = wished ? wished.file : root.facts[said.about];
+            if (now && now.changed !== said.changed)
+                return;
             root.facts[said.about] = { changed: said.changed, picture: said.picture, seconds: said.seconds };
             root.wishes.delete(said.about);
             news.start();

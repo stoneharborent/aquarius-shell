@@ -7,7 +7,7 @@
 // changes is told again, so nothing jumps while somebody is working in it.
 //
 // A file is { path, name, folder, kind, size, changed } and, only where it is so,
-// { hidden, link, from (where it was before the Trash), real (its own path) }.
+// { hidden, link, writing, from (where it was before the Trash), real (its own path) }.
 // A path is a path, except in the Trash: there it is "trash:///name".
 // =============================================================================
 import Gio from "gi://Gio";
@@ -72,7 +72,7 @@ export async function* children(folder, wish, stop, flags = Gio.FileQueryInfoFla
 }
 
 // --- a folder that somebody looks at -----------------------------------------------------
-const seen = new Map();                 // path: { count, stop, files: Map, changed: Set, wrong }
+const seen = new Map();                 // path: { count, stop, files: Map, changed: Set, writing: Set, wrong }
 
 export function look(path) {
     const now = seen.get(path);
@@ -84,12 +84,13 @@ export function look(path) {
             tell(path, now);
         return;
     }
-    const one = { count: 1, stop: new Gio.Cancellable(), files: new Map(), changed: new Set(), timer: 0, ready: false, wrong: "" };
+    const one = { count: 1, stop: new Gio.Cancellable(), files: new Map(), changed: new Set(), writing: new Set(), timer: 0, ready: false, wrong: "" };
     seen.set(path, one);
     begin(path, one);
 }
 function begin(path, one) {
     one.watch?.cancel();
+    one.writing.clear();
     try {
         one.watch = fileOf(path).monitor_directory(Gio.FileMonitorFlags.WATCH_MOVES, null);
         one.watch.connect("changed", (_watch, file, other, what) => {
@@ -99,7 +100,9 @@ function begin(path, one) {
                 if (each && each.has_parent(fileOf(path)) && !PART.test(each.get_basename()))
                     one.changed.add(each.get_basename());
             // While something is being written it changes all the time.
-            soon(path, one, what === Gio.FileMonitorEvent.CHANGED ? 900 : 120);
+            const writing = what === Gio.FileMonitorEvent.CHANGED;
+            one.writing[writing ? "add" : "delete"](file.get_basename());
+            soon(path, one, writing ? 900 : 120);
         });
     } catch {
         // Somewhere far away, where nobody tells us what changes.
@@ -180,6 +183,8 @@ async function refresh(path, one) {
         const file = folder.get_child(name), before = one.files.get(name);
         try {
             const now = entry(file, await later(file, "query_info_async", LOOK, Gio.FileQueryInfoFlags.NONE, GLib.PRIORITY_DEFAULT, one.stop));
+            if (one.writing.has(name))
+                now.writing = true;
             if (JSON.stringify(now) === JSON.stringify(before))
                 continue;
             one.files.set(name, now);
@@ -273,6 +278,16 @@ for (const [key, which] of Object.entries({ documents: "DOCUMENTS", downloads: "
 }
 export const idOf = thing => thing.get_uuid?.() || thing.get_identifier?.("unix-device") || thing.get_root?.().get_uri() || thing.get_name();
 
+// What a drive was formatted as. Only the system's own program for drives knows that.
+async function formatOf(volume) {
+    const name = GLib.path_get_basename(volume.get_identifier("unix-device") ?? "").replace(/[^A-Za-z0-9]/g, sign => `_${sign.charCodeAt(0).toString(16).padStart(2, "0")}`);
+    try {
+        return (await later(Gio.DBus.system, "call", "org.freedesktop.UDisks2", `/org/freedesktop/UDisks2/block_devices/${name}`, "org.freedesktop.DBus.Properties", "Get",
+            new GLib.Variant("(ss)", ["org.freedesktop.UDisks2.Block", "IdType"]), null, Gio.DBusCallFlags.NONE, 2000, null)).recursiveUnpack()[0];
+    } catch {
+        return "";                      // a phone, or a place on the network
+    }
+}
 async function plugged() {
     const out = [];
     for (const mount of drives.get_mounts()) {
@@ -285,6 +300,7 @@ async function plugged() {
             const info = await later(root, "query_filesystem_info_async", "filesystem::size,filesystem::free,filesystem::readonly", GLib.PRIORITY_DEFAULT, null);
             one.size = info.get_attribute_uint64("filesystem::size");
             one.free = info.get_attribute_uint64("filesystem::free");
+            one.locked = info.get_attribute_boolean("filesystem::readonly");
             const folders = [];
             for await (const some of children(root, "standard::name,standard::type", null)) {
                 folders.push(...some.filter(each => each.get_file_type() === Gio.FileType.DIRECTORY).map(each => each.get_name()));
@@ -298,8 +314,11 @@ async function plugged() {
         one.name = plan.driveName(mount.get_name(), one.card);
         out.push(one);
     }
+    // The system opens a drive that comes from a Mac by itself, as a folder that can only
+    // be read, and that one is in the list already. What is left here is the bare drive, or
+    // macOS on the disk inside a Mac, and nobody should open those.
     for (const volume of drives.get_volumes())
-        if (!volume.get_mount() && volume.can_mount())
+        if (!volume.get_mount() && volume.can_mount() && await formatOf(volume) !== "apfs")
             out.push({ id: idOf(volume), folder: "", name: plan.driveName(volume.get_name(), ""), size: 0, free: 0, card: "", lets: false });
     return out;
 }

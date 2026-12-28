@@ -79,6 +79,9 @@ effort "the same, but Files itself" 10 "${number}"
 at 461 125; until_it 10 '"ZR" in str(f["details"])'
 shows "a click chooses a clip, and it says what it was filmed with" 'f["chosen"] == ["Clouds, drift.mov"] and dict(f["details"])["Camera"] == "ZR" and dict(f["details"])["Picture"] == "4K, 23.98" and dict(f["details"])["Length"] == "2:10"'
 settle; shot 20-files-chosen
+clip "Folds" 11 night-06 1400:788:200:500 2026-12-27
+until_it 20 'f["pictures"] == 7 and 11 in [round(n) for n in f["lengths"]]'
+shows "exported again under the same name, it gets a new picture and length" 'f["pictures"] == 7 and sorted(round(n) for n in f["lengths"]) == [11, 18, 42, 47, 56, 64, 130]'
 
 say "Moving things around"
 cmd c; at 99 226; sleep 1; cmd v; until_it 10 'f["names"]'

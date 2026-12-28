@@ -64,6 +64,9 @@ in, and everything comes back by itself when you do.
   the right size.
 - **"You can unplug it now" means it.** Files only says so when everything is written. If a
   copy is still running, or another app still uses the card, it tells you that instead.
+- **A drive that was formatted on a Mac can only be read.** The system opens it that way,
+  so you can copy from it, but nothing can be written on it. The right side says so when
+  you click the drive. macOS itself, on the disk inside a Mac, isn't in the list at all.
 - **The computer doesn't go to sleep** during a big copy, and you can close the window: the
   copying goes on, and a notification tells you when it's done.
 
@@ -132,6 +135,8 @@ If something goes wrong, `qs log -p files.qml` shows what it said last.
 - **A double click opens the wrong app.** Click the file with the right button, choose
   "Always open with", and pick the right one. If the system knows no app for it at all,
   clips open in Editor and scripts in Writer.
+- **A clip shows a small camera instead of a picture.** It is still being exported or
+  copied there. The picture comes when that is done.
 - **The quick look freezes when you close it.** Wait a few seconds, then it goes away by
   itself. It is GNOME's own program (`sushi`), and it can get stuck with clips that are
   very small. Files asks it every second whether it still answers. If it doesn't, and

@@ -21,19 +21,19 @@ Item {
     // The length in its corner. Not in a list, that has a column for it.
     property bool badge: true
 
-    readonly property var fact: Worker.fact(root.file.path)
+    readonly property var fact: root.file.writing ? Worker.nothing : Worker.fact(root.file.path)
     readonly property alias seen: picture.visible
 
     // Once for every version of the file.
-    readonly property string which: root.file.path + "\n" + root.file.changed
-    property string asked: ""
+    readonly property string which: [root.file.path, root.file.changed, root.file.writing].join("\n")
+    property var asked: null
     onWhichChanged: root.ask()
     Component.onCompleted: root.ask()
-    Component.onDestruction: if (root.asked !== "") Worker.forget(root.asked)
+    Component.onDestruction: if (root.asked) Worker.forget(root.asked)
     function ask(): void {
         const before = root.asked;
-        root.asked = Worker.want(root.file) ? root.file.path : "";
-        if (before !== "")
+        root.asked = Worker.want(root.file);
+        if (before)
             Worker.forget(before);
     }
 
@@ -53,7 +53,7 @@ Item {
             id: picture
             anchors.fill: parent
             visible: status === Image.Ready
-            source: root.fact.picture ? "file://" + root.fact.picture.split("/").map(encodeURIComponent).join("/") : ""
+            source: root.file.writing ? "" : Worker.pictureOf(root.file.path)
             sourceSize.width: root.width * Screen.devicePixelRatio > 190 ? 512 : 256
             asynchronous: true
             fillMode: Image.PreserveAspectCrop

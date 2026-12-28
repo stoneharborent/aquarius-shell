@@ -131,7 +131,6 @@ Item {
                     Item {
                         id: half
                         required property var modelData
-                        readonly property string picture: Worker.fact(half.modelData.path).picture
                         width: 148 / Math.min(2, Memory.carried.length)
                         height: 68
                         clip: true
@@ -139,7 +138,7 @@ Item {
                         Image {
                             anchors.fill: parent
                             fillMode: Image.PreserveAspectCrop
-                            source: half.picture ? "file://" + half.picture.split("/").map(encodeURIComponent).join("/") : ""
+                            source: Worker.pictureOf(half.modelData.path)
                         }
                     }
                 }

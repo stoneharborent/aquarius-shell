@@ -30,7 +30,7 @@ Item {
     property int tag: 0
     // Only a folder with others in it holds more than what is seen.
     readonly property bool deep: root.none && root.view.projectFolder !== "" && Plan.isInside(root.view.folder, root.view.projectFolder) && root.view.all.some(file => file.folder)
-    readonly property string which: root.none ? root.view.folder + (root.deep ? root.view.all.length : "") : root.files.map(file => file.path + file.changed).join("\n")
+    readonly property string which: root.none ? root.view.folder + (root.deep ? root.view.all.length : "") : root.files.map(file => file.path + (file.writing ? "" : file.changed)).join("\n")
     onWhichChanged: later.restart()
     Component.onCompleted: later.restart()
     Timer {
@@ -82,7 +82,7 @@ Item {
             add(qsTr("All in it"), root.all.size > 0 ? Plan.sizeText(root.all.size) : "");
             if (root.drive) {
                 add(qsTr("Drive"), Plan.sizeText(root.drive.size));
-                add(qsTr("Free"), Plan.sizeText(root.drive.free));
+                add(root.drive.locked ? qsTr("You can") : qsTr("Free"), root.drive.locked ? qsTr("only read it") : Plan.sizeText(root.drive.free));
             }
             return out;
         }

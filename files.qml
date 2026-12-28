@@ -105,7 +105,7 @@ ShellRoot {
                 chosen: view.picked.map(file => file.name),
                 details: view.told,
                 far: Math.round(view.here().far),
-                pictures: view.files.filter(file => Worker.fact(file.path).picture !== "").length,
+                pictures: view.files.filter(file => !file.writing && Worker.fact(file.path).picture !== "" && Worker.fact(file.path).changed === file.changed).length,
                 lengths: view.files.map(file => Worker.fact(file.path).seconds).filter(seconds => seconds > 0),
                 project: view.projectName,
                 rows: view.projectRows.map(row => [row.name, row.count]),

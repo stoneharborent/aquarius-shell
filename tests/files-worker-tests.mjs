@@ -122,6 +122,17 @@ check("a new file is told, and only that", changed.files.map(file => file.name),
 fs.renameSync(join(film, "Footage/Hands.mov"), join(film, "Footage/Hand.mov"));
 changed = await hear(one => one.changed && one.gone.length > 0, "a new name");
 check("a new name", [changed.gone.map(path => path.split("/").pop()), changed.files.map(file => file.name)], [["Hands.mov"], ["Hand.mov"]]);
+// Something that is being written has no picture yet. It says so until it is closed.
+const slow = fs.openSync(join(film, "Footage/Hand.mov"), "a");
+for (let n = 0; n < 8; n++) {
+    fs.writeSync(slow, "more");
+    await new Promise(next => setTimeout(next, 200));
+}
+changed = await hear(one => one.changed && one.files.some(file => file.writing), "a file that is being written");
+heard.length = 0;
+fs.closeSync(slow);
+changed = await hear(one => one.changed, "a file that is written");
+check("it is written now", changed.files.map(file => [file.name, file.size, file.writing ?? false]), [["Hand.mov", 37, false]]);
 tell({ inside: film });
 const rows = await hear(one => one.inside, "the folders of the project");
 check("the folders of a project", rows.rows.map(row => [row.name, row.count]), [["Footage", 3], ["Scripts", 1], ["Exports", 1]]);
@@ -130,7 +141,7 @@ const found = await hear(one => one.found && one.done, "what was found");
 check("finding", found.files.map(file => file.name), ["Tower, close.mov"]);
 tell({ sum: [film], tag: 7 });
 const size = await hear(one => one.sum === 7, "a sum");
-check("how much it is", [size.files, size.folders, size.size], [6, 4, 10]);
+check("how much it is", [size.files, size.folders, size.size], [6, 4, 42]);
 tell({ look: join(film, "Nowhere") });
 check("a folder that isn't there", (await hear(one => one.list?.endsWith("Nowhere"), "a wrong list")).wrong, "gone");
 tell({ look: join(film, "Footage/Hand.mov") });
