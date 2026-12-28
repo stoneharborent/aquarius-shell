@@ -31,17 +31,18 @@ function wanted(choice, wishes) {
 }
 
 // The bar: { parts: [{ id, bytes, here, tone }], total, free, drive, coming, fits: { id: false } }.
-// `here` is how much of a part there is already, from 0 to 1. `room` is { total, free, keep }, and
-// `keep` is what the service always leaves empty. `own` is how much somebody's other files take, or
-// -1 if nobody knows. Then they count to the rest.
+// `here` is how much of a part there is already, from 0 to 1. A folder that doesn't stay is in there
+// too, with nothing, so that it can shrink where it was. `room` is { total, free, keep }, and `keep`
+// is what the service always leaves empty. `own` is how much somebody's other files take, or -1 if
+// nobody knows. Then they count to the rest.
 function filled(items, room, own) {
     var near = items.filter(function (one) { return one.disk === null; }), stays = sum(near, "stays");
     var rest = Math.max(0, room.total - room.free - sum(near, "here")), others = Math.min(Math.max(0, own), rest);
-    var free = room.total - rest - stays, parts = [{ id: "rest", bytes: rest - others, here: 1, tone: -1 }, { id: "own", bytes: others, here: 1, tone: -1 }], fits = {};
-    near.filter(function (one) { return one.stays > 0; }).forEach(function (one, at) {
-        parts.push({ id: one.id, bytes: one.stays, here: Math.min(1, one.here / one.stays), tone: tone(at) });
-    });
+    var free = room.total - rest - stays, parts = [{ id: "rest", bytes: rest - others, here: 1, tone: -1 }, { id: "own", bytes: others, here: 1, tone: -1 }], fits = {}, at = 0;
     near.forEach(function (one) {
+        parts.push({ id: one.id, bytes: one.stays, here: one.stays > 0 ? Math.min(1, one.here / one.stays) : 1, tone: tone(at) });
+        if (one.stays > 0)
+            at++;
         if (!one.on && free - (one.bytes - one.stays) < room.keep)
             fits[one.id] = false;
     });

@@ -4,7 +4,7 @@
 // SettingPage: one page in Settings, with a picture first
 // =============================================================================
 // `picture` is drawn on 320 by 200, with a few words beside it. A page without one
-// has its name on top instead.
+// has its name on top instead, or begins right away if it has no name either.
 // =============================================================================
 import QtQuick
 
@@ -40,9 +40,9 @@ Flickable {
     Item {
         id: head
         x: 33
-        y: 20
+        y: height > 0 ? 20 : 14
         width: column.width
-        height: root.picture === null ? 42 : frame.height + 32
+        height: root.picture !== null ? frame.height + 32 : root.title !== "" ? 42 : 0
 
         Text {
             visible: root.picture === null

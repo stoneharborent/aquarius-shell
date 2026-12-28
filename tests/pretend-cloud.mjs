@@ -253,7 +253,7 @@ export class PretendCloud {
     choice() {
         const items = this.children(null).filter(one => one.folder).sort((one, other) => one.name < other.name ? -1 : 1).map(one => {
             const files = this.all(one).filter(each => !each.folder), sum = some => some.reduce((all, each) => all + each.size, 0), kept = files.filter(each => each.kept);
-            return { id: one.id, name: one.name, kind: "folder", files: files.length, bytes: sum(files), bytesHere: sum(files.filter(each => each.ino !== null)), bytesKept: sum(kept),
+            return { id: one.id, name: one.name, kind: "folder", files: files.length, bytes: sum(files), bytesHere: files.reduce((all, each) => all + (each.ino !== null ? each.size : each.done), 0), bytesKept: sum(kept),
                 kept: kept.length === files.length ? "all" : kept.length > 0 ? "some" : "none", isKept: one.kept, disk: one.disk ?? null };
         });
         const { size, others, keep } = this.disk;

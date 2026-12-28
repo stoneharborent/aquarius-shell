@@ -49,12 +49,14 @@ same("one on another disk needs no room here", short(plan.wanted(choice([...litt
 
 // --- the bar -----------------------------------------------------------------------------
 const bar = (items, wishes = {}, room = ROOM, own = 9 * GB) => plan.filled(plan.wanted(choice(items), wishes), room, own);
-const parts = now => now.parts.map(one => [one.id, inGB(one.bytes), Math.round(one.here * 100) / 100, one.tone]);
+const all = now => now.parts.map(one => [one.id, inGB(one.bytes), Math.round(one.here * 100) / 100, one.tone]), parts = now => all(now).filter((one, at) => at < 2 || one[1] > 0);
 let now = bar(drawn);
 same("the bar as it was drawn", parts(now), [["rest", 26, 1, -1], ["own", 9, 1, -1], ["Films", 31, 1, 0], ["Story worlds", 4, 1, 1], ["Music", 9, 1, 2], ["Drops", 2, 1, 3]]);
 same("and its numbers", [inGB(now.free), inGB(now.total), inGB(now.drive), now.coming], [19, 100, 46, 0]);
 same("two are more than fits here", now.fits, { "Family channel": false, Exports: false });
 
+now = bar(drawn, { Music: false });
+same("one that goes keeps its color while it shrinks, and the next one gets that", all(now).slice(3), [["Story worlds", 4, 1, 1], ["Music", 0, 1, 2], ["Family channel", 0, 1, 2], ["Exports", 0, 1, 2], ["Drops", 2, 1, 2]]);
 now = bar(drawn, { Films: false });
 same("without the films there is room", [inGB(now.free), inGB(now.drive)], [50, 15]);
 same("but still not for the exports", now.fits, { "Family channel": false, Exports: false });

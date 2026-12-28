@@ -23,6 +23,7 @@ var PAGES = [
     { id: "easier", glyph: "help", words: "accessibility text bigger contrast movement motion animation pointer cursor read aloud screen reader mono ears sticky keys click hearing seeing hands" },
     null,
     { id: "you", glyph: "you", words: "account name password user picture language time zone clock region" },
+    { id: "drive", glyph: "stack", words: "cloud sync files folders devices phone room disk space storage offline sign in out" },
     { id: "battery", glyph: "battery", words: "power charge percent energy fast save" },
     { id: "computer", glyph: "info", words: "about version update memory disk space storage model system" }
 ];
