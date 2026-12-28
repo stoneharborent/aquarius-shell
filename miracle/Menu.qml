@@ -18,6 +18,8 @@ FocusScope {
 
     property var rows: []
     property int wide: 226
+    // Inside a panel, that has a pane of glass already.
+    property bool bare: false
 
     // The way down: the texts of the rows that were opened.
     property var path: []
@@ -77,8 +79,9 @@ FocusScope {
         root.use(row);
     }
 
-    Shadow { under: parent }
+    Shadow { under: parent; visible: !root.bare }
     Rectangle {
+        visible: !root.bare
         anchors.fill: parent
         radius: 18
         // It has no blur of its own, so what is behind it may not show through.
