@@ -47,6 +47,7 @@ shot() {    # shot NAME [HEIGHT]: the upper part of the screen
         -m io.github.stoneharborent.Miracle.Pictures.Take /tmp/shot.png 0 "[0, 0, 1204, ${2:-60}]" > /dev/null
     podman cp mac:/tmp/shot.png "${out}/$1.png" > /dev/null 2>&1
 }
+asked() { shot "question-$(date +%H%M%S)" 753; }
 is_there() { if me test -e "$1"; then ok "$2"; else bad "$2"; fi; }
 is_gone()  { if me test -e "$1"; then bad "$2"; else ok "$2"; fi; }
 diary="${home}/miracle-agent/diary.jsonl"

@@ -113,11 +113,13 @@ log_in() {
 # A keyboard and a mouse that stay plugged in, see poke.py. It needs /tools.
 hold() { (me python3 -I /tools/poke.py hold > /dev/null 2>&1 &); sleep 2; }
 
-# answer KEY...: a pretend person who answers each question with one key.
+# answer KEY...: a pretend person who answers each question with one key. If there
+# is a function `asked`, it is called while the question can be seen.
 answer() {
     (for key in "$@"; do
         wait_for 90 me pgrep -f 'gjs.*/ask[.]js'
-        sleep 1.5; me python3 -I /tools/poke.py key "${key}"
+        sleep 1.5; ! declare -F asked || asked
+        me python3 -I /tools/poke.py key "${key}"
         for _ in $(seq 20); do me pgrep -f 'gjs.*/ask[.]js' || break; sleep 0.5; done
     done > /dev/null 2>&1 &)
 }
