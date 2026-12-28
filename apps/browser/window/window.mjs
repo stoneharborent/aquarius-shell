@@ -116,6 +116,7 @@ export class Frame {
         this.show([this.cards, ...this.layers.front instanceof Saved ? [this.layers.front] : []]);
     }
     draw() {
+        this.document.documentElement.toggleAttribute("our-early", !this.isSmall && !this.shown.isSettled);
         this.show(this.parts);
     }
     show(parts) {

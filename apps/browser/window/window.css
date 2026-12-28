@@ -88,7 +88,7 @@
 .our-again { position: absolute; inset: 0 0 0 auto; width: 34px; border-radius: 10px; color: var(--our-quiet); &:hover { color: var(--our-ink); } }
 
 /* In the field itself, as long as somebody can type there. */
-.our-seek { display: none; margin-inline: 9px 4px; color: var(--our-quiet); #urlbar:is([focused], [open]) &, :root:not([our-layered], [our-coming]) #urlbar[pageproxystate="invalid"] & { display: block; } }
+.our-seek { display: none; margin-inline: 9px 4px; color: var(--our-quiet); #urlbar:is([focused], [open]) &, :root:not([our-layered], [our-coming], [our-early]) #urlbar[pageproxystate="invalid"] & { display: block; } }
 
 /* --- the column ------------------------------------------------------------------------------------------- */
 .our-side { display: flex; flex-direction: column; flex: 0 0 var(--our-column); min-width: 0; color: var(--our-ink); user-select: none; }
@@ -114,6 +114,8 @@
     &.our-chosen { background: var(--our-chosen); color: var(--our-chosen-ink); }
 }
 .our-new:not(.our-chosen, :hover) { color: var(--our-quiet); }
+/* The pages of a new window come a moment after it. What stands below them waits, so that it doesn't jump. */
+:root[our-early] :is(.our-new, .our-second, .our-others) { visibility: hidden; }
 .our-other, .our-hidden { padding-inline-start: 12px; gap: 11px; & .our-glyph { color: var(--our-quiet); } }
 .our-number { font: 400 13px/20px Saira, sans-serif; color: var(--our-quiet); padding-inline-end: 4px; }
 .our-small {

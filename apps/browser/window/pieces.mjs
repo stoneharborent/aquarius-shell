@@ -89,10 +89,11 @@ export class Pieces {
         return popup;
     }
     // The picture of a site in `place`, or its letter. What stands there stays until the new one can be
-    // seen: a page gets another picture when it wakes up, and all of them do when it gets dark.
+    // seen: a page gets another picture when it wakes up, and all of them do when it gets dark. Without
+    // an address nobody knows yet whether there is a picture.
     show(place, address, host, name) {
         const text = host || name || "?", key = `${address} ${text}`;
-        if (place.dataset.picture === key)
+        if (address === undefined || place.dataset.picture === key)
             return;
         place.dataset.picture = key;
         const set = one => place.dataset.picture === key && place.replaceChildren(one);

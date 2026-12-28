@@ -120,6 +120,13 @@ try {
     // --- pictures ------------------------------------------------------------------------------------------------
     const picture = (list, at) => firefox.run((list, at) => window.shown[list][at].picture.replace(/^(moz-remote-image|data|page-icon):.*?(\w*)$/, "$1 $2"), list, at);
     await sees("where nobody was yet there is no picture", ["", ""], async () => [await picture("pages", 0), await picture("favorites", 0)]);
+    const asked = await firefox.run(async address => {
+        const first = window.shown.site(address).picture ?? "nobody knows";
+        while (window.shown.site(address).picture === undefined)
+            await new Promise(over => setTimeout(over, 10));
+        return [first, window.shown.site(address).picture];
+    }, site("nowhere"));
+    await sees("and that is only said once somebody looked", ["nobody knows", ""], () => asked);
     await go(site("docs"));
     await sees("a page brings its own", ["**docs**", "moz-remote-image"], async () => [(await shown("pages"))[0].find(title => title.includes("docs")), (await picture("pages", 2)).split(" ")[0]]);
     await sees("a favorite has it too once somebody was there", ["page-icon docs", "Docs"], async () => [await picture("favorites", 0), ...await shown("favorite")]);

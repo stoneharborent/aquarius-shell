@@ -52,17 +52,16 @@ function halves(uri, host) {
 }
 
 // The picture of a site, for a page that sleeps and for a favorite. Firefox has it if somebody was
-// there on this computer. Nobody goes there to fetch one.
+// there on this computer. Nobody goes there to fetch one. It is "" when there is none, and nothing
+// as long as nobody knows.
 const pictures = new Map();
 function pictureOf(address) {
     if (!pictures.has(address)) {
-        pictures.set(address, "");
-        PlacesUtils.favicons.getFaviconForPage(Services.io.newURI(address)).then(picture => {
-            if (picture) {
-                pictures.set(address, `page-icon:${address}`);
-                tellAll();
-            }
-        }, error => console.error("MiracleOS:", error));
+        pictures.set(address, undefined);
+        PlacesUtils.favicons.getFaviconForPage(Services.io.newURI(address)).catch(error => console.error("MiracleOS:", error)).then(picture => {
+            pictures.set(address, picture ? `page-icon:${address}` : "");
+            tellAll();
+        });
     }
     return pictures.get(address);
 }
@@ -103,8 +102,13 @@ export class Shown {
         const pages = Sync.here?.pages, project = openProject();
         if (!pages)
             return project ? project.names[project.key] || NO_NAME : "";
-        const group = pages.groups().find(({ id }) => id === pages.groupIn(this.window));
+        const group = pages.groups().find(({ id }) => id === this.group);
         return group ? nameOf(group, pages) : "";
+    }
+    // A new window is empty for a moment, and already has the name of the project it is for.
+    get group() {
+        const { pages } = Sync.here;
+        return !this.isSettled && pages.goalOf(this.window) || pages.groupIn(this.window);
     }
     // Every page in their order. An empty one isn't a page yet.
     get pages() {
@@ -157,8 +161,8 @@ export class Shown {
         const pages = this.isPrivate ? null : Sync.here?.pages;
         if (!pages)
             return [];
-        const count = Object.groupBy(sessionOf(pages.book).tabs, ({ group }) => group);
-        return pages.groups().filter(({ id }) => id !== pages.groupIn(this.window)).map(group => ({
+        const count = Object.groupBy(sessionOf(pages.book).tabs, ({ group }) => group), here = this.group;
+        return pages.groups().filter(({ id }) => id !== here).map(group => ({
             id: group.id, name: nameOf(group, pages), count: count[group.id]?.length ?? 0, isProject: Boolean(pages.projects.projectOf(group.id)),
         }));
     }

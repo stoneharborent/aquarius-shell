@@ -64,8 +64,8 @@
         & #navigator-toolbox { z-index: 100 !important; }
         & #urlbar:not([focused], [open]) #urlbar-input { opacity: 0 !important; }
     }
-    /* Neither does a page on its way need what Firefox would write there. */
-    &[our-coming] #urlbar:not([focused], [open]) #urlbar-input { opacity: 0 !important; }
+    /* Neither does a page on its way need what Firefox would write there, or a window whose pages aren't there yet. */
+    &:is([our-coming], [our-early]) #urlbar:not([focused], [open]) #urlbar-input { opacity: 0 !important; }
     /* On the start page it stands in the page. */
     &[our-start] {
         & #navigator-toolbox { z-index: 100 !important; }

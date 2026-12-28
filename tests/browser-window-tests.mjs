@@ -493,18 +493,27 @@ try {
     await press(ESCAPE);
 
     // --- another project ----------------------------------------------------------------------------------------------------------------------------------
-    // The new window writes down whether it was ever without a page on the way.
+    // The new window writes down whether it was ever without a page on the way, and every picture of it says
+    // what could be read there.
     await firefox.run(() => {
         const hear = window => {
             Services.obs.removeObserver(hear, "browser-window-before-show");
-            const { documentElement: root } = window.document;
+            const { document } = window, { documentElement: root } = document, stood = window.stood = new Set();
             new window.MutationObserver(() => root.setAttribute("was-empty", "")).observe(root, { attributes: true, attributeFilter: ["our-start"] });
+            const read = selector => [...document.querySelectorAll(selector)].filter(one => one.checkVisibility({ visibilityProperty: true })).map(one => (one.querySelector(".our-words") ?? one).textContent);
+            const look = () => {
+                stood.add(JSON.stringify([".our-name", ".our-heading:not(.our-second)", ".our-page", ".our-new", ".our-other"].map(read)));
+                window.requestAnimationFrame(look);
+            };
+            window.requestAnimationFrame(look);
         };
         Services.obs.addObserver(hear, "browser-window-before-show");
     });
     await click(".our-other", "Family channel");
     await into("normal", "Family channel");
     await sees("it opens with its pages, and with nothing else before them", [["music", "thumbnail", "**casting**"], ["Short film 5"], false], async () => [...await see("pages", "others"), await firefox.run(() => document.documentElement.hasAttribute("was-empty"))]);
+    const stood = (await firefox.run(() => [...window.stood])).map(JSON.parse), isWrong = ([name, heading, pages, fresh, others]) => name[0] !== "Family channel" || heading[0] !== "Family channel" || others.includes("Family channel") || pages.length === 0 && fresh.length > 0;
+    await sees("it has its name from the first picture on, and nothing in it stands somewhere else first", [], () => stood.filter(isWrong));
     await press(CMD, SHIFT, "w").catch(() => {});
     await firefox.goTo();
     desktop.show("short-film");

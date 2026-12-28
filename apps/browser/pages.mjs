@@ -188,13 +188,17 @@ export class Pages {
     isSettled(window) {
         return this.settled.has(window);
     }
+    // The group a new window is for, or nothing if it isn't for a certain one.
+    goalOf(window) {
+        const own = [this.meant.get(window), window.SessionStore.getCustomWindowValue(window, GROUP), ...tabsIn(window).map(tab => read(tab, GROUP))];
+        return own.find(group => this.isGroup(group)) ?? this.projects.group();
+    }
     // A new window shows the group of the page it was made for, or of the project somebody is in,
     // or it goes on with the group of the window before.
     async enter(window) {
         await window.gBrowserInit.uriToLoadPromise;
-        const tabs = tabsIn(window), fresh = tabs.filter(tab => !read(tab, GROUP)), before = windows().find(one => one !== window);
-        const had = [this.meant.get(window), window.SessionStore.getCustomWindowValue(window, GROUP), ...tabs.map(tab => read(tab, GROUP))].find(group => this.isGroup(group));
-        const last = this.fetch(window), group = had ?? this.projects.group() ?? (before ? this.groupIn(before) : this.isGroup(last) ? last : DEFAULT_GROUP);
+        const fresh = tabsIn(window).filter(tab => !read(tab, GROUP)), before = windows().find(one => one !== window), goal = this.goalOf(window);
+        const last = this.fetch(window), group = goal ?? (before ? this.groupIn(before) : this.isGroup(last) ? last : DEFAULT_GROUP);
         fresh.forEach(tab => write(tab, GROUP, group));
         this.catchUp(window);
         this.stay(window);
