@@ -45,8 +45,11 @@ Learned from `miracleos-files` as it is in `484ee19`. Every other app of ours wi
   tells them apart (`miracleos-…`). Settings has one too and still belongs to the desktop.
 - Its questions are layer windows of its own process that cover the screen, with the role of an alert. The desktop's save panel is
   one of the desktop's. So `panels` in `world.rs` looks for a question in the process of the app in front.
-- It lists a question before that is on the screen and has the keyboard, on a slow computer a whole second before, and a
-  moment longer than it is there. While the window still has the keyboard, `look` in `world.rs` looks again.
+- It lists a question before that is on the screen, on a slow computer a second before, and a moment longer than it is there.
+  Which of its windows has the keyboard it says itself, with ACTIVE, and at once.
+- The engine says that too (`activated`), but not in time. Files asked 40 times on GitHub's slow machine: 32 times the engine
+  still named the window behind the question for one to three seconds, and 8 times until the question was gone. So `shown` in
+  `elements.rs` believes the question, and `look` in `world.rs` looks again while the keyboard is still in the window.
 - Files and folders are rows with "selected", places on the left are tabs. The files as a whole never have the focus.
 - A line of its menu with a second list ignores a press through the accessibility service. A real click opens it.
 - A new folder is there at once and gets its name in place. GNOME's asks for the name first.

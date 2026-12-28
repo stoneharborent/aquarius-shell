@@ -37,12 +37,13 @@ print("  folders:", d.get("folders"), "links:", d.get("links"), "places:", d["pl
 PY
 
 try() {    # try NAME ORDER...: a list of orders, and every picture the brain would get
-    local name="$1"; shift
+    local name="$1" took; shift
     say "${name}"
     me mkdir -p "/tmp/keep/${name}"
     if ! me timeout 150 /tools/agent miracle try --apps /tmp/apps.json --ask /tools/ask.js --keep "/tmp/keep/${name}" "$@" \
         | tee "${out}/${name}.log" | grep --line-buffered -v '"event":"\(picture\|did\)"'; then bad "${name}"; fi
-    echo "  pictures took $(sed -n 's/.*"event":"picture","ms":\([0-9]*\).*/\1/p' "${out}/${name}.log" | sort -n | tr '\n' ' ')ms"
+    took="$(sed -n 's/.*"event":"picture","look":\([0-9]*\),"ms":\([0-9]*\).*/\1 \2/p' "${out}/${name}.log")"
+    echo "  pictures took $(cut -d' ' -f2 <<< "${took}" | sort -n | tr '\n' ' ')ms, the looks in that $(cut -d' ' -f1 <<< "${took}" | sort -n | tr '\n' ' ')ms"
     podman cp "mac:/tmp/keep/${name}" "${out}/${name}" > /dev/null 2>&1
 }
 is_there() { if me test -e "$1"; then ok "$2"; else bad "$2"; fi; }

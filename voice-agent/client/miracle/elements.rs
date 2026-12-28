@@ -105,8 +105,8 @@ pub struct Shown {
     /// How many of the dialogs wait for an answer. One in a panel that stands
     /// beside the window does not.
     pub asking: usize,
-    /// A question is in the list that covers everything, and still the window
-    /// has the keyboard: it is about to come, or to go.
+    /// A question is in the list that covers everything, but the keyboard is in
+    /// the window: it is about to come, or to go.
     pub passing: bool,
 }
 
@@ -506,12 +506,19 @@ impl Walk<'_> {
     }
 }
 
-/// The list for these windows, the one on top last. `places` holds, for each
-/// window of the read, where it is on the screen. `keys`: the app's window has
-/// the keyboard, so a panel only stands beside it.
+/// The list for these windows, the app's own first and the one on top last.
+/// `places` holds, for each window of the read, where it is on the screen.
+/// `keys`: the engine says that the app's window has the keyboard, so a panel
+/// only stands beside it.
 pub fn shown(raw: &Raw, places: &[(usize, Place)], keys: bool) -> Shown {
+    // Panels and questions are our own, and say so at once when the keyboard
+    // comes to them. The engine is late with that, and sometimes never says it.
+    let says = |(root, _): &(usize, Place)| raw.nodes[*root].is(state::ACTIVE);
+    let given = places.iter().any(|p| p.1.panel && says(p));
+    let window = places.first().is_some_and(says);
     let mut out = Shown::default();
     for &(root, place) in places {
+        let beside = place.panel && !given && (keys || place.whole && window);
         let before = out.dialogs.len();
         let mut w = Walk {
             raw,
@@ -549,14 +556,14 @@ pub fn shown(raw: &Raw, places: &[(usize, Place)], keys: bool) -> Shown {
             // The bar and the wallpaper are windows like that as well.
             let Some((_, pane)) = out.dialogs.get(before) else { continue };
             out.panels.push(*pane);
-            if !keys {
+            if !beside {
                 out.taken = true;
                 out.items.iter_mut().for_each(|i| i.seen = false);
             } else if place.whole {
                 out.passing = true;
             }
         }
-        if !(place.panel && keys) {
+        if !beside {
             out.asking = asking;
         }
         out.popups.extend(w.popups);
@@ -1016,6 +1023,27 @@ mod tests {
         // It tells about itself before it is on the screen and has the keyboard.
         let s = shown(&raw, &[(0, notes), (7, whole)], true);
         assert_eq!((s.passing, s.taken, s.asking), (true, false, 0));
+        // Then it has it, whatever the engine says, and so has the panel under a
+        // question that leaves the keyboard there.
+        let on = 1 << state::ACTIVE;
+        let tries = [
+            (7, vec![(0, notes), (7, whole)]),
+            (2, vec![(0, notes), (2, saving), (7, whole)]),
+            (2, vec![(0, notes), (2, saving)]),
+        ];
+        for (one, places) in tries {
+            raw.nodes[one].states |= on;
+            for keys in [true, false] {
+                let s = shown(&raw, &places, keys);
+                assert_eq!((s.taken, s.passing, s.asking), (true, false, places.len() - 1), "{one} {keys}");
+            }
+            raw.nodes[one].states &= !on;
+        }
+        // It has its answer, and the window knows that before the engine says so.
+        raw.nodes[0].states |= on;
+        let s = shown(&raw, &[(0, notes), (7, whole)], false);
+        assert_eq!((s.passing, s.taken, s.asking), (true, false, 0));
+        raw.nodes[0].states &= !on;
 
         // Another app's panel stands beside this window, and both can be used.
         let s = shown(&raw, &[(0, notes), (2, saving), (5, whole)], true);

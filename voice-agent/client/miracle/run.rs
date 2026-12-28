@@ -275,7 +275,7 @@ fn attend<T: Transport>(c: &mut Client<T>, world: &Shared, most: Duration, told:
             c.log.push(why);
         }
         let now = Instant::now();
-        told.pictures.push((now - taking).as_millis() as u64);
+        told.pictures.push([now - taking, world.borrow().looked()].map(|t| t.as_millis() as u64));
         soon.retain(|t| *t > now);
         steady = now + STEADY;
     }
@@ -286,7 +286,8 @@ fn attend<T: Transport>(c: &mut Client<T>, world: &Shared, most: Duration, told:
 struct Told {
     said: usize,
     results: usize,
-    pictures: Vec<u64>,
+    /// How long each took, and how much of that was looking.
+    pictures: Vec<[u64; 2]>,
 }
 
 impl Told {
@@ -302,8 +303,8 @@ impl Told {
         for line in c.log.drain(..) {
             tell(json!({ "event": "log", "line": line }));
         }
-        for ms in self.pictures.drain(..) {
-            tell(json!({ "event": "picture", "ms": ms }));
+        for [ms, look] in self.pictures.drain(..) {
+            tell(json!({ "event": "picture", "ms": ms, "look": look }));
         }
     }
 }

@@ -68,13 +68,11 @@ pub fn is_private(app: &str) -> bool {
 /// How long an app may take to tell what is in its window. Most need a few
 /// hundredths of a second, but not while they draw something big.
 const READ: Duration = Duration::from_millis(2500);
-/// How long the agent's app may take to get the keyboard back, and how long
-/// another one may have it before the agent believes it.
+/// How long the agent's app may take to get the keyboard back, or to give it
+/// to a question of its own, and how long another one may have it before the
+/// agent believes it.
 const RETURNS: Duration = Duration::from_millis(3000);
 const PASSES: Duration = Duration::from_millis(900);
-/// How long a question of an app of ours may take to get on the screen, or off
-/// it. It does for sure, but a computer that is busy draws late.
-const APPEARS: Duration = Duration::from_secs(8);
 /// How long a new window has to stay in front before the agent works in it.
 const STAYS: Duration = Duration::from_millis(120);
 /// How long an app may take to show its first window. Steam needs longer, and
@@ -242,6 +240,8 @@ pub struct World {
     pictured: Option<Shown>,
     /// It has changed since, and the brain knows that.
     behind: bool,
+    /// How long the last look took.
+    looked: Duration,
     /// The last thing the agent itself did.
     acted: Option<Instant>,
     /// The last thing it did that nobody has waited for yet.
@@ -324,6 +324,7 @@ impl World {
             look: Look::default(),
             pictured: None,
             behind: false,
+            looked: Duration::ZERO,
             acted: None,
             stir: None,
             tells: None,
@@ -338,6 +339,11 @@ impl World {
     /// When the agent did something itself.
     pub fn last_act(&self) -> Option<Instant> {
         self.acted
+    }
+
+    /// How much of the time for a picture went into looking.
+    pub fn looked(&self) -> Duration {
+        self.looked
     }
 
     /// Whether the brain has just heard that the last picture is too old.
@@ -560,10 +566,10 @@ impl World {
     fn look(&mut self) -> Result<(), String> {
         let start = Instant::now();
         loop {
-            self.glance()?;
-            let passing = self.look.shown.passing && self.tops.is_some();
-            if !passing || start.elapsed() > APPEARS || !stop::nap(Duration::from_millis(40)) {
-                return Ok(());
+            let done = self.glance();
+            self.looked = start.elapsed();
+            if !self.look.shown.passing || self.looked > RETURNS || !stop::nap(Duration::from_millis(40)) {
+                return done;
             }
         }
     }
