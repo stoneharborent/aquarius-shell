@@ -8,6 +8,7 @@
 // goes along with it: for the box the two are one computer. It never writes that file, and
 // what stands in it goes nowhere but to the box.
 // =============================================================================
+import { complain } from "./complain.mjs";
 import { isWeb } from "./records.mjs";
 
 const { env, dirsvc } = Services;
@@ -21,7 +22,7 @@ export async function signedIn() {
         return isWeb(server) && token ? { server, token } : null;
     } catch (error) {
         if (error.name !== "NotFoundError")
-            console.error("MiracleOS: the sign-in can't be read:", error.name);
+            complain("the sign-in can't be read:", error.name);
         return null;
     }
 }

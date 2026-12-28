@@ -373,6 +373,9 @@ esac
 
 say "The browser"
 same "links open in our own" "$(opens_in x-scheme-handler/https)" miracleos-browser.desktop
+# A sign-in that nobody can read is something to complain about. So this also shows whether the journal
+# hears of it.
+me bash -c 'mkdir -p ~/.local/state/aquarius-sync && echo "not a sign-in" > ~/.local/state/aquarius-sync/session.json'
 me systemd-run --user --quiet --collect --unit=site bash -c 'cd "$(mktemp -d)" && echo "<title>Call sheet</title><h1>Call sheet</h1>" > index.html && exec python3 -m http.server 8123 --bind 127.0.0.1'
 sleep 2; ask xdg-open http://127.0.0.1:8123/; sleep 25; shot 4-browser
 is "a link from another app opens there" 'any(app["id"] == "miracleos-browser" and app["windows"] == 1 and app["front"] for app in s["apps"])'
@@ -381,8 +384,8 @@ case "$(lives /usr/lib/miracleos-browser/firefox)" in
     app-miracleos*browser*.scope) ok "it doesn't end together with the app that asked for it";;
     *) bad "it ends together with whoever asked for it: $(lives /usr/lib/miracleos-browser/firefox)";;
 esac
-if me journalctl --user -b --no-pager -o cat | grep "MiracleOS:"; then bad "our part of it complained"; else ok "it had nothing to complain about"; fi
-me pkill -f /usr/lib/miracleos-browser/firefox; me systemctl --user stop site; sleep 3
+same "all that it complained about is a sign-in that can't be read" "$(me journalctl --user -b -t miracleos-browser --no-pager -o cat | grep "MiracleOS: " | sort -u)" "MiracleOS: the sign-in can't be read: SyntaxError"
+me pkill -f /usr/lib/miracleos-browser/firefox; me systemctl --user stop site; me bash -c 'rm ~/.local/state/aquarius-sync/session.json'; sleep 3
 
 say "Settings stay apart"
 same "it knows what was set in GNOME" "$(setting miracleos get org.gnome.desktop.interface cursor-size)" 33

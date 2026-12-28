@@ -6,6 +6,7 @@
 // What comes in right now has a card at the foot of the column, like a job in Files. And
 // everything that ever came is in a list.
 // =============================================================================
+import { complain } from "../complain.mjs";
 import { part } from "../parts.mjs";
 import { Layer } from "./layer.mjs";
 import { put } from "./pieces.mjs";
@@ -88,7 +89,7 @@ export class Cards {
     }
     card({ one }) {
         const { frame, frame: { pieces } } = this, item = () => this.items.find(item => item.one === one);
-        const tool = (what, label, glyph, does) => pieces.button(`our-small.${what}`, label, event => {
+        const tool = (what, glyph, does) => pieces.button(`our-small.${what}`, "", event => {
             event.stopPropagation();
             does(item());
         }, pieces.glyph(glyph, 14));
@@ -100,7 +101,7 @@ export class Cards {
         };
         const card = pieces.make("div.our-job", { tabindex: 0, role: "button", draggable: "true", click: () => this.use(item()), keydown: event => event.key === "Enter" && this.use(item()) },
             pieces.make("span.our-sign", {}, pieces.glyph("download", 18)), pieces.make("span.our-words"), pieces.make("span.our-about"), pieces.make("span.our-bar", {}, pieces.make("i.our-done")),
-            pieces.make("span.our-tools", {}, tool("our-show", "Show it in Files", "folder", what => frame.fetched.show(what)), tool("our-again", "Go on", "again", what => frame.fetched.again(what)), tool("our-shut", "", "cross", close)));
+            pieces.make("span.our-tools", {}, tool("our-show", "folder", what => frame.fetched.show(what)), tool("our-again", "again", what => frame.fetched.again(what)), tool("our-shut", "cross", close)));
         carry(card, item);
         return card;
     }
@@ -108,13 +109,16 @@ export class Cards {
         const { pieces } = this.frame, [, words, about, bar, tools] = card.children, [show, again, shut] = tools.children, { state, name, part } = item;
         card.dataset.state = state;
         card.title = name;
+        put(pieces.tell(card, name), { "aria-description": progress(item) });
         pieces.write(words, name);
         pieces.write(about, progress(item));
         card.style.setProperty("--part", part);
         bar.hidden = state !== "runs" && state !== "rests";
         show.hidden = state !== "here";
         again.hidden = state !== "rests" && state !== "failed";
-        pieces.name(shut, state === "runs" || state === "rests" ? "Stop" : "Close");
+        pieces.name(show, "Show it in Files", name);
+        pieces.name(again, "Go on", name);
+        pieces.name(shut, state === "runs" || state === "rests" ? "Stop" : "Close", name);
     }
     use(item) {
         const { fetched, layers } = this.frame;
@@ -141,7 +145,7 @@ export class Saved extends Layer {
     }
     open() {
         const { fetched } = this.frame;
-        fetched?.look(fetched.read(MANY)).catch(error => console.error("MiracleOS:", error));
+        fetched?.look(fetched.read(MANY)).catch(complain);
     }
     draw() {
         const { pieces, fetched } = this.frame;
@@ -160,7 +164,7 @@ export class Saved extends Layer {
     }
     // What can be done with it, and what is offered beside its name.
     does(item) {
-        const { fetched } = this.frame, to = (text, name) => ({ text, does: () => fetched[name](item).catch(error => console.error("MiracleOS:", error)) });
+        const { fetched } = this.frame, to = (text, name) => ({ text, does: () => fetched[name](item).catch(complain) });
         return {
             here: [{ text: "Show in Files", does: () => fetched.show(item) }], runs: [to("Pause", "rest"), to("Stop", "stop")], rests: [to("Go on", "again"), to("Stop", "stop")],
             gone: [to("Fetch it again", "again")], stopped: [to("Fetch it again", "again")], failed: [to("Try again", "again")], asks: [to("Keep it anyway", "allow"), to("Throw it away", "drop")],
@@ -175,12 +179,12 @@ export class Saved extends Layer {
         if (row.dataset.state !== state) {
             row.dataset.state = state;
             sign.replaceChildren(pieces.glyph(state === "asks" ? "info" : item.sign, 18));
-            tools.replaceChildren(...this.does(item).map(({ text, does }) => pieces.push(text, event => {
+            tools.replaceChildren(...this.does(item).map(({ text, does }) => pieces.tell(pieces.push(text, event => {
                 event.stopPropagation();
                 does();
-            })));
+            }), text, name)));
         }
-        put(row, { title: item.one.target.path ?? null });
+        put(pieces.tell(row, name), { title: item.one.target.path ?? null, "aria-description": facts(item) });
         pieces.write(words, name);
         pieces.write(about, facts(item));
         row.style.setProperty("--part", part);

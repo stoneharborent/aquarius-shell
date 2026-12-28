@@ -131,7 +131,7 @@ export class Side {
         const { window: { gBrowser }, shown, pieces } = this.frame, page = () => shown.pages.find(one => one.tab === tab);
         const close = () => gBrowser.removeTab(tab), quiet = event => event.stopPropagation(), sound = () => page().uses ? this.frame.about(tab) : tab.toggleMuteAudio();
         const row = pieces.make("div.our-row.our-page", { role: "tab" }, pieces.make("span.our-place"), pieces.make("span.our-words"),
-            pieces.button("our-small.our-sound", "", event => { quiet(event); sound(); }), pieces.button("our-small.our-shut", "Close", event => { quiet(event); close(); }, pieces.glyph("cross", 13)));
+            pieces.button("our-small.our-sound", "", event => { quiet(event); sound(); }), pieces.button("our-small.our-shut", "", event => { quiet(event); close(); }, pieces.glyph("cross", 13)));
         // Also the page in front, when something lies over it.
         row.addEventListener("click", () => {
             gBrowser.selectedTab = tab;
@@ -143,13 +143,14 @@ export class Side {
         return row;
     }
     showRow(row, { title, host, picture, inFront, loads, sound, uses }, isChosen) {
-        const { pieces } = this.frame, [place, words, voice] = row.children, sign = USES[uses] ?? { on: "sound", off: "sound-off" }[sound] ?? "";
+        const { pieces } = this.frame, [place, words, voice, shut] = row.children, sign = USES[uses] ?? { on: "sound", off: "sound-off" }[sound] ?? "";
         row.title = host && host !== title ? `${title}\n${host}` : title;
         pieces.show(place, picture, host, title);
         pieces.write(words, title);
         row.classList.toggle("our-chosen", isChosen);
         row.classList.toggle("our-loads", loads);
-        put(row, { "aria-selected": String(isChosen), tabindex: inFront ? 0 : -1 });
+        put(pieces.tell(row, title), { "aria-selected": String(isChosen), tabindex: inFront ? 0 : -1 });
+        pieces.name(shut, "Close", title);
         if (voice.dataset.sign === sign)
             return;
         voice.dataset.sign = sign;
@@ -170,7 +171,7 @@ export class Side {
             place.dataset.sign = sign;
             place.replaceChildren(pieces.glyph(sign, 18));
         }
-        pieces.name(row, one.isProject ? one.name : `${one.name} (from your phone)`);
+        pieces.name(row, one.isProject ? one.name : `${one.name} (from your phone)`, one.count === 1 ? "1 page" : `${one.count} pages`);
         pieces.write(words, one.name);
         pieces.write(number, String(one.count));
     }

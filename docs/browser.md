@@ -70,6 +70,11 @@ projects, and it forgets everything when you close the last one.
 
 On a keyboard without Cmd it is Ctrl.
 
+**Every button has a name of its own.** Somebody who has the screen read aloud hears "Allow:
+Camera" and "Close: Night permit", not just "Allow" and "Close". Our own voice agent finds its
+way by the same names, and it knows a private window by the words "private window" at the end
+of its title.
+
 **It wears the colors of your desktop,** by day and by night, with the accent you picked. That
 is so for everything that comes from the browser itself: menus, questions, a page that can't be
 found, the reader for PDFs. A website keeps its own colors, and doesn't get to know yours.
@@ -226,6 +231,7 @@ after that. The normal one called ten, and didn't stop.
 | `apps/browser/pages.mjs`, `favorites.mjs`, `visits.mjs`, `settings.mjs` | What stands between Firefox and those rules: the open pages, the favorites, the history, the settings. |
 | `apps/browser/projects.mjs` | Which project is open, and which group belongs to it. It only reads what the desktop writes down, and asks the desktop when somebody wants to go to another one. |
 | `apps/browser/shown.mjs` | What there is to show in a window: its pages, the other projects, the favorites. Not a word in it on how that looks. |
+| `apps/browser/coming.mjs` | Pages that are on their way. It knows from the first moment what a page is for, so the start page doesn't flash up before it, and the keys go to the page. |
 | `apps/browser/window/window.mjs` | Our window. It puts the parts below into Firefox's window: `head.mjs` is the line at the top, `side.mjs` the column, `start-page.mjs` a new page, `site.mjs` the panel at the lock, `ask.mjs` a question. |
 | `apps/browser/window/history.mjs`, `downloads.mjs`, `settings.mjs` | What lies over the page. `layer.mjs` opens and closes it. |
 | `apps/browser/window/look.mjs` | Takes the colors from the desktop, and gives them to everything. |
@@ -236,6 +242,7 @@ after that. The normal one called ten, and didn't stop.
 | `apps/browser/store.mjs` | Keeps what it knows on this computer. |
 | `apps/browser/parts.mjs` | The way to the parts of Firefox that we use. Firefox moves some of its parts to other folders with every version, and this one finds them again by their names. |
 | `apps/browser/sync.mjs`, `account.mjs` | The way to the box, and who is signed in there. |
+| `apps/browser/complain.mjs` | Writes into the log of the computer what went wrong with our part. It leaves out every address, because where you were is nobody's business. |
 | `apps/browser/passwords.mjs` | Brings Bitwarden, and tells it where the passwords are. Bitwarden asks for that only once, when it is installed, so it must not come before there is an answer. |
 
 **If our part breaks, the browser still opens.** If only the history or the settings break,
@@ -273,8 +280,12 @@ On some computers Firefox is in `/usr/lib/firefox` instead.
 Your data is in `~/.local/share/miracleos/browser`. If you want to start from zero, close
 the browser and give that folder another name. What the box has comes back by itself.
 
-If something goes wrong, look for lines with `MiracleOS:` in the log:
-`journalctl --user --since today | grep MiracleOS:`
+If something goes wrong, look for lines with `MiracleOS:` in what the browser has written into
+the log. There is no address in them, so you can show them to somebody who helps you:
+
+```
+journalctl --user -t miracleos-browser --since today | grep MiracleOS:
+```
 
 ### The checks
 
@@ -286,7 +297,7 @@ If something goes wrong, look for lines with `MiracleOS:` in the log:
 | `node tests/browser-projects-tests.mjs /usr/lib64/firefox` | A day with projects: links from other apps, windows that close and come back, also beside a private one, and what somebody does on the phone meanwhile | Linux with Firefox |
 | `node tests/browser-shown-tests.mjs /usr/lib64/firefox` | What a window gets to show, the way to another project, adding and removing favorites, and the history: searching it, and clearing it | Linux with Firefox |
 | `node tests/browser-app-tests.mjs /usr/lib64/firefox` | The whole browser: its name and its picture, its promises, who it talks to, when Bitwarden comes and what it gets to know, and whether this Firefox still has every part that we use | Linux with Firefox |
-| `node tests/browser-window-tests.mjs /usr/lib64/firefox` | The window, used with keys and a mouse: opening, closing and pulling pages, the address, favorites, history, settings, the lock, a download, private and small windows, by day and by night, and what somebody sees when a part of it breaks | Linux with Firefox |
+| `node tests/browser-window-tests.mjs /usr/lib64/firefox` | The window, used with keys and a mouse: opening, closing and pulling pages, the address, favorites, history, settings, the lock, a download, private and small windows, links from other apps and from other pages, by day and by night, the names of the buttons, and what somebody sees when a part of it breaks | Linux with Firefox |
 
 None of them needs the internet, and none touches your own Firefox. One after the other they
 take about two minutes.

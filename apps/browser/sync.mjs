@@ -10,6 +10,7 @@
 // Writing down and taking in never happen at the same time. The way to the box can take
 // long, and nothing waits for that.
 // =============================================================================
+import { complain } from "./complain.mjs";
 import { Favorites } from "./favorites.mjs";
 import { Pages, areReady, windows } from "./pages.mjs";
 import { part } from "./parts.mjs";
@@ -117,7 +118,7 @@ export class Sync {
     // One after the other, and one that fails doesn't stop the next.
     queue(work) {
         const done = this.line.then(work);
-        this.line = done.catch(error => console.error("MiracleOS:", error));
+        this.line = done.catch(complain);
         return done;
     }
     later(name, time, work) {
@@ -181,7 +182,7 @@ export class Sync {
         this.running = true;
         while (this.again && !this.ended) {
             this.again = false;
-            await this.meet().catch(error => console.error("MiracleOS:", error));
+            await this.meet().catch(complain);
             if (this.box && this.state !== "signed out")
                 await this.once();
         }
@@ -196,7 +197,7 @@ export class Sync {
             this.tell("fine");
         } catch (error) {
             if (!(error instanceof BoxError))
-                console.error("MiracleOS:", error);
+                complain(error);
             this.tell(error instanceof BoxError ? error.kind : "refused");
         }
     }

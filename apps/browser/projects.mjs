@@ -18,6 +18,7 @@
 // never written here. Who wants to go to another one asks the desktop. Other desktops have no
 // projects, and then there are only groups.
 // =============================================================================
+import { complain } from "./complain.mjs";
 import { readNow } from "./disk.mjs";
 import { part } from "./parts.mjs";
 import { DEFAULT_GROUP, joinGroups, noteGroups, sessionOf } from "./records.mjs";
@@ -92,7 +93,7 @@ export class Projects {
             if ((await asked.wait()).exitCode !== 0)
                 return false;
         } catch (error) {
-            console.error("MiracleOS:", error);
+            complain(error);
             return false;
         }
         // It writes that down a moment later.

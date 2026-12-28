@@ -36,7 +36,7 @@ const PDF = (() => {
     return `${text}xref\n0 4\n0000000000 65535 f \n${places.map(place => `${String(place).padStart(10, "0")} 00000 n \n`).join("")}trailer<</Size 4/Root 1 0 R>>\nstartxref\n${text.length}\n%%EOF`;
 })();
 const PAGES = {
-    docs: '<p><a id="on" href="/lens?size=40&gclid=me">The lens</a></p><p><a id="file" href="/clips.zip" download>The clips</a></p><p><button onclick="open(\'/order\', \'\', \'width=520,height=430\')">Order</button></p>',
+    docs: '<p><a id="on" href="/lens?size=40&gclid=me">The lens</a></p><p><a id="own" href="/order" target="_blank">The order</a> <a id="written" onclick="window.open(\'\').document.body.append(\'Invoice\')">Invoice</a></p><p><a id="file" href="/clips.zip" download>The clips</a></p><p><button onclick="open(\'/order\', \'\', \'width=520,height=430\')">Order</button></p>',
     pushy: "<script>addEventListener('load', () => open('/offer'))</script>",
     news: `<link rel=icon href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"><circle cx="8" cy="8" r="8"/></svg>'>`,
 };
@@ -190,6 +190,16 @@ const into = async (kind, name = "") => firefox.goTo(await firefox.run(async (ki
     throw new Error(`There is no ${kind} window ${name}`);
 }, kind, name));
 const windows = () => firefox.run(() => [...Services.wm.getEnumerator("navigator:browser")].length);
+// How everything is called that can be pressed there, for who can't see the window.
+const heard = place => firefox.run(async place => {
+    const names = Cc["@mozilla.org/accessibilityService;1"].getService(Ci.nsIAccessibilityService);
+    const all = () => [...document.querySelectorAll(`${place} :is(button, input, [role=tab], [role=link], [role=button])`)].filter(one => one.checkVisibility({ visibilityProperty: true })).map(one => names.getAccessibleFor(one)?.name ?? null);
+    // It begins to listen with the first question.
+    for (let tries = 0; tries < 40 && all().includes(null); tries++)
+        await new Promise(over => setTimeout(over, 50));
+    return all();
+}, place);
+const unclear = async place => (await heard(place)).filter((name, at, all) => !name || all.indexOf(name) !== at);
 
 try {
     // --- before it starts -----------------------------------------------------------------------------------------
@@ -211,6 +221,7 @@ try {
 
     // --- what stands where -----------------------------------------------------------------------------------------
     await sees("the project, its pages, the favorites and the other project", ["Short film", "Short film", ["location", "casting"], "**New page**", ["Mail"], ["Family channel 2"], true], () => see("name", "heading", "pages", "fresh", "tiles", "others", "isStart"));
+    await sees("each of them says what it is, without the letter that is its picture", ["Mail", "location", "casting", "New page", "Family channel: 2 pages", "New private window"], () => heard(".our-side"));
     const places = () => firefox.run(() => {
         const box = selector => document.querySelector(selector).getBoundingClientRect(), side = box(".our-side"), page = gBrowser.selectedBrowser.getBoundingClientRect();
         return [side.width, page.left - side.right, page.top - box("#navigator-toolbox").bottom, innerWidth - page.right, innerHeight - page.bottom].map(Math.round);
@@ -322,6 +333,7 @@ try {
         return entries.slice(entries.indexOf(dayText(noon(1))));
     };
     await sees("day by day, with what the phone knows", [dayText(noon(1)), "Lens rental, 40 mm", "Night permit", dayText(noon(2)), "Tide table"], days);
+    await sees("nothing in it is without a name or has that of another one", [], () => unclear(".our-layer"));
     await type("rental");
     await sees("it finds what somebody types", [dayText(noon(1)), "Lens rental, 40 mm"], () => one("entries"));
     await press(DOWN);
@@ -373,6 +385,7 @@ try {
     const value = name => firefox.run(name => [...document.querySelectorAll(".our-opens")].find(one => one.textContent.startsWith(name)).querySelector(".our-value").textContent, name);
     await click(".our-opens", "Search with");
     await click(".our-option", "Google");
+    await sees("here too, everything has a name of its own", [], () => unclear(".our-layer"));
     await sees("another search engine", ["Google", "google"], async () => [await value("Search with"), await firefox.run(async () => (await ChromeUtils.importESModule("moz-src:///toolkit/components/search/SearchService.sys.mjs").SearchService.getDefault()).id)]);
     await sees("it knows the box", ["127.0.0.1", "Connected. Your history, favorites, pages and settings are the same on all your devices."], () => firefox.run(() => [...document.querySelectorAll(".our-setting")].filter(one => one.textContent.includes("on all your devices")).flatMap(one => [one.querySelector(".our-what").textContent, one.querySelector(".our-about").textContent])));
 
@@ -381,6 +394,7 @@ try {
     await sees("a page from the address field, and the settings are gone", [null, "lightjournal.example"], async () => [await one("layer"), (await one("address"))[2]]);
     await click(".our-lock");
     await sees("the lock says whose page it is", ["lightjournal.example", "Not secure. Others can read and change what you send"], () => firefox.run(() => [".our-what", ".our-about"].map(name => document.querySelector(`.our-panel .our-whose ${name}`).textContent)));
+    await sees("every answer says to what", [["Ask: Camera", "Allow: Camera", "Never: Camera"], []], async () => [(await heard(".our-panel")).filter(name => name.endsWith("Camera")), await unclear(".our-panel")]);
     await sees("with the picture that the list has", true, () => firefox.run(() => {
         const [list, panel] = [".our-chosen", ".our-whose"].map(place => document.querySelector(`${place} .our-picture`)?.src);
         return Boolean(list) && list === panel;
@@ -432,6 +446,14 @@ try {
     await sees("and it can be fetched again", [["clips.zip", "here"]], () => one("files"));
     await click(".our-top .our-tool", "Close");
     await sees("the cross closes the list", null, () => one("layer"));
+    const inField = () => firefox.run(() => [gURLBar.value.replace(/^http:\/\/[\d.:]+/, ""), gURLBar.getAttribute("pageproxystate"), gURLBar.focused, document.documentElement.hasAttribute("our-start")]);
+    await write(site("clips.zip"));
+    await sees("a file has no page, so its address doesn't stay in the field", ["/docs", "valid", false, false], inField);
+    await begin();
+    await type(site("clips.zip"));
+    await press(ENTER);
+    await sees("nor on the start page, where somebody can type the next one", ["", "invalid", true, true], inField);
+    await press(CMD, "w");
 
     // --- the menu on a page -------------------------------------------------------------------------------------------------------------------
     const onPage = () => firefox.run(() => {
@@ -447,6 +469,32 @@ try {
     await sees("and has no line twice, or at its end", [], async () => (await onPage()).filter((label, at, all) => label === "" && !all[at + 1]));
     await click("#context-copylink");
     await sees("an address is copied without what only follows somebody around", [site("lens?size=40"), "The address is copied"], async () => [await firefox.run(() => navigator.clipboard.readText()), await one("said")]);
+
+    // --- a page that comes from somewhere else ---------------------------------------------------------------------------------------------------------
+    // How often the start page was there on the way, and whether the keys are for the page.
+    await firefox.run(() => {
+        window.starts = 0;
+        new MutationObserver(() => document.documentElement.hasAttribute("our-start") && starts++).observe(document.documentElement, { attributes: true, attributeFilter: ["our-start"] });
+    });
+    const arrives = () => firefox.run(() => [starts, document.activeElement === gBrowser.selectedBrowser]);
+    await clickOnPage("#own");
+    await sees("a link that wants a page of its own gets one beside it, and nothing else is seen or has the keys on the way", [["docs", "**order**", "location", "mail", "news", "tide"], 0, true], async () => [await one("pages"), ...await arrives()]);
+    await press(CMD, "w");
+    await click(".our-page", "docs");
+    await clickOnPage("#written");
+    await sees("what a page writes into a new one can be read there", [["docs", "**New page**", "location", "mail", "news", "tide"], 0, true, "Invoice"], async () => [await one("pages"), ...await arrives(), await onFront(() => document.body.textContent)]);
+    await press(CMD, "w");
+    await begin();
+    await press(CMD, ",");
+    await sees("somebody is in the settings, over an empty page", "Settings", () => one("layer"));
+    // As Firefox does it when another app has a link for it.
+    await firefox.run(address => {
+        const { OPEN_DEFAULTWINDOW, OPEN_EXTERNAL } = Ci.nsIBrowserDOMWindow;
+        browserDOMWindow.openURI(Services.io.newURI(address), null, OPEN_DEFAULTWINDOW, OPEN_EXTERNAL, Services.scriptSecurityManager.getSystemPrincipal());
+    }, site("ticket"));
+    await sees("and a link from another app comes in its place, with the keys", [null, ["docs", "location", "mail", "news", "tide", "**ticket**"], true], async () => [...await see("layer", "pages"), (await arrives())[1]]);
+    await press(CMD, "w");
+    await click(".our-page", "docs");
 
     // --- what a page would like ------------------------------------------------------------------------------------------------------------------
     const before = await firefox.run(() => document.querySelector(".our-side").getBoundingClientRect().top);
@@ -579,6 +627,8 @@ try {
     }));
 
     // --- when something of it breaks -----------------------------------------------------------------------------------------------------------------------------------
+    let outside = "";
+    firefox.program.stderr.on("data", text => { outside += text; });
     await click(".our-page", "docs");
     await past();
     await firefox.run(() => ChromeUtils.importESModule("resource://miracle/window/window.mjs").frameOf(window).layers.front.draw = () => { throw new Error("on purpose, the history"); });
@@ -586,11 +636,12 @@ try {
     await press(CMD, "h");
     await sees("a broken page of ours says so and closes, and the window goes on", [null, "That didn't open", "Short film"], () => see("layer", "said", "name"));
     await firefox.run(() => {
-        ChromeUtils.importESModule("resource://miracle/window/window.mjs").frameOf(window).head.draw = () => { throw new Error("on purpose, the head"); };
+        ChromeUtils.importESModule("resource://miracle/window/window.mjs").frameOf(window).head.draw = () => { throw new Error("on purpose, at https://somewhere.example/page?who=me"); };
         gBrowser.selectedTab = gBrowser.visibleTabs.find(({ label }) => label === "docs");
     });
     await sees("a broken window is Firefox's own again, with every page", [false, 0, true, true, true], () => firefox.run(() => [document.documentElement.hasAttribute("our-window"), document.querySelectorAll('[class^="our-"]').length,
         document.querySelector("#TabsToolbar").checkVisibility(), gBrowser.visibleTabs.some(tab => tab.label === "location"), [...document.querySelectorAll("notification-message")].some(bar => bar.message?.includes("didn't work"))]));
+    await sees("the journal hears what went wrong, and not where somebody was", [["MiracleOS: Error: on purpose, the history", "MiracleOS: our window didn't work: Error: on purpose, at …"], false], () => [[...new Set(outside.split("\n").filter(line => line.startsWith("MiracleOS: ")).map(line => line.split(" < ")[0]))], outside.includes("somewhere")]);
 } catch (error) {
     fail(`it broke off: ${error.stack}`);
 }

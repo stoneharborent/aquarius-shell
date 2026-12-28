@@ -51,8 +51,13 @@ export class Pieces {
         return this.make("label.our-field", {}, this.glyph(glyph, 17), input);
     }
     // What it is or does, also for somebody who can't see its picture.
-    name(one, label) {
-        return put(one, { "aria-label": label || null, title: label || null });
+    name(one, label, of) {
+        return this.tell(put(one, { title: label || null }), label, of);
+    }
+    // For who hears one button at a time, and for a helper that presses them: what it is for, when there are
+    // several of the same kind.
+    tell(one, label, of) {
+        return put(one, { "aria-label": label && of ? `${label}: ${of}` : label || null });
     }
     // Only when it is different: a text that is written again starts everything over that is built on it.
     write(one, text) {
@@ -97,7 +102,7 @@ export class Pieces {
             return;
         place.dataset.picture = key;
         const set = one => place.dataset.picture === key && place.replaceChildren(one);
-        const letter = () => set(put(this.make("b.our-letter", {}, [...text][0].toUpperCase()), { style: `--tone: ${toneOf(text)}` }));
+        const letter = () => set(this.make("b.our-letter", { "aria-hidden": "true", style: `--tone: ${toneOf(text)}` }, [...text][0].toUpperCase()));
         if (address) {
             const picture = this.make("img.our-picture", { src: address, alt: "", draggable: "false" });
             picture.decode().then(() => set(picture), letter);

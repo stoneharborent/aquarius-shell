@@ -118,7 +118,7 @@ try {
     await sees("before the records are read there is a name, and there are pages", ["Short film", 2, [], []], () => early);
 
     // --- pictures ------------------------------------------------------------------------------------------------
-    const picture = (list, at) => firefox.run((list, at) => window.shown[list][at].picture.replace(/^(moz-remote-image|data|page-icon):.*?(\w*)$/, "$1 $2"), list, at);
+    const picture = (list, at) => firefox.run((list, at) => (window.shown[list][at]?.picture ?? "nobody knows").replace(/^(moz-remote-image|data|page-icon):.*?(\w*)$/, "$1 $2"), list, at);
     await sees("where nobody was yet there is no picture", ["", ""], async () => [await picture("pages", 0), await picture("favorites", 0)]);
     const asked = await firefox.run(async address => {
         const first = window.shown.site(address).picture ?? "nobody knows";
