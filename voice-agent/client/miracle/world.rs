@@ -68,8 +68,8 @@ pub fn is_private(app: &str) -> bool {
 /// How long an app may take to tell what is in its window. Most need a few
 /// hundredths of a second, but not while they draw something big.
 const READ: Duration = Duration::from_millis(2500);
-/// How long the agent's app may take to get the keyboard back, and how long
-/// another one may have it before the agent believes it.
+/// How long the agent's app or its question may take to get the keyboard, and
+/// how long another one may have it before the agent believes it.
 const RETURNS: Duration = Duration::from_millis(3000);
 const PASSES: Duration = Duration::from_millis(900);
 /// How long a new window has to stay in front before the agent works in it.
@@ -552,8 +552,21 @@ impl World {
         Err(format!("open_failed: {name} didn't show a window"))
     }
 
-    /// Look at the window now: where it is, what lies over it, what is in it.
+    /// Look at the window now. Our own apps list a question a moment before it
+    /// is on the screen, and a moment after it has its answer: then again.
     fn look(&mut self) -> Result<(), String> {
+        let start = Instant::now();
+        loop {
+            self.glance()?;
+            let passing = self.look.shown.passing && self.tops.is_some();
+            if !passing || start.elapsed() > RETURNS || !stop::nap(Duration::from_millis(40)) {
+                return Ok(());
+            }
+        }
+    }
+
+    /// Where the window is, what lies over it, what is in it.
+    fn glance(&mut self) -> Result<(), String> {
         self.look = Look::default();
         if self.target.is_unseen() {
             self.look.fresh = true;

@@ -86,17 +86,24 @@ jobs:
         run: |
           set -euo pipefail
           sudo chown -R "$(id -u)" results
-          # Each rehearsal keeps its own folder there, and nothing older.
           from="https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
-          git clone -q --depth=1 --branch voice-agent-results "${from}" there || git init -q there
-          cd there
-          git checkout -q --orphan new
-          rm -rf "${FOLDER:?}"; mv ../results "${FOLDER}"
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A
-          git commit -q -m "Voice agent: ${FOLDER}, run ${GITHUB_RUN_ID}, commit ${GITHUB_SHA}"
-          git push -q --force "${from}" new:voice-agent-results
+          # Each rehearsal keeps its own folder there, and nothing older. Another one
+          # can end at the same time: then once more, with what that one has put there.
+          for _ in $(seq 8); do
+            there="$(mktemp -d)"
+            git clone -q --depth=1 --branch voice-agent-results "${from}" "${there}" || git init -q "${there}"
+            was="$(git -C "${there}" rev-parse -q --verify HEAD || true)"
+            git -C "${there}" checkout -q --orphan new
+            git -C "${there}" rm -rqf --ignore-unmatch "${FOLDER}"
+            cp -r results "${there}/${FOLDER}"
+            git -C "${there}" config user.name "github-actions[bot]"
+            git -C "${there}" config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git -C "${there}" add -A
+            git -C "${there}" commit -q -m "Voice agent: ${FOLDER}, run ${GITHUB_RUN_ID}, commit ${GITHUB_SHA}"
+            git -C "${there}" push -q --force-with-lease="voice-agent-results:${was}" "${from}" new:voice-agent-results && exit 0
+            sleep "$((RANDOM % 10 + 3))"
+          done
+          exit 1
         env:
           GH_TOKEN: ${{ github.token }}
       # Nothing but what has just passed, byte for byte.

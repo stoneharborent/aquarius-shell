@@ -22,6 +22,8 @@ pub struct Place {
     /// A panel of the desktop that belongs to the app for now: opening and
     /// saving a file, or a question about it.
     pub panel: bool,
+    /// And it covers the whole screen, as questions do.
+    pub whole: bool,
 }
 
 impl Place {
@@ -103,6 +105,9 @@ pub struct Shown {
     /// How many of the dialogs wait for an answer. One in a panel that stands
     /// beside the window does not.
     pub asking: usize,
+    /// A question is in the list that covers everything, and still the window
+    /// has the keyboard: it is about to come, or to go.
+    pub passing: bool,
 }
 
 impl Shown {
@@ -547,6 +552,8 @@ pub fn shown(raw: &Raw, places: &[(usize, Place)], keys: bool) -> Shown {
             if !keys {
                 out.taken = true;
                 out.items.iter_mut().for_each(|i| i.seen = false);
+            } else if place.whole {
+                out.passing = true;
             }
         }
         if !(place.panel && keys) {
@@ -638,6 +645,7 @@ fn place(r: [i32; 4], w: &Win) -> Place {
         ],
         scale,
         panel: false,
+        whole: false,
     }
 }
 
@@ -650,6 +658,7 @@ pub fn panel_place(r: [i32; 4], screen: Rect) -> Place {
         origin: [f64::from(r[0]), f64::from(r[1])],
         scale: 1.0,
         panel: true,
+        whole: screen[2] - w < 2.0 && screen[3] - h < 2.0,
     }
 }
 
@@ -1003,17 +1012,22 @@ mod tests {
         let s = shown(&raw, &[(0, notes), (7, whole)], false);
         assert_eq!(lines(&s)[0], "text \"It is from yesterday.\" in dialog of 0 [372, 260, 460, 230]");
         assert_eq!((lines(&s).len(), s.panels.len(), s.taken, s.asking), (2, 1, true, 1));
+        assert!(!s.passing);
+        // It tells about itself before it is on the screen and has the keyboard.
+        let s = shown(&raw, &[(0, notes), (7, whole)], true);
+        assert_eq!((s.passing, s.taken, s.asking), (true, false, 0));
 
         // Another app's panel stands beside this window, and both can be used.
         let s = shown(&raw, &[(0, notes), (2, saving), (5, whole)], true);
         assert_eq!(lines(&s).len(), 2, "{s:?}");
-        assert_eq!((s.panels.len(), s.taken, s.asking), (1, false, 0));
+        assert_eq!((s.panels.len(), s.taken, s.asking, s.passing), (1, false, 0, false));
     }
 
     #[test]
     fn panels_stand_at_the_right_and_reach_the_bottom() {
         let screen = [0.0, 0.0, 1204.0, 753.0];
-        assert_eq!(panel_place([0, 0, 453, 705], screen).window, [751.0, 48.0, 453.0, 705.0]);
-        assert_eq!(panel_place([0, 0, 1204, 753], screen).window, screen);
+        let (saving, whole) = (panel_place([0, 0, 453, 705], screen), panel_place([0, 0, 1204, 753], screen));
+        assert_eq!((saving.window, saving.whole), ([751.0, 48.0, 453.0, 705.0], false));
+        assert_eq!((whole.window, whole.whole), (screen, true));
     }
 }
