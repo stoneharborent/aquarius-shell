@@ -58,6 +58,8 @@ Learned from `miracleos-files` as it is in `484ee19`. Every other app of ours wi
 
 - Start them in a scope of their own (`systemd-run --user --scope`), or they end together with whoever started them.
 - Firefox's very first start shows a welcome and swallows what is typed.
+- A Firefox that was open before the setup, even behind another window, tells about its pages as soon as it is in front.
+  Tried with 162. Nobody has to start it again.
 - Freefall's parser takes `open "Settings: Sound"` for a link. Our pages are called "Sound settings".
 - Freefall has its key names from the Mac, where Delete is what is called Backspace here. We send the real Delete.
 
