@@ -38,8 +38,9 @@ same("without a wish it is as the service says", short(plan.wanted(choice(drawn)
     [["Films", 31, true], ["Story worlds", 4, true], ["Music", 9, true], ["Family channel", 0, false], ["Exports", 0, false], ["Drops", 2, true]]);
 same("what was switched counts at once", short(plan.wanted(choice(drawn), { Films: false, Exports: true })).filter(one => /Films|Exports/.test(one[0])), [["Films", 0, false], ["Exports", 64, true]]);
 const part = folder("Films", 31, 19, 19, { isKept: true }), some = folder("Family channel", 212, 8, 8, { isKept: false });
-same("a folder of which only a part stays", short(plan.wanted(choice([part, some]), {})), [["Films", 19, true], ["Family channel", 8, false]]);
-same("on means all of it, off nothing", short(plan.wanted(choice([part, some]), { Films: true, "Family channel": false })), [["Films", 31, true], ["Family channel", 0, false]]);
+same("on is one of which anything stays", short(plan.wanted(choice([part, some]), {})), [["Films", 19, true], ["Family channel", 8, true]]);
+same("off means nothing of it, and the rest too is all of it", short(plan.wanted(choice([part, some]), { Films: true, "Family channel": false })), [["Films", 31, true], ["Family channel", 0, false]]);
+same("nothing in it stays, but what is new in it does", short(plan.wanted(choice([folder("Films", 31, 0, 0, { isKept: true })]), {})), [["Films", 0, true]]);
 same("an empty one can be on", short(plan.wanted(choice([folder("New", 0, 0, 0, { isKept: true })]), {})), [["New", 0, true]]);
 
 const nothing = list => list.map(one => ({ ...one, bytesHere: 0, bytesKept: 0, isKept: false })), little = nothing([folder("Films", 31, 0, 0), folder("Music", 9, 0, 0)]);
@@ -70,8 +71,16 @@ same("and a little more doesn't", now.fits, { Exports: false });
 now = bar([folder("Films", 31, 12, 31), folder("Music", 9, 9, 0)], {}, { total: 100 * GB, free: 40 * GB, keep: 5 * GB });
 same("what comes and what goes both count as done", [inGB(now.free), inGB(now.drive), inGB(now.coming)], [30, 31, 19]);
 same("and one can see how much has come", parts(now).at(-1), ["Films", 31, 0.39, 0]);
-now = bar([part], {}, ROOM);
-same("the rest of a folder needs only the room that is missing", [now.fits, inGB(now.drive)], [{}, 19]);
+now = bar([part, some]);
+same("the rest of a folder needs only the room that is missing", [now.fits, now.more, inGB(now.drive)], [{}, { Films: true, "Family channel": false }, 27]);
+now = bar([part, some], { Films: true });
+same("and once it is wanted too it isn't offered any more", [now.more, inGB(now.free)], [{ "Family channel": false }, 7]);
+now = bar([part, some], { "Family channel": false });
+same("a part that was let go can come back as it was, although all of it would be too much", [now.fits, inGB(now.free)], [{}, 27]);
+now = bar([part, some, folder("Exports", 21, 0, 0)], { "Family channel": false, Exports: true });
+same("but not once something else has taken its room", now.fits, { "Family channel": false });
+now = bar([folder("Films", 31, 31, 31), folder("Music", 9, 9, 9)], { Music: false }, { total: 100 * GB, free: 2 * GB, keep: 5 * GB });
+same("on a full disk somebody can still think again", now.fits, {});
 now = bar([folder("Films", 90, 10, 90)], {}, { total: 100 * GB, free: 40 * GB, keep: 5 * GB });
 same("more than fits: nothing is free, and nothing less than that", [now.free, inGB(now.drive)], [0, 90]);
 now = bar([folder("Raid", 4000, 100, 4000, { disk: "Raid" }), folder("Music", 9, 9, 9)]);
@@ -102,12 +111,13 @@ const full = lie([80, 60], 100);
 same("more than fits fills it to the end", full.at(-1)[0] + full.at(-1)[1], 598);
 same("an empty disk", lie([0, 0], 100), [[0, 0], [0, 0]]);
 
-const at = (...words) => plan.places(words.map(([at, width, spare]) => ({ at, width, spare: Boolean(spare) })), 600, 16);
+const at = (...words) => plan.places(words.map(([at, width, spare = 0]) => ({ at, width, spare })), 600, 16);
 same("the words stand where their part begins", at([0, 170], [210, 110]), [0, 210]);
-same("or behind the ones before", at([0, 170], [60, 90, true], [120, 110]), [0, 186, 292]);
+same("or behind the ones before", at([0, 170], [60, 90, 1], [120, 110]), [0, 186, 292]);
 same("never over the end", at([0, 170], [560, 110]), [0, 490]);
 same("the last one pushes the others along", at([0, 170], [560, 110], [500, 100]), [0, 374, 500]);
-same("if it is too much, the spare one goes", at([0, 250], [100, 120, true], [300, 150], [500, 100]), [0, -1, 300, 500]);
+same("if it is too much, the spare one goes", at([0, 250], [100, 120, 1], [300, 150], [500, 100]), [0, -1, 300, 500]);
+same("and then the next one, but never what counts", [at([0, 250, 1], [100, 120, 2], [300, 250], [500, 100]), at([0, 250, 1], [100, 120, 2], [300, 450], [500, 200])], [[-1, -1, 234, 500], [-1, -1, 0, 400]]);
 same("the same unit is only said once", [plan.ofSame("19 GB", "100 GB"), plan.ofSame("812 GB", "2 TB"), plan.ofSame("1.2 TB", "2 TB")], ["100", "2 TB", "2"]);
 
 console.log(`  ${done - failed} of ${done} checks on miracle/drive-plan.js passed`);

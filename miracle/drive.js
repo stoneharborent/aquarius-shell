@@ -18,6 +18,7 @@
 //         {"done": what, stays: [name]}     `stays`: what isn't in the Drive at all, and so can't go
 //         {"wrong": what, "why"}            both with the name of the order
 //   hears {"keep": id, "on": bool}          a switch. It counts a moment after the last one
+//         {"rest": id}                      of one that stays in part: all of it
 //         {"choose": true}                  the first choice is made
 //         {"places": true} {"check": path} {"move": path, "action"} {"stay": true}
 //         {"signOut": true}
@@ -31,7 +32,9 @@ import * as Cloud from "../apps/cloud.js";
 import { changedOf, keepLengths, pictureOf, typeOf } from "../apps/pictures.js";
 import { complain, hear, run, say, script } from "../apps/talk.js";
 
-const plan = script(import.meta.url.replace(/[^/]+$/, "drive-plan.js"), ["wanted"]);
+const here = import.meta.url.replace(/[^/]+$/, "");
+const plan = script(`${here}drive-plan.js`, ["wanted"]);
+const { sortKey } = script(`${here}../apps/files/plan.js`, ["sortKey"]);
 const HOME = GLib.get_home_dir();
 // Somebody tries what fits, and nothing may be fetched or go away for that yet.
 const PATIENCE = Number(GLib.getenv("MIRACLE_DRIVE_PATIENCE") ?? 3000);
@@ -66,7 +69,15 @@ function tell() {
 }
 const diskOf = path => /^\/run\/media\/[^/]+\/([^/]+)/.exec(path)?.[1] ?? "";
 
-let asking = 0;
+// The newest answer counts, in whatever order they come.
+let asking = 0, taken = 0;
+function take(number, found) {
+    if (number <= taken)
+        return;
+    // In the order that they have in Files.
+    found?.items.sort((one, other) => sortKey(one.name) < sortKey(other.name) ? -1 : 1);
+    [taken, choice] = [number, found];
+}
 async function look() {
     const mine = ++asking, { status } = Cloud;
     let found = null;
@@ -78,9 +89,7 @@ async function look() {
                 return;                 // it is just being started again
         }
     }
-    if (mine !== asking)
-        return;
-    choice = found;
+    take(mine, found);
     tell();
     draw().catch(complain);
 }
@@ -163,13 +172,15 @@ function shownBy({ id, path, sizeBytes, modifiedMs, changedMs }) {
 
 // --- what stays here --------------------------------------------------------------------------------------
 let timer = 0;
-function keep(id, on) {
-    const one = choice?.items.find(one => one.id === id);
-    if (!one)
+function keep(id, on, isAll = false) {
+    const was = choice && plan.wanted(choice, {}).find(one => one.id === id);
+    if (!was)
         return;
-    wishes[id] = on;
-    if (!choice.mustChoose && one.isKept === on && one.bytesKept === (on ? one.bytes : 0))
-        delete wishes[id];              // back to how it was
+    // Back to how it was, unless the service has been told already.
+    if (on === was.on && !isAll && !handed.has(id))
+        delete wishes[id];
+    else
+        wishes[id] = on;
     tell();
     if (timer)
         GLib.source_remove(timer);
@@ -181,6 +192,8 @@ function keep(id, on) {
 }
 async function send() {
     const known = new Set(choice?.items.map(one => one.id)), sent = Object.entries(wishes).filter(([id, on]) => known.has(id) && handed.get(id) !== on), stays = [];
+    if (sent.length === 0)
+        return;
     sent.forEach(([id, on]) => handed.set(id, on));
     await doing("keep", async () => {
         // What goes makes room for what comes.
@@ -209,15 +222,12 @@ async function choose() {
 // The switches don't jump back while the service's new answer is on its way.
 async function settle(forget) {
     const mine = ++asking;
-    let found = choice;
     try {
-        found = await Cloud.ask("GET", "/choice");
+        take(mine, await Cloud.ask("GET", "/choice"));
     } catch {
         // Then it is asked again soon.
     }
     forget();
-    if (mine === asking)
-        choice = found;
     tell();
 }
 async function doing(what, work) {
@@ -257,6 +267,7 @@ Cloud.begin();
 Cloud.started.then(tell);
 await hear({
     keep: (id, all) => keep(id, all.on),
+    rest: id => keep(id, true, true),
     choose: () => choose(),
     places: () => places(),
     check: path => doing("check", () => check(path)),

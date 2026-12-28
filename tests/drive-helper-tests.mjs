@@ -91,8 +91,14 @@ heard.length = pretend.asked.length = 0;
 pretend.changed();
 one = await now(all => switches(all).Films[1] === 30000, "a part of the films");
 check("a folder of which only a part stays", switches(one).Films, [true, 30000, 30000]);
+tell({ keep: id("Films"), on: false });
+await now(all => !switches(all).Films[0], "none of them");
 tell({ keep: id("Films"), on: true });
-check("on is all of it", switches(await now(all => switches(all).Films[1] === 50000, "all of them")).Films, [true, 50000, 30000]);
+one = await now(all => switches(all).Films[0], "them again");
+await still(900);
+check("off and on again is as it was, and not all of it", [switches(one).Films, asked()], [[true, 30000, 30000], []]);
+tell({ rest: id("Films") });
+check("the rest too", switches(await now(all => switches(all).Films[1] === 50000, "all of them")).Films, [true, 50000, 30000]);
 await hear(all => all.done, "that it is done");
 check("and the service was asked", asked(), [["POST /keep", { ids: [id("Films")], keep: true }]]);
 

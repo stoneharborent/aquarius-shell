@@ -24,6 +24,12 @@ Flickable {
     interactive: contentHeight > height
     clip: true
 
+    // Something on it has unfolded, and all of that is to be seen, or as much as there is room for.
+    function bring(one: Item): void {
+        const top = one.mapToItem(root.contentItem, 0, 0).y;
+        root.contentY = Math.max(0, Math.min(top, Math.max(root.contentY, top + one.height + 12 - root.height)));
+    }
+
     // How far down it goes, when there is more.
     Rectangle {
         parent: root

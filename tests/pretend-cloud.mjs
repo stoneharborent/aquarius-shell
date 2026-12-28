@@ -257,7 +257,7 @@ export class PretendCloud {
                 kept: kept.length === files.length ? "all" : kept.length > 0 ? "some" : "none", isKept: one.kept, disk: one.disk ?? null };
         });
         const { size, others, keep } = this.disk;
-        return { mustChoose: this.mustChoose, isListed: this.isListed ?? true, keepsNew: false, room: { totalBytes: size, freeBytes: size - others - items.reduce((all, one) => all + one.bytesHere, 0), reserveBytes: keep }, items };
+        return { mustChoose: this.mustChoose, isListed: this.isListed ?? true, keepsNew: false, room: { totalBytes: size, freeBytes: size - others - items.filter(one => one.disk === null).reduce((all, one) => all + one.bytesHere, 0), reserveBytes: keep }, items };
     }
     cover(folder) {
         const [item] = this.all(folder).filter(one => /\.(mov|mp4|jpg|png)$/i.test(one.name)).sort((one, other) => (other.ino !== null) - (one.ino !== null) || other.changed - one.changed);

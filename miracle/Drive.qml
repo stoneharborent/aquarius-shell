@@ -38,6 +38,7 @@ Singleton {
     property string wrong: ""
     property string why: ""
     signal did(what: string)
+    signal failed(what: string)
     signal planned(plan: var)
 
     readonly property var place: root.now.place || { path: "", name: "", inside: "", disk: "" }
@@ -46,8 +47,11 @@ Singleton {
     readonly property var bar: root.now.room ? Plan.filled(root.items, root.now.room, root.now.own) : null
 
     function tell(order: var): void {
-        root.wrong = "";
-        root.stays = [];
+        // Whoever only looks where it could live still has to see what went wrong.
+        if (!order.places) {
+            root.wrong = "";
+            root.stays = [];
+        }
         helper.write(JSON.stringify(order) + "\n");
     }
     function hear(told: var): void {
@@ -66,6 +70,7 @@ Singleton {
             console.warn("Miracle Drive,", told.wrong + ":", told.why);
             root.why = told.why;
             root.wrong = told.wrong;
+            root.failed(told.wrong);
         }
     }
 

@@ -127,6 +127,8 @@ SettingPage {
     }
     Connections {
         target: Drive
+        // It may have taken a while, and this has folded up since.
+        function onFailed(what: string): void { if (what === "move") home.open = true; }
         function onPlanned(plan: var): void {
             if (plan.picked !== home.picked)
                 return;
@@ -139,7 +141,7 @@ SettingPage {
             else
                 root.ask({
                     title: qsTr("Move your Drive to %1?").arg(name),
-                    about: [plan.isSame ? qsTr("That takes only a moment.") : qsTr("%1 are copied there, and every file is compared before the old ones go to the Trash. You can go on working meanwhile.").arg(Sizes.big(plan.bytes, "disk")), notes].join(" ").trim(),
+                    about: [plan.isSame ? qsTr("That takes only a moment.") : qsTr("%1 have to be copied, and every file is compared before the old ones go to the Trash. You can go on working meanwhile.").arg(Sizes.big(plan.bytes, "disk")), notes].join(" ").trim(),
                     yes: qsTr("Move it"), does: does
                 });
         }

@@ -5,7 +5,8 @@
 // =============================================================================
 // The bar is the whole disk, as it will be once everything has come and gone. So it
 // fills up while somebody tries what fits, and only later does anything really move.
-// What hasn't come yet is pale. Everything else is said in drive-plan.js.
+// What hasn't come yet is pale, but not before the first choice is made: until then
+// nothing is on its way. Everything else is said in drive-plan.js.
 // =============================================================================
 import QtQuick
 
@@ -29,6 +30,7 @@ Column {
     readonly property var shares: root.bar ? Plan.shares(root.bar.parts, root.bar.total, strip.width, 2, 3) : ({})
     function shareOf(id: string): var { return root.shares[id] || { x: 0, width: 0 }; }
     readonly property bool isOffline: root.now.state === "offline"
+    readonly property bool isFirst: root.now.mustChoose === true
     function big(bytes: real): string { return Sizes.big(bytes, "disk"); }
 
     // --- the bar ---------------------------------------------------------------------------
@@ -48,7 +50,7 @@ Column {
         }
         Text {
             id: free
-            readonly property string size: root.bar ? root.big(root.bar.free) : ""
+            readonly property string size: !root.bar ? "" : root.bar.free > 0 ? root.big(root.bar.free) : qsTr("0 GB")
             anchors { right: parent.right; baseline: title.baseline }
             text: root.bar ? qsTr("%1 free of %2").arg(free.size).arg(Plan.ofSame(free.size, root.big(root.bar.total))) : ""
             color: Look.ink
@@ -77,7 +79,7 @@ Column {
                 // As parts of the whole, so that they don't lag behind while the window is pulled.
                 property real from: piece.share.x / strip.width
                 property real to: (piece.share.x + piece.share.width) / strip.width
-                property real here: piece.part.here
+                property real here: root.isFirst ? 1 : piece.part.here
                 Behavior on from { enabled: strip.glides; NumberAnimation { duration: 2 * Look.fade; easing.type: Easing.OutCubic } }
                 Behavior on to { enabled: strip.glides; NumberAnimation { duration: 2 * Look.fade; easing.type: Easing.OutCubic } }
                 Behavior on here { enabled: strip.glides; NumberAnimation { duration: 2 * Look.fade } }
@@ -98,7 +100,7 @@ Column {
     Item {
         id: under
         readonly property var shown: [rest, own, mine, coming].filter(one => one.text !== "")
-        readonly property var places: Plan.places(under.shown.map(one => ({ at: one.from, width: one.implicitWidth, spare: one === own })), under.width, 16)
+        readonly property var places: Plan.places(under.shown.map(one => ({ at: one.from, width: one.implicitWidth, spare: one === own ? 2 : one === rest ? 1 : 0 })), under.width, 16)
         function placeOf(one: Item): real {
             const at = under.shown.indexOf(one);
             return at < 0 ? -1 : under.places[at];
@@ -142,7 +144,7 @@ Column {
             readonly property string size: root.bar ? root.big(root.bar.coming) : ""
             place: under.placeOf(this)
             from: under.width - implicitWidth
-            text: !root.bar || root.now.mustChoose ? "" : root.now.noRoom > 0 ? qsTr("%1 doesn't fit any more").arg(root.big(root.now.noRoom)) : root.bar.coming === 0 ? "" : root.isOffline ? qsTr("%1 waits for the connection").arg(coming.size) : qsTr("%1 on the way").arg(coming.size)
+            text: !root.bar || root.isFirst ? "" : root.now.noRoom > 0 ? qsTr("%1 doesn't fit any more").arg(root.big(root.now.noRoom)) : root.bar.coming === 0 ? "" : root.isOffline ? qsTr("%1 waits for the connection").arg(coming.size) : qsTr("%1 on the way").arg(coming.size)
             color: root.now.noRoom > 0 ? Look.warning : Look.quiet
         }
     }
@@ -163,22 +165,13 @@ Column {
             elide: Text.ElideRight
             text: root.isOffline ? qsTr("Your Drive can't be reached now. What you change here happens once it is back.")
                 : root.now.state === "listing" ? qsTr("Still looking at what is in your Drive.")
+                : Drive.items.length === 0 ? qsTr("Nothing yet. What you put into Miracle Drive in Files comes to all of your devices.")
                 : root.now.noRoom > 0 ? qsTr("The disk is full. Let something go, and the rest comes.")
                 : qsTr("The rest waits in your Drive, and comes when you open it.")
             color: Look.quiet
             font { family: Look.words; pixelSize: Look.text }
         }
-        PushButton { id: done; visible: root.now.mustChoose === true; anchors.right: parent.right; width: 110; main: true; label: qsTr("Done"); onUse: Drive.tell({ choose: true }) }
-    }
-    Text {
-        visible: root.now.state === "" && Drive.items.length === 0
-        width: parent.width
-        topPadding: 6
-        bottomPadding: 20
-        wrapMode: Text.Wrap
-        text: qsTr("There is nothing in your Drive yet. Put a folder into Miracle Drive in Files, and it comes to all of your devices.")
-        color: Look.quiet
-        font { family: Look.words; pixelSize: Look.text }
+        PushButton { id: done; visible: root.isFirst; anchors.right: parent.right; width: 110; main: true; label: qsTr("Done"); onUse: Drive.tell({ choose: true }) }
     }
     Repeater {
         model: ScriptModel { values: Drive.items.map(one => one.id) }
@@ -188,11 +181,14 @@ Column {
             required property string modelData
             required property int index
             readonly property var one: Drive.items.find(one => one.id === row.modelData) || { name: "", bytes: 0, here: 0, stays: 0, on: false, disk: null }
-            readonly property bool stays: row.one.on || row.one.stays > 0
-            readonly property bool isComing: row.one.here < row.one.stays
+            readonly property bool isComing: row.one.here < row.one.stays && !root.isFirst
             // One on another disk takes no room on this one.
             readonly property bool isElsewhere: row.one.disk !== null
-            readonly property bool fits: row.one.on || !root.bar || root.bar.fits[row.modelData] !== false
+            readonly property bool fits: !root.bar || root.bar.fits[row.modelData] !== false
+            // Whether the rest fits too, if only a part of it stays.
+            readonly property var more: root.bar ? root.bar.more[row.modelData] : undefined
+            // In a narrow window a name and what is said about it don't fit side by side.
+            readonly property int apart: root.width < 480 && words.text !== "" ? 10 : 0
 
             width: root.width
             height: 54
@@ -203,7 +199,7 @@ Column {
                 width: 58
                 height: 36
                 radius: 8
-                opacity: row.stays ? 1 : 0.45
+                opacity: row.one.on ? 1 : 0.45
                 Behavior on opacity { NumberAnimation { duration: Look.fade } }
                 Rectangle { anchors.fill: parent; color: Look.field }
                 Glyph { anchors.centerIn: parent; size: 20; name: Names.signOf(row.one.name); color: Look.quiet }
@@ -211,8 +207,8 @@ Column {
             }
             Text {
                 x: 76
-                width: Math.min(implicitWidth, (words.text !== "" ? words.x : sign.x) - x - 14)
-                anchors.verticalCenter: parent.verticalCenter
+                width: Math.min(implicitWidth, (words.text !== "" && row.apart === 0 ? words.x : sign.x) - x - 14)
+                anchors { verticalCenter: parent.verticalCenter; verticalCenterOffset: -row.apart }
                 elide: Text.ElideMiddle
                 textFormat: Text.PlainText
                 text: row.one.name
@@ -221,14 +217,19 @@ Column {
             }
             Text {
                 id: words
-                x: Math.min(row.width - 130, size.x - 14) - width
-                width: Math.min(implicitWidth, row.width * 0.35)
-                anchors.verticalCenter: parent.verticalCenter
+                x: row.apart > 0 ? 76 : (row.one.stays > 0 && !row.isElsewhere ? sign.x - 14 : Math.min(row.width - 130, size.x - 14)) - width
+                width: Math.min(implicitWidth, row.apart > 0 ? sign.x - 90 : row.width * 0.35)
+                anchors { verticalCenter: parent.verticalCenter; verticalCenterOffset: row.apart }
                 elide: Text.ElideRight
                 textFormat: Text.PlainText
-                text: !row.fits ? qsTr("More than fits here") : !row.isElsewhere ? "" : row.one.disk !== "" ? qsTr("On “%1”").arg(row.one.disk) : qsTr("On another disk")
-                color: refused.running ? Look.warning : Look.quiet
-                font { family: Look.words; pixelSize: Look.text }
+                text: !row.fits ? qsTr("More than fits here") : row.more === true ? qsTr("Bring the rest") : row.more === false ? qsTr("The rest doesn't fit")
+                    : !row.isElsewhere ? "" : row.one.disk !== "" ? qsTr("On “%1”").arg(row.one.disk) : qsTr("On another disk")
+                color: refused.running ? Look.warning : row.more ? Look.accent : Look.quiet
+                font { family: Look.words; pixelSize: Look.text; weight: row.more ? Font.DemiBold : Font.Normal }
+                Accessible.role: row.more ? Accessible.Button : Accessible.StaticText
+                Accessible.name: text
+                Accessible.onPressAction: if (row.more) Drive.tell({ rest: row.modelData })
+                MouseArea { visible: row.more === true; anchors.fill: parent; anchors.margins: -8; cursorShape: Qt.PointingHandCursor; onClicked: Drive.tell({ rest: row.modelData }) }
             }
             // How much of it there is, or its color in the bar once all of it is here.
             Item {
@@ -260,8 +261,8 @@ Column {
                 readonly property string part: root.big(row.one.stays)
                 x: row.width - 62 - width
                 anchors.verticalCenter: parent.verticalCenter
-                text: row.one.stays > 0 && row.one.stays < row.one.bytes ? qsTr("%1 of %2").arg(Plan.ofSame(size.all, size.part)).arg(size.all) : size.all
-                color: row.stays ? Look.ink : Look.quiet
+                text: row.one.on && row.one.stays < row.one.bytes ? qsTr("%1 of %2").arg(Plan.ofSame(size.all, size.part)).arg(size.all) : size.all
+                color: row.one.on ? Look.ink : Look.quiet
                 font { family: Look.numbers; pixelSize: Look.text }
             }
             Switch {

@@ -66,11 +66,12 @@ Singleton {
     readonly property color openedEdge: Qt.alpha(root.day ? root.accent : root.chosen, 0.45)
 
     // What fills a disk: the system, somebody's other files, and the folders of their Drive. Those
-    // lie side by side, so they go from strong to pale in four steps.
+    // lie side by side, so they go from strong to pale in four steps. By day the ground is pale
+    // too, so they begin darker.
     readonly property color filled: root.day ? "#6B7F8B" : "#8FA3AF"
     readonly property color filledToo: root.day ? "#A5B5BE" : "#5D717D"
     function tone(step: int): color {
-        return Qt.tint(Desk.accent, Qt.alpha("#FFFFFF", [0, 0.17, 0.42, 0.62][step]));
+        return root.day && step === 0 ? Qt.tint(Desk.accent, Qt.alpha("#000000", 0.18)) : Qt.tint(Desk.accent, Qt.alpha("#FFFFFF", (root.day ? [0, 0, 0.27, 0.48] : [0, 0.17, 0.42, 0.62])[step]));
     }
 
     // On the wallpaper itself, which is dark at the top day and night.
