@@ -111,8 +111,33 @@ class PassOn {
     }
 }
 
+// At the start GNOME lets everything grow out of the middle of the screen. Behind our
+// desktop there is only black, and that would be a black box opening over the light
+// login screen. So it keeps its full size, and only fades in.
+function keepSize() {
+    const layout = Main.layoutManager;
+    if (!layout._startingUp)
+        return;
+    const {uiGroup} = layout;
+    const full = () => uiGroup.set_scale(1, 1);
+    // Usually GNOME hasn't begun yet. If it has, only the size is told where to start.
+    const growing = ['scale-x', 'scale-y'].map(name => uiGroup.get_transition(name)).filter(one => one);
+    if (growing.length > 0) {
+        growing.forEach(one => one.interval.set_initial(1.0));
+        return;
+    }
+    full();
+    const prepared = layout.connect('startup-prepared', full);
+    const complete = layout.connect('startup-complete', () => {
+        layout.disconnect(prepared);
+        layout.disconnect(complete);
+    });
+}
+
 export default class AquariusEngine extends Extension {
     enable() {
+        keepSize();
+
         // Hiding the bar is not enough: GNOME would keep its strip of screen
         // reserved, and ours would sit under an empty gap.
         const box = Main.layoutManager.panelBox;
