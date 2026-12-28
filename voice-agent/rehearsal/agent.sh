@@ -66,6 +66,7 @@ print("    %6.2f  %s: %s" % (page["took"], page["end"], page["answer"]))' || bad
 expect() {  # expect WORDS: in the answer
     if grep -qF -- "$1" "${out}/last.json"; then ok "it says: $1"; else bad "it doesn't say: $1"; fi
 }
+last_look() { me cat "$(me find /tmp/said -name '*.txt' | sort | tail -n 1)"; }    # what Claude was told last
 talk() {    # talk SENTENCE: the key, the words, the key
     local before; before="$(pages)"
     say "\"$1\""
@@ -137,7 +138,9 @@ me miracleos-desktop toggle notices > /dev/null; sleep 2; shot note-6-list 400; 
 talk "Write: buy two SD cards and charge the Komodo batteries"; expect "It's in a new page."
 talk "Save this as shoot list"; expect "Saved as shoot list."
 me find "${home}" -name 'shoot list*' -not -path '*/.*' | while read -r f; do echo "  ${f}: $(me cat "${f}")"; done
-if me find "${home}" -name 'shoot list*' -not -path '*/.*' | grep -q .; then ok "the file is there"; else bad "no file"; fi
+if me grep -qF "charge the Komodo batteries" "${home}/Documents/shoot list.txt"; then ok "the words are in the file"; else bad "the words are not in the file"; fi
+# A name that is typed after the panel has closed would end up on the page.
+if grep -q 'field = "Buy two SD cards' <(last_look); then ok "and still on the page"; else bad "the page has changed"; last_look | grep -F "field = "; fi
 talk "Make a new folder called Shoot Day 3"; expect "The folder Shoot Day 3 is in your Home folder."
 is_there "${home}/Shoot Day 3" "the folder is there"
 talk "Go to Downloads and sort it by date"; expect "Downloads now shows the newest first."

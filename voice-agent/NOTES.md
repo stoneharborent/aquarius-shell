@@ -27,6 +27,10 @@ Firefox, Python 3.15, in the image `aquarius-os-mac:miracle-testing` (desktop `b
 - A page of a GTK stack passes on its own place as that of what it holds, so all of it is one margin off.
 - A window that has just opened can change places for a moment, and a fresh Files window has nothing focused.
 - A question takes the ACTIVE state away from the window behind it, and fades out for a moment after its answer.
+- A busy app can take a Return more than a second late. The next picture then still shows the question, and a name written for
+  it lands on the page behind, over everything that was there. So `surprise` in `loop.py` compares what was asking in the
+  picture with what is asking now, before every line. The other way round, after Control-S nothing is typed until there is a
+  field for a name.
 - Which window has the keyboard: `zwlr_foreign_toplevel_manager_v1`. It also brings a window to the front.
 - The save panel is a layer window of the desktop, not a window of the app.
 
@@ -41,7 +45,8 @@ Firefox, Python 3.15, in the image `aquarius-os-mac:miracle-testing` (desktop `b
 
 - Our notes leave the bar after six seconds, urgent ones too, because `take()` in `miracle/Notices.qml` starts the clock for
   every new one. A note changed with `--replace-id` changes in place, but isn't shown again. So we send a new note as critical,
-  then normal, then critical again: turning critical stops the clock.
+  then normal, then critical again: turning critical stops the clock. The desktop does both by itself from `e34f6e9` on, and
+  the way around does no harm there. It can go when no older one is in use.
 - A shortcut that is held down fires again after half a second, then every 30 ms. On a busy computer the first of these can
   come much later, and then it looks like a new press. `Key` in `agent.py` tells them apart by what follows.
 - The engine's idle time (`org.gnome.Mutter.IdleMonitor`) starts again with each of these repetitions, so it can't tell a held

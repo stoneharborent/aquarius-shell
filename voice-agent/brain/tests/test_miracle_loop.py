@@ -71,6 +71,7 @@ class Desk:
         self.focus = None
         self.chosen = []
         self.asks = []
+        self.panel = False
         self.private = False
         self.elements = []
         self.lines = []  # what arrived, in order
@@ -88,7 +89,7 @@ class Desk:
     def now(self):
         app, name = self.front
         return dict(
-            app=app, name=name, private=self.private, panel=False, focus=self.focus,
+            app=app, name=name, private=self.private, panel=self.panel, focus=self.focus,
             chosen=self.chosen, asks=self.asks, trouble=None,
         )  # fmt: skip
 
@@ -113,7 +114,7 @@ class Desk:
         elif line.startswith("open "):
             name = json.loads(line[5:])
             before, self.front = self.front, APPS.get(name, FIREFOX)
-            self.focus, self.chosen, self.asks = dict(FIELD), [], []
+            self.focus, self.chosen, self.asks, self.panel = dict(FIELD), [], [], False
             via = "activate" if before == self.front or name in self.was_open else "launch"
             result["observed"] = dict(via=via, open="app", opened_app=self.front[1])
         if result["ok"] and (does := self.on.get(line)):
@@ -338,6 +339,93 @@ def test_a_save_panel_after_its_key_and_a_question_that_nobody_expected(monkeypa
             assert d.lines == ["press ctrl+s", 'type "shoot list"', "press return"]
             assert "something has come up that asks Replace “shoot list.txt”?" in d.planner.seen[1]
             assert "It waits for an answer to: Replace “shoot list.txt”?" in d.planner.seen[1]
+
+    go(run)
+
+
+def test_a_question_that_is_gone_before_the_line_for_it(monkeypatch):
+    """The panel took its Return late: the page behind it must not get the name."""
+    no_new_picture(monkeypatch)
+    lines = 'press ctrl+a\ntype "shoot list"\npress return\n'
+
+    def there(d):
+        d.front, d.asks, d.panel = EDITOR, ["Save a File"], True
+        d.focus = dict(FIELD, lines=False, name="What is it called?")
+
+    def gone(d):
+        d.asks, d.panel, d.focus = [], False, dict(FIELD)
+
+    async def run():
+        async with desktop(monkeypatch, lambda text: (gone(d), lines)[1], 'done "Saved."') as d:
+            there(d)
+            assert await d.ask("Save this as shoot list") == "done"
+            assert d.lines == [] and d.said == ["Saved."]
+            assert "press ctrl+a didn't run: what you saw asking is gone already" in d.planner.seen[1]
+        # In the middle of the lines, after one that can't have closed it.
+        async with desktop(monkeypatch, lines, 'done "Saved."') as d:
+            there(d)
+            d.on["press ctrl+a"] = gone
+            assert await d.ask("Save this as shoot list") == "done"
+            assert d.lines == ["press ctrl+a"]
+        # Its own Return closed it. Whatever is behind it is new to the model.
+        async with desktop(monkeypatch, 'press return\npress ctrl+a\ntype "x"\n', 'done "Saved."') as d:
+            there(d)
+            d.on["press return"] = gone
+            assert await d.ask("Save this") == "done"
+            assert d.lines == ["press return", "press ctrl+a"]
+            assert "you haven't seen what is in Text Editor yet" in d.planner.seen[1]
+        # In another app it doesn't matter.
+        async with desktop(monkeypatch, 'open "Files"\npress ctrl+shift+n\n', 'done "x"') as d:
+            there(d)
+            assert await d.ask("Make a folder") == "done"
+            assert d.lines == ['open "Files"', "press ctrl+shift+n"]
+
+    go(run)
+
+
+def test_a_name_waits_for_its_field(monkeypatch):
+    no_new_picture(monkeypatch)
+
+    async def run():
+        for key in ("ctrl+s", "ctrl+shift+s", "ctrl+shift+n", "f2"):
+            for next_line in ('type "shoot list"', "press return"):
+                async with desktop(monkeypatch, f"press {key}\n{next_line}\n", 'done "x"') as d:
+                    d.front, d.focus = EDITOR, dict(FIELD)
+                    assert await d.ask("Save this as shoot list") == "done"
+                    assert d.lines == [f"press {key}"]
+                    assert "nothing has come up yet that takes a name" in d.planner.seen[1]
+        # A field for one line is enough, as when Files writes the name right under the picture.
+        async with desktop(monkeypatch, 'press f2\ntype "Day 3"\npress return\n', 'done "x"') as d:
+            in_files(d)
+            d.on["press f2"] = lambda d: setattr(d, "focus", dict(FIELD, lines=False))
+            assert await d.ask("Call it Day 3") == "done"
+            assert d.lines == ["press f2", 'type "Day 3"', "press return"]
+
+    go(run)
+
+
+def test_where_a_button_or_a_shortcut_leads_is_looked_at_first(monkeypatch):
+    no_new_picture(monkeypatch)
+    things = [el(1, "button", "Open"), el(2, "field", "Search", x=40), el(3, "tab", "Notes", x=70)]
+
+    async def run():
+        for app, first, goes_on in (
+            (EDITOR, "press #1", False),
+            (EDITOR, "click 20 15", False),
+            (EDITOR, "press ctrl+w", False),
+            (EDITOR, "press ctrl+pagedown", False),
+            (EDITOR, "press alt+left", False),
+            (EDITOR, "press #2", True),
+            (EDITOR, "click 50 15", True),
+            (EDITOR, "press ctrl+a", True),
+            (EDITOR, "press ctrl+shift+end", True),
+            (EDITOR, "press tab", True),
+            (CALCULATOR, "press #1", True),
+        ):
+            async with desktop(monkeypatch, f'{first}\ntype "7"\n', 'done "x"') as d:
+                d.front, d.focus, d.elements = app, dict(FIELD), things
+                assert await d.ask("Do it") == "done"
+                assert d.lines == ([first, 'type "7"'] if goes_on else [first]), first
 
     go(run)
 
