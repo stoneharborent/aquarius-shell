@@ -53,14 +53,16 @@ PanelWindow {
         Qt.callLater(root.hands);
         Qt.callLater(field.all);
     }
-    // The answer "no" goes back to the name. Without this the app would get the keys.
+    // It asks for the keys all the while a question is open. So when the answer is "no",
+    // they come back to the name, and not to the app.
     Connections {
         target: Ask
         function onOpenChanged(): void {
-            if (Ask.open || !FileAsk.open)
+            if (!FileAsk.open)
                 return;
             root.fresh = true;
-            root.begin();
+            if (!Ask.open)
+                root.begin();
         }
     }
     Connections {
