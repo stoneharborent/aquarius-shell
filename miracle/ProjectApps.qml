@@ -44,6 +44,10 @@ Singleton {
         "org.gnome.console": "terminal"
     })
 
+    // The quick look stands in front of the app that asked for it, until the next key.
+    // It is no app of its own.
+    readonly property string quickLook: "org.gnome.nautiluspreviewer"
+
     function pictureFor(key: string, entry: var, appId: string): string {
         const ours = root.pictures[key];
         return ours ? Qt.resolvedUrl("art/icons/" + ours + ".png") : AppIdentity.iconPath(entry, appId);
@@ -67,7 +71,7 @@ Singleton {
         for (const window of Projects.windowsOf(project.key)) {
             const entry = AppIdentity.lookup(window.appId);
             const key = AppIdentity.keyFor(window.appId || "", entry);
-            if (key === "")
+            if (key === "" || key === root.quickLook)
                 continue;
             if (!open.has(key))
                 open.set(key, { entry: entry, appId: window.appId, windows: [] });

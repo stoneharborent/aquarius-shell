@@ -241,6 +241,8 @@ jobs:
             dbus-daemon dbus-tools \
             fontconfig dejavu-sans-fonts \
             findutils procps-ng tar gzip
+          # Files has a helper that does the work with files, and it runs in gjs.
+          dnf install -y --setopt=install_weak_deps=False gjs gvfs
           # The window managers. labwc is the one AquariusOS ships and the one
           # the check prefers; sway and cage are installed so that the check has
           # somewhere to fall back to if labwc's headless mode ever breaks,

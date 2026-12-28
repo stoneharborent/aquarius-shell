@@ -44,6 +44,7 @@ Singleton {
     signal asked(var clash)
     signal without(var paths, string called)    // the Trash can't have these
     signal closed(string path)              // no app opens it
+    signal stepped(string way, int tag)     // the quick look wants the next one, or its name, or the Trash
     signal mounted(string drive, string folder)
     signal unplug(string name)
     signal failed(string what, string why, string name)
@@ -153,6 +154,8 @@ Singleton {
             root.without(said.cannot, Words.name(said));
         } else if (said.closed !== undefined) {
             root.closed(said.closed);
+        } else if (said.step !== undefined) {
+            root.stepped(said.step, said.tag || 0);
         } else if (said.mounted !== undefined) {
             root.mounted(said.mounted, said.folder);
         } else if (said.unplug !== undefined) {

@@ -171,6 +171,7 @@ FocusScope {
         Worker.tell({ look: folder });
     }
     Component.onDestruction: {
+        root.unpeek();
         if (root.folder !== "")
             Worker.tell({ leave: root.folder });
         if (root.inside !== "")
@@ -254,6 +255,24 @@ FocusScope {
         function onTaken(name: string, tag: int): void {
             if (tag === root.tag)
                 root.say(Words.wrongName("taken", name), "", null);
+        }
+        function onStepped(way: string, tag: int): void {
+            const path = root.peeks.path;
+            if (tag !== root.peeks.tag || !root.paths.includes(path))
+                return;
+            // Somebody may have clicked on another one here in the meantime.
+            root.pick(path, "only");
+            if (way === "open") {
+                root.open(root.picked);
+            } else if (way === "rename") {
+                root.rename();
+            } else if (way === "trash") {
+                root.trash();
+            } else {
+                root.move(way, false);
+                if (root.at !== path)
+                    root.glance(root.picked[0], true);
+            }
         }
         function onEnded(job: var): void {
             // What was put here, or came back, is chosen: so it can be seen between the
@@ -360,10 +379,22 @@ FocusScope {
     }
     readonly property string icon: Qt.resolvedUrl("../../miracle/art/icons/files.png")
     function openWith(id: string): void { Worker.tell({ open: root.real(root.picked), app: id }); }
-    function peek(): void {
-        const file = root.picked[0];
-        if (file)
-            Worker.tell({ peek: file.real || file.path });
+    // The quick look stands in a window of its own. With the arrows it goes through
+    // the files here, so every time it has to be known which one it shows.
+    property var peeks: ({ tag: 0, path: "" })
+    function peek(): void { root.glance(root.picked[0], false); }
+    function glance(file: var, stays: bool): void {
+        if (!file)
+            return;
+        root.peeks = { tag: Worker.tag(), path: file.path };
+        Worker.tell({ peek: file.real || file.path, stays: stays, tag: root.peeks.tag });
+    }
+    // With a click in this window it would only stand behind it.
+    readonly property bool awake: root.Window.active
+    onAwakeChanged: if (root.awake) root.unpeek()
+    function unpeek(): void {
+        if (root.peeks.path !== "")
+            Worker.tell({ unpeek: true });
     }
     function copy(cut: bool): void {
         if (root.picked.length === 0)

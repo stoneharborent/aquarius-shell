@@ -14,6 +14,9 @@ a person's click takes, which calling into our shell directly would not.
     hands.py type "some text"
     hands.py cmdtab             hold Alt, press Tab twice, let go
     hands.py chord Super space  hold all but the last, press that one, let go
+    hands.py key F2 then type "a name" then key Return
+                                one after the other with the same hands, because a
+                                window notices when they are unplugged in between
 """
 import os
 import sys
@@ -75,6 +78,44 @@ def named(name):        # "Return", or a letter
     return KEYS[name] if name in KEYS else ord(name)
 
 
+def act(what, *rest):
+    if what in ("click", "doubleclick", "rightclick", "move"):
+        move(*rest[:2])
+        if what != "move":
+            click(0x111 if what == "rightclick" else 0x110)
+        if what == "doubleclick":
+            click(0x110)
+    elif what == "drag":
+        x, y, x2, y2 = (float(n) for n in rest)
+        move(x, y)
+        do("NotifyPointerButton", "(ib)", 0x110, True)
+        for _ in range(12):
+            do("NotifyPointerMotionRelative", "(dd)", (x2 - x) / 12, (y2 - y) / 12)
+            time.sleep(0.04)
+        time.sleep(float(os.environ.get("AQ_BEFORE_DROP", "0.5")))
+        # No hand is ever quite still.
+        do("NotifyPointerMotionRelative", "(dd)", 1.0, 0.0)
+        do("NotifyPointerButton", "(ib)", 0x110, False)
+    elif what == "key":
+        tap(KEYS[rest[0]])
+    elif what == "type":
+        for letter in rest[0]:
+            tap(ord(letter))
+    elif what == "cmdtab":
+        key(KEYS["Alt"], True)
+        tap(KEYS["Tab"])
+        tap(KEYS["Tab"])
+        key(KEYS["Alt"], False)
+    elif what == "chord":
+        for held in rest[:-1]:
+            key(KEYS[held], True)
+        tap(named(rest[-1]))
+        for held in reversed(rest[:-1]):
+            key(KEYS[held], False)
+    else:
+        sys.exit(f"hands.py does not know how to {what}")
+
+
 do("Start")
 # GNOME makes the pretend keyboard and mouse at their first touch, and that
 # first touch gets lost. So spend it on something that does nothing.
@@ -82,42 +123,12 @@ time.sleep(0.3)
 tap(KEYS["Shift"])
 do("NotifyPointerMotionRelative", "(dd)", 1.0, 1.0)
 time.sleep(0.7)
-what, rest = sys.argv[1], sys.argv[2:]
-if what in ("click", "doubleclick", "rightclick", "move"):
-    move(*rest[:2])
-    if what != "move":
-        click(0x111 if what == "rightclick" else 0x110)
-    if what == "doubleclick":
-        click(0x110)
-elif what == "drag":
-    x, y, x2, y2 = (float(n) for n in rest)
-    move(x, y)
-    do("NotifyPointerButton", "(ib)", 0x110, True)
-    for _ in range(12):
-        do("NotifyPointerMotionRelative", "(dd)", (x2 - x) / 12, (y2 - y) / 12)
-        time.sleep(0.04)
-    time.sleep(float(os.environ.get("AQ_BEFORE_DROP", "0.5")))
-    # No hand is ever quite still.
-    do("NotifyPointerMotionRelative", "(dd)", 1.0, 0.0)
-    do("NotifyPointerButton", "(ib)", 0x110, False)
-elif what == "key":
-    tap(KEYS[rest[0]])
-elif what == "type":
-    for letter in rest[0]:
-        tap(ord(letter))
-elif what == "cmdtab":
-    key(KEYS["Alt"], True)
-    tap(KEYS["Tab"])
-    tap(KEYS["Tab"])
-    key(KEYS["Alt"], False)
-elif what == "chord":
-    for held in rest[:-1]:
-        key(KEYS[held], True)
-    tap(named(rest[-1]))
-    for held in reversed(rest[:-1]):
-        key(KEYS[held], False)
-else:
-    sys.exit(f"hands.py does not know how to {what}")
+words = sys.argv[1:]
+while "then" in words:
+    act(*words[:words.index("then")])
+    words = words[words.index("then") + 1:]
+    time.sleep(1)
+act(*words)
 # AQ_HOLD keeps the pretend mouse and keyboard plugged in for longer. Pulling them
 # out is not something that happens to a person right after a click.
 time.sleep(float(os.environ.get("AQ_HOLD", "0.5")))

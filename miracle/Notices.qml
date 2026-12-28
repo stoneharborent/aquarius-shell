@@ -66,7 +66,8 @@ Singleton {
             project: NoticeText.projectFor(Projects.all.map(p => ({
                 key: p.key, open: p.open, last: p.last,
                 windows: key !== "" && Projects.windowsOf(p.key).some(w => AppIdentity.keyFor(w.appId, AppIdentity.lookup(w.appId)) === key),
-                has: p.apps.some(app => DeskFile.same(app, key) || entry !== null && AppIdentity.lookupPinned(app) === entry)
+                // GNOME's Files counts as ours, that stands in the project instead.
+                has: p.apps.some(app => DeskFile.same(app, DeskFile.ours(key) || key) || entry !== null && AppIdentity.lookupPinned(app) === entry)
             })))
         };
         root.items = root.items.filter(other => other.id !== n.id).concat([item]);

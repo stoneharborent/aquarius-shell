@@ -27,7 +27,7 @@ brings it back. (On a Mac keyboard, Cmd does what Ctrl does here.)
 | You want to | Do this |
 |---|---|
 | Open something | Double click it, or press Return |
-| Look at it quickly | Press Space |
+| Look at it quickly | Press Space. The arrow keys go to the next clip, Space closes it again. F2 and Delete work there too. |
 | Find something in this folder | Ctrl+F, and type |
 | Choose several | Drag a frame around them, or hold Ctrl or Shift and click |
 | Copy, cut, paste | Ctrl+C, Ctrl+X, Ctrl+V, or drag it to where it should go |
@@ -119,6 +119,17 @@ If something goes wrong, `qs log -p files.qml` shows what it said last.
 | `node tests/files-worker-tests.mjs /dev/shm` | The helper, with real files: copies that are stopped, cards that are pulled out, names that are taken | Linux with `gjs` |
 | `harness/mac-engine/check.sh miracle-apps` | The whole app on the Mac version's own window manager, with a real mouse and real keys. It takes pictures. | in the container, see `harness/mac-engine/README.md` |
 | `harness/mac-engine/installed.sh` | The app on an installed MiracleOS: "Show in folder", two windows, and that GNOME keeps its own | on GitHub, "Installed session" |
+
+---
+
+### When something looks odd
+
+- **A double click opens the wrong app.** Click the file with the right button, choose
+  "Always open with", and pick the right one. If the system knows no app for it at all,
+  clips open in Editor and scripts in Writer.
+- **The quick look freezes when you close it.** Wait five seconds, then it goes away by
+  itself. It is GNOME's own program (`sushi`), and it can get stuck with clips that are
+  very small. Files asks it every second whether it still answers, and ends it if not.
 
 ---
 

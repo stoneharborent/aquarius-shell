@@ -11,7 +11,7 @@
 //         {"about": [file]}                         pictures and lengths, please
 //         {"facts": path, "real"} {"sum": [path], "tag"} {"used": path, "in": folder}
 //         {"apps": path, "real"} {"open": [path], "app"} {"always": type, "app"}
-//         {"peek": path}                            a quick look
+//         {"peek": path, "stays", "tag"} {"unpeek": true}    a quick look, and the end of it
 //         {"copy": [path], "to", "twin": "%1 copy"} {"move": [path], "to"} {"drop": [path], "to"}
 //         {"trash": [path]} {"delete": [path]} {"empty": true} {"bring": [path]}
 //         {"make": name, "in", "tag"} {"makeAll": folder, "names", "tag"}
@@ -27,6 +27,7 @@
 //         {"places": { home, own: { documents, ... }, drives, bin }} {"can": { zip, ready }}
 //         {"about": path, changed, picture, seconds} {"facts": path, ...} {"sum": tag, size, files, folders}
 //         {"used": path, in: [name]} {"apps": path, type, first, usual, all, more} {"closed": path}
+//         {"step": "left" "right" "up" "down" "open" "rename" "trash", tag}   what the quick look wants
 //         {"job": {...}} {"ask": {...}} {"cannot": [path], number, word, first} {"past": { undo, redo }}
 //         {"made": path, tag} {"renamed": [from, to], tag} {"taken": name, tag}
 //         {"found": text, in, files, done}
@@ -156,7 +157,8 @@ await hear({
     apps: (path, all) => About.apps(path, all.real),
     open: (paths, all) => About.open(paths, all.app),
     always: (type, all) => About.always(type, all.app),
-    peek: path => About.peek(path),
+    peek: (path, all) => About.peek(path, all.stays, all.tag),
+    unpeek: () => About.unpeek(),
     copy: (paths, all) => Jobs.transfer("copy", paths, all.to, all.twin),
     move: (paths, all) => Jobs.transfer("move", paths, all.to),
     drop: (paths, all) => Jobs.drop(paths, all.to),

@@ -134,6 +134,50 @@ check("a folder that isn't there", (await hear(one => one.list?.endsWith("Nowher
 tell({ look: join(film, "Footage/Hand.mov") });
 check("a file isn't a folder", (await hear(one => one.list?.endsWith("Hand.mov"), "a list of a file")).wrong, "file");
 
+// --- a quick look ----------------------------------------------------------------------------------
+// A pretend one of GNOME's program for it. `last` is what ShowFile got with GNOME 50.
+async function looker(last, does) {
+    const script = put(join(home, "look.js"), `
+        import Gio from "gi://Gio";
+        import GLib from "gi://GLib";
+        const said = (name, type, value) => object.emit_signal(name, new GLib.Variant(type, [value]));
+        const object = Gio.DBusExportedObject.wrapJSObject('<node><interface name="org.gnome.NautilusPreviewer2"><method name="ShowFile"><arg type="s"/><arg type="s"/><arg type="b"/>${last}</method><method name="Close"/>'
+            + '<property name="ParentHandle" type="s" access="read"/><property name="Visible" type="b" access="read"/><signal name="SelectionEvent"><arg type="u"/></signal><signal name="Trash"><arg type="s"/></signal></interface></node>', {
+            ParentHandle: "", Visible: true,
+            ShowFile(uri, handle, closes) {
+                print(JSON.stringify([uri.split("/").pop(), closes]));
+                ${does}
+            },
+            Close: () => GLib.usleep(60000000),
+        });
+        object.export(Gio.DBus.session, "/org/gnome/NautilusPreviewer");
+        Gio.DBus.session.own_name("org.gnome.NautilusPreviewer", Gio.BusNameOwnerFlags.NONE, () => print("ready"), null);
+        await new Promise(() => {});
+    `);
+    const program = spawn("gjs", ["-m", script], { stdio: ["ignore", "pipe", "inherit"] }), lines = createInterface({ input: program.stdout })[Symbol.asyncIterator]();
+    const gone = new Promise(end => program.on("exit", (code, signal) => end(signal)));
+    await lines.next();
+    return { program, gone, line: async () => JSON.parse((await lines.next()).value) };
+}
+// It asks for the clip on the right, throws two away, and then it is shown for somebody else.
+async function look(last, order) {
+    const it = await looker(last, `said("SelectionEvent", "(u)", 5);
+        said("Trash", "(s)", "file:///somewhere/else.mov");
+        said("Trash", "(s)", uri);
+        object.emit_property_changed("ParentHandle", new GLib.Variant("s", "wayland:1"));
+        setTimeout(() => said("SelectionEvent", "(u)", 4), 300);`);
+    heard.length = 0;
+    tell(order);
+    const asked = await it.line();
+    await new Promise(next => setTimeout(next, 900));
+    it.program.kill();
+    await it.gone;
+    return [asked, heard.filter(one => one.step).map(one => [one.step, one.tag])];
+}
+const wide = join(film, "Footage/Tower, wide.mov");
+check("a quick look, and what it wants", await look('<arg type="s"/>', { peek: wide, tag: 5 }), [["Tower,%20wide.mov", true], [["right", 5], ["trash", 5]]]);
+check("the same with an older one", await look("", { peek: wide, stays: true, tag: 6 }), [["Tower,%20wide.mov", false], [["right", 6], ["trash", 6]]]);
+
 // --- where a clip is used ------------------------------------------------------------------------
 const uses = async () => {
     tell({ used: join(film, "Footage/Tower, wide.mov"), in: film });
@@ -328,6 +372,13 @@ if (other) {
 }
 fs.rmSync(large, { force: true });
 
+// --- a quick look that gets stuck while it closes --------------------------------------------------
+// It takes five seconds until it is ended, and everything below goes on meanwhile.
+const stuck = await looker("", "");
+tell({ peek: join(film, "Footage/Tower, wide.mov"), tag: 7 });
+await stuck.line();
+tell({ unpeek: true });
+
 // --- between two drives ----------------------------------------------------------------------------------------
 if (other) {
     const reel = join(home, "Reel");
@@ -355,6 +406,8 @@ if (other) {
 tell({ drop: [put(join(home, "drop.txt"))], to: film });
 await hear(over, "letting go on the same drive");
 check("letting go on the same drive moves", [fs.existsSync(join(home, "drop.txt")), fs.existsSync(join(film, "drop.txt"))], [false, true]);
+
+check("a quick look that is stuck is ended", await Promise.race([stuck.gone, new Promise(late => setTimeout(late, 15000, "still there"))]), "SIGKILL");
 
 // --- the end ---------------------------------------------------------------------------------------------------------
 const left = join(home, ".local/state/miracleos/files-unfinished.json");

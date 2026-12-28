@@ -83,7 +83,7 @@ cmd c; at 99 226; sleep 1; cmd v; until_it 10 'f["names"]'
 there "copied with the keys" "Exports/Clouds, drift.mov"
 if cmp -s "${FILM}/Footage/Clouds, drift.mov" "${FILM}/Exports/Clouds, drift.mov"; then ok "and the copy is the same"; else bad "the copy is not the same"; fi
 cmd z; gone "Undo takes it back" "Exports/Clouds, drift.mov"
-at 99 112; sleep 1; at 613 125; AQ_HOLD=2 hands key F2; sleep 1; AQ_HOLD=2 hands type "First light"; AQ_HOLD=2 hands key Return; sleep 2
+at 99 112; sleep 1; at 613 125; AQ_HOLD=2 hands key F2 then type "First light" then key Return; sleep 2
 there "renamed, and it keeps its ending" "Footage/First light.mov"
 cmd z; there "and back" "Footage/Dawn.mov"
 at 613 125; AQ_HOLD=2 hands key Delete; until_it 10 'f["bin"]'
@@ -116,7 +116,10 @@ AQ_HOLD=2 hands key Escape; sleep 1; cmd 1
 
 say "With other apps"
 at 461 125; AQ_HOLD=2 hands key space; sleep 12; settle; shot 20-files-quick
-is "Space gives a quick look" '"org.gnome.nautiluspreviewer" in apps'
+# Its window is there, but it is no app of its own in the bar.
+is "Space gives a quick look" 'sum(p["windows"] for p in s["projects"] if p["name"] == s["project"]) == sum(app["windows"] for app in s["apps"]) + 1'
+AQ_HOLD=2 hands key Right; sleep 5; shot 20-files-quick-next
+shows "with the arrows it goes through the clips" 'f["chosen"] == ["Dawn.mov"]'
 AQ_HOLD=2 hands key Escape; sleep 2; pkill -f NautilusPreviewer; sleep 1
 : > /tmp/want.txt; gjs -m "${HERE}/want.js" drop > /tmp/want.txt 2> "${OUT}/want.log" & app=$!
 sleep 6; press 339 24; sleep 2; settle

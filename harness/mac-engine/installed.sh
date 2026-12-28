@@ -336,6 +336,8 @@ shot 4-a-file
 me python3 /harness/hands.py key Escape; sleep 2
 is "and it can be put away" 's["files"] == {}'
 me pkill -f want.js
+# As long as GNOME's Files runs, everything that asks for "the files app" gets that one.
+me systemctl --user stop files.service; sleep 2
 
 say "Files"
 ask() { me systemd-run --user --quiet --pipe --wait --collect "$@"; }        # as another app would
@@ -355,16 +357,16 @@ show_in_folder
 files "another app shows a file in its folder" 'f["windows"] == 2 and f["chosen"] == ["Tower.mov"]'
 is "both stand in the bar" 'any(app["id"] == "miracleos-files" and app["windows"] == 2 for app in s["apps"])'
 shot 4-files
-case "$(lives 'quickshell .*files.qml')" in
+us='(qs|quickshell) .*files[.]qml'
+case "$(lives "${us}")" in
     app-miracleos*files*.scope) ok "it doesn't end together with the app that asked for it";;
-    *) bad "it ends together with whoever asked for it: $(lives 'quickshell .*files.qml')";;
+    *) bad "it ends together with whoever asked for it: $(lives "${us}")";;
 esac
 me pkill -f files.qml; sleep 2
-# The second one in the bar. What an app from there belongs to decides what goes with it
-# when there is no memory left.
+# The second one in the bar. It stays open, because further down the desktop falls. What
+# an app from there belongs to also decides what goes with it when there is no memory left.
 me python3 /harness/hands.py click 253 24; sleep 8
 echo "  an app from the bar belongs to: $(lives gnome-control-center)"
-me pkill -f gnome-control-center
 
 say "Settings stay apart"
 same "it knows what was set in GNOME" "$(setting miracleos get org.gnome.desktop.interface cursor-size)" 33
@@ -393,7 +395,7 @@ fall() { me pkill -KILL -x quickshell; }
 fall; sleep 12
 is "it comes back by itself" 's["project"] == "Short film"'
 if me pgrep -x zenity > /dev/null; then bad "it asks what to do, though it is back"; else ok "and doesn't ask anything"; fi
-if running files; then ok "the apps stay open"; else bad "the open app went with it"; fi
+if me pgrep -f gnome-control-center > /dev/null; then ok "the apps stay open"; else bad "the open app went with it"; fi
 for _ in $(seq 25); do fall; running miracleos-rescue.service && break; me systemctl --user --quiet is-failed miracleos-desktop.service && break; sleep 1; done
 sleep 10; shot 7-rescue
 if me pgrep -x zenity > /dev/null; then ok "after many falls it asks what to do"; else bad "after many falls nothing asks what to do"; fi
@@ -402,7 +404,7 @@ is "Try again brings it back" 's["project"] == "Short film"'
 
 # What is seen for a moment at logging in and out, held still.
 say "Behind the desktop"
-me systemctl --user stop files.service miracleos-desktop.service; sleep 4
+me pkill -f gnome-control-center; me systemctl --user stop miracleos-desktop.service; sleep 4
 shot 7-behind
 lit="$(me grim -t ppm - | python3 -c 'import sys; print(sum(1 for dot in sys.stdin.buffer.read().split(b"\n", 3)[3] if dot))')"
 same "it is black, and not GNOME's picture" "${lit}" 0

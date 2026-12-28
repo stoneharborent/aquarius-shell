@@ -12,7 +12,7 @@ import Gio from "gi://Gio";
 import GioUnix from "gi://GioUnix";
 import GLib from "gi://GLib";
 
-import { complain, later, run, say } from "../talk.js";
+import { complain, later, run, say, wait } from "../talk.js";
 import { kindOf, places, plan } from "./folders.js";
 
 let maker = null;
@@ -196,20 +196,26 @@ export async function facts(path, real) {
 const OURS = { video: "aquarius-editor.desktop", script: "aquarius-writer.desktop" };
 const SCRIPT = /\.(fountain|fdx)$/i;
 const appOf = app => ({ id: app.get_id(), name: app.get_display_name() || app.get_name() });
+const oursFor = (path, type) => GioUnix.DesktopAppInfo.new(OURS[SCRIPT.test(path) ? "script" : kindOf(path, type)] ?? "none");
 
 export function apps(path, real) {
     const own = real ?? path, type = typeOf(own), usual = Gio.AppInfo.get_default_for_type(type, false);
-    const first = GioUnix.DesktopAppInfo.new(OURS[SCRIPT.test(path) ? "script" : kindOf(path, type)] ?? "none") ?? usual;
+    const first = oursFor(path, type) ?? usual;
     const told = new Set(), once = app => app?.get_id() && !told.has(app.get_id()) && told.add(app.get_id());
     const all = [first, usual, ...Gio.AppInfo.get_recommended_for_type(type)].filter(once).map(appOf);
     const more = Gio.AppInfo.get_all().filter(app => app.should_show() && app.supports_files()).filter(once).map(appOf);
     say({ apps: path, type, first: first ? appOf(first) : null, usual: usual?.get_id() ?? "", all, more: more.sort((a, b) => a.name.localeCompare(b.name)) });
 }
+// What a double click opens: the app that somebody chose for it, or else ours.
+function usualFor(path) {
+    const type = typeOf(path);
+    return Gio.AppInfo.get_default_for_type(type, false) ?? oursFor(path, type);
+}
 // In a program of its own: what the app prints may not end up between our lines.
 export function open(paths, id) {
     const groups = new Map();
     for (const path of paths) {
-        const app = id || Gio.AppInfo.get_default_for_type(typeOf(path), false)?.get_id() || "";
+        const app = id || usualFor(path)?.get_id() || "";
         groups.set(app, [...groups.get(app) ?? [], path]);
     }
     for (const [name, files] of groups) {
@@ -226,13 +232,90 @@ export function open(paths, id) {
 export function always(type, id) {
     GioUnix.DesktopAppInfo.new(id)?.set_as_default_for_type(type);
 }
-// A quick look, like with the space bar on a Mac. The same key ends it.
-export async function peek(path) {
-    const uri = path.startsWith("/") ? GLib.filename_to_uri(path, null) : path;
+// --- a quick look ------------------------------------------------------------------------------
+// Like with the space bar on a Mac. GNOME's own program shows it, and the same key
+// ends it. That program has no list of files, so with the arrows it asks us for the
+// next one. A new name and the Trash come back to us in the same way.
+const LOOK = ["org.gnome.NautilusPreviewer", "/org/gnome/NautilusPreviewer", "org.gnome.NautilusPreviewer2"];
+const WAYS = { 2: "up", 3: "down", 4: "left", 5: "right" };
+const WISHES = { NavigateTo: "open", Rename: "rename", Trash: "trash" };
+let shown = null;                       // what we asked it to show last
+let there = false;                      // whether that is still on the screen
+let words = "(ssbs)";                   // before GNOME 50 it didn't know the last one
+
+const ask = ([name, path, part], method, values, time, flags = Gio.DBusCallFlags.NO_AUTO_START) => later(Gio.DBus.session, "call", name, path, part, method, values, null, flags, time, null);
+const failedWith = (error, kinds, ...names) => names.some(name => error.matches?.(kinds, kinds[name]));
+
+Gio.DBus.session.signal_subscribe(null, LOOK[2], null, LOOK[1], null, Gio.DBusSignalFlags.NONE, (bus, sender, path, name, signal, values) => {
+    const [value] = values.deepUnpack(), step = signal === "SelectionEvent" ? WAYS[value] : value === shown?.uri ? WISHES[signal] : null;
+    if (shown && step)
+        say({ step, tag: shown.tag });
+});
+Gio.DBus.session.signal_subscribe(null, "org.freedesktop.DBus.Properties", "PropertiesChanged", LOOK[1], LOOK[2], Gio.DBusSignalFlags.NONE, (bus, sender, path, name, signal, values) => {
+    const { ParentHandle, Visible } = values.recursiveUnpack()[1];
+    // GNOME's Files uses the same program. What is shown for one of its windows is not ours.
+    if (ParentHandle)
+        shown = null;
+    if (ParentHandle || Visible === false)
+        there = false;
+});
+
+// It can get stuck while it closes a small clip (GStreamer 1.28.9 does that), and then its
+// window would stand there for good. So it is ended when it says nothing for four seconds.
+async function answers() {
     try {
-        await later(Gio.DBus.session, "call", "org.gnome.NautilusPreviewer", "/org/gnome/NautilusPreviewer", "org.gnome.NautilusPreviewer2",
-            "ShowFile", new GLib.Variant("(ssb)", [uri, "", true]), null, Gio.DBusCallFlags.NONE, 20000, null);
+        await ask([LOOK[0], LOOK[1], "org.freedesktop.DBus.Properties"], "Get", new GLib.Variant("(ss)", [LOOK[2], "Visible"]), 4000);
+    } catch (error) {
+        if (failedWith(error, Gio.DBusError, "SERVICE_UNKNOWN", "NAME_HAS_NO_OWNER"))
+            return false;
+        if (failedWith(error, Gio.IOErrorEnum, "TIMED_OUT")) {
+            const [number] = (await ask(["org.freedesktop.DBus", "/org/freedesktop/DBus", "org.freedesktop.DBus"], "GetConnectionUnixProcessID", new GLib.Variant("(s)", [LOOK[0]]), 1000)).deepUnpack();
+            await run(["kill", "-KILL", String(number)]);
+            return false;
+        }
+    }
+    return true;                        // that it can't say it is an answer too
+}
+let watched = false;
+async function watch() {
+    if (watched)
+        return;
+    watched = true;
+    try {
+        for (let more = true; more;) {
+            more = there;               // and once more after it has closed
+            await wait(1000);
+            if (!await answers())
+                there = more = false;
+        }
+    } finally {
+        watched = false;
+    }
+}
+
+// `stays`: it is open already, and only shows another file.
+export async function peek(path, stays, tag) {
+    const uri = path.startsWith("/") ? GLib.filename_to_uri(path, null) : path;
+    const show = () => ask(LOOK, "ShowFile", new GLib.Variant(words, [uri, "", !stays, ""].slice(0, words.length - 2)), 20000, Gio.DBusCallFlags.NONE);
+    shown = { uri, tag };
+    try {
+        await answers();
+        there = true;
+        await show().catch(error => {
+            if (!failedWith(error, Gio.DBusError, "INVALID_ARGS"))
+                throw error;
+            words = "(ssb)";
+            return show();
+        });
+        watch().catch(complain);
     } catch {
+        shown = null;
+        there = false;
         open([path], "");               // without that program it is opened
     }
+}
+// Somebody goes on in our window, and it would only stand behind that.
+export async function unpeek() {
+    if (there)
+        await ask(LOOK, "Close", null, 5000).catch(() => {});
 }
