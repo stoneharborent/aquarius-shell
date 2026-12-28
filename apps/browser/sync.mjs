@@ -11,7 +11,7 @@
 // long, and nothing waits for that.
 // =============================================================================
 import { Favorites } from "./favorites.mjs";
-import { Pages, windows } from "./pages.mjs";
+import { Pages, areReady, windows } from "./pages.mjs";
 import { part } from "./parts.mjs";
 import { Projects } from "./projects.mjs";
 import { Book, Box, BoxError, noteSession, round } from "./records.mjs";
@@ -53,8 +53,9 @@ export class Sync {
     state = "alone";                    // or "busy", "fine", "away", "signed out", "refused"
 
     // `path` is where the records are kept, and `who` says { server, token }, or null as long as
-    // nobody signed in. The windows of the last time have to be back.
-    static async start(path, who) {
+    // nobody signed in. `back` is over when the windows of the last time are back. Until then a private
+    // window can already ask for the favorites.
+    static async start(path, who, back) {
         const sync = new Sync(), changed = () => sync.changed();
         sync.who = who;
         sync.store = await Store.open(path);
@@ -67,22 +68,39 @@ export class Sync {
         sync.favorites = new Favorites(sync.book, changed);
         sync.visits = new Visits(sync.store, work => sync.queue(work), changed);
         sync.settings = await Settings.start(sync.book, sync.store, changed);
-        windows().forEach(window => sync.watch(window));
-        await sync.pages.begin();
-        Services.obs.addObserver(window => {
-            if (windows().includes(window)) {
-                sync.watch(window);
-                sync.pages.enter(window);
-            }
-        }, "browser-delayed-startup-finished");
-        // First what somebody did in the very last moment before, and then what the records know.
-        await sync.queue(() => sync.write());
-        await sync.queue(() => sync.show([...sync.book.records.values()]));
-        setInterval(() => Services.focus.activeWindow && sync.now(), OFTEN);
-        sync.now();
-        Sync.here = sync;
-        Services.obs.notifyObservers(null, NEWS);
+        if (back) {
+            sync.open();
+            await back;
+        }
+        await sync.begin();
+        if (!back)
+            sync.open();
         return sync;
+    }
+    // From now on others can ask it, and it asks the box.
+    open() {
+        Sync.here = this;
+        Services.obs.notifyObservers(null, NEWS);
+        setInterval(() => Services.focus.activeWindow && this.now(), OFTEN);
+        this.now();
+    }
+    async begin() {
+        // Firefox says that the windows are back before the last of them is ready.
+        while (!areReady())
+            await new Promise(over => setTimeout(over, 50));
+        windows().forEach(window => this.watch(window));
+        const begun = this.pages.begin();
+        Services.obs.addObserver(async window => {
+            if (!windows().includes(window))
+                return;
+            this.watch(window);
+            await begun;
+            await this.pages.enter(window);
+        }, "browser-delayed-startup-finished");
+        await begun;
+        // First what somebody did in the very last moment before, and then what the records know.
+        await this.queue(() => this.write());
+        await this.queue(() => this.show([...this.book.records.values()]));
     }
     watch(window) {
         this.pages.watch(window);

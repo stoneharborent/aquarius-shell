@@ -11,7 +11,9 @@ import { part } from "./parts.mjs";
 const { BrowserDOMWindow } = part("resource:///modules/BrowserDOMWindow.sys.mjs");
 const { NativeManifests } = part("resource://gre/modules/NativeManifests.sys.mjs");
 const { PrivateBrowsingUtils } = part("resource://gre/modules/PrivateBrowsingUtils.sys.mjs");
-const READY = "sessionstore-windows-restored", BITWARDEN = "{446900e4-71c2-419f-a6a7-df9c091e268b}";
+const { SessionStartup } = part("moz-src:///browser/components/sessionstore/SessionStartup.sys.mjs");
+const { setTimeout } = part("resource://gre/modules/Timer.sys.mjs");
+const BACK = "sessionstore-windows-restored", BITWARDEN = "{446900e4-71c2-419f-a6a7-df9c091e268b}";
 const ours = name => ChromeUtils.importESModule(`resource://miracle/${name}.mjs`);
 
 // Its own name, in every sentence, and its own picture.
@@ -47,11 +49,22 @@ BrowserDOMWindow.prototype.openURI = function (address, info, where, flags, ...r
     return window === this.win ? openURI.call(this, address, info, place, flags, ...rest) : window.browserDOMWindow.openURI(address, info, place, flags, ...rest);
 };
 
-Services.obs.addObserver(async function begin() {
-    Services.obs.removeObserver(begin, READY);
-    try {
-        await ours("sync").Sync.start(PathUtils.join(PathUtils.profileDir, "miracle.sqlite"), ours("account").signedIn);
-    } catch (error) {
-        console.error("MiracleOS:", error);
+const isPrivate = window => PrivateBrowsingUtils.isWindowPrivate(window);
+const heard = (topic, isIt = () => true) => new Promise(done => Services.obs.addObserver(function hear(window) {
+    if (isIt(window)) {
+        Services.obs.removeObserver(hear, topic);
+        done();
     }
-}, READY);
+}, topic));
+// Firefox says when the windows of the last time are back. Whoever begins with a private window doesn't
+// have them yet. They come with the first one that isn't private, and then it says so again, unless
+// that one is closed at once.
+async function late() {
+    const again = heard(BACK);
+    await heard("browser-delayed-startup-finished", window => !isPrivate(window));
+    await Promise.race([again, new Promise(over => setTimeout(over, 5000))]);
+}
+heard(BACK).then(() => {
+    const isLate = SessionStartup.willRestore() && [...Services.wm.getEnumerator("navigator:browser")].every(isPrivate);
+    return ours("sync").Sync.start(PathUtils.join(PathUtils.profileDir, "miracle.sqlite"), ours("account").signedIn, isLate ? late() : null);
+}).catch(error => console.error("MiracleOS:", error));

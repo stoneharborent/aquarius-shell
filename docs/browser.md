@@ -64,7 +64,8 @@ A project on MiracleOS has its own windows. In the browser it has its own pages 
   the same window.
 - **Closing a window closes no page.** Its pages go to sleep, and the sound in them stops.
   Open the browser in that project again and they are back, with the same one in front, the
-  way back, and what you had started to type. To get rid of a page, close the page itself.
+  way back, and what you had started to type. That is so when only a private window is left,
+  too. To get rid of a page, close the page itself.
 - **Give a project another name, and its group takes that name too,** unless you gave the
   group a name of its own on the phone.
 - **If you delete a project, its pages stay** in their group.
@@ -204,7 +205,7 @@ If something goes wrong, look for lines with `MiracleOS:` in the log:
 |---|---|---|
 | `node tests/browser-tests.mjs` | The rules in `records.mjs` | anywhere with Node |
 | `node tests/browser-firefox-tests.mjs /usr/lib64/firefox/firefox` | The browser, a pretend box and a pretend phone: pages, groups, favorites, history and settings go to and fro | Linux with Firefox |
-| `node tests/browser-projects-tests.mjs /usr/lib64/firefox` | A day with projects: links from other apps, windows that close and come back, and what somebody does on the phone meanwhile | Linux with Firefox |
+| `node tests/browser-projects-tests.mjs /usr/lib64/firefox` | A day with projects: links from other apps, windows that close and come back, also beside a private one, and what somebody does on the phone meanwhile | Linux with Firefox |
 | `node tests/browser-shown-tests.mjs /usr/lib64/firefox` | What a window gets to show, the way to another project, adding and removing favorites, and the history: searching it, and clearing it | Linux with Firefox |
 | `node tests/browser-app-tests.mjs /usr/lib64/firefox` | The whole browser: its name and its picture, its promises, who it talks to, Bitwarden's way to the box, and whether this Firefox still has every part that we use | Linux with Firefox |
 
@@ -213,6 +214,3 @@ take about a minute and a half.
 
 **Not tried yet:** a real Mac, a real box, and the real Bitwarden. A small stand-in with
 Bitwarden's name was used instead.
-
-**Known gap:** if you close the last normal window while a private one is still open, its
-pages come back the next time, but without the way back and without what you typed.

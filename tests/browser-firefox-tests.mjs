@@ -151,6 +151,16 @@ try {
     await close("props");
     await meet();
     check("closed here, closed there", [onPhone(FILM), await strip()], [[["locations", "/locations"]], ["locations"]]);
+    await firefox.run(async () => {
+        document.getElementById("History:RestoreLastClosedTabOrWindowOrSession").doCommand();
+        while (!gBrowser.tabs.some(tab => tab.label === "props") || window.SessionStore.isTabRestoring(gBrowser.selectedTab))
+            await new Promise(done => setTimeout(done, 20));
+    });
+    await meet();
+    check("whoever wants it back has it back on the phone too", onPhone(FILM).map(([title]) => title).sort(), ["locations", "props"]);
+    await close("props");
+    await meet();
+    check("and can close it again", [onPhone(FILM), await strip()], [[["locations", "/locations"]], ["locations"]]);
     await go(on("weather"), true);
     await go(on("letter"), true);
     await firefox.run(() => Services.prefs.setBoolPref("dom.require_user_interaction_for_beforeunload", false));

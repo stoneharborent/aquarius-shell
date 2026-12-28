@@ -9,7 +9,8 @@
 //
 //   - A page only counts as closed when somebody closed it. A window that closes leaves
 //     its pages asleep in another one, where nobody sees them, and they come back with the
-//     next window. So each of them keeps its way back, and what was typed in it.
+//     next window. So each of them keeps its way back, and what was typed in it. If only a
+//     private window is left, Firefox itself keeps them until then.
 //   - What another device opened comes in asleep. It loads when somebody looks at it.
 //   - An open page keeps showing what it shows, whatever another device did with it. The
 //     next step somebody makes in it is what the others get. So two devices never pull a
@@ -25,6 +26,7 @@ const { setTimeout } = part("resource://gre/modules/Timer.sys.mjs");
 
 const ID = "miracle-id", GROUP = "miracle-group", SEEN = "miracle-seen", SHOWN = "miracle-shown";
 const HOUR = 3600000, SETTLED = 1000;
+const ASLEEP = { createLazyBrowser: true, inBackground: true, skipAnimation: true, skipBackgroundNotify: true };
 
 const windowOf = tab => tab.ownerDocument.defaultView;
 const read = (tab, name) => windowOf(tab).SessionStore.getCustomTabValue(tab, name);
@@ -34,10 +36,12 @@ export const isAsleep = tab => !tab.linkedPanel;
 // empty that is just waking up.
 export const isEmpty = tab => !read(tab, ID) && (isAsleep(tab) ? windowOf(tab).isBlankPageURL(tab.linkedBrowser.currentURI.spec) : tab.isEmpty);
 
-// The one that was used last comes first. Private windows are never looked at.
-export function windows() {
-    return BrowserWindowTracker.getOrderedWindows({ private: false }).filter(window => !window.closed && window.gBrowserInit?.delayedStartupFinished && window.toolbar.visible);
-}
+// The one that was used last comes first. Private windows are never looked at, and one that still
+// opens isn't there yet.
+const everyWindow = () => BrowserWindowTracker.getOrderedWindows({ private: false }).filter(window => !window.closed && window.toolbar.visible);
+const isReady = window => window.gBrowserInit?.delayedStartupFinished === true;
+export const windows = () => everyWindow().filter(isReady);
+export const areReady = () => everyWindow().every(isReady);
 export const tabsIn = window => [...window.gBrowser.tabs].filter(tab => !tab.closing);
 
 export function addressOf(tab) {
@@ -52,6 +56,13 @@ export function titleOf(tab) {
     const { currentURI, documentURI, contentTitle } = tab.linkedBrowser;
     return documentURI?.scheme === currentURI?.scheme && contentTitle || "";
 }
+// Somebody went on in it, and that isn't written down yet.
+const isFurther = tab => addressOf(tab) !== "" && addressOf(tab) !== read(tab, SHOWN);
+// It wasn't opened to be empty. The first page of a window can still be on its way.
+function hasLink(window) {
+    const address = window.arguments?.[0] ?? "";
+    return address !== "" && !window.isBlankPageURL(address);
+}
 const lastSeen = tabs => tabs.toSorted((one, other) => read(one, SEEN) < read(other, SEEN) ? 1 : -1)[0];
 
 export class Pages {
@@ -63,6 +74,7 @@ export class Pages {
         this.project = new WeakMap();   // the project each window is in
         this.meant = new WeakMap();     // the group a new window is opened for
         this.closed = new Set();        // closed here, and not written down yet
+        this.areBack = false;           // the windows of the last time
         this.fresh = new WeakSet();     // their title counts. Later ones like "(3) Inbox" don't
     }
 
@@ -129,8 +141,12 @@ export class Pages {
         const { WindowIsClosing } = window;
         window.WindowIsClosing = window.onclose = event => {
             const may = WindowIsClosing(event);
-            if (!may || !windows().some(one => one !== window))
-                return may;
+            if (!may)
+                return false;
+            if (!windows().some(one => one !== window)) {
+                seen(gBrowser.selectedTab);
+                return true;
+            }
             this.leave(window);
             return false;
         };
@@ -140,42 +156,76 @@ export class Pages {
     // The windows of the last time were in other projects too, and now they would all be in the
     // one that is open. So only what belongs there stays on the screen.
     async begin() {
+        this.areBack = true;
         const all = windows(), group = this.projects.group();
+        // Their first page still goes into the tab that is in front, whichever that is.
+        await Promise.all(all.map(window => window.gBrowserInit.uriToLoadPromise));
         if (group === undefined) {
             await Promise.all(all.map(window => this.enter(window)));
             return;
         }
         // Somebody can start it with a link, and that page has no group yet.
-        const isNew = tab => !read(tab, GROUP), right = all.filter(window => this.groupIn(window) === group || tabsIn(window).some(isNew));
-        const stay = right.length > 0 ? right : all.slice(0, 1);
-        all.flatMap(tabsIn).filter(isNew).forEach(tab => write(tab, GROUP, group));
-        await Promise.all(all.filter(window => !stay.includes(window)).map(window => this.leave(window, stay[0])));
+        const right = all.filter(window => this.groupIn(window) === group || hasLink(window)), stay = right.length > 0 ? right : all.slice(0, 1);
+        const fresh = all.flatMap(tabsIn).filter(tab => !read(tab, GROUP));
+        fresh.forEach(tab => write(tab, GROUP, group));
+        await Promise.all(all.filter(window => !stay.includes(window)).map(window => this.leave(window, stay[0], fresh)));
         for (const window of stay) {
             this.stay(window);
             this.turnTo(window, group);
+            this.greet(window, fresh);
         }
     }
     // A new window shows the group of the page it was made for, or of the project somebody is in,
     // or it goes on with the group of the window before.
     async enter(window) {
-        // Its first page still goes into the tab that is in front, whichever that is.
         await window.gBrowserInit.uriToLoadPromise;
-        const tabs = tabsIn(window), before = windows().find(one => one !== window);
+        const tabs = tabsIn(window), fresh = tabs.filter(tab => !read(tab, GROUP)), before = windows().find(one => one !== window);
         const had = [this.meant.get(window), window.SessionStore.getCustomWindowValue(window, GROUP), ...tabs.map(tab => read(tab, GROUP))].find(group => this.isGroup(group));
-        const group = had ?? this.projects.group() ?? (before ? this.groupIn(before) : DEFAULT_GROUP);
-        tabs.filter(tab => !read(tab, GROUP)).forEach(tab => write(tab, GROUP, group));
+        const last = this.fetch(window), group = had ?? this.projects.group() ?? (before ? this.groupIn(before) : this.isGroup(last) ? last : DEFAULT_GROUP);
+        fresh.forEach(tab => write(tab, GROUP, group));
+        this.catchUp(window);
         this.stay(window);
         this.turnTo(window, group);
-        // Whoever comes back to a project sees the page of the last time there, not an empty one. But
-        // one that was opened for a link only looks empty, because that is still on its way.
-        const address = window.arguments?.[0] ?? "", more = tabsIn(window).filter(tab => !tab.hidden && !tabs.includes(tab));
-        if (more.length > 0 && (address === "" || window.isBlankPageURL(address))) {
-            window.gBrowser.selectedTab = lastSeen(more);
-            tabs.filter(tab => !read(tab, ID)).forEach(tab => window.gBrowser.removeTab(tab, { animate: false }));
+        this.greet(window, fresh);
+    }
+    // Whoever comes back to a project sees the page of the last time there, and not the empty one that
+    // the window came with.
+    greet(window, fresh) {
+        const { gBrowser } = window, more = tabsIn(window).filter(tab => !tab.hidden && !fresh.includes(tab));
+        if (more.length === 0 || hasLink(window))
+            return;
+        if (!more.includes(gBrowser.selectedTab))
+            gBrowser.selectedTab = lastSeen(more);
+        tabsIn(window).filter(tab => fresh.includes(tab) && !read(tab, ID) && addressOf(tab) === "").forEach(tab => gBrowser.removeTab(tab, { animate: false }));
+    }
+    // Brings the pages of the windows that Firefox kept, asleep and with everything they had. Gives the
+    // group that the last of them showed.
+    fetch(window) {
+        const { SessionStore, gBrowser } = window, kept = SessionStore.getClosedWindowData(), isOurs = ({ tabs }) => tabs.some(({ extData }) => extData?.[GROUP]);
+        for (const state of kept.filter(isOurs).flatMap(({ tabs }) => tabs)) {
+            const { url = "" } = state.entries[(state.index || state.entries.length) - 1] ?? {};
+            if (url !== "" && !window.isBlankPageURL(url))
+                window.SessionStore.setTabState(gBrowser.addTrustedTab(url, ASLEEP), state);
+        }
+        // Whoever reopens a closed window would have them twice. The later ones move up when one is gone.
+        for (let at = kept.length - 1; at >= 0; at--) {
+            if (isOurs(kept[at]))
+                SessionStore.forgetClosedWindow(at);
+        }
+        return kept.find(isOurs)?.extData?.[GROUP];
+    }
+    // What another device did in the meantime with the pages that come back in this window.
+    catchUp(window) {
+        for (const tab of tabsIn(window)) {
+            const record = this.book.records.get(read(tab, ID));
+            if (record?.deletedAt)
+                window.gBrowser.removeTab(tab, { animate: false, skipPermitUnload: true, closeWindowWithLastTab: false });
+            else if (record)
+                this.adopt(record.id, tab, record.fields);
         }
     }
-    // Its pages go to another window, and sleep there.
-    async leave(window, to = null) {
+    // Its pages go to another window, and sleep there. An empty one that it came with doesn't.
+    async leave(window, to = null, fresh = []) {
         const { gBrowser } = window;
         // Firefox only writes down now and then what somebody typed, and where they were before. A page
         // that hangs can't stop it for long.
@@ -187,7 +237,7 @@ export class Pages {
             // With an empty one in front no other wakes up to take its place. And the window stays until
             // they are all gone: a last page that takes it along would lose what was typed.
             gBrowser.selectedTab = gBrowser.addTrustedTab(window.BROWSER_NEW_TAB_URL, { skipAnimation: true });
-            const moved = tabsIn(window).filter(tab => !isEmpty(tab)).map(tab => this.move(tab, other)).filter(tab => tab);
+            const moved = tabsIn(window).filter(tab => !isEmpty(tab) && (!fresh.includes(tab) || addressOf(tab))).map(tab => this.move(tab, other)).filter(tab => tab);
             this.fill(other);
             moved.forEach(tab => this.sleep(tab));
         } finally {
@@ -259,11 +309,16 @@ export class Pages {
     isGroup(id) {
         return this.projects.isThere(id) || this.projects.waiting.some(group => group.id === id);
     }
+    // As long as those of the last time are on their way, there are none. Otherwise their pages would
+    // come a second time, from the records.
+    get windows() {
+        return this.areBack ? windows() : [];
+    }
     // Every page that has a record, by its id. A tab that was doubled comes after the first one
     // and has its name, so it gets one of its own.
     open() {
         const all = new Map();
-        for (const tab of windows().flatMap(tabsIn)) {
+        for (const tab of this.windows.flatMap(tabsIn)) {
             const id = read(tab, ID);
             if (id && !all.has(id)) {
                 all.set(id, tab);
@@ -281,7 +336,7 @@ export class Pages {
         const tabs = this.open(), session = sessionOf(this.book), known = new Map(session.tabs.filter(tab => !this.closed.has(tab.id)).map(tab => [tab.id, tab]));
         this.closed.clear();
         const isPage = id => known.has(id) || tabs.has(id) && addressOf(tabs.get(id)) !== "";
-        const order = weave([...known.keys()], windows().map(window => tabsIn(window).map(tab => read(tab, ID)).filter(isPage)));
+        const order = weave([...known.keys()], this.windows.map(window => tabsIn(window).map(tab => read(tab, ID)).filter(isPage)));
         const pages = order.map(id => tabs.has(id) ? this.describe(id, tabs.get(id), known.get(id)) : known.get(id));
         return {
             // The first group is there without a record. Whoever gave it a name on another
@@ -291,7 +346,7 @@ export class Pages {
         };
     }
     describe(id, tab, known) {
-        const address = addressOf(tab), moved = address !== "" && address !== read(tab, SHOWN), title = titleOf(tab);
+        const address = addressOf(tab), moved = isFurther(tab), title = titleOf(tab);
         if (moved) {
             write(tab, SHOWN, address);
             this.fresh.add(tab);
@@ -310,7 +365,7 @@ export class Pages {
     // --- what another device did -------------------------------------------------------------------
     async show(changed) {
         for (const [from, to] of this.projects.join()) {
-            for (const window of windows()) {
+            for (const window of this.windows) {
                 tabsIn(window).filter(tab => read(tab, GROUP) === from).forEach(tab => write(tab, GROUP, to));
                 if (this.groupIn(window) === from)
                     window.SessionStore.setCustomWindowValue(window, GROUP, to);
@@ -326,7 +381,7 @@ export class Pages {
             else
                 this.adopt(id, tab, fields);
         }
-        for (const window of windows())
+        for (const window of this.windows)
             this.isGroup(this.groupIn(window)) ? this.fill(window) : this.turnTo(window, this.projects.group() ?? DEFAULT_GROUP);
     }
     async shut(tab) {
@@ -344,7 +399,7 @@ export class Pages {
             write(tab, GROUP, groupID.toLowerCase());
         if (lastViewed > read(tab, SEEN))
             write(tab, SEEN, lastViewed);
-        if (!isAsleep(tab) || !isWeb(url) || url === addressOf(tab))
+        if (!isAsleep(tab) || !isWeb(url) || url === addressOf(tab) || isFurther(tab))
             return;
         // A page that sleeps can't be told another address, so another one takes its place.
         const window = windowOf(tab);
@@ -353,8 +408,7 @@ export class Pages {
         window.gBrowser.removeTab(tab, { animate: false, skipSessionStore: true, closeWindowWithLastTab: false });
     }
     add(window, { id, group, url, title, seen }, tabIndex) {
-        const tab = window.gBrowser.addTab(url, { createLazyBrowser: true, lazyTabTitle: title || url, tabIndex, inBackground: true, skipAnimation: true, skipBackgroundNotify: true,
-            triggeringPrincipal: Services.scriptSecurityManager.getSystemPrincipal() });
+        const tab = window.gBrowser.addTrustedTab(url, { ...ASLEEP, lazyTabTitle: title || url, tabIndex });
         for (const [name, value] of [[ID, id], [GROUP, group], [SEEN, seen], [SHOWN, url]])
             write(tab, name, value);
         return tab;

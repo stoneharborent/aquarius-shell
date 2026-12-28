@@ -94,6 +94,18 @@ const use = async group => {
         await new Promise(over => setTimeout(over, 1100));
     });
 };
+// Somebody closes the window they are in.
+const close = async () => {
+    await firefox.run(() => void setTimeout(() => document.getElementById("cmd_closeWindow").doCommand(), 50));
+    await wait(300);
+    await firefox.goTo();
+};
+const write = text => firefox.inPage(text => {
+    document.querySelector("input").focus();
+    document.execCommand("insertText", false, text);
+}, text);
+// Whether the page in front has its way back, and what is typed in it.
+const inFront = async () => [await firefox.run(() => gBrowser.selectedBrowser.canGoBackIgnoringUserInteraction), await firefox.inPage(() => document.querySelector("input")?.value)];
 // The browser asks the box when somebody comes back to it, and once a minute. A test can't wait for that.
 const meet = () => firefox.run(async () => {
     const { here } = ChromeUtils.importESModule("resource://miracle/sync.mjs").Sync;
@@ -168,19 +180,14 @@ try {
     desktop("short-film");
     await use("Short film");
     await go(site("letter"));
-    await firefox.inPage(() => {
-        document.querySelector("input").focus();
-        document.execCommand("insertText", false, "Dear Ana, ");
-    });
-    await firefox.run(() => void setTimeout(() => document.getElementById("cmd_closeWindow").doCommand(), 50));
-    await wait(300);
-    await firefox.goTo();
+    await write("Dear Ana, ");
+    await close();
     await sees("a window that closes leaves its pages asleep in another one", ["Casting", "Location", "letter"], async () => (await screen()).flatMap(([, , behind]) => behind));
     await sees("and they are still on the phone", ["letter", "Location", "Casting"], async () => (await onPhone())["Short film"]);
     await again();
     await sees("they come back with the next window", ["Short film", ["letter*", "Location", "Casting"], []], async () => (await screen()).find(([group]) => group === "Short film"));
     await into("Short film");
-    await sees("with the way back, and with what was typed", [true, "Dear Ana, "], async () => [await firefox.run(() => gBrowser.selectedBrowser.canGoBackIgnoringUserInteraction), await firefox.inPage(() => document.querySelector("input")?.value)]);
+    await sees("with the way back, and with what was typed", [true, "Dear Ana, "], inFront);
 
     // --- a page gets a window of its own ------------------------------------------------------------------------------------
     await firefox.run(() => void gBrowser.replaceTabWithWindow(gBrowser.selectedTab));
@@ -234,6 +241,49 @@ try {
     await use("Tabs");
     await go(site("weather"));
     await sees("and keeps it, with its name on the phone", ["weather"], async () => (await onPhone()).Tabs);
+
+    // --- beside a private window -------------------------------------------------------------------------------------------
+    // Nobody is there to take the pages of the last window then.
+    await firefox.quit();
+    desktop("my-project");
+    firefox = await start();
+    await into("Tabs");
+    const everything = await onPhone(), secret = await firefox.run(async () => {
+        const window = OpenBrowserWindow({ private: true }), { NavigableManager } = ChromeUtils.importESModule("chrome://remote/content/shared/NavigableManager.sys.mjs");
+        await window.delayedStartupPromise;
+        return NavigableManager.getIdForBrowsingContext(window.browsingContext);
+    });
+    await go(site("forecast"));
+    await write("Tomorrow");
+    await close();
+    await sees("only a private window is left", [], screen);
+    phone.change(session => session.tabs = session.tabs.filter(({ title }) => title !== "Bank"));
+    await phone.sync();
+    await firefox.goTo(secret);
+    await meet();
+    await again();
+    const rest = { ...everything, Tabs: ["forecast"], "Taxes 2026": ["refund"] }, behind = Object.entries(rest).flatMap(([group, pages]) => group === "Tabs" ? [] : pages).sort();
+    await sees("the last window comes back with all pages, except what the phone closed", [["Tabs", ["forecast*"], behind]], screen);
+    await into("Tabs");
+    await sees("and with what was typed there", [true, "Tomorrow"], inFront);
+    await close();
+    await firefox.goTo(secret);
+    await firefox.run(() => document.getElementById("History:UndoCloseWindow").doCommand());
+    await sees("whoever reopens it has no page twice", [["Tabs", ["forecast*"], behind]], screen);
+    await sees("on the phone neither", rest, onPhone);
+
+    await again(site("news"));
+    desktop("novel");
+    await again();
+    await sees("two windows, in two projects", ["Novel", "Tabs"], async () => (await screen()).map(([group]) => group));
+    rest.Tabs = ["forecast", "news"];
+    await sees("the phone has the news too", rest, onPhone);
+    await firefox.quit();
+    firefox = await start("--private-window");
+    await sees("somebody can begin with a private window", [], screen);
+    await again();
+    await sees("and the pages come with the first other one", [["Novel", rest.Novel, [...rest.Tabs, ...rest["Short film"], ...rest["Taxes 2026"]].sort()]], async () => (await screen()).map(([group, pages, behind]) => [group, pages.map(name => name.replace("*", "")), behind]));
+    await sees("each of them once", rest, onPhone);
 } catch (error) {
     failed++;
     console.log(`  FAIL it broke off: ${error.stack}`);
