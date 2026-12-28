@@ -158,6 +158,23 @@ try {
     await meet();
     await sees("and a page that sleeps", ["(docs)", "page-icon docs"], async () => [(await shown("pages"))[0].at(-1), await picture("pages", 3)]);
 
+    const waking = await firefox.run(async () => {
+        const seen = new Set(), before = gBrowser.selectedTab, { tab } = window.shown.pages.at(-1), look = () => {
+            const { title, host, picture } = window.shown.pages.at(-1);
+            seen.add([title, host, picture !== "", window.shown.isStart, window.shown.favorite?.title ?? ""].join());
+        };
+        gBrowser.selectedTab = tab;
+        do {
+            look();
+            await new Promise(over => setTimeout(over, 3));
+        } while (window.SessionStore.isTabRestoring(tab) || tab.hasAttribute("busy"));
+        look();
+        gBrowser.selectedTab = before;
+        await ChromeUtils.importESModule("resource://miracle/sync.mjs").Sync.here.pages.sleep(tab);
+        return [...seen];
+    });
+    await sees("while it wakes up it keeps its name and its picture", ["docs,127.0.0.1,true,false,Docs"], () => waking);
+
     // --- what a page is doing ---------------------------------------------------------------------------------------
     const doing = () => firefox.run(() => {
         const { loads, sound, uses } = window.shown.pages[0];

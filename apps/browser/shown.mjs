@@ -55,6 +55,7 @@ export class Shown {
     constructor(window, tell) {
         this.window = window;
         this.isPrivate = PrivateBrowsingUtils.isWindowPrivate(window);
+        this.places = new WeakMap();    // what was shown of a page the last time
         let next = 0;
         const soon = () => next ||= window.requestAnimationFrame(() => {
             next = 0;
@@ -81,9 +82,9 @@ export class Shown {
     get pages() {
         const { gBrowser } = this.window;
         return tabsIn(this.window).filter(tab => !tab.hidden && !isEmpty(tab)).map(tab => {
-            const address = addressOf(tab), host = hostOf(address);
+            const { address, title } = this.placeOf(tab), host = hostOf(address);
             return {
-                tab, host, title: titleOf(tab) || host || tab.label,
+                tab, host, title: title || host || tab.label,
                 picture: tab.getAttribute("image") || (this.isPrivate || address === "" ? "" : pictureOf(address)),
                 inFront: tab === gBrowser.selectedTab, sleeps: isAsleep(tab), loads: tab.hasAttribute("busy"),
                 sound: tab.hasAttribute("muted") ? "off" : tab.hasAttribute("soundplaying") ? "on" : "",
@@ -91,10 +92,23 @@ export class Shown {
             };
         });
     }
+    // Where it is, and what it is called. One that wakes up is blank for a moment, and every page is
+    // without a title until it has loaded. Then it keeps the one it had.
+    placeOf(tab) {
+        const before = this.places.get(tab);
+        if (before && this.isWaking(tab))
+            return before;
+        const address = addressOf(tab), place = { address, title: titleOf(tab) || (before?.address === address ? before.title : "") };
+        this.places.set(tab, place);
+        return place;
+    }
+    isWaking(tab) {
+        return this.window.SessionStore.isTabRestoring(tab);
+    }
     // Nothing is open in the page in front: that is where the favorites are.
     get isStart() {
         const { gBrowser } = this.window, tab = gBrowser.selectedTab;
-        return !tab.hasAttribute("busy") && this.window.isBlankPageURL(tab.linkedBrowser.currentURI.spec);
+        return !this.isWaking(tab) && !tab.hasAttribute("busy") && this.window.isBlankPageURL(tab.linkedBrowser.currentURI.spec);
     }
     // What is open elsewhere, with how many pages that is.
     get others() {
@@ -109,8 +123,8 @@ export class Shown {
     }
     // The favorite that is the page in front, if it is one.
     get favorite() {
-        const address = plainAddress(addressOf(this.window.gBrowser.selectedTab));
-        return address === "" ? null : this.favorites.find(({ url }) => plainAddress(url) === address) ?? null;
+        const { address } = this.placeOf(this.window.gBrowser.selectedTab), plain = plainAddress(address);
+        return address === "" ? null : this.favorites.find(({ url }) => plainAddress(url) === plain) ?? null;
     }
 
     // --- what somebody does with it ----------------------------------------------------------------

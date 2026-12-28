@@ -80,7 +80,7 @@ const go = (address, fresh = false) => firefox.run(async (address, fresh) => {
 const turnTo = group => firefox.run(async group => {
     ChromeUtils.importESModule("resource://miracle/sync.mjs").Sync.here.pages.turnTo(window, group);
     // The page that comes to the front may have to wake up.
-    while (gBrowser.currentURI.schemeIs("http") && gBrowser.selectedBrowser.contentTitle === "")
+    while (window.SessionStore.isTabRestoring(gBrowser.selectedTab) || gBrowser.currentURI.schemeIs("http") && gBrowser.selectedBrowser.contentTitle === "")
         await new Promise(done => setTimeout(done, 20));
 }, group);
 
@@ -129,7 +129,7 @@ try {
     check("and where it was yesterday", await visits(on("yesterday")), 1);
     check("and its settings", await settings(), ["Ecosia", "strict", ["https://shop.example"], { "127.0.0.1": 1.5 }, false]);
     await turnTo(FILM);
-    check("another group in the same window", await strip(), ["Locations"]);
+    check("another group in the same window", await strip(), ["locations"]);
 
     // --- from here to the phone ------------------------------------------------------------------------
     await go(on("weather"), true);
@@ -283,8 +283,8 @@ try {
     await firefox.run(async () => {
         // The switch in the shield beside the address.
         ContentBlockingAllowList.add(gBrowser.selectedBrowser);
-        await FullZoom.reduce();
-        await FullZoom.reduce();
+        await FullZoom.reduce(gBrowser.selectedBrowser);
+        await FullZoom.reduce(gBrowser.selectedBrowser);
     });
     await meet();
     const reduced = await size();
