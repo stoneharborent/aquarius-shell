@@ -11,16 +11,18 @@
 //               state is one of "none" (no service here), "out" (nobody has signed in), "listing",
 //               or what trouble() in cloud.js says. For room, own and items see drive-plan.js.
 //               `place` is where it lives: the folder, its name, the one around it ("" is the home
-//               folder), and the drive. `move` is { to, disk, phase, part, canStop } while it moves
+//               folder), and the drive. `move` is { to, disk, isUsual, phase, part, canStop }
+//               while it moves
 //         {"picture": id, path}             what a folder looks like
-//         {"places": [{ path, name, free }]}   where it could live. The first is the usual one
-//         {"plan": { picked, path, disk, action, isSame, bytes, free, notes }}   what would come of that
+//         {"places": [{ path, name, free, isNow }]}   where it could live. The first is the usual
+//               one. None of them is now if the Drive isn't where it was: then it can come there again
+//         {"plan": { picked, disk, action, isSame, bytes, free, notes }}   what would come of that
 //         {"done": what, stays: [name]}     `stays`: what isn't in the Drive at all, and so can't go
 //         {"wrong": what, "why"}            both with the name of the order
 //   hears {"keep": id, "on": bool}          a switch. It counts a moment after the last one
 //         {"rest": id}                      of one that stays in part: all of it
 //         {"choose": true}                  the first choice is made
-//         {"places": true} {"check": path} {"move": path, "action"} {"stay": true}
+//         {"places": true} {"check": place} {"move": place, "action"} {"stay": true}
 //         {"signOut": true}
 //
 // Closing stdin ends it, but not before what was switched has been told to the service.
@@ -56,7 +58,7 @@ function tell() {
         const { email, server, device, location, move, noRoom } = status, { path, drive } = location, inside = GLib.path_get_dirname(path);
         Object.assign(now, { email, server, device, noRoom: noRoom?.bytes ?? 0, mustChoose: status.mustChoose, place: { path, name: GLib.path_get_basename(path), inside: inside === HOME ? "" : GLib.path_get_basename(inside), disk: drive ?? "", isUsual: location.isDefault } });
         if (move)
-            now.move = { to: move.to, disk: diskOf(move.to), phase: move.phase, part: move.totalBytes > 0 ? move.doneBytes / move.totalBytes : 0, canStop: move.canCancel && !move.cancelling };
+            now.move = { to: move.to, disk: diskOf(move.to), isUsual: move.to === location.defaultPath, phase: move.phase, part: move.totalBytes > 0 ? move.doneBytes / move.totalBytes : 0, canStop: move.canCancel && !move.cancelling };
         if (choice) {
             const { room } = choice;
             Object.assign(now, { items: plan.wanted(choice, wishes), room: room && { total: room.totalBytes, free: room.freeBytes, keep: room.reserveBytes } });
@@ -241,7 +243,7 @@ async function doing(what, work) {
 // --- where it lives ------------------------------------------------------------------------------------------
 let moving = false;
 async function places() {
-    const { path, defaultPath } = Cloud.status.location, drives = await Cloud.ask("GET", "/external");
+    const { path, defaultPath, available } = Cloud.status.location, drives = await Cloud.ask("GET", "/external");
     const free = place => {
         try {
             return Number(Gio.File.new_for_path(place).query_filesystem_info("filesystem::free", null).get_attribute_uint64("filesystem::free"));
@@ -249,16 +251,16 @@ async function places() {
             return -1;
         }
     };
-    say({ places: [{ path: defaultPath, name: "", free: free(HOME) }, ...drives.map(one => ({ path: one.path, name: one.name, free: one.freeBytes ?? -1 }))].map(one => ({ ...one, isNow: one.path === path || diskOf(path) !== "" && diskOf(path) === diskOf(one.path) })) });
+    say({ places: [{ path: defaultPath, name: "", free: free(HOME) }, ...drives.map(one => ({ path: one.path, name: one.name, free: one.freeBytes ?? -1 }))].map(one => ({ ...one, isNow: available && `${path}/`.startsWith(`${one.path}/`) })) });
 }
 async function check(picked) {
-    const { path, drive, action, sameDisk, neededBytes, freeBytes, warnings } = await Cloud.ask("POST", "/location/check", { path: picked });
-    say({ plan: { picked, path, disk: drive ?? "", action, isSame: sameDisk, bytes: neededBytes, free: freeBytes, notes: warnings.map(ours) } });
+    const { drive, action, sameDisk, neededBytes, freeBytes, warnings } = await Cloud.ask("POST", "/location/check", { path: picked });
+    say({ plan: { picked, disk: drive ?? "", action, isSame: sameDisk, bytes: neededBytes, free: freeBytes, notes: warnings.map(ours) } });
     return {};
 }
-async function move(path, action) {
+async function move(picked, action) {
     moving = true;
-    await Cloud.ask("POST", "/location/change", { path, action });
+    await Cloud.ask("POST", "/location/change", { path: picked, action });
     return {};
 }
 

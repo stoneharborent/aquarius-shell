@@ -53,11 +53,11 @@ SettingPage {
     }
     Column {
         id: trip
-        readonly property var way: root.now.move || { to: "", disk: "", phase: "", part: 0, canStop: false }
+        readonly property var way: root.now.move || { to: "", disk: "", isUsual: false, phase: "", part: 0, canStop: false }
         visible: root.now.state === "moving"
         width: parent.width
         bottomPadding: 24
-        Head { text: trip.way.disk !== "" ? qsTr("Your Drive is moving to “%1”").arg(trip.way.disk) : qsTr("Your Drive is moving Home") }
+        Head { text: trip.way.disk !== "" ? qsTr("Your Drive is moving to “%1”").arg(trip.way.disk) : trip.way.isUsual ? qsTr("Your Drive is moving Home") : qsTr("Your Drive is moving") }
         Lines {
             bottomPadding: 14
             text: ({ finishing: qsTr("Finishing what is on its way first."), copying: qsTr("Copying your files. The old ones stay until all of them have arrived."),
@@ -132,8 +132,9 @@ SettingPage {
         function onPlanned(plan: var): void {
             if (plan.picked !== home.picked)
                 return;
-            const name = plan.disk !== "" ? "“" + plan.disk + "”" : qsTr("Home"), notes = plan.notes.join(" ");
-            const does = () => { home.open = false; Drive.tell({ move: plan.path, action: plan.action }); };
+            const at = Drive.places.find(one => one.path === plan.picked), disk = at ? at.name : plan.disk;
+            const name = disk !== "" ? "“" + disk + "”" : qsTr("Home"), notes = plan.notes.join(" ");
+            const does = () => { home.open = false; Drive.tell({ move: plan.picked, action: plan.action }); };
             if (plan.action === "use")
                 root.ask({ title: qsTr("Use the Drive that is there already?"), about: [qsTr("Your folders are on %1 already, so nothing has to be copied.").arg(name), notes].join(" ").trim(), yes: qsTr("Use it"), does: does });
             else if (plan.action === "fresh")

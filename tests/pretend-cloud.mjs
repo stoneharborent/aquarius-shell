@@ -342,9 +342,15 @@ export class PretendCloud {
             "POST /location/check": () => {
                 if (!this.plan)
                     throw new Refusal(400, "There isn't enough space there: Aquarius Drive needs 46 GB and 12 GB is free.");
+                this.picked = body.path;
                 return this.plan;
             },
-            "POST /location/change": () => this.status(),
+            // The place that was picked, and not the folder that will be made there.
+            "POST /location/change": () => {
+                if (body.path !== this.picked)
+                    throw new Refusal(400, "That folder isn't there any more.");
+                return this.status();
+            },
             "POST /location/cancel": () => this.status(),
             "POST /logout": () => {
                 this.signedIn = false;

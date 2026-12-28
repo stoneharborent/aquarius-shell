@@ -164,13 +164,13 @@ check("why it can't live there", await hear(all => all.wrong, "why not"), { wron
 pretend.plan = { action: "move", path: "/run/media/me/Studio disk/Aquarius Drive", drive: "Studio disk", sameDisk: false, neededBytes: 5e4, freeBytes: 1.2e12, fileCount: 4, warnings: ["They stay as they are; Aquarius Drive gets its own folder inside."] };
 tell({ check: "/run/media/me/Studio disk" });
 const answer = await hear(all => all.plan, "what would come of it");
-check("what would come of it", answer.plan, { picked: "/run/media/me/Studio disk", path: "/run/media/me/Studio disk/Aquarius Drive", disk: "Studio disk", action: "move", isSame: false, bytes: 5e4, free: 1.2e12, notes: ["They stay as they are; Miracle Drive gets its own folder inside."] });
+check("what would come of it", answer.plan, { picked: "/run/media/me/Studio disk", disk: "Studio disk", action: "move", isSame: false, bytes: 5e4, free: 1.2e12, notes: ["They stay as they are; Miracle Drive gets its own folder inside."] });
 tell({ move: "/run/media/me/Studio disk", action: "move" });
 await hear(all => all.done === "move", "that it moves");
-pretend.says = { state: "moving", move: { from: root, to: answer.plan.path, phase: "copying", doneBytes: 25000, totalBytes: 50000, canCancel: true, cancelling: false } };
+pretend.says = { state: "moving", move: { from: root, to: pretend.plan.path, phase: "copying", doneBytes: 25000, totalBytes: 50000, canCancel: true, cancelling: false } };
 pretend.changed();
 one = await now(all => all.move, "how far it is");
-check("how far it is", [one.state, one.move, one.items], ["moving", { to: answer.plan.path, disk: "Studio disk", phase: "copying", part: 0.5, canStop: true }, undefined]);
+check("how far it is", [one.state, one.move, one.items], ["moving", { to: pretend.plan.path, disk: "Studio disk", isUsual: false, phase: "copying", part: 0.5, canStop: true }, undefined]);
 tell({ stay: true });
 await hear(all => all.done === "stay", "that it stops");
 pretend.tell("notice", { kind: "error", text: "Aquarius Drive couldn't be moved: A drive was disconnected. It is still in /home/me/Aquarius Drive, and nothing was changed." });
