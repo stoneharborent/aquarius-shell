@@ -95,6 +95,8 @@ async function follow(end) {
                     hearStatus(JSON.parse(text.slice(6)));
                 else if (text.startsWith("data: ") && what === "changed")
                     soon();
+                else if (text.startsWith("data: ") && what === "notice")
+                    listeners.forEach(one => one.notice?.(JSON.parse(text.slice(6))));
                 misses = 0;
             }
         } catch {
@@ -139,6 +141,7 @@ export const started = new Promise(done => hasStarted = done);
 // `status` is told each time how it is now, or null while the service doesn't answer.
 // `different` means that it is time to ask again, at most once a second. Both are also told
 // whether it is another Drive than before, or it came or went, and that they hear right away.
+// `notice` gets what the service has to say to somebody, { kind, text }.
 const listeners = [];
 export const listen = hear => listeners.push(hear);
 

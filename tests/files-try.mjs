@@ -1,9 +1,9 @@
 // SPDX-FileCopyrightText: 2026 Stone Harbor Entertainment
 // SPDX-License-Identifier: Apache-2.0
 // =============================================================================
-// files-try.mjs: apps/files/worker.js, in a home of its own
+// files-try.mjs: apps/files/worker.js, or another helper, in a home of its own
 // =============================================================================
-// What the tests of Files' helper have in common. The one that reads this in runs again
+// What the tests of the helpers have in common. The one that reads this in runs again
 // inside a new home folder, with a message bus of its own, and all of that is thrown
 // away in the end. LOUD=1 shows what the programs say that take part, and WAIT=3 waits only
 // 3 seconds for an answer.
@@ -53,9 +53,10 @@ export function check(what, found, wanted) {
 // --- the helper, and what it says ------------------------------------------------------
 export const heard = [];
 export let helper = null;
-let waiting = null;
-export function start() {
-    helper = spawn("gjs", ["-m", join(root, "apps/files/worker.js")], { stdio: ["pipe", "pipe", "pipe"] });
+let waiting = null, name = "";
+export function start(which = "apps/files/worker.js") {
+    name = which;
+    helper = spawn("gjs", ["-m", join(root, which)], { stdio: ["pipe", "pipe", "pipe"] });
     helper.errors = "";
     helper.stderr.on("data", text => helper.errors += text);
     createInterface({ input: helper.stdout }).on("line", line => {
@@ -101,14 +102,18 @@ export async function asking(order, ...answers) {
     }
     return [asked, (await hear(over, JSON.stringify(order))).job];
 }
-// Its window goes away, and so does it. Then the sum of all checks.
-export async function finish() {
+// Its window goes away, and so does it.
+export async function end() {
+    const gone = new Promise(end => helper.on("exit", end));
     helper.stdin.end();
-    const code = await new Promise(end => helper.on("exit", end));
-    check("it ends by itself", code, 0);
+    check("it ends by itself", await gone, 0);
+}
+// The same, and then the sum of all checks.
+export async function finish() {
+    await end();
     if (helper.errors.replace(/small pictures of videos can't be made here\n|the quick look got stuck, and was ended\n/g, "").trim() !== "")
         console.log(helper.errors);
-    console.log(`  ${done - failed} of ${done} checks on apps/files/worker.js passed`);
+    console.log(`  ${done - failed} of ${done} checks on ${name} passed`);
     process.exit(failed ? 1 : 0);
 }
 

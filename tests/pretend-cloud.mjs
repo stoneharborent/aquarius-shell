@@ -36,6 +36,9 @@ export class PretendCloud {
     signedIn = true;
     connected = true;
     noRoom = null;
+    mustChoose = false;
+    disk = { size: 1e6, others: 3e5, keep: 5e4 };     // how large it is, what else is on it, and what stays empty
+    drives = [];                        // that are plugged in, as GET /external says it
     streamed = 0;                       // how many bytes were read of what isn't here
     before = async _item => {};         // right before the bytes of a file are sent
     token = randomBytes(12).toString("hex");
@@ -113,7 +116,7 @@ export class PretendCloud {
         const words = path.split("/"), name = words.pop();
         let folder = null;
         for (const word of words) {
-            folder = this.children(folder?.id ?? null).find(one => one.name === word) ?? this.add(folder, word);
+            folder = this.children(folder?.id ?? null).find(one => one.name === word) ?? this.add(folder, word, { kept: here });
             if (here)
                 this.make(folder);
         }
@@ -244,7 +247,21 @@ export class PretendCloud {
         const amount = { files: coming.length, bytes: coming.reduce((all, one) => all + one.size - one.done, 0) };
         return { signedIn: this.signedIn, email: "you@example.com", state: !this.connected ? "offline" : coming.length > 0 ? "syncing" : "up to date", root: this.root, connected: this.connected, mustSignIn: false,
             location: { path: this.root, defaultPath: this.root, isDefault: true, available: true, drive: null, missing: null }, move: null, waitingToSettle: 0, uploading: [], toSend: null,
-            downloading: coming.length > 0 && !this.noRoom ? { ...amount, now: [] } : null, noRoom: this.noRoom && amount, leaving: null, mustChoose: false, ...this.says };
+            downloading: coming.length > 0 && !this.noRoom ? { ...amount, now: [] } : null, noRoom: this.noRoom && amount, leaving: null, mustChoose: this.mustChoose, server: "http://aquarius.local:8787", device: "Neo", ...this.says };
+    }
+    // What there is to choose from, and what this one is shown by.
+    choice() {
+        const items = this.children(null).filter(one => one.folder).sort((one, other) => one.name < other.name ? -1 : 1).map(one => {
+            const files = this.all(one).filter(each => !each.folder), sum = some => some.reduce((all, each) => all + each.size, 0), kept = files.filter(each => each.kept);
+            return { id: one.id, name: one.name, kind: "folder", files: files.length, bytes: sum(files), bytesHere: sum(files.filter(each => each.ino !== null)), bytesKept: sum(kept),
+                kept: kept.length === files.length ? "all" : kept.length > 0 ? "some" : "none", isKept: one.kept, disk: one.disk ?? null };
+        });
+        const { size, others, keep } = this.disk;
+        return { mustChoose: this.mustChoose, isListed: this.isListed ?? true, keepsNew: false, room: { totalBytes: size, freeBytes: size - others - items.reduce((all, one) => all + one.bytesHere, 0), reserveBytes: keep }, items };
+    }
+    cover(folder) {
+        const [item] = this.all(folder).filter(one => /\.(mov|mp4|jpg|png)$/i.test(one.name)).sort((one, other) => (other.ino !== null) - (one.ino !== null) || other.changed - one.changed);
+        return { item: item ? this.view(item) : null };
     }
     tell(what, data = {}) {
         this.lines.forEach(line => line.write(`event: ${what}\ndata: ${JSON.stringify(data)}\n\n`));
@@ -270,7 +287,7 @@ export class PretendCloud {
         for await (const some of request)
             text += some;
         const body = text ? JSON.parse(text) : {};
-        if (!["GET /folder", "GET /items", "GET /events", "GET /status"].includes(what))
+        if (!["GET /folder", "GET /items", "GET /events", "GET /status", "GET /choice", "GET /cover", "GET /external"].includes(what))
             this.asked.push([what, request.method === "GET" ? Object.fromEntries(url.searchParams) : body]);
         if (what === "GET /events") {
             answer.writeHead(200, { "content-type": "text/event-stream" });
@@ -308,6 +325,30 @@ export class PretendCloud {
                         this.arrive(relative(this.root, this.pathOf(item)));
                 }
                 return { leaving: null, stays: this.stays ?? [] };
+            },
+            "GET /choice": () => this.choice(),
+            "GET /cover": () => this.cover(one(ask("id"))),
+            "POST /choice": () => {
+                for (const item of this.children(null)) {
+                    const keep = body.everything === true || body.keep.includes(item.id);
+                    this.all(item).forEach(each => each.kept = keep);
+                    if (keep && !this.holding)
+                        this.arrive(item.name);
+                }
+                this.mustChoose = false;
+                return { leaving: null, stays: this.stays ?? [] };
+            },
+            "GET /external": () => this.drives,
+            "POST /location/check": () => {
+                if (!this.plan)
+                    throw new Refusal(400, "There isn't enough space there: Aquarius Drive needs 46 GB and 12 GB is free.");
+                return this.plan;
+            },
+            "POST /location/change": () => this.status(),
+            "POST /location/cancel": () => this.status(),
+            "POST /logout": () => {
+                this.signedIn = false;
+                return { ok: true };
             },
             "POST /link": () => ({ url: `${this.url}/stream/${one(body.id).id}/${encodeURIComponent(one(body.id).name)}`, versionId: one(body.id).version }),
             "POST /rename": () => {
