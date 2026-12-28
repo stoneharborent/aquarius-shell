@@ -145,7 +145,7 @@ FocusScope {
         root.hope = [];
         root.chosen = come;
         root.from = root.at = come[0];
-        root.reveal();
+        root.revealAll();
         if (root.renames === come[0])
             root.rename();
         root.renames = "";
@@ -342,6 +342,17 @@ FocusScope {
         const row = root.atRow;
         if (row >= 0 && middle.item)
             middle.item.reveal(row);
+    }
+    // As many of the chosen ones as there is room for, and the one it is at for sure.
+    function revealAll(): void {
+        for (let row = root.paths.length - 1; row >= 0; row--) {
+            if (!root.isChosen[root.paths[row]])
+                continue;
+            if (middle.item)
+                middle.item.reveal(row);
+            break;
+        }
+        root.reveal();
     }
     function move(way: string, add: bool): void {
         const to = Plan.step(root.atRow, way, middle.item.across, root.files.length, middle.item.page());
@@ -693,6 +704,8 @@ FocusScope {
             id: middle
             anchors { fill: parent; topMargin: crumbs.visible ? 44 : 0; bottomMargin: 44 }
             sourceComponent: root.look.list ? lines : tiles
+            // Who goes from one to the other still sees what is chosen.
+            onLoaded: Qt.callLater(root.revealAll)
             // Something that comes from elsewhere can be let go anywhere here.
             Landing { id: anywhere; view: root; wide: true; folder: root.writes || root.bin ? root.folder : "" }
         }

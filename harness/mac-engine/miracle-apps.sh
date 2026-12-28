@@ -136,12 +136,13 @@ shows "Command 2 is the list" 'f["list"]'
 cmd f; AQ_HOLD=2 hands type tower; sleep 1; settle; shot 20-files-find
 shows "Command F finds a name" 'f["names"] == ["Tower, close.mov", "Tower, wide.mov"]'
 AQ_HOLD=2 hands key Escape; sleep 1; cmd 1
+# wide APP: how wide its window is
 wide() { busctl --user --json=short call org.gnome.Shell /io/github/stoneharborent/Miracle/Pictures io.github.stoneharborent.Miracle.Pictures Windows \
-    | python3 -c 'import json,sys; print(*[w["width"] for w in json.loads(json.load(sys.stdin)["data"][0]) if "files" in w["app"]])'; }
+    | python3 -c 'import json,sys; print(max([w["width"] for w in json.loads(json.load(sys.stdin)["data"][0]) if sys.argv[1] in w["app"]], default=0))' "$1"; }
 at 73 26; sleep 3; settle; shot 20-files-filled
-if [ "$(wide)" = 1204 ]; then ok "the square fills the screen with it"; else bad "it is $(wide) wide, not 1204"; fi
+if [ "$(wide files)" = 1204 ]; then ok "the square fills the screen with it"; else bad "it is $(wide files) wide, not 1204"; fi
 press 73 74; sleep 2; settle
-if [ "$(wide)" = 930 ]; then ok "and makes it small again"; else bad "it is $(wide) wide, not 930"; fi
+if [ "$(wide files)" = 930 ]; then ok "and makes it small again"; else bad "it is $(wide files) wide, not 930"; fi
 
 say "With other apps"
 at 461 125; AQ_HOLD=2 hands key space
@@ -152,7 +153,10 @@ for tries in $(seq 40); do
     python3 -c 'import json,sys; s=json.loads(sys.argv[1]); sys.exit(not eval(sys.argv[2]))' "$(status)" "${quick}" 2> /dev/null && break; sleep 1
 done
 note "it took ${tries} looks: $(pgrep -af NautilusPreviewer | head -n 2 | tr '\n' ' ')"
-settle; shot 20-files-quick
+# It gets as wide as the clip once that is loaded. Until then it doesn't notice that the
+# pretend keyboard was plugged in, and a real one always is.
+for tries in $(seq 40); do [ "$(wide Previewer)" -gt 500 ] && break; sleep 1; done
+sleep 1; shot 20-files-quick
 is "Space gives a quick look" "${quick}"
 AQ_HOLD=2 hands key Right; until_it 40 'f["chosen"] == ["Dawn.mov"]'; settle; shot 20-files-quick-next
 shows "with the arrows it goes through the clips" 'f["chosen"] == ["Dawn.mov"]'
