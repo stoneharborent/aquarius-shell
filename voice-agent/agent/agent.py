@@ -79,6 +79,7 @@ class Key:
     the first repetition comes late."""
 
     PAUSE, SURE, FOLLOWS = 0.7, 1.5, 0.2
+    REPEATS = 0.6  # after this long without another one, the finger is off the key
 
     def __init__(self):
         self.pressed = asyncio.Event()
@@ -99,6 +100,11 @@ class Key:
         if self.perhaps:
             self.perhaps.cancel()
             self.perhaps = None
+
+    async def let_go(self):
+        """What is typed while Control and Command are down turns into shortcuts."""
+        while (left := self.last + self.REPEATS - time.monotonic()) > 0:
+            await asyncio.sleep(left)
 
     async def once_more(self):
         """After the end: is the key pressed for another request? One that is
@@ -444,7 +450,9 @@ async def request(key, words):
         key.pressed.clear()
         await note.say(f"“{words}”", "One moment…")
         hands = hands or asyncio.ensure_future(Hands.get())
-        end, answer = await carry_out(await sooner(hands, key), words, note, key)
+        ready = await sooner(hands, key)
+        await key.let_go()
+        end, answer = await carry_out(ready, words, note, key)
         await last_word(note, end, answer)
         return int(end == "failed")
     except Stopped:

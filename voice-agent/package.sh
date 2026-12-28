@@ -47,5 +47,7 @@ done
 rust="$(rustc --print sysroot)/share/doc/rust/COPYRIGHT-library.html"
 [ ! -e "${rust}" ] || install -m 644 "${rust}" "${parts}/licenses/rust-library.html"
 
+[ "${machine}" != aarch64 ] || python3 -I "${here}/pages.py" "${out}"
+
 echo "github.com/stoneharborent/aquarius-shell $(git -C "${here}" rev-parse --short=12 HEAD), $(date -u +%F)" > "${parts}/version"
 du -sh "${out}"

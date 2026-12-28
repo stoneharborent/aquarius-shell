@@ -12,7 +12,7 @@ Firefox, Python 3.15, in the image `aquarius-os-mac:miracle-testing` (desktop `b
   held down and writes the letter again and again.
 - Mutter drops letters that aren't on the keyboard layout. `InsertText` of the accessibility service takes any letter and puts
   a whole text in at once. Its length counts **bytes**. Firefox's fields don't take it, so they get keys.
-- Keys typed while Control or Command is still held turn into shortcuts. We wait until the talk key is quiet.
+- Keys typed while Control or Command is still held turn into shortcuts. So nothing starts before the talk key is let go.
 - Popovers of GTK 4 open only with a real click, and so do rows and check boxes: they have no action to press.
 - In a session without a screen and keyboard (rehearsals), a pretend keyboard and mouse have to exist all the time
   (`rehearsal/poke.py hold`), or apps never get the keyboard.
@@ -42,7 +42,10 @@ Firefox, Python 3.15, in the image `aquarius-os-mac:miracle-testing` (desktop `b
 - Our notes leave the bar after six seconds, urgent ones too, because `take()` in `miracle/Notices.qml` starts the clock for
   every new one. A note changed with `--replace-id` changes in place, but isn't shown again. So we send a new note as critical,
   then normal, then critical again: turning critical stops the clock.
-- A shortcut that is held down fires again after half a second, then every 30 ms.
+- A shortcut that is held down fires again after half a second, then every 30 ms. On a busy computer the first of these can
+  come much later, and then it looks like a new press. `Key` in `agent.py` tells them apart by what follows.
+- The engine's idle time (`org.gnome.Mutter.IdleMonitor`) starts again with each of these repetitions, so it can't tell a held
+  key from a new press either.
 - A shortcut's command gets `DCONF_PROFILE`, `XDG_SESSION_DESKTOP`, `XDG_RUNTIME_DIR` and `WAYLAND_DISPLAY`.
 - The keyring opens with the password at the login (`pam_oo7`). In a session without one it stays locked and asks.
 - `Gcr.SystemPrompt` asks our Yes or No in front of everything, and no app can answer it. Return is yes, Escape is no.
@@ -62,4 +65,7 @@ Firefox, Python 3.15, in the image `aquarius-os-mac:miracle-testing` (desktop `b
 
 - It has no graphics chip. At the Neo's size (2408x1506) everything on the screen is slow there, so its times say nothing about
   the Neo.
+- Its memory pages have 4 KB, those of a Mac 16 KB. A library linked for the small ones works there and not on a Mac.
+  `package.sh` looks for that (`pages.py`).
+- While one of our panels is open, painting it takes most of that machine's time, and everything else waits.
 - It pulls the image in about two minutes. The whole rehearsal needs about ten.

@@ -48,7 +48,7 @@ come from [Freefall](https://github.com/walidboulanouar/freefall) (MIT, see
 | `patches/` | The few changes to Freefall's own files |
 | `freefall.pin` | Which Freefall, down to the last byte |
 | `build.sh` | Fetches Freefall, puts ours on top, builds the program |
-| `package.sh`, `wheels.txt`, `licenses.py` | Everything a Mac needs in one folder, with fixed checksums and all licenses |
+| `package.sh`, `wheels.txt`, `licenses.py`, `pages.py` | Everything a Mac needs in one folder, with fixed checksums, all licenses, and a check that a Mac can load it |
 | `rehearsal/` | The real image in a container, with a pretend voice and a pretend Claude |
 
 ## Trying a change

@@ -250,6 +250,16 @@ class TalkKey(unittest.TestCase):
         self.ends(first)
         self.assertEqual(self.get("heard"), "Sort it by date")
 
+    def test_nothing_is_done_while_the_key_is_down(self):
+        first = self.listen()
+        self.do()
+        time.sleep(0.5)
+        for _ in range(3):
+            self.hold(first)
+            self.assertIsNone(self.get("heard"))
+        self.ends(first)
+        self.assertEqual(self.get("heard"), "Sort it by date")
+
     def stopped(self):
         """At work, and then the stop key."""
         self.put("events", json.dumps([*DONE[:1], 30]))
