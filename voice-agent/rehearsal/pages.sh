@@ -39,12 +39,12 @@ mkdir -p "${mac}${python}"
 tar -c -C "${python}" --exclude=./test --exclude=./idlelib --exclude='./config-*' --exclude=./site-packages . | tar -x -C "${mac}${python}"
 for link in bin lib lib64 sbin; do ln -s "$(readlink "/${link}")" "${mac}/${link}"; done
 # Every library that one of them asks for, by its real place.
-find "${mac}" -type f \( -name '*.so*' -o -perm -100 \) -exec sh -c 'ldd "$@" 2> /dev/null' - {} + \
+find "${mac}" -type f \( -name '*.so*' -o -perm -100 \) -exec sh -c 'ldd "$@" 2> /dev/null; true' - {} + \
     | sed -n 's/^\t.*=> \(\/[^ ]*\) (.*/\1/p; s/^\t\(\/[^ ]*\) (.*/\1/p' | sort -u | while read -r library; do
     [ "${library#/work/}" = "${library}" ] || continue
     install -D -m 755 "$(realpath "${library}")" "${mac}$(realpath "$(dirname "${library}")")/$(basename "${library}")"
 done
-cp /usr/lib/modules/*/vmlinuz /work/vmlinuz
+for kernel in /usr/lib/modules/*/vmlinuz; do cp "${kernel}" /work/vmlinuz; echo "The kernel is ${kernel}"; done
 IN
 cp "${here}/thinkers.py" "${mac}/tools/"
 install -m 755 "${here}/inside.py" "${mac}/init"
