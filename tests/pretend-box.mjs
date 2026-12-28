@@ -14,6 +14,9 @@ export class PretendBox {
     seq = 0;
     floor = 0;
     asked = 0;
+    // The first box of December 2026 told a new device to begin again and again, once it had
+    // forgotten something. Some of them may still do that.
+    old = false;
     fetch = async (address, { method, headers, body }) => {
         this.asked++;
         const { pathname, searchParams } = new URL(address), say = (status, answer) => new Response(JSON.stringify(answer), { status });
@@ -22,23 +25,25 @@ export class PretendBox {
         if (pathname !== "/browser/records")
             return say(404, {});
         if (method === "GET") {
-            const since = Number(searchParams.get("since")), limit = Number(searchParams.get("limit"));
-            if (since > 0 && since < this.floor)
+            // Below zero is the middle of a full download, and that one can't have missed anything.
+            const since = Number(searchParams.get("since")), limit = Number(searchParams.get("limit")), from = Math.abs(since), isFull = since <= 0;
+            if (!isFull && from < this.floor)
                 return say(410, { error: "cursor_expired" });
-            const rows = [...this.rows.values()].filter(row => row.seq > since).sort((a, b) => a.seq - b.seq), page = rows.slice(0, limit);
-            return say(200, { records: page, cursor: page.at(-1)?.seq ?? Math.max(since, this.seq), more: rows.length > page.length });
+            const rows = [...this.rows.values()].filter(row => row.seq > from).sort((a, b) => a.seq - b.seq), page = rows.slice(0, limit);
+            const more = rows.length > page.length, last = page.at(-1)?.seq ?? from;
+            return say(200, { records: page, cursor: isFull && more && !this.old ? -last : isFull ? Math.max(last, more ? 0 : this.floor) : last, more });
         }
-        const { records } = JSON.parse(body), out = [];
-        if (records.length > 500 || records.some(({ fields }) => Object.values(fields).some(text => text.length > 16384)))
+        const { records } = JSON.parse(body), out = [], isTooLong = ({ fields }) => Object.values(fields).some(text => text.length > 16384);
+        if (records.length > 500 || this.old && records.some(isTooLong))
             return say(400, { error: "too much" });
-        for (const sent of records) {
+        for (const sent of records.filter(record => !isTooLong(record))) {
             const stored = this.rows.get(sent.id), merged = stored ? r.merge(stored, sent) : sent;
             if (!stored || !r.same(stored, merged))
                 this.rows.set(sent.id, { ...merged, seq: ++this.seq });
             if (!r.same(merged, sent))
                 out.push(merged);
         }
-        return say(200, { records: out });
+        return say(200, { records: out, ...!this.old && { skipped: records.filter(isTooLong).map(({ id }) => id) } });
     };
     // What the box does every night with what was deleted 90 days ago.
     forget(id) {

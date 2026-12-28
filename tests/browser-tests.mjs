@@ -128,12 +128,17 @@ small.forget("t2");
 check("away for too long", await away.box.pull(away.cursor, 500).catch(error => error.kind), "too old");
 await away.sync(at(40));
 check("then it starts from the beginning", [r.sessionOf(away.book).favorites.map(one => one.title), away.cursor], [["Docs", "Late"], small.seq]);
-// The real box says it in the middle of the beginning too, as soon as it has forgotten
-// something and there are more than 500 records from before that.
+// There are more than 500 records from before that, so it is in the middle of the beginning
+// when it gets there.
 pretend.forget("t1");
 pretend.floor = pretend.seq;
+const newest = new Device(pretend);
+await newest.sync(at(300));
+check("a new device gets past what was forgotten", [r.sessionOf(newest.book).tabs.length, newest.cursor], [r.sessionOf(linux.book).tabs.length, pretend.seq]);
+// An old box says there that it is too old, every time.
+pretend.old = true;
 const circles = pretend.asked, stopped = await new Device(pretend).sync(at(300)).catch(error => error.kind);
-check("but not for ever", [stopped, pretend.asked - circles], ["too old", 4]);
+check("and an old box doesn't keep it busy for ever", [stopped, pretend.asked - circles], ["too old", 4]);
 
 const thrown = await new Device(pretend, "old").sync(at(400)).catch(error => [error.kind, error.message]);
 check("a computer that was taken out stops", thrown, ["signed out", "revoked"]);
