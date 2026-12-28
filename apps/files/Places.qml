@@ -38,16 +38,23 @@ Item {
             return rows;
         return rows.slice(0, root.most).concat([{ glyph: "dots", name: qsTr("More"), tail: String(rows.length - root.most), does: () => root.everything = true }]);
     }
-    // The folders of Miracle Drive: what is here comes first, then what is only there.
+    // The folders of Miracle Drive: what is here comes first, then what is only there. From then
+    // on each row keeps its place. If it jumped up when its folder has come here, the mouse would
+    // suddenly be on another one.
     property bool unfolded: false
+    readonly property var wasHere: ({})
     readonly property var cloudRows: {
         const cloud = Worker.cloud;
         if (cloud.root === "")
             return [];
         if (cloud.state === "away")
             return [{ glyph: "disk", faint: true, name: cloud.disk ? qsTr("Plug in “%1”").arg(cloud.disk) : cloud.lost === cloud.root ? qsTr("Its folder is missing") : qsTr("“%1” is missing").arg(Plan.nameOf(cloud.lost)), does: () => root.sayLost(cloud) }];
+        const isNew = !cloud.rows.some(row => root.wasHere[row.id]);
+        for (const row of cloud.rows)
+            if (isNew || !(row.id in root.wasHere))
+                root.wasHere[row.id] = row.here;
         const rows = cloud.rows.map(row => ({ glyph: Plan.signOf(row.name), name: row.name, path: row.path, mark: row.mark || (row.here ? null : Worker.away), faint: !row.here,
-            key: (row.here ? "0" : "1") + Plan.sortKey(row.name), menu: () => root.rowsForCloud({ path: row.path, id: row.id, away: !row.here, mark: row.mark }) })).sort((a, b) => a.key < b.key ? -1 : 1);
+            key: (root.wasHere[row.id] ? "0" : "1") + Plan.sortKey(row.name), menu: () => root.rowsForCloud({ path: row.path, id: row.id, away: !row.here, mark: row.mark }) })).sort((a, b) => a.key < b.key ? -1 : 1);
         if (rows.length === 0)
             return cloud.state === "" ? [{ glyph: "plus", name: qsTr("New folder"), does: () => { root.view.go(cloud.root); root.view.newFolder(); } }] : [];
         if (rows.length <= 4 || root.unfolded || rows.slice(3).some(row => row.path === root.view.place))
