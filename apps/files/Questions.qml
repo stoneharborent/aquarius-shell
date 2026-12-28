@@ -1,0 +1,111 @@
+// SPDX-FileCopyrightText: 2026 Stone Harbor Entertainment
+// SPDX-License-Identifier: Apache-2.0
+// =============================================================================
+// Questions: what Files has to ask, and what it says when something went wrong
+// =============================================================================
+// Always in the middle of the screen, with everything else dimmed. `front` is the
+// window somebody is busy in, or the last one of them.
+// =============================================================================
+import QtQuick
+
+import Quickshell
+
+import "../../miracle"
+import "plan.js" as Plan
+
+Scope {
+    id: root
+
+    property var front: null
+    readonly property var screen: root.front ? root.front.screen : Quickshell.screens[0]
+    readonly property string icon: Qt.resolvedUrl("../../miracle/art/icons/files.png")
+
+    function ask(about: var): void {
+        Ask.sure(root.screen, Object.assign({ picture: root.icon }, about));
+    }
+    function tell(title: string, about: string): void {
+        root.ask({ title: title, about: about, no: "", yes: qsTr("All right"), does: () => {} });
+    }
+
+    // On every screen, because all of them are dimmed.
+    Variants {
+        model: Quickshell.screens
+        LazyLoader {
+            required property var modelData
+            active: Ask.shown
+            Question { screen: modelData }
+        }
+    }
+
+    Connections {
+        target: Worker
+
+        // Something with that name is there already.
+        function onAsked(clash: var): void {
+            const folder = Plan.nameOf(Plan.parentOf(clash.path)), about = one => one.folder ? Words.day(one.changed, true) : qsTr("%1, %2").arg(Plan.sizeText(one.size)).arg(Words.day(one.changed, true));
+            const answer = how => all => Worker.tell({ answer: clash.id, how: how, all: all });
+            root.ask({
+                title: qsTr("“%1” is in %2 already").arg(clash.name).arg(folder),
+                about: clash.folders ? qsTr("Both can become one folder. Then you are asked about files with the same name.")
+                    : qsTr("The one that is there: %1.\nThe new one: %2.").arg(about(clash.old)).arg(about(clash.fresh)),
+                no: qsTr("Skip it"), doesNot: answer("skip"),
+                other: clash.folders ? qsTr("Make it one") : qsTr("Replace"), doesOther: answer("replace"),
+                yes: qsTr("Keep both"), does: answer("both"),
+                tick: clash.many ? qsTr("The same for all of them") : ""
+            });
+        }
+        // A drive without a Trash.
+        function onWithout(paths: var): void {
+            const one = paths.length === 1 ? qsTr("“%1”").arg(Plan.nameOf(paths[0])) : Words.many(paths.length, "things");
+            root.ask({ title: qsTr("Delete %1 for good?").arg(one), about: qsTr("This drive has no Trash, so it can't be brought back."), no: qsTr("Keep it"), yes: qsTr("Delete"),
+                does: () => Worker.tell({ "delete": paths }) });
+        }
+        function onEnded(job: var): void {
+            if (job.wrong.length > 0) {
+                root.sayWrong(job);
+                return;
+            }
+            const view = root.front ? root.front.view : null, where = job.to ? Plan.nameOf(job.to) : "";
+            if (job.state !== "done" || !view)
+                return;
+            const count = Words.many(job.number, "things");
+            if (job.kind === "trash")
+                view.say(job.number === 1 ? qsTr("“%1” is in the Trash.").arg(job.name || Plan.nameOf(job.at === 1 ? job.first || "" : "")) : qsTr("%1 are in the Trash.").arg(count), qsTr("Undo"), () => view.undo());
+            else if ((job.kind === "copy" || job.kind === "move") && job.seconds > 4)
+                view.say(job.kind === "copy" ? qsTr("%1 copied to %2.").arg(count).arg(where) : qsTr("%1 moved to %2.").arg(count).arg(where), "", null);
+        }
+        function onClosed(path: string): void {
+            root.tell(qsTr("No app here can open “%1”").arg(Plan.nameOf(path)), qsTr("Click it with the right button and choose “Open with” to try one anyway."));
+        }
+        function onUnplug(name: string): void {
+            if (root.front)
+                root.front.view.say(qsTr("You can unplug %1 now.").arg(name), "", null);
+        }
+        function onMounted(drive: string, folder: string): void {
+            if (root.front)
+                root.front.view.go(folder);
+        }
+        function onFailed(what: string, why: string, name: string): void {
+            if (why !== "")
+                root.tell(what === "eject" ? qsTr("%1 can't go yet").arg(name) : qsTr("%1 can't be opened").arg(name), why === "busy" ? qsTr("An app still uses something on it. Close that first, and try again.") : why);
+        }
+    }
+
+    function sayWrong(job: var): void {
+        const whole = job.wrong.find(one => ["full", "unplugged"].includes(one.why)), to = job.to ? Plan.nameOf(job.to) : "";
+        if (whole && whole.why === "full")
+            root.tell(qsTr("There isn't enough room on %1").arg(to), job.need ? qsTr("It needs %1 more. Nothing was copied.").arg(Plan.sizeText(job.need)) : qsTr("What fitted is there. Nothing half was left behind."));
+        else if (whole)
+            root.tell(qsTr("%1 was unplugged").arg(to), qsTr("What had arrived is safe there. Everything else is still where it was."));
+        else if (job.kind === "undo" || job.kind === "redo")
+            root.tell(qsTr("Not all of it could be undone"), root.reasons(job.wrong));
+        else
+            root.tell(job.wrong.length === 1 ? qsTr("“%1” stayed where it is").arg(Plan.nameOf(job.wrong[0].path)) : qsTr("%1 stayed where they are").arg(Words.many(job.wrong.length, "things")), root.reasons(job.wrong));
+    }
+    function reasons(wrong: var): string {
+        if (wrong.length === 1)
+            return qsTr("Because %1.").arg(Words.why(wrong[0].why));
+        const lines = wrong.slice(0, 4).map(one => qsTr("“%1”: %2").arg(Plan.nameOf(one.path)).arg(Words.why(one.why)));
+        return lines.concat(wrong.length > 4 ? [qsTr("and %1 more").arg(wrong.length - 4)] : []).join("\n");
+    }
+}

@@ -116,14 +116,14 @@ Singleton {
     // --- telling the other apps ----------------------------------------------
     // Waits a moment, because at the very start the place and the choice are
     // still being read and the first answer can be the wrong one.
-    onDayChanged: tell.restart()
-    onGnomeAccentChanged: tell.restart()
+    onDayChanged: if (!Desk.app) tell.restart()
+    onGnomeAccentChanged: if (!Desk.app) tell.restart()
     readonly property string gnomeAccent: AccentMath.gnomeName(Desk.accent)
 
     Timer {
         id: tell
         interval: 1500
-        running: true
+        running: !Desk.app
         onTriggered: {
             const set = ["gsettings", "set", "org.gnome.desktop.interface"];
             Quickshell.execDetached([...set, "color-scheme", root.day ? "default" : "prefer-dark"]);
@@ -142,8 +142,8 @@ Singleton {
         chosen: root.css(root.chosen), chosenInk: root.css(root.chosenInk), waiting: root.css(Qt.alpha(root.chosen, 0.45)),
         warning: root.css(root.warning), behind: root.css(Qt.alpha(root.dim, 1))
     })
-    onClothesChanged: dress.restart()
-    Timer { id: dress; interval: 200; running: true; onTriggered: clothesFile.setText(root.clothes) }
+    onClothesChanged: if (!Desk.app) dress.restart()
+    Timer { id: dress; interval: 200; running: !Desk.app; onTriggered: clothesFile.setText(root.clothes) }
     FileView {
         id: clothesFile
         path: Quickshell.env("XDG_RUNTIME_DIR") + "/miracleos-look.json"

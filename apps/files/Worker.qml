@@ -1,0 +1,172 @@
+// SPDX-FileCopyrightText: 2026 Stone Harbor Entertainment
+// SPDX-License-Identifier: Apache-2.0
+// =============================================================================
+// Worker: the helper that does everything with files, and what it has told
+// =============================================================================
+// One helper (worker.js) for all windows. What belongs to one folder or one
+// question goes out as a signal, and the window it is for listens. What is true for
+// all of them, like the drives and the jobs, is kept here.
+//
+// If the helper falls over it starts again, and `began` tells the windows to ask
+// for everything once more. A job that was busy is gone then. What it had half
+// done has a hidden name, and the new helper throws that away.
+// =============================================================================
+pragma Singleton
+
+import QtQuick
+
+import Quickshell
+import Quickshell.Io
+
+Singleton {
+    id: root
+
+    property var places: ({ home: Quickshell.env("HOME"), own: {}, drives: [], bin: 0 })
+    property var can: ({ zip: false, ready: false })
+    property var past: ({ undo: null, redo: null })
+    property var jobs: []
+    // Whether the helper is there and listens.
+    property bool awake: false
+
+    signal began()
+    signal listed(string folder, var files, var said)
+    signal changed(string folder, var files, var gone)
+    signal counted(string folder, var rows, string wrong)
+    signal described(string path, var facts)
+    signal summed(int tag, var sum)
+    signal used(string path, var names)
+    signal offered(string path, var apps)
+    signal found(string text, string folder, var files, bool done)
+    signal made(string path, int tag)
+    signal renamed(string from, string to, int tag)
+    signal taken(string name, int tag)
+    signal ended(var job)
+    signal asked(var clash)
+    signal without(var paths)               // the Trash can't have these
+    signal closed(string path)              // no app opens it
+    signal mounted(string drive, string folder)
+    signal unplug(string name)
+    signal failed(string what, string why, string name)
+
+    function tell(order: var): void {
+        helper.write(JSON.stringify(order) + "\n");
+    }
+    property int tags: 0
+    function tag(): int { return ++root.tags; }
+
+    // --- pictures and lengths ----------------------------------------------------------
+    // Asked for by everything that can be seen. A big folder has thousands, so they
+    // are kept in one plain list, and `told` counts when something came.
+    readonly property var facts: ({})
+    readonly property var wishes: new Map()
+    readonly property var nothing: ({ picture: "", seconds: 0 })
+    property int told: 0
+    function fact(path: string): var {
+        void root.told;
+        return root.facts[path] || root.nothing;
+    }
+    function want(file: var): void {
+        const known = root.facts[file.path];
+        if (file.folder || known && known.changed === file.changed)
+            return;
+        root.wishes.set(file.path, { path: file.path, real: file.real, changed: file.changed });
+        wish.restart();
+    }
+    function forget(path: string): void {
+        if (root.wishes.delete(path))
+            wish.restart();
+    }
+    Timer { id: wish; interval: 60; onTriggered: root.tell({ about: [...root.wishes.values()] }) }
+    Timer { id: news; interval: 50; onTriggered: root.told++ }
+
+    // --- jobs ------------------------------------------------------------------------------
+    // A small one is over before anybody could read what it says.
+    readonly property var shown: root.jobs.filter(job => job.kind !== "make" && job.kind !== "rename")
+    readonly property bool busy: root.jobs.length > 0
+    function hearJob(job: var): void {
+        const over = ["done", "stopped"].includes(job.state), at = root.jobs.findIndex(one => one.id === job.id);
+        if (over)
+            root.jobs = root.jobs.filter(one => one.id !== job.id);
+        else if (at < 0)
+            root.jobs = root.jobs.concat([job]);
+        else
+            root.jobs = root.jobs.map(one => one.id === job.id ? job : one);
+        if (over)
+            root.ended(job);
+    }
+
+    function hear(line: string): void {
+        let said;
+        try {
+            said = JSON.parse(line);
+        } catch (error) {
+            console.warn("the helper of Files says", line);
+            return;
+        }
+        if (said.list !== undefined) {
+            root.listed(said.list, said.files, said);
+        } else if (said.changed !== undefined && said.gone) {
+            root.changed(said.changed, said.files, said.gone);
+        } else if (said.about !== undefined) {
+            root.facts[said.about] = { changed: said.changed, picture: said.picture, seconds: said.seconds };
+            root.wishes.delete(said.about);
+            news.start();
+        } else if (said.job) {
+            root.hearJob(said.job);
+        } else if (said.places) {
+            root.places = said.places;
+        } else if (said.can) {
+            root.can = said.can;
+            root.awake = true;
+            root.began();
+        } else if (said.inside !== undefined) {
+            root.counted(said.inside, said.rows, said.wrong || "");
+        } else if (said.facts !== undefined) {
+            root.described(said.facts, said);
+        } else if (said.sum !== undefined) {
+            root.summed(said.sum, said);
+        } else if (said.used !== undefined) {
+            root.used(said.used, said.in);
+        } else if (said.apps !== undefined) {
+            root.offered(said.apps, said);
+        } else if (said.found !== undefined) {
+            root.found(said.found, said.in, said.files, said.done);
+        } else if (said.ask) {
+            root.asked(said.ask);
+        } else if (said.past) {
+            root.past = said.past;
+        } else if (said.made !== undefined) {
+            root.made(said.made, said.tag || 0);
+        } else if (said.renamed) {
+            root.renamed(said.renamed[0], said.renamed[1], said.tag || 0);
+        } else if (said.taken !== undefined) {
+            root.taken(said.taken, said.tag || 0);
+        } else if (said.cannot) {
+            root.without(said.cannot);
+        } else if (said.closed !== undefined) {
+            root.closed(said.closed);
+        } else if (said.mounted !== undefined) {
+            root.mounted(said.mounted, said.folder);
+        } else if (said.unplug !== undefined) {
+            root.unplug(said.name);
+        } else if (said.wrong !== undefined) {
+            root.failed(said.wrong, said.why, said.name);
+        }
+    }
+
+    Process {
+        id: helper
+        running: true
+        command: ["gjs", "-m", decodeURIComponent(String(Qt.resolvedUrl("worker.js")).replace("file://", ""))]
+        stdinEnabled: true
+        stdout: SplitParser { onRead: line => root.hear(line) }
+        stderr: SplitParser { onRead: line => console.warn("worker.js:", line) }
+        onExited: code => {
+            console.warn("the helper of Files ended with", code);
+            root.awake = false;
+            root.jobs = [];
+            again.start();
+        }
+    }
+    Timer { id: again; interval: 700; onTriggered: helper.running = true }
+}

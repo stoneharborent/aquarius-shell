@@ -12,7 +12,7 @@
 .pragma library
 
 var ENDINGS = {
-    video: "mp4 mov mkv webm m4v avi mxf mts r3d braw",
+    video: "mp4 mov mkv webm m4v avi mxf mts r3d nev braw crm",
     image: "png jpg jpeg webp gif tif tiff heic heif avif exr dng nef cr3 arw svg psd",
     audio: "wav mp3 aac flac m4a ogg opus aif aiff"
 };

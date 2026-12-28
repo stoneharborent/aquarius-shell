@@ -1,0 +1,252 @@
+// SPDX-FileCopyrightText: 2026 Stone Harbor Entertainment
+// SPDX-License-Identifier: Apache-2.0
+// =============================================================================
+// Details: everything about what is chosen, and what can be done with it
+// =============================================================================
+// One file, several together, or the folder itself when nothing is chosen.
+// =============================================================================
+import QtQuick
+
+import "../../miracle"
+import "plan.js" as Plan
+
+Item {
+    id: root
+
+    required property var view
+
+    readonly property var files: root.view.picked
+    readonly property var one: root.files.length === 1 ? root.files[0] : null
+    readonly property bool none: root.files.length === 0
+    readonly property bool film: root.one !== null && Plan.isClip(root.one)
+
+    // --- what the helper finds out about it ------------------------------------------------
+    // A moment later, so that walking past with the arrow keys asks for nothing.
+    property var facts: ({})
+    property var sum: ({})
+    property var uses: ({})
+    property int tag: 0
+    readonly property string which: root.none ? root.view.folder : root.files.map(file => file.path + file.changed).join("\n")
+    onWhichChanged: later.restart()
+    Component.onCompleted: later.restart()
+    Timer {
+        id: later
+        interval: 90
+        onTriggered: {
+            root.tag = Worker.tag();
+            if (root.one && !root.one.folder)
+                Worker.tell({ facts: root.one.path, real: root.one.real });
+            // Counting all of a home folder or a drive would take minutes.
+            if (!root.none && root.files.some(file => file.folder))
+                Worker.tell({ sum: root.view.real(root.files), tag: root.tag });
+            else if (root.none && root.view.projectFolder !== "" && Plan.isInside(root.view.folder, root.view.projectFolder))
+                Worker.tell({ sum: [root.view.folder], tag: root.tag });
+            if (root.film)
+                Worker.tell({ used: root.one.path, in: root.view.projectFolder });
+        }
+    }
+    Connections {
+        target: Worker
+        function onDescribed(path: string, facts: var): void { if (root.one && path === root.one.path) root.facts = facts; }
+        function onSummed(tag: int, sum: var): void { if (tag === root.tag) root.sum = sum; }
+        function onUsed(path: string, names: var): void { if (root.one && path === root.one.path) root.uses = { path: path, names: names }; }
+    }
+    readonly property var known: root.one && root.facts.facts === root.one.path ? root.facts : {}
+    readonly property var all: root.sum.sum === root.tag ? root.sum : {}
+    readonly property var usedIn: root.one && root.uses.path === root.one.path ? root.uses.names : []
+
+    readonly property int seconds: root.files.reduce((sum, file) => sum + Worker.fact(file.path).seconds, 0)
+    readonly property var scene: root.film ? Plan.sceneOf(root.one.name) : { scene: "", take: "" }
+    readonly property var drive: Worker.places.drives.find(drive => drive.folder && Plan.isInside(root.view.folder, drive.folder))
+
+    readonly property string name: root.one ? Plan.shortName(root.one) : root.none ? root.view.title : Words.many(root.files.length, Plan.wordFor(root.files))
+    readonly property string about: {
+        const scene = root.scene;
+        if (scene.scene !== "" && scene.take !== "")
+            return qsTr("Scene %1, take %2").arg(scene.scene).arg(scene.take);
+        if (scene.scene !== "" || scene.take !== "")
+            return scene.scene !== "" ? qsTr("Scene %1").arg(scene.scene) : qsTr("Take %1").arg(scene.take);
+        if (root.none)
+            return root.view.bin ? "" : Words.together(root.view.files);
+        if (root.one && root.one.folder)
+            return root.all.files !== undefined ? Words.many(root.all.files, "files") : "";
+        return root.one && !["video", "image", "audio"].includes(root.one.kind) ? root.known.type || "" : "";
+    }
+    readonly property var rows: {
+        const one = root.one, known = root.known, out = [], add = (name, value) => { if (value) out.push([name, value]); };
+        if (root.none) {
+            add(qsTr("All in it"), root.all.size !== undefined ? Plan.sizeText(root.all.size) : "");
+            if (root.drive) {
+                add(qsTr("Drive"), Plan.sizeText(root.drive.size));
+                add(qsTr("Free"), Plan.sizeText(root.drive.free));
+            }
+            return out;
+        }
+        add(qsTr("Length"), root.seconds > 0 ? Plan.lengthText(root.seconds) : "");
+        if (!one) {
+            add(qsTr("Size"), Plan.sizeText(root.all.size !== undefined ? root.all.size : root.files.reduce((sum, file) => sum + file.size, 0)));
+            return out;
+        }
+        add(qsTr("Picture"), Plan.pictureText(known.width || 0, known.height || 0, known.rate || 0));
+        add(qsTr("Size"), one.folder ? (root.all.size !== undefined ? Plan.sizeText(root.all.size) : "") : Plan.sizeText(one.size));
+        if (known.shot > 0)
+            add(root.film || one.kind === "image" ? qsTr("Shot") : qsTr("Made"), Words.day(known.shot / 1000, false));
+        else
+            add(root.view.bin ? qsTr("Thrown away") : qsTr("Changed"), Words.day(one.changed, false));
+        add(qsTr("Camera"), Plan.cameraText(known.camera));
+        if (one.from)
+            add(qsTr("From"), Plan.nameOf(Plan.parentOf(one.from)));
+        else if (root.view.searching)
+            add(qsTr("In"), Plan.nameOf(Plan.parentOf(one.path)));
+        return out;
+    }
+
+    Flickable {
+        anchors.fill: parent
+        contentHeight: column.height + 40
+        interactive: contentHeight > height
+        boundsBehavior: Flickable.StopAtBounds
+        clip: interactive
+
+        Column {
+            id: column
+            y: 20
+            width: parent.width
+
+            // The picture, or two of them behind each other when there are several.
+            Item {
+                width: parent.width
+                height: 128
+                Repeater {
+                    model: root.one ? [root.one] : root.files.slice(0, 3).reverse()
+                    FilePicture {
+                        required property var modelData
+                        required property int index
+                        readonly property int behind: root.one ? 0 : Math.min(3, root.files.length) - 1 - index
+                        x: behind * 9
+                        y: root.one ? 0 : (2 - behind) * 9
+                        width: root.one ? 204 : 186
+                        height: root.one ? 128 : 110
+                        radius: 12
+                        glyph: 40
+                        badge: false
+                        file: modelData
+                        Rectangle { visible: !root.one; anchors.fill: parent; radius: 12; color: "transparent"; border { width: 2; color: Look.ground } }
+                    }
+                }
+                Rectangle {
+                    visible: root.none
+                    anchors.fill: parent
+                    radius: 12
+                    color: Look.field
+                    Glyph { anchors.centerIn: parent; size: 40; line: 1.3; name: root.view.bin ? "tray" : root.drive && root.drive.folder === root.view.folder ? (root.drive.card ? "card" : "disk") : root.view.folder === Worker.places.home ? "home" : Plan.signOf(root.view.title); color: Look.accent }
+                }
+            }
+            Item { width: 1; height: 16 }
+            Text {
+                width: parent.width
+                wrapMode: Text.WrapAtWordBoundaryOrAnywhere
+                maximumLineCount: 3
+                elide: Text.ElideRight
+                textFormat: Text.PlainText
+                text: root.name
+                color: Look.ink
+                font { family: Look.words; pixelSize: 18; weight: Font.DemiBold }
+            }
+            Text {
+                visible: text !== ""
+                width: parent.width
+                topPadding: 6
+                wrapMode: Text.Wrap
+                maximumLineCount: 2
+                elide: Text.ElideRight
+                textFormat: Text.PlainText
+                text: root.about
+                color: Look.quiet
+                font { family: Look.words; pixelSize: Look.text }
+            }
+            Item { width: 1; height: root.rows.length > 0 ? 16 : 0 }
+            Repeater {
+                model: root.rows
+                Item {
+                    id: row
+                    required property var modelData
+                    width: column.width
+                    height: 30
+                    Text { id: what; anchors.verticalCenter: parent.verticalCenter; text: row.modelData[0]; color: Look.quiet; font { family: Look.words; pixelSize: Look.text } }
+                    Text {
+                        anchors { right: parent.right; verticalCenter: parent.verticalCenter }
+                        width: Math.min(implicitWidth, column.width - what.width - 12)
+                        elide: Text.ElideMiddle
+                        textFormat: Text.PlainText
+                        text: row.modelData[1]
+                        color: Look.ink
+                        font { family: Look.numbers; pixelSize: Look.text; weight: Font.Medium }
+                    }
+                }
+            }
+            Column {
+                visible: root.usedIn.length > 0
+                width: parent.width
+                topPadding: 14
+                spacing: 6
+                Text { text: qsTr("Used in"); color: Look.quiet; font { family: Look.words; pixelSize: Look.text } }
+                Repeater {
+                    model: root.usedIn
+                    Text { required property string modelData; width: column.width; elide: Text.ElideRight; textFormat: Text.PlainText; text: modelData; color: Look.ink; font { family: Look.words; pixelSize: Look.text; weight: Font.Medium } }
+                }
+            }
+
+            Item { width: 1; height: 24; visible: !root.none }
+            PushButton {
+                visible: !root.none
+                width: parent.width
+                height: 42
+                main: true
+                label: {
+                    if (root.view.bin)
+                        return qsTr("Bring back");
+                    const first = root.view.offer.first;
+                    return root.one && root.one.folder || root.files.some(file => file.folder) || !first ? qsTr("Open") : qsTr("Open in %1").arg(first.name.replace(/^(Aquarius|Miracle) /, ""));
+                }
+                onUse: {
+                    const first = root.view.offer.first;
+                    if (root.view.bin)
+                        root.view.bring();
+                    else if (first && !root.files.some(file => file.folder))
+                        root.view.openWith(first.id);
+                    else
+                        root.view.open(root.files);
+                }
+            }
+            Item { width: 1; height: 10; visible: !root.none }
+            Row {
+                id: two
+                visible: !root.none
+                spacing: 10
+                readonly property bool plays: root.one !== null && !root.one.folder
+                PushButton {
+                    visible: two.plays
+                    width: (column.width - 10) / 2
+                    height: 40
+                    label: root.one && ["video", "audio"].includes(root.one.kind) ? qsTr("Play") : qsTr("Look")
+                    onUse: root.view.peek()
+                }
+                PushButton {
+                    id: share
+                    width: two.plays ? (column.width - 10) / 2 : column.width
+                    height: 40
+                    label: root.view.bin ? qsTr("Delete for good") : qsTr("Share")
+                    onUse: root.view.bin ? root.view.erase() : root.view.window.frame.pop(root.view.shareRows(), share.width - 220, share.height + 6, share)
+                }
+            }
+            PushButton {
+                visible: root.none && root.view.bin && Worker.places.bin > 0
+                width: parent.width
+                height: 42
+                label: qsTr("Empty the Trash")
+                onUse: root.view.emptyBin()
+            }
+        }
+    }
+}

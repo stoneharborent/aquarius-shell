@@ -1,0 +1,179 @@
+// SPDX-FileCopyrightText: 2026 Stone Harbor Entertainment
+// SPDX-License-Identifier: Apache-2.0
+// =============================================================================
+// worker.js: the helper of Files, that does everything with files and drives
+// =============================================================================
+// One for all windows of Files. Worker.qml starts it (gjs -m worker.js) and talks
+// with it, see talk.js. What a file looks like is written in folders.js.
+//
+//   hears {"look": folder} {"leave": folder}        begin and stop telling about it
+//         {"inside": folder} {"outside": folder}    the same for the folders in it
+//         {"about": [file]}                         pictures and lengths, please
+//         {"facts": path, "real"} {"sum": [path], "tag"} {"used": path, "in": folder}
+//         {"apps": path, "real"} {"open": [path], "app"} {"always": type, "app"}
+//         {"peek": path}                            a quick look
+//         {"copy": [path], "to"} {"move": [path], "to"} {"drop": [path], "to"}
+//         {"trash": [path]} {"delete": [path]} {"empty": true} {"bring": [path]}
+//         {"make": name, "in", "tag"} {"makeAll": folder, "names", "tag"}
+//         {"rename": path, "name", "tag"} {"zip": [path], "in", "name"}
+//         {"stop": job} {"answer": job, "how": "skip" "both" "replace" "stop", "all"}
+//         {"back": "undo" or "redo"}
+//         {"find": text, "in", "hidden"}            "" ends it
+//         {"mount": drive} {"eject": drive}
+//         {"tool": "ready" or "card", "files": [path]}
+//
+//   says  {"list": folder, files, more, odd, wrong} {"changed": folder, files, gone}
+//         {"inside": folder, rows: [{ name, path, count }], wrong}
+//         {"places": { home, own: { documents, ... }, drives, bin }} {"can": { zip, ready }}
+//         {"about": path, changed, picture, seconds} {"facts": path, ...} {"sum": tag, size, files, folders}
+//         {"used": path, in: [name]} {"apps": path, type, first, usual, all, more} {"closed": path}
+//         {"job": {...}} {"ask": {...}} {"cannot": [path]} {"past": { undo, redo }}
+//         {"made": path, tag} {"renamed": [from, to], tag} {"taken": name, tag}
+//         {"found": text, in, files, done}
+//         {"mounted": drive, folder} {"unplug": drive, name} {"wrong": what, why, name}
+//
+// When the window goes away, a job that is running stops at once. The window
+// stays alive in the background until all of them are done.
+// =============================================================================
+import Gio from "gi://Gio";
+import GLib from "gi://GLib";
+import GObject from "gi://GObject";
+
+import { hear, later, say } from "../talk.js";
+import * as About from "./about.js";
+import * as Folders from "./folders.js";
+import * as Jobs from "./jobs.js";
+
+// How much is in all of these. Only the last question counts.
+let summing = null;
+async function sum(paths, tag) {
+    summing?.cancel();
+    const stop = summing = new Gio.Cancellable(), LINKS = Gio.FileQueryInfoFlags.NOFOLLOW_SYMLINKS;
+    let size = 0, files = 0, folders = 0;
+    const add = async (file, info) => {
+        if (info.get_file_type() !== Gio.FileType.DIRECTORY) {
+            files++;
+            size += info.get_size();
+            return;
+        }
+        folders++;
+        try {
+            for await (const some of Folders.children(file, "standard::name,standard::type,standard::size", stop, LINKS))
+                for (const one of some)
+                    await add(file.get_child(one.get_name()), one);
+        } catch (error) {
+            if (Folders.isStopped(error))
+                throw error;
+        }
+    };
+    try {
+        for (const file of paths.map(Folders.fileOf))
+            await add(file, await later(file, "query_info_async", "standard::name,standard::type,standard::size", LINKS, GLib.PRIORITY_LOW, stop));
+        say({ sum: tag, size, files, folders });
+    } catch {
+        // Somebody chose something else, or it is gone.
+    }
+}
+
+// A drive with a password: the engine asks for it, in the same window as always.
+const Asker = GObject.registerClass(class Asker extends Gio.MountOperation {
+    async pass(method, types, values) {
+        try {
+            const [code, more] = (await later(Gio.DBus.session, "call", "org.gtk.MountOperationHandler", "/org/gtk/MountOperationHandler", "org.gtk.MountOperationHandler",
+                method, new GLib.Variant(types, values), null, Gio.DBusCallFlags.NONE, 600000, null)).recursiveUnpack();
+            if (code === 0 && method === "AskPassword") {
+                this.set_password(more.password ?? "");
+                this.set_password_save(more.password_save ?? Gio.PasswordSave.NEVER);
+            } else if (code === 0) {
+                this.set_choice(more.choice ?? 0);
+            }
+            this.reply(code === 0 ? Gio.MountOperationResult.HANDLED : Gio.MountOperationResult.ABORTED);
+        } catch {
+            this.reply(Gio.MountOperationResult.UNHANDLED);
+        }
+    }
+    vfunc_ask_password(message, user, domain, flags) {
+        this.pass("AskPassword", "(sssssu)", ["miracleos-files", message, "drive-harddisk", user ?? "", domain ?? "", flags]);
+    }
+    vfunc_ask_question(message, choices) {
+        this.pass("AskQuestion", "(sssas)", ["miracleos-files", message, "drive-harddisk", choices]);
+    }
+});
+const whyNot = error => error.matches?.(Gio.IOErrorEnum, Gio.IOErrorEnum.BUSY) ? "busy" : error.matches?.(Gio.IOErrorEnum, Gio.IOErrorEnum.FAILED_HANDLED) ? "" : error.message;
+
+async function mount(id) {
+    const volume = Folders.volumeOf(id);
+    try {
+        if (!volume.get_mount())
+            await later(volume, "mount", Gio.MountMountFlags.NONE, new Asker(), null);
+        say({ mounted: id, folder: volume.get_mount().get_root().get_path() });
+    } catch (error) {
+        say({ wrong: "mount", why: whyNot(error), name: volume?.get_name() ?? "" });
+    }
+}
+// Everything that still has to be written goes to the drive first. After that it
+// can be unplugged.
+async function eject(id) {
+    const one = Folders.mountOf(id);
+    if (!one)
+        return;
+    const name = one.get_name(), drive = one.get_drive();
+    try {
+        if (one.can_eject())
+            await later(one, "eject_with_operation", Gio.MountUnmountFlags.NONE, new Asker(), null);
+        else
+            await later(one, "unmount_with_operation", Gio.MountUnmountFlags.NONE, new Asker(), null);
+        if (drive?.can_stop() && !drive.get_volumes().some(volume => volume.get_mount()))
+            await later(drive, "stop", Gio.MountUnmountFlags.NONE, new Asker(), null).catch(() => {});
+        say({ unplug: id, name });
+    } catch (error) {
+        say({ wrong: "eject", why: whyNot(error), name });
+    }
+}
+
+// Clips that can be edited at once, and whole camera cards. Both tell how far
+// they are in the bar.
+const INGEST = GLib.find_program_in_path("aq-ingest");
+function tool(which, files) {
+    if (INGEST)
+        Gio.Subprocess.new([INGEST, ...which === "card" ? ["offload", "--notify"] : ["--notify"], ...files], Gio.SubprocessFlags.STDOUT_SILENCE | Gio.SubprocessFlags.STDERR_SILENCE);
+}
+
+say({ can: { zip: Jobs.packs, ready: INGEST !== null } });
+Jobs.tidy();
+Folders.tellPlaces();
+await hear({
+    look: folder => Folders.look(folder),
+    leave: folder => Folders.leave(folder),
+    inside: folder => Folders.inside(folder),
+    outside: folder => Folders.outside(folder),
+    about: files => About.about(files),
+    facts: (path, all) => About.facts(path, all.real),
+    sum: (paths, all) => sum(paths, all.tag),
+    used: (path, all) => About.used(path, all.in),
+    apps: (path, all) => About.apps(path, all.real),
+    open: (paths, all) => About.open(paths, all.app),
+    always: (type, all) => About.always(type, all.app),
+    peek: path => About.peek(path),
+    copy: (paths, all) => Jobs.transfer("copy", paths, all.to),
+    move: (paths, all) => Jobs.transfer("move", paths, all.to),
+    drop: (paths, all) => Jobs.drop(paths, all.to),
+    trash: paths => Jobs.trash(paths),
+    delete: paths => Jobs.remove(paths),
+    empty: () => Jobs.empty(),
+    bring: paths => Jobs.bring(paths),
+    make: (name, all) => Jobs.make(name, all.in, all.tag),
+    makeAll: (folder, all) => Jobs.makeAll(folder, all.names, all.tag),
+    rename: (path, all) => Jobs.rename(path, all.name, all.tag),
+    zip: (paths, all) => Jobs.pack(paths, all.in, all.name),
+    stop: job => Jobs.stop(job),
+    answer: (job, all) => Jobs.answer(job, all.how, all.all),
+    back: way => Jobs.goBack(way),
+    find: (text, all) => Folders.find(text, all.in, all.hidden),
+    mount: drive => mount(drive),
+    eject: drive => eject(drive),
+    tool: (which, all) => tool(which, all.files),
+}, async () => {
+    Jobs.stopAll();
+    About.keepLengths();
+});

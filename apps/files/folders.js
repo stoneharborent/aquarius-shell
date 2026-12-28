@@ -1,0 +1,379 @@
+// SPDX-FileCopyrightText: 2026 Stone Harbor Entertainment
+// SPDX-License-Identifier: Apache-2.0
+// =============================================================================
+// folders.js: what is in a folder, and which places there are
+// =============================================================================
+// A part of worker.js. A folder that a window shows is watched, and only what
+// changes is told again, so nothing jumps while somebody is working in it.
+//
+// A file is { path, name, folder, kind, size, changed } and, only where it is so,
+// { hidden, link, from (where it was before the Trash), real (its own path) }.
+// A path is a path, except in the Trash: there it is "trash:///name".
+// =============================================================================
+import Gio from "gi://Gio";
+import GLib from "gi://GLib";
+
+import { complain, later, say, script } from "../talk.js";
+
+export const plan = script(import.meta.url.replace(/[^/]+$/, "plan.js"), ["signOf", "smallOnes", "plainKey", "freeName", "nameOnDrive", "opposite", "isInside", "parentOf", "nameOf",
+    "rateOf", "nikonFacts", "redFacts", "moment", "projectOrder", "driveName", "cardIn"]);
+export const places = script(import.meta.url.replace(/apps\/files\/[^/]+$/, "miracle/places.js"), ["kindOfType", "kindOfEnding", "ending"]);
+
+export const HOME = GLib.get_home_dir();
+export const BIN = "trash:///";
+export const PART = /^\.miracle-[0-9a-f]{8}\.(part$|old\.)/;     // what is still being copied
+export const fileOf = path => path.startsWith("/") ? Gio.File.new_for_path(path) : Gio.File.new_for_uri(path);
+export const pathOf = file => file.get_uri_scheme() === "trash" ? file.get_uri() : file.get_path() ?? file.get_uri();
+export const isGone = error => error.matches?.(Gio.IOErrorEnum, Gio.IOErrorEnum.NOT_FOUND) ?? false;
+export const isStopped = error => error.matches?.(Gio.IOErrorEnum, Gio.IOErrorEnum.CANCELLED) ?? false;
+
+export const LOOK = "standard::name,standard::display-name,standard::type,standard::is-hidden,standard::is-backup,standard::is-symlink,standard::fast-content-type,standard::size,standard::target-uri,time::modified,trash::orig-path,trash::deletion-date";
+const ZIPS = /^application\/(zip|gzip|x-(7z-)?compressed(-tar)?|x-(tar|rar|xz|bzip2?|zstd)|vnd\.rar|x-.*-compressed-tar)$/;
+
+export function kindOf(name, type) {
+    const kind = places.kindOfType(type);
+    return kind !== "other" ? kind : ZIPS.test(type) ? "zip" : places.kindOfEnding(places.ending(name));
+}
+export function entry(file, info) {
+    const inside = info.get_file_type() === Gio.FileType.DIRECTORY, name = info.get_display_name();
+    const out = { path: pathOf(file), name, folder: inside, kind: inside ? "folder" : kindOf(name, info.get_attribute_string("standard::fast-content-type") ?? ""),
+        size: inside ? 0 : info.get_size(), changed: info.get_modification_date_time()?.to_unix() ?? 0 };
+    if (info.get_is_hidden() || info.get_is_backup())
+        out.hidden = true;
+    if (info.get_is_symlink())
+        out.link = true;
+    const from = info.get_attribute_byte_string("trash::orig-path");
+    if (from) {
+        out.from = from;
+        out.name = GLib.path_get_basename(from);
+        out.hidden = false;
+        out.changed = info.get_deletion_date()?.to_unix() ?? out.changed;
+        const real = info.get_attribute_string("standard::target-uri");
+        if (real)
+            out.real = Gio.File.new_for_uri(real).get_path();
+    }
+    return out;
+}
+// Everything in a folder, a few hundred at a time.
+export async function* children(folder, wish, stop, flags = Gio.FileQueryInfoFlags.NONE) {
+    const all = await later(folder, "enumerate_children_async", wish, flags, GLib.PRIORITY_DEFAULT, stop);
+    try {
+        for (;;) {
+            const some = await later(all, "next_files_async", 200, GLib.PRIORITY_DEFAULT, stop);
+            if (some.length === 0)
+                return;
+            yield some;
+        }
+    } finally {
+        all.close_async(GLib.PRIORITY_DEFAULT, null, null);
+    }
+}
+
+// --- a folder that somebody looks at -----------------------------------------------------
+const seen = new Map();                 // path: { count, stop, files: Map, changed: Set }
+
+export function look(path) {
+    const now = seen.get(path);
+    if (now) {
+        now.count++;
+        if (now.ready)
+            tell(path, now);
+        return;
+    }
+    const one = { count: 1, stop: new Gio.Cancellable(), files: new Map(), changed: new Set(), timer: 0, ready: false };
+    seen.set(path, one);
+    try {
+        one.watch = fileOf(path).monitor_directory(Gio.FileMonitorFlags.WATCH_MOVES, null);
+        one.watch.connect("changed", (_watch, file, other, what) => {
+            if (file.equal(fileOf(path)))
+                return [Gio.FileMonitorEvent.DELETED, Gio.FileMonitorEvent.UNMOUNTED, Gio.FileMonitorEvent.MOVED_OUT].includes(what) && lost(path, one);
+            for (const each of [file, other])
+                if (each && each.has_parent(fileOf(path)) && !PART.test(each.get_basename()))
+                    one.changed.add(each.get_basename());
+            // While something is being written it changes all the time.
+            soon(path, one, what === Gio.FileMonitorEvent.CHANGED ? 900 : 120);
+        });
+    } catch {
+        // Somewhere far away, where nobody tells us what changes.
+    }
+    read(path, one).catch(complain);
+}
+export function leave(path) {
+    const one = seen.get(path);
+    if (!one || --one.count > 0)
+        return;
+    seen.delete(path);
+    one.stop.cancel();
+    one.watch?.cancel();
+    if (one.timer)
+        GLib.source_remove(one.timer);
+}
+function lost(path, one) {
+    one.files.clear();
+    say({ list: path, files: [], wrong: "gone" });
+}
+function tell(path, one, more = false) {
+    say({ list: path, files: [...one.files.values()], ...more && { more }, ...one.odd && { odd: one.odd } });
+}
+async function read(path, one) {
+    const folder = fileOf(path), found = new Map();
+    let told = GLib.get_monotonic_time();
+    one.odd = 0;
+    try {
+        for await (const some of children(folder, LOOK, one.stop)) {
+            for (const info of some) {
+                try {
+                    if (!PART.test(info.get_name()))
+                        found.set(info.get_name(), entry(folder.get_child(info.get_name()), info));
+                } catch {
+                    one.odd++;          // a name in letters that this century doesn't use
+                }
+            }
+            // A slow drive shows what it has so far.
+            if (!one.ready && GLib.get_monotonic_time() - told > 400000) {
+                told = GLib.get_monotonic_time();
+                one.files = found;
+                tell(path, one, true);
+            }
+        }
+    } catch (error) {
+        if (!isStopped(error))
+            say({ list: path, files: [], wrong: isGone(error) ? "gone" : error.matches?.(Gio.IOErrorEnum, Gio.IOErrorEnum.PERMISSION_DENIED) ? "closed" : error.message });
+        return;
+    }
+    one.files = found;
+    one.ready = true;
+    tell(path, one);
+}
+function soon(path, one, time) {
+    const when = GLib.get_monotonic_time() + time * 1000;
+    if (one.timer && one.when <= when)
+        return;
+    if (one.timer)
+        GLib.source_remove(one.timer);
+    one.when = when;
+    one.timer = GLib.timeout_add(GLib.PRIORITY_DEFAULT, time, () => {
+        one.timer = 0;
+        refresh(path, one).catch(complain);
+        return GLib.SOURCE_REMOVE;
+    });
+}
+async function refresh(path, one) {
+    if (!one.ready)
+        return soon(path, one, 200);
+    const names = [...one.changed];
+    one.changed.clear();
+    if (names.length > 300)
+        return read(path, one);
+    const folder = fileOf(path), files = [], gone = [];
+    for (const name of names) {
+        const file = folder.get_child(name), before = one.files.get(name);
+        try {
+            const now = entry(file, await later(file, "query_info_async", LOOK, Gio.FileQueryInfoFlags.NONE, GLib.PRIORITY_DEFAULT, one.stop));
+            if (JSON.stringify(now) === JSON.stringify(before))
+                continue;
+            one.files.set(name, now);
+            files.push(now);
+        } catch (error) {
+            if (isStopped(error))
+                return;
+            if (one.files.delete(name))
+                gone.push(before.path);
+        }
+    }
+    if (files.length + gone.length > 0)
+        say({ changed: path, files, gone });
+}
+
+// --- the folders of a project, and how much is in each -----------------------------------
+const insides = new Map();
+
+export function inside(path) {
+    const now = insides.get(path);
+    if (now) {
+        now.count++;
+        count(path, now);
+        return;
+    }
+    const one = { count: 1, watches: new Map(), timer: 0 };
+    insides.set(path, one);
+    count(path, one);
+}
+export function outside(path) {
+    const one = insides.get(path);
+    if (!one || --one.count > 0)
+        return;
+    insides.delete(path);
+    for (const watch of one.watches.values())
+        watch.cancel();
+    if (one.timer)
+        GLib.source_remove(one.timer);
+}
+async function count(path, one) {
+    const rows = [], wish = "standard::name,standard::display-name,standard::type,standard::is-hidden";
+    let wrong = "";
+    try {
+        for await (const some of children(fileOf(path), wish, null))
+            for (const info of some)
+                if (info.get_file_type() === Gio.FileType.DIRECTORY && !info.get_is_hidden())
+                    rows.push({ name: info.get_display_name(), path: GLib.build_filenamev([path, info.get_name()]), count: 0 });
+        for (const row of rows.slice(0, 40)) {
+            try {
+                for await (const some of children(fileOf(row.path), "standard::name,standard::is-hidden", null))
+                    row.count += some.filter(info => !info.get_is_hidden()).length;
+            } catch {
+                row.count = 0;          // closed for us
+            }
+        }
+    } catch (error) {
+        wrong = isGone(error) ? "gone" : error.message;
+    }
+    if (insides.get(path) !== one)
+        return;
+    say({ inside: path, rows: plan.projectOrder(rows), ...wrong && { wrong } });
+    for (const each of [path, ...rows.slice(0, 40).map(row => row.path)]) {
+        if (one.watches.has(each))
+            continue;
+        try {
+            const watch = fileOf(each).monitor_directory(Gio.FileMonitorFlags.WATCH_MOVES, null);
+            watch.connect("changed", (_watch, _file, _other, what) => {
+                if (one.timer || [Gio.FileMonitorEvent.CHANGED, Gio.FileMonitorEvent.CHANGES_DONE_HINT, Gio.FileMonitorEvent.ATTRIBUTE_CHANGED].includes(what))
+                    return;
+                one.timer = GLib.timeout_add(GLib.PRIORITY_DEFAULT, 400, () => {
+                    one.timer = 0;
+                    count(path, one);
+                    return GLib.SOURCE_REMOVE;
+                });
+            });
+            one.watches.set(each, watch);
+        } catch {
+            // Then the number is right again the next time.
+        }
+    }
+}
+
+// --- every other place ---------------------------------------------------------------------
+const drives = Gio.VolumeMonitor.get();
+const own = {};
+for (const [key, which] of Object.entries({ documents: "DOCUMENTS", downloads: "DOWNLOAD", videos: "VIDEOS", pictures: "PICTURES", music: "MUSIC", desktop: "DESKTOP" })) {
+    const folder = GLib.get_user_special_dir(GLib.UserDirectory[`DIRECTORY_${which}`]);
+    // One that was thrown away points at the home folder.
+    if (folder && folder !== HOME)
+        own[key] = folder;
+}
+export const idOf = thing => thing.get_uuid?.() || thing.get_identifier?.("unix-device") || thing.get_root?.().get_uri() || thing.get_name();
+
+async function plugged() {
+    const out = [];
+    for (const mount of drives.get_mounts()) {
+        const root = mount.get_root(), folder = root.get_path(), volume = mount.get_volume();
+        // Not the folder through which apps in a sandbox get their files.
+        if (!folder || mount.is_shadowed() || folder === `${GLib.get_user_runtime_dir()}/doc` || out.some(one => one.folder === folder))
+            continue;
+        const one = { id: idOf(volume ?? mount), folder, size: 0, free: 0, card: "", lets: mount.can_eject() || mount.can_unmount() };
+        try {
+            const info = await later(root, "query_filesystem_info_async", "filesystem::size,filesystem::free,filesystem::readonly", GLib.PRIORITY_DEFAULT, null);
+            one.size = info.get_attribute_uint64("filesystem::size");
+            one.free = info.get_attribute_uint64("filesystem::free");
+            const folders = [];
+            for await (const some of children(root, "standard::name,standard::type", null)) {
+                folders.push(...some.filter(each => each.get_file_type() === Gio.FileType.DIRECTORY).map(each => each.get_name()));
+                if (folders.length > 400)
+                    break;
+            }
+            one.card = plan.cardIn(folders);
+        } catch {
+            // A phone that is locked doesn't say much.
+        }
+        one.name = plan.driveName(mount.get_name(), one.card);
+        out.push(one);
+    }
+    for (const volume of drives.get_volumes())
+        if (!volume.get_mount() && volume.can_mount())
+            out.push({ id: idOf(volume), folder: "", name: plan.driveName(volume.get_name(), ""), size: 0, free: 0, card: "", lets: false });
+    return out;
+}
+let asked = 0;
+export async function tellPlaces() {
+    const mine = ++asked, all = await plugged();
+    let bin = 0;
+    try {
+        bin = (await later(fileOf(BIN), "query_info_async", "trash::item-count", Gio.FileQueryInfoFlags.NONE, GLib.PRIORITY_DEFAULT, null)).get_attribute_uint32("trash::item-count");
+    } catch {
+        bin = -1;                       // this computer has no Trash
+    }
+    if (mine === asked)
+        say({ places: { home: HOME, own: Object.fromEntries(Object.entries(own).filter(([, folder]) => GLib.file_test(folder, GLib.FileTest.IS_DIR))), drives: all, bin } });
+}
+let telling = 0;
+function placesSoon() {
+    if (!telling)
+        telling = GLib.timeout_add(GLib.PRIORITY_DEFAULT, 150, () => {
+            telling = 0;
+            tellPlaces().catch(complain);
+            return GLib.SOURCE_REMOVE;
+        });
+}
+for (const what of ["mount-added", "mount-removed", "mount-changed", "volume-added", "volume-removed", "volume-changed"])
+    drives.connect(what, placesSoon);
+// The program that keeps the Trash doesn't notice one that is made later, on a
+// computer where nobody threw anything away yet.
+for (const part of ["files", "info"])
+    GLib.mkdir_with_parents(`${GLib.get_user_data_dir()}/Trash/${part}`, 0o700);
+let bin = null;
+try {
+    bin = fileOf(BIN).monitor_directory(Gio.FileMonitorFlags.NONE, null);
+    bin.connect("changed", placesSoon);
+} catch {
+    // Then its number is told when something else changes.
+}
+export const volumeOf = id => drives.get_volumes().find(volume => idOf(volume) === id);
+export const mountOf = id => drives.get_mounts().find(mount => idOf(mount.get_volume() ?? mount) === id);
+
+// --- looking for a name ------------------------------------------------------------------------
+let finding = null;
+export function find(text, path, hidden) {
+    finding?.cancel();
+    finding = null;
+    const words = plan.plainKey(text).split(/\s+/).filter(word => word !== "");
+    if (words.length > 0)
+        search(words, text, path, hidden, finding = new Gio.Cancellable()).catch(error => !isStopped(error) && complain(error));
+}
+async function search(words, text, path, hidden, stop) {
+    const line = [fileOf(path)], most = 500;
+    let found = [], sum = 0, told = GLib.get_monotonic_time();
+    const tellFound = done => {
+        if (found.length > 0 || done)
+            say({ found: text, in: path, files: found, done });
+        found = [];
+        told = GLib.get_monotonic_time();
+    };
+    // What lies close by comes first.
+    while (line.length > 0 && sum < most) {
+        const folder = line.shift();
+        try {
+            for await (const some of children(folder, LOOK, stop, Gio.FileQueryInfoFlags.NOFOLLOW_SYMLINKS)) {
+                for (const info of some) {
+                    if (!hidden && (info.get_is_hidden() || info.get_is_backup()) || PART.test(info.get_name()))
+                        continue;
+                    const file = folder.get_child(info.get_name());
+                    if (info.get_file_type() === Gio.FileType.DIRECTORY)
+                        line.push(file);
+                    const name = plan.plainKey(info.get_display_name());
+                    if (sum < most && words.every(word => name.includes(word))) {
+                        sum++;
+                        found.push(entry(file, info));
+                    }
+                }
+                if (GLib.get_monotonic_time() - told > 200000)
+                    tellFound(false);
+            }
+        } catch (error) {
+            if (isStopped(error))
+                throw error;
+            // A folder that is closed for us holds nothing for us either.
+        }
+    }
+    if (!stop.is_cancelled())
+        tellFound(true);
+}

@@ -62,6 +62,7 @@ PanelWindow {
         Keys.onReturnPressed: Ask.answer(true)
         Keys.onEnterPressed: Ask.answer(true)
         Keys.onEscapePressed: Ask.answer(false)
+        Keys.onSpacePressed: if (Ask.about.tick) Ask.ticked = !Ask.ticked
 
         Accessible.role: Accessible.AlertMessage
         Accessible.name: title.text
@@ -79,8 +80,9 @@ PanelWindow {
                 width: 60
                 height: 60
                 radius: 16
-                color: Look.field
-                Glyph { anchors.centerIn: parent; size: 30; name: Ask.about.glyph || "power"; color: Look.ink }
+                color: Ask.about.picture ? "transparent" : Look.field
+                Glyph { anchors.centerIn: parent; visible: !Ask.about.picture; size: 30; name: Ask.about.glyph || "power"; color: Look.ink }
+                Image { anchors.fill: parent; source: Ask.about.picture || ""; sourceSize: Qt.size(120, 120); mipmap: true }
             }
             Item { width: 1; height: 18 }
             Text {
@@ -107,10 +109,42 @@ PanelWindow {
                 font { family: Look.words; pixelSize: 15 }
             }
             Item { width: 1; height: 24 }
+            Item {
+                visible: !!Ask.about.tick
+                width: parent.width
+                height: 48
+                Row {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    spacing: 10
+                    Rectangle {
+                        width: 20
+                        height: 20
+                        radius: 6
+                        color: Ask.ticked ? Look.chosen : Look.field
+                        border { width: Ask.ticked ? 0 : 1; color: Look.sheetEdge }
+                        Glyph { anchors.centerIn: parent; visible: Ask.ticked; size: 14; line: 2.2; name: "tick"; color: Look.chosenInk }
+                    }
+                    Text {
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: Ask.about.tick || ""
+                        color: Look.ink
+                        font { family: Look.words; pixelSize: Look.text; weight: Font.Medium }
+                    }
+                }
+                Accessible.role: Accessible.CheckBox
+                Accessible.name: Ask.about.tick || ""
+                Accessible.checked: Ask.ticked
+                Accessible.onPressAction: Ask.ticked = !Ask.ticked
+                Tap { onTapped: Ask.ticked = !Ask.ticked }
+            }
             Row {
+                id: answers
+                readonly property int count: 1 + (Ask.about.no !== "" ? 1 : 0) + (Ask.about.other ? 1 : 0)
+                readonly property int wide: (what.width - 12 * (answers.count - 1)) / answers.count
                 spacing: 12
-                PushButton { width: (what.width - 12) / 2; height: 46; label: Ask.about.no || qsTr("Not now"); onUse: Ask.answer(false) }
-                PushButton { width: (what.width - 12) / 2; height: 46; main: true; label: Ask.about.yes || qsTr("Go ahead"); onUse: Ask.answer(true) }
+                PushButton { visible: Ask.about.no !== ""; width: answers.wide; height: 46; label: Ask.about.no || qsTr("Not now"); onUse: Ask.answer(false) }
+                PushButton { visible: !!Ask.about.other; width: answers.wide; height: 46; label: Ask.about.other || ""; onUse: Ask.other() }
+                PushButton { width: answers.wide; height: 46; main: true; label: Ask.about.yes || qsTr("Go ahead"); onUse: Ask.answer(true) }
             }
         }
     }

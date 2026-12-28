@@ -42,6 +42,10 @@ import "desk.js" as DeskFile
 Singleton {
     id: root
 
+    // An app of our own (apps/) wears the same clothes, but it isn't the desktop:
+    // it doesn't tell the rest of the computer what to look like.
+    readonly property bool app: !!Quickshell.env("MIRACLE_APP")
+
     property var saved: ({})
     property bool broken: false
     // Whether the file has been looked for, and whether anybody used it yet.

@@ -1,0 +1,302 @@
+// SPDX-FileCopyrightText: 2026 Stone Harbor Entertainment
+// SPDX-License-Identifier: Apache-2.0
+// =============================================================================
+// apps/files/worker.js, actually run: does every file arrive, and come back?
+// =============================================================================
+// It copies, moves, throws away and undoes with real files in a folder of its own,
+// and then looks with other eyes (node, not gjs) at what really lies there.
+//
+//   node tests/files-worker-tests.mjs /dev/shm
+//
+// The folder at the end is on another drive, for moving between two. It needs
+// gjs, dbus and gvfs (for the Trash). LOUD=1 shows what they all say.
+// =============================================================================
+import { spawn, spawnSync } from "node:child_process";
+import { createHash, randomBytes } from "node:crypto";
+import fs from "node:fs";
+import { dirname, join } from "node:path";
+import { createInterface } from "node:readline";
+import { fileURLToPath } from "node:url";
+
+const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+// First everything gets a home of its own, also the program that keeps the Trash.
+if (!process.env.MIRACLE_TRY) {
+    const base = fs.mkdtempSync(join(process.env.TMPDIR || "/var/tmp", "miracle-files-")), home = join(base, "home");
+    fs.mkdirSync(home);
+    const run = spawnSync("dbus-run-session", ["--", process.execPath, fileURLToPath(import.meta.url), ...process.argv.slice(2)], { stdio: ["ignore", "inherit", process.env.LOUD ? "inherit" : "ignore"],
+        env: { ...process.env, MIRACLE_TRY: base, HOME: home, XDG_DATA_HOME: join(home, ".local/share"), XDG_STATE_HOME: join(home, ".local/state"), XDG_CACHE_HOME: join(home, ".cache"), XDG_CONFIG_HOME: join(home, ".config") } });
+    // The program that keeps the Trash may still be writing something down.
+    for (let n = 0; n < 20 && fs.existsSync(base); n++) {
+        try {
+            fs.rmSync(base, { recursive: true, force: true });
+        } catch {
+            Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 100);
+        }
+    }
+    if (run.error)
+        console.log(`  FAIL it can't start: ${run.error.message}`);
+    process.exit(run.status ?? 1);
+}
+const home = process.env.HOME, film = join(home, "Film"), other = process.argv[2] ? fs.mkdtempSync(join(process.argv[2], "miracle-files-")) : "";
+fs.mkdirSync(film);
+process.on("uncaughtException", error => {
+    console.log(`  FAIL ${error.stack}`);
+    process.exit(1);
+});
+process.on("exit", () => other && fs.rmSync(other, { recursive: true, force: true }));
+
+let failed = 0, done = 0;
+function check(what, found, wanted) {
+    done++;
+    if (JSON.stringify(found) !== JSON.stringify(wanted)) {
+        failed++;
+        console.log(`  FAIL ${what}: got ${JSON.stringify(found)}, not ${JSON.stringify(wanted)}`);
+    }
+}
+
+// --- the helper, and what it says ------------------------------------------------------
+const heard = [];
+let waiting = null, helper = null;
+function start() {
+    helper = spawn("gjs", ["-m", join(root, "apps/files/worker.js")], { stdio: ["pipe", "pipe", "pipe"] });
+    helper.errors = "";
+    helper.stderr.on("data", text => helper.errors += text);
+    createInterface({ input: helper.stdout }).on("line", line => {
+        heard.push(JSON.parse(line));
+        waiting?.();
+    });
+    return helper;
+}
+const tell = order => helper.stdin.write(JSON.stringify(order) + "\n");
+// The first thing it says that fits, and that nobody waited for yet.
+async function hear(fits, what, time = 20000) {
+    const end = Date.now() + time;
+    for (;;) {
+        const at = heard.findIndex(fits);
+        if (at >= 0)
+            return heard.splice(at, 1)[0];
+        if (Date.now() > end) {
+            console.log(`  FAIL nothing came: ${what}. It said last: ${heard.slice(-4).map(one => JSON.stringify(one).slice(0, 300)).join("\n    ")}\n${helper.errors}`);
+            process.exit(1);
+        }
+        await new Promise(next => {
+            waiting = next;
+            setTimeout(next, 200);
+        });
+    }
+}
+const over = one => one.job && ["done", "stopped"].includes(one.job.state);
+async function job(order) {
+    heard.length = 0;                   // what it said about the ones before
+    tell(order);
+    const { job } = await hear(over, JSON.stringify(order));
+    return job;
+}
+
+// --- real files --------------------------------------------------------------------------
+const put = (path, content = "x", day = "2026-12-23T06:12:40Z") => {
+    fs.mkdirSync(dirname(path), { recursive: true });
+    fs.writeFileSync(path, content);
+    fs.utimesSync(path, new Date(day), new Date(day));
+    return path;
+};
+const sum = path => createHash("sha256").update(fs.readFileSync(path)).digest("hex");
+const text = path => fs.existsSync(path) ? fs.readFileSync(path, "utf8") : null;
+// All that lies there, also what is hidden: nothing half may be left behind.
+const all = folder => fs.existsSync(folder) ? fs.readdirSync(folder, { recursive: true }).sort() : null;
+
+start();
+await hear(one => one.can, "that it is there");
+
+// --- looking ----------------------------------------------------------------------------------
+for (const name of ["Footage/Tower, wide.mov", "Footage/Tower, close.mov", "Footage/.hidden", "Scripts/Draft 1.fountain", "Exports/Trailer.mp4"])
+    put(join(film, name));
+tell({ look: join(film, "Footage") });
+let list = await hear(one => one.list, "the list");
+check("what is in a folder", list.files.map(file => [file.name, file.kind, file.hidden ?? false]).sort(), [[".hidden", "other", true], ["Tower, close.mov", "video", false], ["Tower, wide.mov", "video", false]]);
+put(join(film, "Footage/Hands.mov"), "hands");
+let changed = await hear(one => one.changed && one.files.some(file => file.size === 5), "a new file");
+check("a new file is told, and only that", changed.files.map(file => file.name), ["Hands.mov"]);
+fs.renameSync(join(film, "Footage/Hands.mov"), join(film, "Footage/Hand.mov"));
+changed = await hear(one => one.changed && one.gone.length > 0, "a new name");
+check("a new name", [changed.gone.map(path => path.split("/").pop()), changed.files.map(file => file.name)], [["Hands.mov"], ["Hand.mov"]]);
+tell({ inside: film });
+const rows = await hear(one => one.inside, "the folders of the project");
+check("the folders of a project", rows.rows.map(row => [row.name, row.count]), [["Footage", 3], ["Scripts", 1], ["Exports", 1]]);
+tell({ find: "tower CLOSE", in: film });
+const found = await hear(one => one.found && one.done, "what was found");
+check("finding", found.files.map(file => file.name), ["Tower, close.mov"]);
+tell({ sum: [film], tag: 7 });
+const size = await hear(one => one.sum === 7, "a sum");
+check("how much it is", [size.files, size.folders, size.size], [6, 4, 10]);
+tell({ look: join(film, "Nowhere") });
+check("a folder that isn't there", (await hear(one => one.list?.endsWith("Nowhere"), "a wrong list")).wrong, "gone");
+
+// --- copying --------------------------------------------------------------------------------------
+const clip = put(join(film, "Footage/Long.mov"), randomBytes(30e6), "2026-12-20T18:00:00Z");
+const print = sum(clip);
+let one = await job({ copy: [clip], to: join(film, "Exports") });
+check("a copy is the same", [one.state, sum(join(film, "Exports/Long.mov")) === print, all(join(film, "Exports"))], ["done", true, ["Long.mov", "Trailer.mp4"]]);
+check("and as old", fs.statSync(join(film, "Exports/Long.mov")).mtimeMs, fs.statSync(clip).mtimeMs);
+check("it says what is new", one.made, [join(film, "Exports/Long.mov")]);
+one = await job({ copy: [clip], to: join(film, "Footage") });
+check("one more in the same folder", sum(join(film, "Footage/Long 2.mov")), print);
+await job({ copy: [join(film, "Footage"), join(film, "Scripts")], to: join(film, "Exports") });
+check("whole folders, also what is hidden", all(join(film, "Exports/Footage")), all(join(film, "Footage")));
+one = await job({ copy: [film], to: join(film, "Exports") });
+check("a folder doesn't go into itself", [one.wrong[0].why, fs.existsSync(join(film, "Exports/Film"))], ["inside", false]);
+one = await job({ copy: [join(film, "gone.mov")], to: join(film, "Exports") });
+check("something that is gone", one.wrong.map(each => each.why), ["gone"]);
+
+// --- the same name -----------------------------------------------------------------------------------
+const a = join(home, "a"), b = join(home, "b");
+for (const name of ["one.txt", "two.txt", "three.txt"]) {
+    put(join(a, name), "new");
+    put(join(b, name), "old");
+}
+async function clash(order, ...answers) {
+    heard.length = 0;
+    tell(order);
+    for (const how of answers) {
+        const { ask } = await hear(each => each.ask, "a question");
+        tell({ answer: ask.id, ...how });
+    }
+    return (await hear(over, "the end of a clash")).job;
+}
+await clash({ copy: ["one.txt", "two.txt", "three.txt"].map(name => join(a, name)), to: b }, { how: "skip" }, { how: "both" }, { how: "replace" });
+check("skip, both and replace", ["one.txt", "two.txt", "two 2.txt", "three.txt"].map(name => text(join(b, name))), ["old", "old", "new", "new"]);
+tell({ back: "undo" });
+await hear(over, "undo");
+check("undoing brings back the one that was replaced", [all(b), text(join(b, "three.txt"))], [["one.txt", "three.txt", "two.txt"], "old"]);
+tell({ back: "redo" });
+await hear(over, "redo");
+check("and doing it again", ["one.txt", "two.txt", "two 2.txt", "three.txt"].map(name => text(join(b, name))), ["old", "old", "new", "new"]);
+tell({ back: "undo" });
+await hear(over, "undo again");
+await clash({ copy: ["one.txt", "two.txt", "three.txt"].map(name => join(a, name)), to: b }, { how: "both", all: true });
+check("the same answer for all", all(b), ["one 2.txt", "one.txt", "three 2.txt", "three.txt", "two 2.txt", "two.txt"]);
+one = await clash({ copy: ["one.txt", "two.txt"].map(name => join(a, name)), to: b }, { how: "stop" });
+check("stopping at the question", [one.state, all(b).length], ["stopped", 6]);
+
+// Two folders that become one.
+const day = join(home, "day"), card = join(home, "card/day");
+put(join(day, "1.mov"), "old");
+put(join(card, "1.mov"), "new");
+put(join(card, "2.mov"), "new");
+put(join(card, "more/3.mov"), "new");
+await clash({ move: [card], to: home }, { how: "replace" }, { how: "both" });
+check("two folders become one", [all(day), text(join(day, "1.mov")), fs.existsSync(card)], [["1 2.mov", "1.mov", "2.mov", "more", "more/3.mov"], "old", false]);
+tell({ back: "undo" });
+await hear(over, "undo a move");
+check("and two again", [all(day), all(card)], [["1.mov"], ["1.mov", "2.mov", "more", "more/3.mov"]]);
+
+// --- moving, names, the Trash ----------------------------------------------------------------------------
+one = await job({ move: [join(film, "Footage/Long 2.mov")], to: join(film, "Scripts") });
+check("moving", [fs.existsSync(join(film, "Footage/Long 2.mov")), sum(join(film, "Scripts/Long 2.mov")) === print], [false, true]);
+tell({ rename: join(film, "Scripts/Long 2.mov"), name: "Draft 1.fountain", tag: 1 });
+check("a name that is taken", (await hear(each => each.taken, "taken")).taken, "Draft 1.fountain");
+await hear(over, "the end of that");
+tell({ rename: join(film, "Scripts/Long 2.mov"), name: "Élan.mov", tag: 2 });
+check("a new name", (await hear(each => each.renamed, "renamed")).renamed[1], join(film, "Scripts/Élan.mov"));
+await hear(over, "the end of that");
+tell({ make: "New folder", in: film, tag: 3 });
+await hear(each => each.made && each.tag === 3, "a folder");
+await hear(over, "the end of that");
+tell({ make: "New folder", in: film, tag: 4 });
+check("two new folders", (await hear(each => each.made && each.tag === 4, "another folder")).made, join(film, "New folder 2"));
+await hear(over, "the end of that");
+
+one = await job({ trash: [join(film, "Footage/Long.mov"), join(film, "Scripts")] });
+check("into the Trash", [one.wrong, all(film).filter(name => /^(Scripts|Footage)/.test(name))], [[], ["Footage", "Footage/.hidden", "Footage/Hand.mov", "Footage/Tower, close.mov", "Footage/Tower, wide.mov"]]);
+// What lies in it. It may be told a moment later, as a change.
+async function lying(path) {
+    const fits = file => file.from === path;
+    tell({ look: "trash:///" });
+    const said = await hear(each => (each.list ?? each.changed) === "trash:///" && each.files.some(fits), `${path} in the Trash`);
+    tell({ leave: "trash:///" });
+    return said.files.filter(fits).sort((x, y) => y.changed - x.changed)[0];
+}
+const lies = await lying(clip), script = await lying(join(film, "Scripts"));
+check("what lies in it, and where it was", [lies.name, lies.path.startsWith("trash:///"), sum(lies.real) === print, script.folder], ["Long.mov", true, true, true]);
+tell({ back: "undo" });
+await hear(over, "undo the Trash");
+check("back out of it", [sum(clip) === print, all(join(film, "Scripts"))], [true, ["Draft 1.fountain", "Élan.mov"]]);
+fs.rmSync(join(film, "Scripts/Élan.mov"));
+await job({ trash: [clip] });
+fs.renameSync(join(film, "Footage"), join(film, "Moved"));
+heard.length = 0;
+await job({ bring: [(await lying(clip)).path] });
+check("its folder is made again", sum(clip), print);
+one = await job({ delete: [join(film, "Moved"), join(film, "New folder")] });
+check("gone for good, with all that is in it", [one.wrong, all(film).filter(name => /^(Moved|New folder$)/.test(name))], [[], []]);
+await job({ empty: true });
+tell({ look: join(home, ".local/share/Trash/files") });
+check("an empty Trash", all(join(home, ".local/share/Trash/files")), []);
+
+// --- stopping in the middle -----------------------------------------------------------------------------------
+const large = put(join(home, "Large.mov"), "");
+fs.truncateSync(large, 6e9);                                        // takes no room
+if (other) {
+    heard.length = 0;
+    tell({ copy: [large], to: other });
+    const going = await hear(each => each.job?.state === "busy" && each.job.done > 0, "a large copy");
+    tell({ stop: going.job.id });
+    one = (await hear(over, "stopping")).job;
+    check("a copy that is stopped leaves nothing", [one.state, all(other), fs.existsSync(large)], ["stopped", [], true]);
+
+    // The helper falls over in the middle of it.
+    heard.length = 0;
+    tell({ copy: [large], to: other });
+    await hear(each => each.job?.state === "busy" && each.job.done > 0, "a large copy again");
+    helper.kill("SIGKILL");
+    check("then something half is left, but not under its name", all(other).map(name => /^\.miracle-.{8}\.part$/.test(name)), [true]);
+    put(join(other, ".miracle-0a1b2c3d.old.Tower.mov"), "was put aside");
+    heard.length = 0;
+    start();
+    await hear(each => each.can, "the next start");
+    for (let n = 0; n < 50 && all(other).length !== 1; n++)
+        await new Promise(next => setTimeout(next, 100));
+    check("the next start tidies up", [all(other), text(join(other, "Tower.mov"))], [["Tower.mov"], "was put aside"]);
+    fs.rmSync(join(other, "Tower.mov"));
+}
+fs.rmSync(large);
+
+// --- between two drives ----------------------------------------------------------------------------------------
+if (other) {
+    const reel = join(home, "Reel");
+    for (let n = 1; n <= 30; n++)
+        put(join(reel, `Day ${n % 3}/Clip ${n}.mov`), randomBytes(200000 + n), "2026-12-21T09:00:00Z");
+    fs.symlinkSync("Clip 1.mov", join(reel, "Day 1/link.mov"));
+    const before = all(reel).filter(name => /Clip/.test(name)).map(name => [name, sum(join(reel, name))]);
+    one = await job({ move: [reel], to: other });
+    check("moving to another drive", [one.wrong, fs.existsSync(reel), before.every(([name, print]) => sum(join(other, "Reel", name)) === print), all(join(other, "Reel")).length], [[], false, true, 34]);
+    check("folders keep their day", fs.statSync(join(other, "Reel/Day 1/Clip 1.mov")).mtime.toISOString(), "2026-12-21T09:00:00.000Z");
+    check("a link stays a link", fs.readlinkSync(join(other, "Reel/Day 1/link.mov")), "Clip 1.mov");
+    tell({ back: "undo" });
+    one = (await hear(over, "undo between drives")).job;
+    check("and all of it back", [one.wrong, all(other), before.every(([name, print]) => sum(join(reel, name)) === print)], [[], [], true]);
+    // Only what arrived may go away.
+    fs.chmodSync(join(reel, "Day 2/Clip 2.mov"), 0);
+    if (process.getuid() !== 0) {
+        one = await job({ move: [reel], to: other });
+        check("what couldn't be read stays, and its folder", [one.wrong.map(each => each.why), all(reel)], [["closed"], ["Day 2", "Day 2/Clip 2.mov"]]);
+    }
+    tell({ drop: [put(join(home, "drop.txt"))], to: other });
+    await hear(over, "letting go on another drive");
+    check("letting go on another drive copies", [fs.existsSync(join(home, "drop.txt")), fs.existsSync(join(other, "drop.txt"))], [true, true]);
+}
+tell({ drop: [put(join(home, "drop.txt"))], to: film });
+await hear(over, "letting go on the same drive");
+check("letting go on the same drive moves", [fs.existsSync(join(home, "drop.txt")), fs.existsSync(join(film, "drop.txt"))], [false, true]);
+
+// --- the end ---------------------------------------------------------------------------------------------------------
+const left = join(home, ".local/state/miracleos/files-unfinished.json");
+check("nothing is noted as unfinished", fs.existsSync(left), false);
+helper.stdin.end();
+const code = await new Promise(end => helper.on("exit", end));
+check("it ends by itself", code, 0);
+if (helper.errors.replace(/small pictures of videos can't be made here\n/, "").trim() !== "")
+    console.log(helper.errors);
+
+console.log(`  ${done - failed} of ${done} checks on apps/files/worker.js passed`);
+process.exit(failed ? 1 : 0);

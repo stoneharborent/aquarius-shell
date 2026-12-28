@@ -30,7 +30,7 @@ import "first-plan.js" as Plan
 Singleton {
     id: root
 
-    readonly property bool open: Desk.fresh
+    readonly property bool open: Desk.fresh && !Desk.app
     // It fades away before it is gone.
     property bool shown: false
     onOpenChanged: if (root.open) root.shown = true
