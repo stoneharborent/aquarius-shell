@@ -15,6 +15,9 @@ if node "${SHELL_DIR}/tests/browser-app-tests.mjs" "${firefox}"; then ok "it is 
 if node "${SHELL_DIR}/tests/browser-projects-tests.mjs" "${firefox}"; then ok "it goes along with the projects"; else bad "it doesn't go along with the projects"; fi
 if node "${SHELL_DIR}/tests/browser-shown-tests.mjs" "${firefox}"; then ok "a window has everything to show"; else bad "a window shows something wrong"; fi
 
+# In a real session the environment says that this is MiracleOS, and without that the browser
+# knows of no projects. check.sh says GNOME.
+export XDG_CURRENT_DESKTOP=MiracleOS:GNOME
 # In the image it is installed. Here it is made from the same files.
 export MIRACLE_BROWSER=/tmp/our-browser
 "${SHELL_DIR}/apps/browser/app/make.sh" "${firefox}" "${MIRACLE_BROWSER}" "${SHELL_DIR}/apps/browser"

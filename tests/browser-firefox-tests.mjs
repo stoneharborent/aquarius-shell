@@ -45,6 +45,10 @@ function signIn(token, address = server) {
     mkdirSync(join(signedIn, ".."), { recursive: true });
     writeFileSync(signedIn, JSON.stringify({ server: address, email: "somebody@example.com", token, deviceId: "d", deviceName: "Neo" }));
 }
+// Fedora's Firefox brings favorites along, and those would go to the phone. With a file like this
+// one a new Firefox takes what is in there, and that is nothing.
+mkdirSync(join(place, "profile"));
+writeFileSync(join(place, "profile/bookmarks.html"), "<!DOCTYPE NETSCAPE-Bookmark-file-1>");
 async function begin() {
     firefox = await Firefox.start(program, join(place, "profile"));
     await firefox.run(async folder => {

@@ -22,6 +22,8 @@ const PLAIN = {
     ...through(9), "network.captive-portal-service.enabled": false, "network.connectivity-service.enabled": false,
     "browser.shell.checkDefaultBrowser": false, "browser.aboutwelcome.enabled": false, "browser.startup.homepage_override.mstone": "ignore",
     "datareporting.policy.dataSubmissionEnabled": false, "app.normandy.enabled": false, "browser.startup.page": 3,
+    // Fedora has a page of its own here.
+    "browser.startup.homepage": "about:home",
     "browser.tabs.closeWindowWithLastTab": false,
 };
 
