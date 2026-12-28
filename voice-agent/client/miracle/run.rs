@@ -13,7 +13,7 @@ use std::time::{Duration, Instant};
 
 use freefall_client_core::owner;
 use freefall_client_core::privacy::CaptureScope;
-use freefall_client_core::protocol::{BrainEvent, DEFAULT_BRAIN_URL, Mode};
+use freefall_client_core::protocol::{BrainEvent, DEFAULT_BRAIN_URL, Mode, Point};
 use freefall_client_core::session::{Client, ClientConfig};
 use freefall_client_core::transport::{Transport, WsTransport, mem_pair};
 use serde::Deserialize;
@@ -188,7 +188,11 @@ fn work<T: Transport>(setup: &Setup, apps: &Rc<Apps>, world: &Shared, transport:
         tell(json!({ "event": "app", "name": opened.name }));
         Ok(opened)
     }));
+    let w = world.clone();
+    c.set_teller(Box::new(move || w.borrow_mut().now()));
     c.start(Duration::from_secs(5))?;
+    // Which app this is about, before anything has the keyboard in it.
+    c.send_state(Vec::new(), Point { x: 0.0, y: 0.0 }, None)?;
     let mut told = Told::default();
     if let Err(why) = c.capture_once() {
         c.log.push(why);

@@ -16,9 +16,11 @@ use freefall_client_core::plan::{Held, PlannedEvent};
 use freefall_client_core::privacy::{self, AxNode, CapturePlan, ProcessProbe, TargetBinding, WindowInfo};
 use freefall_client_core::protocol::{AxElement, DisplayInfo, Mode};
 use freefall_client_core::session::Opened;
+use serde_json::{Value, json};
 
-use super::access::{Access, App, Node, Obj, Raw, state};
+use super::access::{Access, App, Node, Obj, Raw, role, state};
 use super::apps::{Apps, Wanted};
+use super::ask;
 use super::desk::{Desk, Rect, Screen, Win, contains, fit, overlap};
 use super::elements::{self, Item, Place, Shown};
 use super::hands::Hands;
@@ -58,6 +60,12 @@ const START: Duration = Duration::from_secs(12);
 /// Another app in front this soon after the agent did something: that is what
 /// it did. Later it was the person.
 const ITS_DOING: Duration = Duration::from_secs(3);
+/// Nothing has moved for this long: then nothing is about to.
+const CALM: Duration = Duration::from_millis(250);
+/// How long to wait for that after a key or a press, and how long for what a
+/// key like Control-S is there to bring up.
+const SETTLE: Duration = Duration::from_millis(1000);
+const COMES: Duration = Duration::from_millis(1200);
 const STOPPED: &str = "bad_command: stopped by the user";
 
 /// The app the agent works in.
@@ -94,6 +102,24 @@ pub enum Moved {
 /// The app on the accessibility bus that draws our desktop.
 const DESKTOP_PROCESS: &str = "quickshell";
 
+/// What a key would meet: the window in front, the panels over it, and whether
+/// the thing that had the keyboard still has it.
+#[derive(Debug, Clone, Default, PartialEq)]
+struct Stand {
+    window: Option<(u64, String)>,
+    panels: Vec<(Obj, Option<[i32; 4]>)>,
+    kept: Option<bool>,
+}
+
+/// Something the agent did that can bring up another window or panel.
+#[derive(Debug, Clone)]
+struct Stir {
+    at: Instant,
+    /// It is there for that, so the next key waits for it.
+    brings: bool,
+    before: Stand,
+}
+
 /// One look at the window the agent works in.
 #[derive(Default)]
 struct Look {
@@ -120,6 +146,15 @@ impl Look {
         };
         let window = self.window.as_ref().map(Win::rect);
         window.into_iter().chain(self.on_top().map(whole)).collect()
+    }
+
+    /// The windows and panels that were read.
+    fn windows(&self) -> Vec<Obj> {
+        self.raw.roots.iter().map(|r| self.raw.nodes[*r].obj.clone()).collect()
+    }
+
+    fn focused(&self) -> Option<&Item> {
+        self.shown.items.iter().find(|i| i.focused)
     }
 
     /// Open menus and panels: over every window.
@@ -151,6 +186,10 @@ pub struct World {
     look: Look,
     /// The last thing the agent itself did.
     acted: Option<Instant>,
+    /// The last thing it did that nobody has waited for yet.
+    stir: Option<Stir>,
+    /// Whether this app says when it has the keyboard. Not known at first.
+    tells: Option<bool>,
     /// For what has no process we can name: ourselves.
     me: TargetBinding,
 }
@@ -172,6 +211,17 @@ fn owner<'a>(apps: &'a [App], win: &Win) -> Option<&'a App> {
         &|n| n.is(state::ACTIVE) && sized(n),
     ];
     rules.iter().find_map(|rule| apps.iter().find(|a| a.windows.iter().any(|w| rule(w))))
+}
+
+/// The app that tells about this window, which of its windows it is there,
+/// and where that is. One process can be on the bus more than once, and only
+/// one of those knows about windows.
+fn teller<'a>(apps: &'a [App], pid: u32, win: &Win) -> Option<(&'a App, usize, Place)> {
+    let tells = |a: &'a App| {
+        let pairs = elements::pair(&a.windows, std::slice::from_ref(win));
+        pairs.first().map(|(nth, place)| (a, *nth, *place))
+    };
+    apps.iter().filter(|a| a.pid == pid).find_map(tells).or_else(|| owner(apps, win).and_then(tells))
 }
 
 /// The desktop's own windows that can belong to an app for a while: the panel
@@ -213,6 +263,8 @@ impl World {
             },
             look: Look::default(),
             acted: None,
+            stir: None,
+            tells: None,
             me,
         })
     }
@@ -278,6 +330,8 @@ impl World {
 
     /// Work in the app this window belongs to from now on.
     pub fn aim(&mut self, win: Option<&Win>) -> Result<Target, String> {
+        self.tells = None;
+        self.stir = None;
         let Some(win) = win else {
             self.target = Target {
                 app: String::new(),
@@ -447,17 +501,10 @@ impl World {
 
     fn read(&mut self, window: &Win, windows: &[Win], look: &mut Look) -> Result<(), String> {
         let apps = self.access.apps()?;
-        let app = apps
-            .iter()
-            .find(|a| a.pid == self.target.binding.pid)
-            .or_else(|| owner(&apps, window))
+        let (app, nth, place) = teller(&apps, self.target.binding.pid, window)
             .ok_or("silent_app: this app doesn't tell what is in its window")?;
-        let pairs = elements::pair(&app.windows, std::slice::from_ref(window));
-        let Some((nth, place)) = pairs.first() else {
-            return Err("silent_app: this app doesn't tell about this window".into());
-        };
         let screen = self.screen();
-        let mut wanted = vec![(app.windows[*nth].obj.clone(), *place)];
+        let mut wanted = vec![(app.windows[nth].obj.clone(), place)];
         for p in panels(&apps, windows, screen) {
             wanted.push((p.obj.clone(), elements::panel_place(p.rect.unwrap_or_default(), screen)));
         }
@@ -548,6 +595,113 @@ impl World {
         }
     }
 
+    fn stand(&mut self) -> Result<Stand, String> {
+        let windows = self.desk.windows()?;
+        let front = self.sort_out(&windows);
+        let screen = self.screen();
+        let apps = self.access.apps()?;
+        let on = self.look.focused().and_then(|i| self.look.raw.nodes.get(i.node)).map(|n| n.obj.clone());
+        Ok(Stand {
+            window: front.window.filter(|_| front.has_keys).map(|w| (w.id, w.title)),
+            panels: panels(&apps, &windows, screen).into_iter().map(|n| (n.obj.clone(), n.rect)).collect(),
+            kept: on.map(|o| self.access.look(&o).is_some_and(|n| n.is(state::FOCUSED))),
+        })
+    }
+
+    /// Keys go to whatever has the keyboard. After a shortcut, Return or a
+    /// press that can be somewhere else a moment later, and words meant for
+    /// the new window would end up in the old one.
+    ///
+    /// Wait until nothing moves any more. True: something did.
+    fn settle(&mut self) -> Result<bool, String> {
+        let Some(stir) = self.stir.take() else { return Ok(false) };
+        if stir.at.elapsed() >= if stir.brings { COMES + CALM } else { SETTLE } {
+            return Ok(false);
+        }
+        let mut last = self.stand()?;
+        let mut moved = last != stir.before;
+        let mut since = if moved { Instant::now() } else { stir.at };
+        while since.elapsed() < if stir.brings && !moved { COMES } else { CALM } && stir.at.elapsed() < COMES + SETTLE {
+            if !stop::nap(Duration::from_millis(40)) {
+                return Err(STOPPED.into());
+            }
+            let now = self.stand()?;
+            if now != last {
+                (last, moved, since) = (now, true, Instant::now());
+            }
+        }
+        if moved {
+            self.look()?;
+            self.look.fresh = false;
+        }
+        Ok(moved)
+    }
+
+    /// After a question the engine gives the window back a moment before the
+    /// app knows it. Keys in between are lost.
+    fn awake(&mut self) -> Result<(), String> {
+        let asked = ask::over().is_some_and(|t| t < Duration::from_secs(2));
+        // Our own panel takes the keyboard when it opens.
+        if !self.look.shown.panels.is_empty() || (self.tells == Some(false) && !asked) {
+            return Ok(());
+        }
+        let start = Instant::now();
+        let mut looked = false;
+        while !self.access.active(&self.look.windows()) {
+            if start.elapsed() > Duration::from_millis(if self.tells == Some(true) { 1500 } else { 400 }) {
+                if self.tells == Some(true) {
+                    return Err("not_in_front: this window doesn't have the keyboard".into());
+                }
+                self.tells = Some(false);
+                return Ok(());
+            }
+            if !stop::nap(Duration::from_millis(30)) {
+                return Err(STOPPED.into());
+            }
+            if !looked && start.elapsed() > Duration::from_millis(200) {
+                // It may be another window of the app by now.
+                looked = true;
+                self.look()?;
+                self.look.fresh = false;
+            }
+        }
+        self.tells = Some(true);
+        Ok(())
+    }
+
+    /// What a key would meet now: for the last check before something can go
+    /// wrong, when the brain has to know what is chosen and what has the
+    /// keyboard.
+    pub fn now(&mut self) -> Value {
+        let trouble = self.settle().and_then(|_| self.look()).err().or(self.look.trouble.clone());
+        self.look.fresh = false;
+        let Look { raw, shown, .. } = &self.look;
+        let on = self.look.focused();
+        let dialog = on.and_then(|i| i.dialog).or(shown.dialogs.len().checked_sub(1));
+        let words = |d: usize| {
+            let inside = shown.items.iter().filter(|i| i.dialog == Some(d) && i.role == "text");
+            let all = std::iter::once(shown.dialogs[d].0.clone()).chain(inside.map(|i| i.name.clone()));
+            all.filter(|w| !w.is_empty()).take(6).collect::<Vec<_>>()
+        };
+        json!({
+            "app": self.target.app,
+            "name": self.target.name,
+            "panel": !shown.panels.is_empty(),
+            "focus": on.map(|i| json!({
+                "role": i.role,
+                "name": i.name,
+                "about": i.about,
+                "on": i.value.as_deref() == Some("on"),
+                "lines": raw.nodes[i.node].is(state::MULTI_LINE) || i.role == "document",
+                "web": raw.within(i.node, |n| n.role == role::DOCUMENT_WEB),
+                "in": i.layer,
+            })),
+            "chosen": elements::chosen(raw, shown),
+            "asks": dialog.map(words).unwrap_or_default(),
+            "trouble": trouble,
+        })
+    }
+
     /// Which of the things read last this element is.
     fn item(&self, el: &AxElement, region: Rect, frame: [u32; 2]) -> Option<&Item> {
         let words = |s: &Option<String>| s.clone().unwrap_or_default();
@@ -601,22 +755,33 @@ impl World {
     fn act(&mut self, item: Item, action: &AxAction) -> Result<&'static str, String> {
         self.in_front()?;
         let node = self.look.raw.nodes.get(item.node).cloned().ok_or("stale_target")?;
-        self.acted = Some(Instant::now());
         let writes = matches!(item.role, "field" | "document" | "terminal") || item.secure;
-        match action {
+        // Return is what a GTK field makes of a press.
+        let action = if writes && *action == AxAction::Press { &AxAction::Focus } else { action };
+        let before = if *action == AxAction::Press { Some(self.stand()?) } else { None };
+        self.acted = Some(Instant::now());
+        let done = match action {
             AxAction::Focus => self.focus(&node, item.rect),
-            // Return is what a GTK field makes of a press.
-            AxAction::Press if writes => self.focus(&node, item.rect),
+            // An app may open a menu only for a real click: the engine wants
+            // to know which one it belongs to.
+            AxAction::Press if opens_a_menu(&node) => self.click_middle(item.rect).map(|()| "hid-events"),
             AxAction::Press => match self.access.press(&node.obj) {
                 Ok(true) => Ok("ax-press"),
                 // Rows and check boxes of GTK 4 have no such thing.
                 Ok(false) | Err(_) => self.click_middle(item.rect).map(|()| "hid-events"),
             },
             AxAction::Insert(text) => {
+                self.awake()?;
                 self.focus(&node, item.rect)?;
                 self.write(text, Some(&node))
             }
-        }
+        };
+        self.stir = before.map(|before| Stir {
+            at: Instant::now(),
+            brings: false,
+            before,
+        });
+        done
     }
 
     /// Write where the keyboard is. The engine leaves out letters that are on
@@ -638,9 +803,89 @@ impl World {
         input::drive_post(&mut Held::default(), &keys, |e| self.hands.send(e))
     }
 
-    fn focused(&self) -> Option<Node> {
-        let on = self.look.shown.items.iter().find(|i| i.focused && !i.secure)?;
-        self.look.raw.nodes.get(on.node).cloned()
+    /// Send these events to the agent's app, once it is ready for them.
+    fn post(&mut self, events: &[PlannedEvent], held: &mut Held) -> Result<&'static str, String> {
+        let keys = events.iter().any(|e| matches!(e, PlannedEvent::KeyDown { .. } | PlannedEvent::Unicode { .. }));
+        // The session has looked for a password field already, but before
+        // whatever came up since.
+        if keys && self.settle()? && writes(events) && self.look.focused().is_some_and(|i| i.secure) {
+            return Err(privacy::SECURE_FIELD.into());
+        }
+        self.may_post(events)?;
+        if keys {
+            self.awake()?;
+        }
+        let stir = match brings(events) {
+            Some(brings) => Some((brings, self.stand()?)),
+            None => None,
+        };
+        self.acted = Some(Instant::now());
+        let via = if let [PlannedEvent::Unicode { text }] = events {
+            let on = self.look.focused().filter(|i| !i.secure);
+            let into = on.and_then(|i| self.look.raw.nodes.get(i.node)).cloned();
+            self.write(text, into.as_ref())
+        } else {
+            let events: Vec<PlannedEvent> = events.iter().cloned().map(as_on_the_keyboard).collect();
+            let sent = input::drive_post(held, &events, |e| self.hands.send(e));
+            sent.and_then(|via| self.hands.arrived().map(|()| via))
+        };
+        self.stir = stir.map(|(brings, before)| Stir {
+            at: Instant::now(),
+            brings,
+            before,
+        });
+        via
+    }
+}
+
+/// A press on this opens something that hangs on it.
+fn opens_a_menu(n: &Node) -> bool {
+    n.is(state::HAS_POPUP) || n.is(state::EXPANDABLE) || matches!(n.role, role::COMBO_BOX | role::PUSH_BUTTON_MENU)
+}
+
+/// The brain has its key names from the Mac, where Delete is what is called
+/// Backspace here. Whoever says "delete" on this keyboard means the other one.
+fn as_on_the_keyboard(e: PlannedEvent) -> PlannedEvent {
+    let named = |key: String| if key == "delete" { "forwarddelete".into() } else { key };
+    match e {
+        PlannedEvent::KeyDown { key } => PlannedEvent::KeyDown { key: named(key) },
+        PlannedEvent::KeyUp { key } => PlannedEvent::KeyUp { key: named(key) },
+        e => e,
+    }
+}
+
+/// Words, or a key that hands them in.
+fn writes(events: &[PlannedEvent]) -> bool {
+    events.iter().any(|e| match e {
+        PlannedEvent::Unicode { .. } => true,
+        PlannedEvent::KeyDown { key } => matches!(key.as_str(), "return" | "space"),
+        _ => false,
+    })
+}
+
+/// Whether another window or panel can be there after these events, and
+/// whether they are meant to bring one up.
+fn brings(events: &[PlannedEvent]) -> Option<bool> {
+    let mut keys = Vec::new();
+    for e in events {
+        match e {
+            PlannedEvent::MouseDown { .. } => return Some(false),
+            PlannedEvent::Unicode { text } => return text.contains('\n').then_some(false),
+            PlannedEvent::KeyDown { key } => keys.push(key.as_str()),
+            _ => {}
+        }
+    }
+    let last = *keys.last()?;
+    let held = |k: &&str| matches!(k.trim_start_matches("right"), "control" | "option" | "cmd");
+    if !keys.iter().any(held) {
+        let f_key = last.len() > 1 && last.starts_with('f') && last[1..].parse::<u8>().is_ok();
+        return (f_key || matches!(last, "return" | "escape" | "space")).then_some(false);
+    }
+    match last {
+        // They only change the text, or what is chosen in it.
+        "a" | "c" | "v" | "x" | "z" | "y" | "b" | "i" | "u" => None,
+        "left" | "right" | "up" | "down" | "home" | "end" | "backspace" | "delete" | "forwarddelete" => None,
+        k => Some(matches!(k, "n" | "o" | "p" | "s" | "t")),
     }
 }
 
@@ -791,14 +1036,7 @@ impl Input for Keys {
         if mode != Mode::Drive {
             return input::ElementsOnly.post(events, mode, target);
         }
-        let mut world = self.world.borrow_mut();
-        world.may_post(events)?;
-        world.acted = Some(Instant::now());
-        if let [PlannedEvent::Unicode { text }] = events {
-            let into = world.focused();
-            return world.write(text, into.as_ref());
-        }
-        input::drive_post(&mut self.held, events, |e| world.hands.send(e))
+        self.world.borrow_mut().post(events, &mut self.held)
     }
 
     fn held(&self) -> Vec<String> {
@@ -813,5 +1051,64 @@ impl Input for Keys {
     fn let_go(&mut self) -> Result<Vec<String>, String> {
         let hands = &mut self.world.borrow_mut().hands;
         input::release_with(&mut self.held, Held::let_go_events, |e| hands.send(e))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn press(keys: &str) -> Vec<PlannedEvent> {
+        let line = freefall_client_core::lines::parse(&format!("press {keys}")).unwrap();
+        freefall_client_core::plan::plan_unmapped(&line).unwrap()
+    }
+
+    #[test]
+    fn what_can_bring_up_another_window() {
+        assert_eq!(brings(&press("ctrl+s")), Some(true));
+        assert_eq!(brings(&press("ctrl+shift+n")), Some(true));
+        for other in ["ctrl+l", "ctrl+w", "alt+f4", "return", "esc", "f2", "space"] {
+            assert_eq!(brings(&press(other)), Some(false), "{other}");
+        }
+        for text in ["ctrl+a", "ctrl+shift+z", "shift+left", "backspace", "del", "f", "tab", "ctrl+end"] {
+            assert_eq!(brings(&press(text)), None, "{text}");
+        }
+        let words = |text: &str| [PlannedEvent::Unicode { text: text.into() }];
+        assert_eq!(brings(&words("two SD cards")), None);
+        assert_eq!(brings(&words("24*18\n")), Some(false));
+    }
+
+    #[test]
+    fn delete_is_not_backspace() {
+        let sent = |keys: &str| press(keys).into_iter().map(as_on_the_keyboard).collect::<Vec<_>>();
+        assert_eq!(sent("delete"), press("del"));
+        assert_eq!(sent("shift+delete"), press("shift+del"));
+        assert_eq!(sent("backspace"), press("backspace"));
+    }
+
+    #[test]
+    fn the_part_of_an_app_that_knows_its_window() {
+        // Our desktop is on the bus twice, and the first one has no windows.
+        let window = Node {
+            name: "Sound".into(),
+            rect: Some([0, 0, 900, 600]),
+            ..Default::default()
+        };
+        let app = |bus: &str, pid, windows| App {
+            bus: bus.into(),
+            pid,
+            name: DESKTOP_PROCESS.into(),
+            windows,
+        };
+        let apps = [app(":1.5", 7, vec![]), app(":1.8", 7, vec![window.clone()]), app(":1.9", 9, vec![window])];
+        let win = Win {
+            title: "Sound".into(),
+            width: 900.0,
+            height: 600.0,
+            ..Default::default()
+        };
+        assert_eq!(teller(&apps, 7, &win).map(|(a, nth, _)| (a.bus.as_str(), nth)), Some((":1.8", 0)));
+        assert_eq!(teller(&apps, 9, &win).map(|(a, ..)| a.bus.as_str()), Some(":1.9"));
+        assert!(teller(&apps[..1], 7, &win).is_none());
     }
 }

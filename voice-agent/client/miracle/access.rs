@@ -97,11 +97,14 @@ pub mod state {
     pub const CHECKED: u32 = 4;
     pub const EDITABLE: u32 = 7;
     pub const ENABLED: u32 = 8;
+    pub const EXPANDABLE: u32 = 9;
     pub const FOCUSED: u32 = 12;
+    pub const MULTI_LINE: u32 = 17;
     pub const PRESSED: u32 = 20;
     pub const SELECTED: u32 = 23;
     pub const SENSITIVE: u32 = 24;
     pub const SHOWING: u32 = 25;
+    pub const HAS_POPUP: u32 = 42;
 }
 
 const LABELLED_BY: u32 = 2;
@@ -153,6 +156,23 @@ pub struct Raw {
     /// The time ran out, or there was too much. What is missing is not known.
     #[serde(default)]
     pub partial: bool,
+}
+
+impl Raw {
+    /// What each thing lies in.
+    pub fn parents(&self) -> Vec<Option<usize>> {
+        let mut up = vec![None; self.nodes.len()];
+        for (i, n) in self.nodes.iter().enumerate() {
+            n.kids.iter().for_each(|k| up[*k] = Some(i));
+        }
+        up
+    }
+
+    /// Whether this thing, or something around it, is like that.
+    pub fn within(&self, node: usize, like: impl Fn(&Node) -> bool) -> bool {
+        let up = self.parents();
+        std::iter::successors(Some(node), |n| up[*n]).any(|n| like(&self.nodes[n]))
+    }
 }
 
 /// An app on the accessibility bus with the windows it has.
@@ -634,6 +654,13 @@ impl Access {
         let after = at + text.chars().count() as i32;
         let _ = self.one::<bool>(call(o, TEXT, "SetCaretOffset", &(after,))?, patience);
         Ok(true)
+    }
+
+    /// Whether one of these windows says that it has the keyboard.
+    pub fn active(&mut self, windows: &[Obj]) -> bool {
+        let calls = windows.iter().filter_map(|o| call(o, ACCESSIBLE, "GetState", &()).ok()).collect();
+        let (answers, _) = self.ask(calls, Instant::now() + Duration::from_millis(500));
+        answers.iter().any(|a| read_states(a) & (1 << state::ACTIVE) != 0)
     }
 
     /// Whether the thing is still there and what it is now.

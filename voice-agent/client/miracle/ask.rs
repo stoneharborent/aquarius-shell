@@ -6,12 +6,27 @@
 
 use std::path::PathBuf;
 use std::process::{Child, Command, Stdio};
+use std::sync::Mutex;
 use std::time::{Duration, Instant};
 
 use freefall_client_core::session::Asker;
 
 /// Return says yes. One that was meant for the app a moment earlier must not.
 const TOO_SOON: Duration = Duration::from_millis(400);
+
+/// When the last question left the screen.
+static LEFT: Mutex<Option<Instant>> = Mutex::new(None);
+
+/// How long ago that was. An app may not know yet that it has the keyboard back.
+pub fn over() -> Option<Duration> {
+    LEFT.lock().ok()?.map(|t| t.elapsed())
+}
+
+fn leaves() {
+    if let Ok(mut left) = LEFT.lock() {
+        *left = Some(Instant::now());
+    }
+}
 
 pub struct Question {
     /// The program that asks. The question is added as its last two words:
@@ -60,6 +75,7 @@ impl Asker for Question {
         };
         let soon = since.elapsed() < TOO_SOON;
         self.open = None;
+        leaves();
         if yes && soon && self.show().is_ok() {
             return None;
         }
@@ -70,6 +86,7 @@ impl Asker for Question {
         if let Some((mut child, _)) = self.open.take() {
             let _ = child.kill();
             let _ = child.wait();
+            leaves();
         }
     }
 }

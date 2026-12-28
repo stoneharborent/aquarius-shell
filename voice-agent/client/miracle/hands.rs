@@ -11,7 +11,9 @@ use std::thread::sleep;
 use std::time::Duration;
 
 use serde::Serialize;
+use zbus::Message;
 use zbus::blocking::Connection;
+use zbus::message::Flags;
 use zbus::zvariant::{DynamicType, OwnedObjectPath, OwnedValue, Value};
 
 use super::desk::{Rect, Screen, contains};
@@ -124,6 +126,34 @@ impl Hands {
             .map_err(e)
     }
 
+    /// A key goes out without waiting for an answer, so its way down and its
+    /// way up arrive together. With time between the two, an app on a slow
+    /// screen thinks that the key is held down and writes the letter again and
+    /// again. [`Hands::arrived`] waits for all of them.
+    fn key(&self, keysym: u32, press: bool) -> Result<(), String> {
+        let m = Message::method_call(self.session.as_str(), "NotifyKeyboardKeysym")
+            .and_then(|m| m.destination(REMOTE))
+            .and_then(|m| m.interface(REMOTE_SESSION))
+            .and_then(|m| m.with_flags(Flags::NoReplyExpected))
+            .and_then(|m| m.build(&(keysym, press)))
+            .map_err(e)?;
+        self.bus.send(&m).map_err(e)
+    }
+
+    /// Whether the engine has got every key so far.
+    pub fn arrived(&self) -> Result<(), String> {
+        self.bus
+            .call_method(
+                Some(REMOTE),
+                self.session.as_str(),
+                Some("org.freedesktop.DBus.Properties"),
+                "Get",
+                &(REMOTE_SESSION, "SessionId"),
+            )
+            .map(|_| ())
+            .map_err(e)
+    }
+
     fn jump(&mut self, x: f64, y: f64) -> Result<(), String> {
         let on = self
             .streams
@@ -150,6 +180,7 @@ impl Hands {
     /// One planned event. An error means that it may not have gone out. After a
     /// stop, only letting go still works.
     pub fn send(&mut self, event: &PlannedEvent) -> Result<(), String> {
+        let letters = matches!(event, PlannedEvent::Unicode { .. });
         for op in ops(std::slice::from_ref(event))? {
             let begins = matches!(
                 op,
@@ -176,7 +207,13 @@ impl Hands {
                         self.tell("NotifyPointerAxisDiscrete", &(axis, step))?;
                     }
                 }
-                Op::Key { keysym, press } => self.tell("NotifyKeyboardKeysym", &(keysym, press))?,
+                Op::Key { keysym, press } => {
+                    self.key(keysym, press)?;
+                    if letters && !press {
+                        // One letter after the other, so that a stop ends it here.
+                        self.arrived()?;
+                    }
+                }
                 Op::Sleep { ms } => sleep(Duration::from_millis(ms)),
             }
         }

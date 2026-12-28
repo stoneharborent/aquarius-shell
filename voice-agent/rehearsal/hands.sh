@@ -46,33 +46,34 @@ try() {    # try NAME ORDER...: a list of orders, and every picture the brain wo
 }
 is_there() { if me test -e "$1"; then ok "$2"; else bad "$2"; fi; }
 
-try calculator 'open "Calculator"' 'press [2]' 'press [4]' 'press [×]' 'press [1]' 'press [8]' 'press [=]' 'has 432' \
-    'click [C]' 'click [7]' 'has field: 7' 'type "*6"' 'press enter' 'has 42' 'press [Main Menu]' 'has Preferences' 'press escape' 'lacks Preferences'
+try calculator 'in Files' 'open "Calculator"' 'press [2]' 'press [4]' 'press [×]' 'press [1]' 'press [8]' 'press [=]' 'has 432' \
+    'click [C]' 'click [7]' 'has field: 7' 'type "*6"' 'press enter' 'has 42' 'now' 'press [Main Menu]' 'has Preferences' 'press escape' 'lacks Preferences'
 
-try text 'open "Text Editor"' 'type "buy two SD cards and charge the Komodo batteries"' 'has Komodo' 'press ctrl+s' 'has What is it called?' \
-    'see' 'press ctrl+a' 'type "shoot list"' 'press [Save]' 'lacks What is it called?' 'see'
+try text 'open "Text Editor"' 'type "buy two SD cards and charge the Komodo batteries"' 'has Komodo' 'press ctrl+s' 'press ctrl+a' 'type "shoot list"' \
+    'now' 'see' 'press [Save]' 'lacks What is it called?' 'see'
 me find /home/tester /var/home/tester -name 'shoot list*' -not -path '*/.*' 2> /dev/null | sort -u | while read -r f; do echo "  ${f}: $(me cat "${f}")"; done
 try text-again 'press ctrl+t' 'type "naïve café – “quoted”"' 'has naïve café' 'press ctrl+s' 'has What is it called?' 'press ctrl+a' 'type "shoot list"' \
-    'press [Save]' 'has Replace' 'see' 'press escape' 'see' 'press escape' 'lacks What is it called?' 'see'
+    'press [Save]' 'has Replace' 'now' 'press escape' 'lacks Replace' 'press return' 'has Replace' 'press return' 'lacks What is it called?' 'see'
+me find /home/tester /var/home/tester -name 'shoot list*' -not -path '*/.*' 2> /dev/null | sort -u | while read -r f; do echo "  ${f}: $(me cat "${f}")"; done
 
 answer Return Escape
 try files 'open "Files"' 'press ctrl+shift+n' 'has Folder Name' 'type "Shoot Day 3"' 'press [Create]' 'has Shoot Day 3. Folder' \
-    'click [Shoot Day 3. Folder]' 'has “Shoot Day 3” selected' 'ask Move the folder “Shoot Day 3” to the trash?' 'press delete' \
-    'lacks Shoot Day 3. Folder' 'fails no: ask And everything else too?'
-try downloads 'open "Downloads"' 'has clip-001' 'press [View Options]' 'press [Last Modified]' 'see'
+    'click [Shoot Day 3. Folder]' 'has “Shoot Day 3” selected' 'now' 'ask Move the folder “Shoot Day 3” to the trash?' 'press delete' \
+    'lacks Shoot Day 3. Folder' 'now' 'press ctrl+z' 'has Shoot Day 3. Folder' 'fails no: ask And everything else too?'
+try downloads 'open "Downloads"' 'has clip-001' 'press [View Options]' 'press [Last Modified]' 'now' 'see'
 
-try settings 'open "Settings: Sound"' 'has Volume' 'click [slider: Volume]' 'see' 'open "Settings: Color and look"' 'see' \
-    'press [Screen]' 'see' 'open "Settings"' 'in Settings'
+try settings 'open "Settings: Sound"' 'has Volume' 'click [slider: Volume]' 'now' 'see' 'open "Settings: Color and look"' 'has Coral' 'press [Coral]' 'see' \
+    'press [Screen]' 'has Bigger' 'see' 'open "Settings"' 'in Settings'
 
-try web 'open "web"' 'press ctrl+l' 'type "127.0.0.1:8000/page.html"' 'press enter' 'has C 3.21' 'see' 'type [Email address] a@b.example' \
-    'press [Tell me about new versions]' 'fails secure_field: type [password:] secret' 'scroll [Pretend camera firmware] 0 1500' 'has Better sound' 'press [Send]' 'see'
+try web 'open "web"' 'press ctrl+l' 'type "127.0.0.1:8000/page.html"' 'now' 'press enter' 'has C 3.21' 'see' 'type [Email address] a@b.example' 'now' \
+    'press [Tell me about new versions]' 'fails secure_field: type [password:] secret' 'scroll [document: Pretend camera firmware] 0 1500' 'has Better sound' 'press [Send]' 'now' 'see'
 try link 'open "http://127.0.0.1:8000/page.html?older"' 'has C 3.21'
 
 try switching 'open "Calculator"' 'in Calculator' 'open "Files"' 'in Files' 'open "Text Editor"' 'in Text Editor' 'open "Calculator"' 'in Calculator' \
     'fails open_not_found: open "Photoshop"'
 
 # The person goes to another app in the middle of it.
-(sleep 6; me gtk-launch org.gnome.TextEditor) > /dev/null 2>&1 &
+(sleep 6; me /tools/agent miracle try --apps /tmp/apps.json --ask /tools/ask.js 'open "Text Editor"') > /dev/null 2>&1 &
 try away 'in Calculator' 'fails the session is over: wait 9000' > "${out}/away.txt"
 cat "${out}/away.txt"
 if grep -q 'You went to Text Editor' "${out}/away.txt"; then ok "it stopped"; else bad "it went on"; fi

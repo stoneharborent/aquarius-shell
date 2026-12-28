@@ -13,6 +13,7 @@
 //! click [Downloads]               a real click in the middle of it
 //! press ctrl+s                    keys
 //! ask Delete it?                  the question with Yes and No
+//! now                             what a key would meet
 //! has Downloads                   something says this now
 //! lacks Downloads                 nothing does
 //! fails off_target_window: click 5 5
@@ -188,6 +189,10 @@ impl<T: Transport> Script<T> {
         }
         self.sent += 1;
         let id = format!("c_{}", self.sent);
+        if order == "now" {
+            self.say(ev::AX_QUERY, json!({ "query_id": id, "now": true }))?;
+            return Ok(self.wait_for(ev::AX_RESULT, SEARCH)?["now"].to_string());
+        }
         if let Some(question) = order.strip_prefix("ask ") {
             self.say(ev::CONFIRM_REQUEST, json!({ "confirm_id": id, "summary": question, "countdown_s": 60 }))?;
             let answer = self.wait_for(ev::CONFIRM_REPLY, Duration::from_secs(58))?;

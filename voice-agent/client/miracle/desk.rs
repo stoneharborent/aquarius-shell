@@ -32,7 +32,7 @@ const LONGEST_EDGE: u32 = 1280;
 pub type Rect = [f64; 4];
 
 /// A window as the engine lists it, in points. The one in front comes first.
-#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[derive(Debug, Clone, Default, PartialEq, Deserialize)]
 pub struct Win {
     pub id: u64,
     #[serde(default)]

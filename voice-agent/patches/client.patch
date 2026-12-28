@@ -309,10 +309,10 @@ index f6fde01..45a41ce 100644
                      y: n.rect[1],
                      w: n.rect[2],
 diff --git a/clients/core/src/session.rs b/clients/core/src/session.rs
-index 84066af..66a3f13 100644
+index 84066af..7dd5b35 100644
 --- a/clients/core/src/session.rs
 +++ b/clients/core/src/session.rs
-@@ -91,6 +91,40 @@ fn another_freefall(error: String) -> String {
+@@ -91,6 +91,44 @@ fn another_freefall(error: String) -> String {
  /// Drains the user's input since the last call (the OS monitor).
  pub type UserMonitor = Box<dyn FnMut() -> Vec<UserEvent>>;
  
@@ -350,32 +350,38 @@ index 84066af..66a3f13 100644
 +/// Opens an app, a folder or a link and says what is in front afterwards.
 +pub type Opener = Box<dyn FnMut(&str) -> Result<Opened, String>>;
 +
++/// Tells what a key would meet at this moment (`Client::set_teller`): what has
++/// the keyboard, what is chosen, which question is open.
++pub type Teller = Box<dyn FnMut() -> Value>;
++
  /// A key name as the planner reads it: Return or Space, under any alias.
  fn submit_key(key: &str) -> Option<&'static str> {
      match key {
-@@ -202,6 +236,11 @@ pub struct Client<T: Transport> {
+@@ -202,6 +240,12 @@ pub struct Client<T: Transport> {
      /// brain messages and before every command, so takeover and Esc twice
      /// fire while a batch runs.
      monitor: Option<UserMonitor>,
 +    /// Asks the person before anything risky. Without one, `cfg.confirm` answers.
 +    asker: Option<Box<dyn Asker>>,
 +    opener: Option<Opener>,
++    teller: Option<Teller>,
 +    /// The client only works while its target is in front, and says so.
 +    target_in_front: bool,
      /// The last pixel click this client posted, with the frame it was in:
      /// a password field under it has focus for the `type` after it.
      clicked: Option<((i64, i64), Mapping)>,
-@@ -263,6 +302,9 @@ impl<T: Transport> Client<T> {
+@@ -263,6 +307,10 @@ impl<T: Transport> Client<T> {
              finished: Vec::new(),
              stopped: false,
              monitor: None,
 +            asker: None,
 +            opener: None,
++            teller: None,
 +            target_in_front: false,
              clicked: None,
              secure_focus: false,
              log: Vec::new(),
-@@ -340,6 +382,9 @@ impl<T: Transport> Client<T> {
+@@ -340,6 +388,9 @@ impl<T: Transport> Client<T> {
          if target_app.is_some() {
              capabilities.push(CAPABILITIES[1].to_string()); // element tables need a bound target
          }
@@ -385,7 +391,7 @@ index 84066af..66a3f13 100644
          // The brain uses the first display until the frame metadata arrives.
          let mut displays = self.b.capture.displays();
          if self.cfg.platform.as_deref() == Some("windows")
-@@ -593,7 +638,14 @@ impl<T: Transport> Client<T> {
+@@ -593,7 +644,14 @@ impl<T: Transport> Client<T> {
                  self.run_queue()?;
              }
              BrainEvent::ConfirmRequest(r) => {
@@ -401,17 +407,30 @@ index 84066af..66a3f13 100644
                  // The summary is the line asked about: a typed value prints as its length.
                  self.log
                      .push(without_typed_text(&format!("confirm {:?}: {}", approved, r.summary)));
-@@ -609,7 +661,8 @@ impl<T: Transport> Client<T> {
+@@ -606,10 +664,12 @@ impl<T: Transport> Client<T> {
+                 )?;
+             }
+             BrainEvent::AxQuery(q) => {
++                let now = self.teller.as_mut().filter(|_| q.now).map(|tell| tell());
                  // Only the bound target's elements; without one, nothing (no other app is read).
                  let (elements, frame) = match (self.binding(), self.frames.back().map(|(_, m)| *m)) {
-                     (Some(target), Some(m)) => {
+-                    (Some(target), Some(m)) => {
 -                        let tree = self.b.ax.tree(target, m.region, m.frame)?;
++                    (Some(target), Some(m)) if now.is_none() => {
 +                        // An app that doesn't answer has no elements to tell of.
 +                        let tree = self.b.ax.tree(target, m.region, m.frame).unwrap_or_default();
                          (privacy::element_table(&tree, target, m.frame).0, Some(m.frame))
                      }
                      _ => (Vec::new(), None),
-@@ -866,6 +919,72 @@ impl<T: Transport> Client<T> {
+@@ -625,6 +685,7 @@ impl<T: Transport> Client<T> {
+                         app,
+                         elements,
+                         frame,
++                        now,
+                     },
+                 )?;
+             }
+@@ -866,6 +927,77 @@ impl<T: Transport> Client<T> {
          self.monitor = Some(monitor);
      }
  
@@ -423,6 +442,11 @@ index 84066af..66a3f13 100644
 +    /// `open "Name"` works, and the session follows to what it opened.
 +    pub fn set_opener(&mut self, opener: Opener) {
 +        self.opener = Some(opener);
++    }
++
++    /// `ax.query` with `now` gets an answer.
++    pub fn set_teller(&mut self, teller: Teller) {
++        self.teller = Some(teller);
 +    }
 +
 +    /// Every `client.state` names the target as the app in front. Only for a
@@ -484,7 +508,7 @@ index 84066af..66a3f13 100644
      /// Feed everything the user did since the last poll to the session.
      /// Returns the strongest decision (KillAll over Interrupt over Ignore).
      pub fn poll_user(&mut self) -> Result<Decision, String> {
-@@ -887,7 +1006,19 @@ impl<T: Transport> Client<T> {
+@@ -887,7 +1019,19 @@ impl<T: Transport> Client<T> {
      /// `open "name"`: no input events. A session with a target app opens only
      /// that app (`Notepad` is `notepad.exe`). Dry-run plans it; the clients
      /// have no launcher yet, so acting says so instead of acknowledging it.
@@ -505,7 +529,7 @@ index 84066af..66a3f13 100644
          let app = |s: &str| s.trim().to_lowercase().trim_end_matches(".exe").to_string();
          if let CaptureScope::Private { name: target, .. } = &self.cfg.scope
              && app(name) != app(target)
-@@ -1046,6 +1177,7 @@ impl<T: Transport> Client<T> {
+@@ -1046,6 +1190,7 @@ impl<T: Transport> Client<T> {
          pointer: Point,
          frontmost: Option<TargetBinding>,
      ) -> Result<(), String> {
@@ -515,10 +539,10 @@ index 84066af..66a3f13 100644
              frontmost_app: privacy::frontmost_for_wire(frontmost, &self.cfg.scope),
 diff --git a/clients/core/tests/session_follow.rs b/clients/core/tests/session_follow.rs
 new file mode 100644
-index 0000000..05b374e
+index 0000000..058033e
 --- /dev/null
 +++ b/clients/core/tests/session_follow.rs
-@@ -0,0 +1,234 @@
+@@ -0,0 +1,251 @@
 +//! A client that asks the person and goes on in another app: `set_asker`,
 +//! `set_opener`, `retarget`, `set_target_in_front`. The brain is a script in
 +//! memory, the OS a fake.
@@ -753,6 +777,35 @@ index 0000000..05b374e
 +    c.pump(T).unwrap();
 +    assert_eq!(brain.last("ax.result")["elements"], json!([]));
 +}
++
++#[test]
++fn it_tells_what_a_key_would_meet() {
++    let (mut c, mut brain, _) = session(|c| {
++        c.set_teller(Box::new(|| json!({"chosen": ["Shoot Day 3"]})));
++    });
++    c.capture_once().unwrap();
++    brain.heard();
++    brain.say("ax.query", json!({"query_id": "q_1", "now": true}));
++    c.pump(T).unwrap();
++    let r = brain.last("ax.result");
++    assert_eq!((&r["query_id"], &r["now"]["chosen"][0], &r["elements"]), (&json!("q_1"), &json!("Shoot Day 3"), &json!([])));
++    // Without `now` it is the question it always was.
++    brain.say("ax.query", json!({"query_id": "q_2"}));
++    c.pump(T).unwrap();
++    assert!(brain.last("ax.result").get("now").is_none());
++}
+diff --git a/clients/core/tests/spec.rs b/clients/core/tests/spec.rs
+index 5a3a375..bb71099 100644
+--- a/clients/core/tests/spec.rs
++++ b/clients/core/tests/spec.rs
+@@ -213,6 +213,7 @@ fn client_payloads_fit_the_spec() {
+             app: None,
+             elements: els,
+             frame: Some([10, 10]),
++            now: None,
+         },
+     );
+     assert_eq!(serde_json::to_value(NackScope::UserInput).unwrap(), json!("user-input"));
 diff --git a/clients/linux/Cargo.toml b/clients/linux/Cargo.toml
 index 9869650..37d144b 100644
 --- a/clients/linux/Cargo.toml
@@ -846,7 +899,7 @@ index 0a61cb0..4d59257 100644
          Ok(split) => split,
          Err(e) => {
 diff --git a/clients/protocol/src/lib.rs b/clients/protocol/src/lib.rs
-index e245dcc..9ea199b 100644
+index e245dcc..d97baec 100644
 --- a/clients/protocol/src/lib.rs
 +++ b/clients/protocol/src/lib.rs
 @@ -329,6 +329,10 @@ pub struct AxElement {
@@ -860,3 +913,23 @@ index e245dcc..9ea199b 100644
      pub x: i64,
      pub y: i64,
      pub w: i64,
+@@ -367,6 +371,9 @@ pub struct AxResult {
+     pub elements: Vec<AxElement>,
+     #[serde(skip_serializing_if = "Option::is_none")]
+     pub frame: Option<[u32; 2]>,
++    /// Asked with `now`: what a key would meet at this moment.
++    #[serde(default, skip_serializing_if = "Option::is_none")]
++    pub now: Option<Value>,
+ }
+ 
+ // ------------------------------------------------------------------ brain -> client
+@@ -475,6 +482,9 @@ pub struct AxQuery {
+     pub query_id: String,
+     #[serde(default)]
+     pub app: Option<String>,
++    /// Not the elements: only what a key would meet at this moment.
++    #[serde(default)]
++    pub now: bool,
+ }
+ 
+ #[derive(Serialize, Deserialize, Debug, Clone, PartialEq)]

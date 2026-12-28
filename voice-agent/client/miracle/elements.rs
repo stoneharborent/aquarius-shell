@@ -497,6 +497,18 @@ pub fn shown(raw: &Raw, places: &[(usize, Place)]) -> Shown {
     out
 }
 
+/// The names of what is chosen: the folder that the Delete key would take. In
+/// a sidebar it only says where one is.
+pub fn chosen(raw: &Raw, shown: &Shown) -> Vec<String> {
+    let up = raw.parents();
+    let aside = |node: usize| std::iter::successors(Some(node), |n| up[*n]).any(|n| raw.nodes[n].name == "Sidebar");
+    let is = |i: &&Item| matches!(i.role, "row" | "cell") && i.value.as_deref() == Some("selected");
+    let mut all: Vec<&Item> = shown.items.iter().filter(is).filter(|i| !aside(i.node)).collect();
+    // As one reads them, not in the order the app made them.
+    all.sort_by(|a, b| (a.rect[1], a.rect[0]).partial_cmp(&(b.rect[1], b.rect[0])).unwrap_or(std::cmp::Ordering::Equal));
+    all.into_iter().map(|i| i.name.clone()).collect()
+}
+
 /// Which windows of the app belong to which windows on the screen (the one in
 /// front first): by title and size first, then by one of the two, then
 /// whatever is left over. Of two that look the same, the one the app itself
@@ -675,6 +687,20 @@ mod tests {
         has(&files, "button \"Home\" [");
         has(&files, "cell \"clip-006.txt. File\"");
         hasnt(&files, "/var/home");
+    }
+
+    #[test]
+    fn what_is_chosen_is_not_where_one_is() {
+        let mut s: Seen = serde_json::from_str(include_str!("seen/files-downloads.json")).unwrap();
+        let look = |s: &Seen| {
+            let place = place(s.raw.nodes[0].rect.unwrap(), &s.window);
+            chosen(&s.raw, &shown(&s.raw, &[(s.raw.roots[0], place)]))
+        };
+        assert!(look(&s).is_empty(), "the sidebar says Downloads");
+        for n in s.raw.nodes.iter_mut().filter(|n| n.name.starts_with("clip-002") || n.name.starts_with("clip-003")) {
+            n.states |= 1 << state::SELECTED;
+        }
+        assert_eq!(look(&s), ["clip-002.txt. File", "clip-003.txt. File"]);
     }
 
     #[test]

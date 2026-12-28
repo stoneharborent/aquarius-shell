@@ -23,7 +23,8 @@ start() {
     local image="$1" folder; shift
     local folders=(); for folder in "$@"; do folders+=(-v "$(realpath "${folder}"):/$(basename "${folder}")"); done
     podman rm -f mac > /dev/null 2>&1
-    podman run -d --name mac --privileged --systemd=always "${folders[@]}" "${image}" /sbin/init > /dev/null || return 1
+    # A desktop with some apps has more threads than podman allows by itself.
+    podman run -d --name mac --privileged --pids-limit=-1 --systemd=always "${folders[@]}" "${image}" /sbin/init > /dev/null || return 1
     trap 'podman rm -f mac > /dev/null 2>&1' EXIT
     for _ in $(seq 60); do
         case "$(root systemctl is-system-running 2> /dev/null)" in running|degraded) break;; esac; sleep 2
