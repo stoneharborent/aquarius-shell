@@ -53,16 +53,13 @@ PanelWindow {
         Qt.callLater(root.hands);
         Qt.callLater(field.all);
     }
-    // The answer "no" goes back to the name. Without this the app would get the keys.
+    // The answer "no" goes back to the name. The engine gives the keys to the app when the
+    // question is gone, so they are asked for again after that, and not before.
     Connections {
         target: Ask
-        function onOpenChanged(): void {
-            if (Ask.open || !FileAsk.open)
-                return;
-            root.fresh = true;
-            root.begin();
-        }
+        function onShownChanged(): void { if (!Ask.shown && FileAsk.open) again.restart(); }
     }
+    Timer { id: again; interval: 80; onTriggered: { root.fresh = true; root.begin(); } }
     Connections {
         target: FileAsk
         // The next app that was waiting for its turn.

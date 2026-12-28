@@ -9,7 +9,7 @@ name: Mac engine
 
 on:
   push:
-    branches: ['feat/mac-*']
+    branches: ['feat/mac-*', 'try/record-*']
   workflow_dispatch:
 
 concurrency:
