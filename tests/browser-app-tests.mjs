@@ -89,6 +89,18 @@ try {
     check("every setting of miracle.cfg counts", is.names, cfg);
     check("and every rule of policies.json", is.rules, Object.keys(JSON.parse(readFileSync(here("apps/browser/app/policies.json"), "utf8")).policies));
     check("it has a name of its own", is.title, "Browse");
+    check("and wears nothing of Firefox's", await firefox.run(() => {
+        const file = Services.dirsvc.get("XCurProcD", Ci.nsIFile), zip = Cc["@mozilla.org/libjar/zip-reader;1"].createInstance(Ci.nsIZipReader), registry = Cc["@mozilla.org/chrome/chrome-registry;1"].getService(Ci.nsIChromeRegistry);
+        file.append("omni.ja");
+        zip.open(file);
+        const pictures = [...zip.findEntries("chrome/browser/content/branding/*")].map(name => name.split("/").pop()).filter(name => /\.(png|svg|ico)$/.test(name));
+        zip.close();
+        const isOurs = name => {
+            const picture = registry.convertChromeURL(Services.io.newURI(`chrome://branding/content/${name}`));
+            return picture instanceof Ci.nsIFileURL && picture.file.leafName === "web.png" && picture.file.exists();
+        };
+        return [pictures.length > 0, pictures.filter(name => !isOurs(name))];
+    }), [true, []]);
     check("what belongs to the person, and what it can get again", is.places, [data, join(home, ".cache/miracleos/browser")]);
     check("and our part runs", existsSync(join(data, "miracle.sqlite")), true);
 

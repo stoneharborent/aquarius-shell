@@ -12,10 +12,12 @@ const { PrivateBrowsingUtils } = ChromeUtils.importESModule("resource://gre/modu
 const READY = "sessionstore-windows-restored", BITWARDEN = "{446900e4-71c2-419f-a6a7-df9c091e268b}";
 const ours = name => ChromeUtils.importESModule(`resource://miracle/${name}.mjs`);
 
-// Its own name, in every sentence.
+// Its own name, in every sentence, and its own picture.
 L10nRegistry.getInstance().registerSources([new L10nFileSource("9-miracle", "app", Services.locale.availableLocales, "resource://miracle/name/")]);
 const names = Services.dirsvc.get("GreD", Ci.nsIFile);
 ["miracle", "name", "chrome.manifest"].forEach(part => names.append(part));
+// The picture is found from where the file really is, and "miracle" is a link to there.
+names.normalize();
 Components.manager.QueryInterface(Ci.nsIComponentRegistrar).autoRegister(names);
 
 // Bitwarden asks the system where the passwords are. Whoever is signed in to a box has them

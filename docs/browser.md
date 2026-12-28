@@ -134,8 +134,8 @@ and for reports about how you use it. All of that is off.
 | `apps/browser/app/make.sh` | Makes the folder it starts from: links to all of Firefox's files, and three files of ours. The image does that again with every new Firefox. |
 | `apps/browser/app/miracle.cfg` | Our settings, each with its reason. You can change all of them in the browser. |
 | `apps/browser/app/policies.json` | What stays off for good, and that Bitwarden is there from the start. |
-| `apps/browser/start.mjs` | What runs first: the name, Bitwarden's way to the box, and everything below. |
-| `apps/browser/name/` | Its name. Mozilla's rules say that a Firefox somebody changed must not be called Firefox. |
+| `apps/browser/start.mjs` | What runs first: the name and the picture, Bitwarden's way to the box, and everything below. |
+| `apps/browser/name/` | Its name, and the picture it has instead of Firefox's logo. Mozilla's rules say that a Firefox somebody changed must have neither the name nor the logo. |
 | `apps/browser/records.mjs` | The rules for two devices that changed the same thing. **The phone and the box follow the same ones, so nothing in here can be changed on this side alone.** |
 | `apps/browser/pages.mjs`, `favorites.mjs`, `visits.mjs`, `settings.mjs` | What stands between Firefox and those rules: the open pages, the favorites, the history, the settings. |
 | `apps/browser/projects.mjs` | Which project is open, and which group belongs to it. It only reads what the desktop writes down. |
@@ -180,7 +180,7 @@ If something goes wrong, look for lines with `MiracleOS:` in the log:
 | `node tests/browser-tests.mjs` | The rules in `records.mjs` | anywhere with Node |
 | `node tests/browser-firefox-tests.mjs /usr/lib64/firefox/firefox` | The browser, a pretend box and a pretend phone: pages, groups, favorites, history and settings go to and fro | Linux with Firefox |
 | `node tests/browser-projects-tests.mjs /usr/lib64/firefox` | A day with projects: links from other apps, windows that close and come back, and what somebody does on the phone meanwhile | Linux with Firefox |
-| `node tests/browser-app-tests.mjs /usr/lib64/firefox` | The whole browser: its name, its promises, who it talks to, and Bitwarden's way to the box | Linux with Firefox |
+| `node tests/browser-app-tests.mjs /usr/lib64/firefox` | The whole browser: its name and its picture, its promises, who it talks to, and Bitwarden's way to the box | Linux with Firefox |
 
 None of them needs the internet, and none touches your own Firefox. Together they take half a
 minute.
