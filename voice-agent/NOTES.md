@@ -130,5 +130,6 @@ Learned from `miracleos-files` as it is in `484ee19`. Every other app of ours wi
 - Its memory pages have 4 KB, those of a Mac 16 KB. A library linked for the small ones works there and not on a Mac.
   `package.sh` looks for that (`pages.py`), and `pages.sh` tries everything with the kernel of the Mac image in a pretend
   computer. Claude Code 2.1.358 gets along with it, also on a chip with SME and without SVE, like the Neo's.
+- That kernel stops before its first program in QEMU 8.2, which Ubuntu has. Fedora's 11.1 runs it in 40 seconds.
 - While one of our panels is open, painting it takes most of that machine's time, and everything else waits.
 - It pulls the image in about two minutes. The whole rehearsal needs about ten.

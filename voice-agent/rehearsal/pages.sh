@@ -25,8 +25,7 @@ work="$(mktemp -d)" && mac="${work}/mac" && mkdir -p "${mac}/tools" "${work}/hom
 console="${out}/console.txt"
 
 say "what the pretend Mac needs"
-(apt-get update && apt-get install -y --no-install-recommends qemu-system-arm cpio zstd) > /dev/null || exit 1
-qemu-system-aarch64 --version | head -n 1
+(apt-get update && apt-get install -y --no-install-recommends cpio zstd) > /dev/null || exit 1
 podman run --rm -i -v "${work}:/work" -v "${package}:/package:ro" -e HOME=/work/home "${image}" bash -s <<'IN' || exit 1
 set -euo pipefail
 curl -fsSL https://claude.ai/install.sh | bash
@@ -66,11 +65,16 @@ print(f"the kernel has {len(data) >> 20} MB")
 IN
 
 say "the pretend Mac"
-# Without acpi=off a Mac's kernel says nothing at all: it knows only the other way
-# in which a computer can describe itself.
-timeout 900 qemu-system-aarch64 -M virt,acpi=off,gic-version=3 -accel tcg,thread=multi -cpu max,sve=off -smp 4 -m 4G \
-    -nodefaults -display none -monitor none -no-reboot -serial "file:${console}" \
-    -kernel "${work}/kernel" -initrd "${work}/files" -append "console=ttyAMA0 rdinit=/init panic=-1 quiet"
+# QEMU comes from Fedora: with Ubuntu's (8.2) this kernel stops before its first
+# program. And without acpi=off it says nothing at all, because it knows only the
+# other way in which a computer can describe itself.
+podman run --rm -i -v "${work}:/work:ro" -v "$(realpath "${out}"):/out" registry.fedoraproject.org/fedora:45 bash -s <<'IN'
+dnf install -y -q qemu-system-aarch64-core > /dev/null 2>&1 || { echo "QEMU didn't arrive"; exit 1; }
+qemu-system-aarch64 --version | head -n 1
+timeout 400 qemu-system-aarch64 -M virt,acpi=off,gic-version=3 -accel tcg,thread=multi -cpu max,sve=off -smp 4 -m 4G \
+    -nodefaults -display none -monitor none -no-reboot -serial file:/out/console.txt \
+    -kernel /work/kernel -initrd /work/files -append "console=ttyAMA0 rdinit=/init panic=-1 quiet" < /dev/null
+IN
 tr -d '\r' < "${console}" | sed -n '/^== /,$p'
 grep -q "the pretend Mac is done" "${console}" || { bad "it never came to the end"; tail -n 60 "${console}"; }
 failures=$((failures + $(grep -c "^  FAIL" "${console}")))
