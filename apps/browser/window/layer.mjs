@@ -7,6 +7,8 @@
 // they lie over whatever is open there, and it is still there when they go. They go with
 // Escape, with the arrow back, with their cross, or when somebody turns to a page.
 // =============================================================================
+import { complain } from "../complain.mjs";
+
 export class Layer {
     constructor(frame, title, ...tools) {
         const { pieces } = frame, cross = pieces.button("our-tool", "Close", () => frame.hide(), pieces.glyph("cross", 17));
@@ -27,7 +29,7 @@ export class Layer {
 
 export class Layers {
     constructor(frame, kinds) {
-        const { window: { gBrowser } } = frame, { LOCATION_CHANGE_SAME_DOCUMENT, LOCATION_CHANGE_RELOAD } = Ci.nsIWebProgressListener;
+        const { window: { gBrowser, isBlankPageURL } } = frame, { LOCATION_CHANGE_SAME_DOCUMENT, LOCATION_CHANGE_RELOAD } = Ci.nsIWebProgressListener;
         Object.assign(this, { frame, kinds, made: {}, front: null });
         frame.window.addEventListener("keydown", event => {
             if (event.key !== "Escape" || !this.front || event.defaultPrevented || event.target.closest("#urlbar"))
@@ -40,7 +42,8 @@ export class Layers {
         // after somebody turned to it.
         gBrowser.tabpanels.addEventListener("focus", () => this.front?.first.focus(), true);
         gBrowser.addProgressListener({
-            onLocationChange: (progress, request, address, flags) => progress.isTopLevel && request && !(flags & (LOCATION_CHANGE_SAME_DOCUMENT | LOCATION_CHANGE_RELOAD)) && this.hide(false),
+            // Another page is there. An empty one only gets ready. Whoever is typing an address goes on with that.
+            onLocationChange: (progress, request, { spec }, flags) => progress.isTopLevel && request && !isBlankPageURL(spec) && !(flags & (LOCATION_CHANGE_SAME_DOCUMENT | LOCATION_CHANGE_RELOAD)) && this.hide(this.front?.element.contains(frame.document.activeElement)),
             QueryInterface: ChromeUtils.generateQI(["nsIWebProgressListener", "nsISupportsWeakReference"]),
         });
     }
@@ -63,7 +66,7 @@ export class Layers {
     }
     // The window goes on without it.
     fail(error) {
-        console.error("MiracleOS:", error);
+        complain(error);
         this.hide();
         this.frame.say("That didn't open");
     }

@@ -12,6 +12,7 @@
 // Whoever throws it out doesn't get it back by itself.
 // =============================================================================
 import { signedIn, vaultOf } from "./account.mjs";
+import { complain } from "./complain.mjs";
 import { part } from "./parts.mjs";
 
 const { EnterprisePoliciesManager } = part("resource://gre/modules/EnterprisePoliciesParent.sys.mjs");
@@ -67,5 +68,5 @@ export function look(account) {
     if (!account || Date.now() - last < OFTEN)
         return;
     last = Date.now();
-    bring(account).catch(error => console.error("MiracleOS: Bitwarden didn't come:", error));
+    bring(account).catch(error => complain("Bitwarden didn't come:", error));
 }

@@ -10,6 +10,7 @@
 // The records have long ids and Firefox has short ones. A favorite of another device gets
 // a short one made from its long one, and one that was made here the other way round.
 // =============================================================================
+import { complain } from "./complain.mjs";
 import { part } from "./parts.mjs";
 import { idsOf, isWeb, nameId, sessionOf, weave } from "./records.mjs";
 
@@ -88,7 +89,7 @@ export class Favorites {
                     await bookmarks.update({ guid, title, url, source });
                 guids.push(guid);
             } catch (error) {
-                console.error("MiracleOS:", error);         // the others still get there
+                complain(error);         // the others still get there
             }
         }
         for (const { id, guid } of here.values())

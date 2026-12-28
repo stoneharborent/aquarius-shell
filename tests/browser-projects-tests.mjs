@@ -88,6 +88,11 @@ const write = text => firefox.inPage(text => {
 }, text);
 // Whether the page in front has its way back, and what is typed in it.
 const inFront = async () => [await firefox.run(() => gBrowser.selectedBrowser.canGoBackIgnoringUserInteraction), await firefox.inPage(() => document.querySelector("input")?.value)];
+// Who hears the keys in that window: the page, or the field for the address.
+const keysAreIn = async group => {
+    await into(group);
+    return firefox.run(() => gURLBar.focused ? "the field" : document.activeElement === gBrowser.selectedBrowser ? "the page" : document.activeElement?.localName);
+};
 // The browser asks the box when somebody comes back to it, and once a minute. A test can't wait for that.
 const meet = () => firefox.run(async () => {
     const { here } = ChromeUtils.importESModule("resource://miracle/sync.mjs").Sync;
@@ -135,6 +140,7 @@ try {
     await again(site("words"));
     await sees("and in a new window where there is none yet", [["Novel", ["words*"], []], ["Short film", ["Location", "Casting", "script*"], []], ["Taxes", ["receipt*"], []]], screen);
     await sees("the phone has both", { Tabs: ["News"], "Short film": ["Location", "Casting", "script"], Taxes: ["receipt"], Novel: ["words"] }, onPhone);
+    await sees("and the keys are for the page, in an empty one and in a new window", ["the page", "the page"], async () => [await keysAreIn("Taxes"), await keysAreIn("Novel")]);
 
     desktop.show("taxes", "novel");
     await use("Novel");
@@ -145,6 +151,7 @@ try {
     await use("Novel");
     await again(site("poem"));
     await sees("one that somebody fetched into another project is there from then on", ["words", "poem"], () => opened("Novel"));
+    await sees("a link beside another page has the keys too", ["the page", "the page"], async () => [await keysAreIn("Taxes"), await keysAreIn("Novel")]);
     for (const group of ["Taxes", "Novel"]) {
         await into(group);
         await firefox.run(() => gBrowser.removeTab(gBrowser.selectedTab));

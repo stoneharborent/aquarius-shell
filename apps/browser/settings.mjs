@@ -14,6 +14,7 @@
 // Which sites want their desktop version (`desktopHosts`) means nothing here. It stays in
 // the record as the phone wrote it.
 // =============================================================================
+import { complain } from "./complain.mjs";
 import { part } from "./parts.mjs";
 import { SETTINGS, meaning, noteSettings } from "./records.mjs";
 
@@ -128,7 +129,7 @@ export class Settings {
             try {
                 await work(name);
             } catch (error) {
-                console.error("MiracleOS:", name, error);
+                complain(name, error);
             }
         }
     }

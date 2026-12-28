@@ -115,4 +115,5 @@ is "and then the browser is in front, not Files" 's["project"] == "Novel" and s[
 shot 21-browser-asked
 
 kill "${number}" "${site}" "${stays}"; pkill -f files.qml; sleep 3
-if grep -a "MiracleOS:" "${OUT}/browser.log"; then bad "our part of it complained"; else ok "our part of it had nothing to complain about"; fi
+# The desktop started the first one, so its words are among those of the desktop.
+if grep -ah "MiracleOS: " "${OUT}/browser.log" "${OUT}/quickshell.log"; then bad "our part of it complained"; else ok "our part of it had nothing to complain about"; fi

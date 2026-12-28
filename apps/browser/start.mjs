@@ -6,6 +6,7 @@
 // miracle.cfg runs this very early, when there is no window yet and not even the folder
 // of the person. So most of it waits for the pages of the last time.
 // =============================================================================
+import { complain } from "./complain.mjs";
 import { part } from "./parts.mjs";
 
 const { BrowserDOMWindow } = part("resource:///modules/BrowserDOMWindow.sys.mjs");
@@ -35,14 +36,27 @@ ours("window/window").start();
 // A link from another app opens in the project somebody is in. Firefox takes the window that was
 // used last, and that one can be in another project, where nobody sees it. If an empty page is in
 // front there, the link goes into that one.
-const { openURI } = BrowserDOMWindow.prototype, { OPEN_EXTERNAL, OPEN_DEFAULTWINDOW, OPEN_CURRENTWINDOW, OPEN_NEWWINDOW } = Ci.nsIBrowserDOMWindow;
+const { openURI, createContentWindowInFrame } = BrowserDOMWindow.prototype, { OPEN_EXTERNAL, OPEN_DEFAULTWINDOW, OPEN_CURRENTWINDOW, OPEN_NEWWINDOW } = Ci.nsIBrowserDOMWindow;
 BrowserDOMWindow.prototype.openURI = function (address, info, where, flags, ...rest) {
     const pages = flags & OPEN_EXTERNAL && where === OPEN_DEFAULTWINDOW && !PrivateBrowsingUtils.isWindowPrivate(this.win) ? ours("sync").Sync.here?.pages : null;
     if (!pages)
         return openURI.call(this, address, info, where, flags, ...rest);
     const here = pages.windowHere(), window = here ?? this.win;
     const place = here === null ? OPEN_NEWWINDOW : pages.hasRoom(window) ? OPEN_CURRENTWINDOW : where;
-    return window === this.win ? openURI.call(this, address, info, place, flags, ...rest) : window.browserDOMWindow.openURI(address, info, place, flags, ...rest);
+    const opened = window === this.win ? openURI.call(this, address, info, place, flags, ...rest) : window.browserDOMWindow.openURI(address, info, place, flags, ...rest);
+    // The empty page left the keys to the address field.
+    if (place === OPEN_CURRENTWINDOW) {
+        ours("coming").ask(window.gBrowser.selectedBrowser, address.spec);
+        window.gBrowser.selectedBrowser.focus();
+    }
+    return opened;
+};
+// And this is a link in a page that wants a page of its own.
+BrowserDOMWindow.prototype.createContentWindowInFrame = function (address, ...rest) {
+    const browser = createContentWindowInFrame.call(this, address, ...rest);
+    if (browser)
+        ours("coming").openedByPage(browser, address);
+    return browser;
 };
 
 const isPrivate = window => PrivateBrowsingUtils.isWindowPrivate(window);
@@ -68,4 +82,4 @@ async function who() {
 heard(BACK).then(() => {
     const isLate = SessionStartup.willRestore() && [...Services.wm.getEnumerator("navigator:browser")].every(isPrivate);
     return ours("sync").Sync.start(PathUtils.join(PathUtils.profileDir, "miracle.sqlite"), who, isLate ? late() : null);
-}).catch(error => console.error("MiracleOS:", error));
+}).catch(complain);

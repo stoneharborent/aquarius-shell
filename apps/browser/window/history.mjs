@@ -101,7 +101,7 @@ export class Past extends Layer {
         pieces.write(this.nothing, found.length > 0 ? "" : text ? "Nothing in your history is called that." : "You haven't been anywhere yet. The pages you visit stand here, day by day.");
     }
     row({ id }) {
-        const { frame, frame: { pieces } } = this, here = () => this.found.find(one => one.id === id), drop = pieces.button("our-small.our-shut", "Take it out of your history", event => {
+        const { frame, frame: { pieces } } = this, here = () => this.found.find(one => one.id === id), drop = pieces.button("our-small.our-shut", "", event => {
             event.stopPropagation();
             this.drop(id);
         }, pieces.glyph("cross", 13));
@@ -110,10 +110,12 @@ export class Past extends Layer {
             pieces.make("span.our-place"), pieces.make("span.our-words"), pieces.make("span.our-words.our-about"), pieces.make("span.our-number"), drop);
     }
     show(row, { title, url, at }) {
-        const { pieces, shown } = this.frame, [place, words, about, clock] = row.children, { host, picture } = shown.site(url);
+        const { pieces, shown } = this.frame, [place, words, about, clock, drop] = row.children, { host, picture } = shown.site(url), name = title || host;
         row.title = url;
+        pieces.tell(row, name, [title && host, clockText(at)].filter(word => word).join(", "));
+        pieces.name(drop, "Take it out of your history", name);
         pieces.show(place, picture, host, title);
-        pieces.write(words, title || host);
+        pieces.write(words, name);
         pieces.write(about, title ? host : "");
         pieces.write(clock, clockText(at));
     }

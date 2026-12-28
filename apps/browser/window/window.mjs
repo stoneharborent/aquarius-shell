@@ -11,6 +11,7 @@
 // because a new Firefox is different, the window becomes Firefox's own again and says so.
 // Nobody is left without a browser.
 // =============================================================================
+import { complain } from "../complain.mjs";
 import { Fetched } from "../downloads.mjs";
 import { part } from "../parts.mjs";
 import { Shown } from "../shown.mjs";
@@ -85,7 +86,7 @@ export class Frame {
             this.parts.unshift(this.layers);
             this.parts.push(new Side(this), new StartPage(this));
             this.addKeys();
-            window.delayedStartupPromise.then(() => this.fetch()).catch(error => console.error("MiracleOS:", error));
+            window.delayedStartupPromise.then(() => this.fetch()).catch(complain);
         }
         this.instead = event => this.command(event);
         document.addEventListener("command", this.instead, true);
@@ -128,7 +129,7 @@ export class Frame {
     }
     // Firefox's own window again, as it would be without us.
     giveBack(error) {
-        console.error("MiracleOS: our window didn't work:", error);
+        complain("our window didn't work:", error);
         const { window, document } = this;
         Object.assign(this, { parts: [], layers: null, cards: null });
         frames.delete(window);
@@ -256,7 +257,7 @@ function furnish(window) {
     try {
         frames.set(window, new Frame(window));
     } catch (error) {
-        console.error("MiracleOS: our window didn't start:", error);
+        complain("our window didn't start:", error);
         window.document.querySelectorAll('[class^="our-"]').forEach(one => one.remove());
         undress(window);
         tell(window);
@@ -268,12 +269,12 @@ export function start() {
         try {
             work();
         } catch (error) {
-            console.error("MiracleOS: a part of the look is missing:", error);
+            complain("a part of the look is missing:", error);
         }
     // Firefox's sign for a camera in use is a small window of its own, and here it would lie anywhere on
     // the screen. Ours is in the column, beside the page that uses it.
     Object.defineProperty(webrtcUI, "showGlobalIndicator", { value: false });
-    tellWhenHere().catch(error => console.error("MiracleOS:", error));
+    tellWhenHere().catch(complain);
     // Without a size from the last time, Firefox takes all of a small screen.
     Services.obs.addObserver(window => window.addEventListener("MozBeforeInitialXULLayout", () => {
         const root = window.document.documentElement;

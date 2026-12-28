@@ -156,6 +156,14 @@ setting user set org.gnome.desktop.interface cursor-blink false
 setting miracleos set org.gnome.desktop.session idle-delay 0
 extensions="$(setting user get org.gnome.shell disabled-extensions)"
 
+if [ "${ONLY}" = browser ]; then
+    type_in bash -c 'mkdir -p ~/.config/miracleos && cat > ~/.config/miracleos/desktop.json' <<'JSON'
+{ "project": "short-film", "projects": {
+    "short-film": { "name": "Short film", "apps": ["miracleos-browser", "miracleos-files", "org.gnome.Settings"] },
+    "novel": { "name": "Novel", "apps": ["miracleos-browser"] } } }
+JSON
+fi
+
 say "Logging in to MiracleOS"
 root mac systemctl start pretend-login@miracleos
 if wait_for 120 running miracleos-desktop.service; then ok "the desktop is running"; else
@@ -174,53 +182,55 @@ last_moments() {    # what the desktop was doing when it fell
 
 # --- a throwaway branch: only our own browser ------------------------------------------------
 if [ "${ONLY}" = browser ]; then
-ask() { me systemd-run --user --quiet --pipe --wait --collect "$@"; }        # as another app would
-opens_in() { ask gio mime "$1" | sed -n '1s/.*: //p'; }
-lives() { root mac cat "/proc/$(me pgrep -f "$1" | head -n 1)/cgroup" | sed 's|.*/||'; }
-    say "What is there"
-    me sh -c 'command -v dbus-send xdg-open gio miracleos-browser; rpm -q xdg-utils glib2 systemd firefox'
-    echo "  the session manager belongs to: $(owner org.gnome.SessionManager)"
-    launcher="$(me sh -c 'command -v miracleos-browser')"
-    me systemd-run --user --quiet --collect --unit=before bash -c 'cd "$(mktemp -d)" && echo "<title>Before</title><h1>Before</h1>" > index.html && exec python3 -m http.server 8124 --bind 127.0.0.1'
-    root mac sh -c "cp ${launcher} /tmp/launcher-now && cat /harness/launcher-before > ${launcher}"
-    say "The launcher from before"
-    began=${SECONDS}
-    (ask timeout 40 xdg-open http://127.0.0.1:8124/; echo "  it was over after $((SECONDS - began)) s") & asks=$!
-    sleep 28
-    root mac ps -eo pid,ppid,etimes,args --forest | grep -E "xdg-open|gio open|miracleos-browser|xdg-desktop-portal|systemd-run" | grep -v grep | cut -c1-230
-    shot link-before
-    wait "${asks}"
-    me pkill -f /usr/lib/miracleos-browser/firefox; me systemctl --user stop before; sleep 4
-    root mac sh -c "cat /tmp/launcher-now > ${launcher}"
-    began=${SECONDS}
-    ask() { me systemd-run --user --quiet --pipe --wait --collect timeout 60 "$@"; echo "  ($1 was over at $((SECONDS - began)) s)" >&2; }
-say "The browser"
-same "links open in our own" "$(opens_in x-scheme-handler/https)" miracleos-browser.desktop
-me systemd-run --user --quiet --collect --unit=site bash -c 'cd "$(mktemp -d)" && echo "<title>Call sheet</title><h1>Call sheet</h1>" > index.html && exec python3 -m http.server 8123 --bind 127.0.0.1'
-sleep 2; ask xdg-open http://127.0.0.1:8123/; sleep 25; shot 4-browser
-is "a link from another app opens there" 'any(app["id"] == "miracleos-browser" and app["windows"] == 1 and app["front"] for app in s["apps"])'
-if [ "$(me bash -c 'cat ~/.local/share/miracleos/browser/miracle.sqlite* | grep -ac "Call sheet"')" -gt 0 ]; then ok "and our part of it knows the page"; else bad "our part of it doesn't know the page"; fi
-case "$(lives /usr/lib/miracleos-browser/firefox)" in
-    app-miracleos*browser*.scope) ok "it doesn't end together with the app that asked for it";;
-    *) bad "it ends together with whoever asked for it: $(lives /usr/lib/miracleos-browser/firefox)";;
-esac
-if me journalctl --user -b --no-pager -o cat | grep "MiracleOS:"; then bad "our part of it complained"; else ok "it had nothing to complain about"; fi
-
-
-
-    began=${SECONDS}; ask xdg-open http://127.0.0.1:8123/?two; sleep 5; shot link-two
-    say "Small windows and private ones"
-    me systemd-run --user --quiet --collect --unit=more --working-directory=/harness/more python3 -m http.server 8125 --bind 127.0.0.1; sleep 2
-    ask xdg-open http://127.0.0.1:8125/; sleep 6; me python3 /harness/hands.py key Return; sleep 6; shot small-window
-    me miracleos-desktop status | tail -n 1 | cut -c1-900
-    me python3 /harness/hands.py chord Control w; sleep 3
-    ask miracleos-browser --private-window http://127.0.0.1:8125/; sleep 8; shot private-window
-    me miracleos-desktop status | tail -n 1 | cut -c1-900
-    me python3 /harness/hands.py chord Control Shift w; sleep 3
-    me python3 /harness/hands.py chord Control ,; sleep 3; shot settings-page
+    at=http://127.0.0.1:8125
+    ask() { me systemd-run --user --quiet --pipe --wait --collect timeout 60 "$@"; }
+    hand() { me timeout 30 python3 /harness/more/hands.py "$@"; sleep 1.2; }
+    press() { me timeout 40 python3 /harness/more/press.py "$@"; sleep 1.2; }
+    desk() { me miracleos-desktop status | tail -n 1 | cut -c1-700 | sed 's/^/  /'; }
+    go() { hand chord Control l + type "$1" + key Return; sleep 3; }
+    me busctl --user set-property org.a11y.Bus /org/a11y/bus org.a11y.Status IsEnabled b true
+    setting miracleos set org.gnome.desktop.interface toolkit-accessibility true
+    root -d mac runuser -u tester -- python3 /harness/more/site.py; sleep 2
+    shot b00-desktop
+    say "In a project"
+    ask xdg-open ${at}/index.html; sleep 24; shot b01-first; desk
+    ask xdg-open ${at}/permit.html; sleep 4; shot b02-two
+    press "?"
+    say "What opens over it"
+    press "About this site"; shot b03-lock; hand key Escape
+    press "Short film"; shot b04-menu; hand key Escape
+    hand rightclick 760 480; shot b05-page-menu; hand key Escape
+    hand chord Control l + type cal; shot b06-suggestions; hand key Escape + key Escape
+    hand chord Control f + type sheet; shot b07-find; hand key Escape
+    go ${at}/choose.html; hand key space; shot b08-choose; hand key Escape
+    say "Small windows"
+    go ${at}/order.html; hand key Return; sleep 3; shot b09-small; desk
+    press "?" small
+    hand chord Control w
+    go ${at}/place.html; hand key Return; sleep 1; shot b10-asks; hand key Escape
+    say "A download"
+    go ${at}/fetch.html; hand key Return; sleep 3; shot b11-comes
+    ask xdg-open "${home}/Videos"; sleep 14; shot b12-is-here; desk
+    say "The other pages"
+    me miracleos-desktop project short-film miracleos-browser; sleep 3; shot b13-front
+    go ${at}/permit.pdf; shot b14-pdf
+    go nowhere.invalid; shot b15-nowhere
+    hand chord Control ,; shot b16-settings; hand key Escape
+    hand chord Control h; shot b17-history; hand key Escape
+    hand key F11; sleep 1; shot b18-alone; hand key F11
+    hand chord Control p; sleep 4; shot b19-print; hand key Escape
+    hand chord Super Left; sleep 1; shot b20-left; hand chord Super Down
+    say "Private"
+    ask miracleos-browser --private-window ${at}/index.html; sleep 6; shot b21-private; desk
+    press "?" private
+    hand chord Control w; sleep 1; shot b22-private-over; desk
+    say "Another project"
+    me miracleos-desktop project novel miracleos-browser; sleep 6; shot b23-novel; desk
+    ask xdg-open ${at}/order.html; sleep 4; shot b24-novel-page
+    me miracleos-desktop project short-film miracleos-browser; sleep 3; shot b25-back; desk
     say "What it said"
     root mac journalctl -b --no-pager > "${OUT}/journal.txt"
-    grep -i "miracleos-browser" "${OUT}/journal.txt" | sed 's/^.*mac //' | tail -n 60 | cut -c1-260
+    me journalctl --user -b -t miracleos-browser --no-pager -o cat | sort | uniq -c | sort -rn | head -n 40 | cut -c1-300
     echo ""; echo "${failures} problem(s)"
     [ "${failures}" -eq 0 ]; exit
 fi
@@ -426,6 +436,9 @@ esac
 
 say "The browser"
 same "links open in our own" "$(opens_in x-scheme-handler/https)" miracleos-browser.desktop
+# A sign-in that nobody can read is something to complain about. So this also shows whether the journal
+# hears of it.
+me bash -c 'mkdir -p ~/.local/state/aquarius-sync && echo "not a sign-in" > ~/.local/state/aquarius-sync/session.json'
 me systemd-run --user --quiet --collect --unit=site bash -c 'cd "$(mktemp -d)" && echo "<title>Call sheet</title><h1>Call sheet</h1>" > index.html && exec python3 -m http.server 8123 --bind 127.0.0.1'
 sleep 2; ask xdg-open http://127.0.0.1:8123/; sleep 25; shot 4-browser
 is "a link from another app opens there" 'any(app["id"] == "miracleos-browser" and app["windows"] == 1 and app["front"] for app in s["apps"])'
@@ -434,8 +447,8 @@ case "$(lives /usr/lib/miracleos-browser/firefox)" in
     app-miracleos*browser*.scope) ok "it doesn't end together with the app that asked for it";;
     *) bad "it ends together with whoever asked for it: $(lives /usr/lib/miracleos-browser/firefox)";;
 esac
-if me journalctl --user -b --no-pager -o cat | grep "MiracleOS:"; then bad "our part of it complained"; else ok "it had nothing to complain about"; fi
-me pkill -f /usr/lib/miracleos-browser/firefox; me systemctl --user stop site; sleep 3
+same "all that it complained about is a sign-in that can't be read" "$(me journalctl --user -b -t miracleos-browser --no-pager -o cat | grep "MiracleOS: " | sort -u)" "MiracleOS: the sign-in can't be read: SyntaxError"
+me pkill -f /usr/lib/miracleos-browser/firefox; me systemctl --user stop site; me bash -c 'rm ~/.local/state/aquarius-sync/session.json'; sleep 3
 
 say "Settings stay apart"
 same "it knows what was set in GNOME" "$(setting miracleos get org.gnome.desktop.interface cursor-size)" 33

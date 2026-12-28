@@ -9,6 +9,7 @@
 // =============================================================================
 import { vaultOf } from "../account.mjs";
 import { BITWARDEN, bringBack } from "../passwords.mjs";
+import { complain } from "../complain.mjs";
 import { part } from "../parts.mjs";
 import { engines, isOn, searchWith, turn } from "../settings.mjs";
 import { forget, sites } from "../site.mjs";
@@ -70,7 +71,7 @@ export class Choices extends Layer {
     }
     draw() {
         for (const show of this.shows)
-            Promise.resolve(show()).catch(error => console.error("MiracleOS:", error));
+            Promise.resolve(show()).catch(complain);
     }
     // `show` brings it in line with how things are, now and whenever something changes.
     keep(row, show) {
@@ -81,7 +82,7 @@ export class Choices extends Layer {
         try {
             await work();
         } catch (error) {
-            console.error("MiracleOS:", error);
+            complain(error);
         }
         this.draw();
     }
@@ -92,6 +93,7 @@ export class Choices extends Layer {
     }
     row(title, about, ...inside) {
         const { pieces } = this.frame;
+        inside.filter(({ textContent: words }) => words).forEach(one => pieces.tell(one, one.textContent, title));
         return pieces.make("div.our-setting", {}, pieces.make("div.our-two", {}, pieces.make("b.our-what", {}, title), pieces.make("span.our-about", {}, about)), ...inside);
     }
     // Where its second line is.
@@ -104,14 +106,15 @@ export class Choices extends Layer {
     }
     // One that opens a list below itself. `read` gives { value, items }.
     list(title, about, read, item) {
-        const { pieces } = this.frame, value = pieces.make("span.our-value"), place = pieces.make("div.our-options", { hidden: true });
-        const head = pieces.make("button.our-setting.our-opens", { "aria-expanded": "false", click: () => {
+        const { pieces } = this.frame, value = pieces.make("span.our-value"), place = pieces.make("div.our-options", { hidden: true, role: item.role ?? "group", "aria-label": title });
+        const head = pieces.make("button.our-setting.our-opens", { "aria-expanded": "false", "aria-description": about, click: () => {
             place.hidden = !place.hidden;
             head.setAttribute("aria-expanded", !place.hidden);
         } }, pieces.make("span.our-two", {}, pieces.make("b.our-what", {}, title), pieces.make("span.our-about", {}, about)), value, pieces.glyph("right", 14));
         return this.keep(pieces.make("div.our-group", {}, head, place), async () => {
             const { value: text, items } = await read();
             pieces.write(value, text);
+            pieces.tell(head, title, text);
             head.disabled = items.length === 0;
             if (items.length === 0)
                 place.hidden = true;
@@ -126,6 +129,7 @@ export class Choices extends Layer {
             const { chosen, names } = await engines();
             return { value: chosen, items: names.map(name => ({ id: name, isChosen: name === chosen })) };
         }, {
+            role: "radiogroup",
             make: ({ id }) => pieces.make("button.our-option", { role: "radio", click: () => this.change(() => searchWith(id)) }, pieces.make("span.our-words", {}, id), pieces.glyph("tick", 17)),
             show: (row, { isChosen }) => row.setAttribute("aria-checked", isChosen),
         });
@@ -137,12 +141,12 @@ export class Choices extends Layer {
             return { value: all.length === 0 ? "None" : String(all.length), items: all.map(one => ({ id: one.host, ...one })) };
         }, {
             make: ({ host }) => pieces.make("div.our-option", {}, pieces.make("span.our-words", {}, host), pieces.make("span.our-words.our-about"),
-                pieces.button("our-small", "Like every other site again", () => this.change(() => forget(host)), pieces.glyph("cross", 13))),
+                pieces.name(pieces.button("our-small", "", () => this.change(() => forget(host)), pieces.glyph("cross", 13)), "Like every other site again", host)),
             show: (row, { words }) => pieces.write(row.children[1], words),
         });
     }
     box() {
-        const { pieces } = this.frame, files = pieces.push("Open Files", () => openFiles().catch(error => console.error("MiracleOS:", error))), row = this.row("Your devices", "", files);
+        const { pieces } = this.frame, files = pieces.push("Open Files", () => openFiles().catch(complain)), row = this.row("Your devices", "", files);
         return this.keep(row, () => {
             const { state = "alone", account } = Sync.here ?? {};
             pieces.write(row.querySelector(".our-what"), account ? new URL(account.server).hostname : "Your devices");

@@ -9,6 +9,8 @@
 //
 // A private window has its own pages, and the favorites. It knows nothing of projects.
 // =============================================================================
+import { askedFor, isComing, isFree, watch } from "./coming.mjs";
+import { complain } from "./complain.mjs";
 import { addressOf, closedIn, isAsleep, isEmpty, tabsIn, titleOf, wasAt } from "./pages.mjs";
 import { part } from "./parts.mjs";
 import { openProject } from "./projects.mjs";
@@ -33,14 +35,6 @@ function hostOf(address) {
     }
 }
 
-// What somebody asked for, as long as nothing answers. Firefox 163 has another name for it.
-function askedFor(tab) {
-    if (!tab.hasAttribute("busy"))
-        return "";
-    const { userTypedValue, urlbarOverrideValue } = tab.linkedBrowser;
-    return userTypedValue || urlbarOverrideValue || "";
-}
-
 // The part of a host that somebody owns, and what stands before it.
 function halves(uri, host) {
     try {
@@ -58,7 +52,7 @@ const pictures = new Map();
 function pictureOf(address) {
     if (!pictures.has(address)) {
         pictures.set(address, undefined);
-        PlacesUtils.favicons.getFaviconForPage(Services.io.newURI(address)).catch(error => console.error("MiracleOS:", error)).then(picture => {
+        PlacesUtils.favicons.getFaviconForPage(Services.io.newURI(address)).catch(complain).then(picture => {
             pictures.set(address, picture ? `page-icon:${address}` : "");
             tellAll();
         });
@@ -88,6 +82,7 @@ export class Shown {
         }, PATIENCE);
         EVENTS.forEach(name => window.gBrowser.tabContainer.addEventListener(name, soon));
         window.gBrowser.addTabsProgressListener({ onLocationChange: soon, onSecurityChange: soon });
+        watch(window);
         // Firefox gives every page another picture then, and says so nowhere.
         window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", soon);
         Services.obs.addObserver(soon, NEWS);
@@ -113,12 +108,12 @@ export class Shown {
     // Every page in their order. An empty one isn't a page yet.
     get pages() {
         const { gBrowser } = this.window;
-        return tabsIn(this.window).filter(tab => !tab.hidden && !isEmpty(tab)).map(tab => {
+        return tabsIn(this.window).filter(tab => !tab.hidden && (isComing(tab) || !isEmpty(tab))).map(tab => {
             const { address, title } = this.placeOf(tab), host = hostOf(address || askedFor(tab));
             return {
                 tab, host, title: title || host || tab.label,
                 picture: tab.getAttribute("image") || (this.isPrivate || address === "" ? "" : pictureOf(address)),
-                inFront: tab === gBrowser.selectedTab, sleeps: isAsleep(tab), loads: tab.hasAttribute("busy"),
+                inFront: tab === gBrowser.selectedTab, sleeps: isAsleep(tab), loads: isComing(tab),
                 sound: tab.hasAttribute("muted") ? "off" : tab.hasAttribute("soundplaying") ? "on" : "",
                 uses: tab.getAttribute("sharing") ?? "",            // "camera", "microphone" or "screen"
             };
@@ -148,12 +143,12 @@ export class Shown {
     }
     // Nothing is open in the page in front: that is where the favorites are.
     get isStart() {
-        const { gBrowser } = this.window, tab = gBrowser.selectedTab;
-        return this.isSettled && !this.isWaking(tab) && !tab.hasAttribute("busy") && this.window.isBlankPageURL(tab.linkedBrowser.currentURI.spec);
+        const { selectedTab: tab } = this.window.gBrowser;
+        return this.isSettled && !this.isWaking(tab) && isFree(tab);
     }
     // The page in front is on its way.
     get loads() {
-        return this.window.gBrowser.selectedTab.hasAttribute("busy");
+        return isComing(this.window.gBrowser.selectedTab);
     }
     // The other projects, with how many pages are open there. A group that is no project on this
     // computer was made on the phone.
@@ -198,7 +193,7 @@ export class Shown {
             return { kind: "file", before: "", name: decodeURIComponent(uri.filePath).replace(/\/$/, "").split("/").at(-1) || "/", isSafe: true };
         const host = isWeb(uri.spec) ? hostOf(uri.spec) : "";
         if (host === "")
-            return { kind: "own", before: "", name: tab.label, isSafe: true };
+            return { kind: "own", before: "", name: this.window.isBlankPageURL(uri.spec) && this.loads ? "" : tab.label, isSafe: true };
         const state = gIdentityHandler.getConnectionSecurityInformation();
         return { kind: "web", ...halves(uri, host), isSafe: !UNSAFE.includes(state), isBroken: state.endsWith("-error-page") };
     }
@@ -211,7 +206,7 @@ export class Shown {
     // --- what somebody does with it ----------------------------------------------------------------
     // One empty page is enough.
     open() {
-        const { gBrowser, gURLBar, BrowserCommands } = this.window, empty = tabsIn(this.window).find(tab => !tab.hidden && isEmpty(tab));
+        const { gBrowser, gURLBar, BrowserCommands } = this.window, empty = tabsIn(this.window).find(tab => !tab.hidden && isEmpty(tab) && isFree(tab));
         if (!empty) {
             BrowserCommands.openTab();
         } else if (empty === gBrowser.selectedTab) {

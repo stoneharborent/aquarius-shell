@@ -34,7 +34,7 @@ export function openSite(frame, under) {
         shows.push(() => pieces.write(size, `${Math.round(site.zoom * 100)} %`));
         parts.push(row("Size", pieces.make("div.our-sizes", {}, smaller, size, larger)), pieces.make("hr.our-rest"));
         for (const [one, label] of Object.entries(MAY)) {
-            const answers = Object.entries(ANSWERS).map(([how, text]) => pieces.make("button.our-part", { role: "radio", "data-how": how, click: () => change(() => site.let(one, how)) }, text));
+            const answers = Object.entries(ANSWERS).map(([how, text]) => pieces.tell(pieces.make("button.our-part", { role: "radio", "data-how": how, click: () => change(() => site.let(one, how)) }, text), text, label));
             shows.push(() => answers.forEach(answer => answer.setAttribute("aria-checked", answer.dataset.how === site.may(one))));
             parts.push(row(label, pieces.make("div.our-parts", { role: "radiogroup", "aria-label": label }, ...answers)));
         }
