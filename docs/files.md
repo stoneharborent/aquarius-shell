@@ -18,7 +18,8 @@ camera cards, with how much room is left. Hover over one and click the eject sig
 you pull it out.
 
 **In the middle is the folder.** Clips show a picture and how long they are. At the top
-you choose between the grid and the list, and the order.
+you choose between the grid and the list, and the order. When something new has arrived in
+the folder, it is chosen and in view, so you see right away where it went.
 
 **On the right is the clip you chose:** its picture, how long it is, its size in pixels,
 the frame rate, the camera, and which of your edits use it. Ctrl+I hides that part and
@@ -157,3 +158,6 @@ If something goes wrong, `qs log -p files.qml` shows what it said last.
 - Move the mouse over a clip to skim through it.
 - Play a clip inside the window.
 - Give many files new names at once.
+- Open a camera's card at its clips, and not at the empty folders around them.
+- While you drag, say in words where the files would go, and whether they are copied or
+  moved.
