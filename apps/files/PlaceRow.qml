@@ -3,8 +3,9 @@
 // =============================================================================
 // PlaceRow: one place in the column on the left
 // =============================================================================
-// `place` is { glyph, name, path, tail, drive, faint, does, menu }: `tail` is a number
-// or a size at its end, `drive` can be ejected, and `faint` isn't open yet.
+// `place` is { glyph, name, path, tail, mark, drive, faint, does, menu }: `tail` is a number
+// or a size at its end, `mark` says instead where a folder of Miracle Drive stands, `drive`
+// can be ejected, and `faint` isn't open yet, or not here.
 // =============================================================================
 import QtQuick
 
@@ -29,6 +30,7 @@ Rectangle {
 
     Accessible.role: Accessible.PageTab
     Accessible.name: name.text
+    Accessible.description: Words.stands(root.place.mark || null, true)
     Accessible.selected: root.on
     Accessible.onPressAction: root.use()
 
@@ -43,7 +45,7 @@ Rectangle {
     Text {
         id: name
         x: 41
-        width: parent.width - x - 12 - (tail.text !== "" || root.ejects ? tail.width + 8 : 0)
+        width: parent.width - x - 12 - (sign.visible ? sign.width + 8 : tail.text !== "" || root.ejects ? tail.width + 8 : 0)
         anchors.verticalCenter: parent.verticalCenter
         elide: Text.ElideMiddle
         textFormat: Text.PlainText
@@ -53,12 +55,13 @@ Rectangle {
     }
     Text {
         id: tail
-        visible: !root.ejects
+        visible: !root.ejects && !sign.visible
         anchors { right: parent.right; rightMargin: 12; verticalCenter: parent.verticalCenter }
         text: root.place.tail || ""
         color: root.on ? root.ink : Look.quiet
         font { family: Look.numbers; pixelSize: Look.small }
     }
+    CloudSign { id: sign; anchors { right: parent.right; rightMargin: 12; verticalCenter: parent.verticalCenter } mark: root.place.mark || null; on: root.on }
     HoverHandler { id: hover }
     Tap { onTapped: root.use() }
     Tap {

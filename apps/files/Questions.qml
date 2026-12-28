@@ -50,17 +50,33 @@ Scope {
                     : clash.alike ? qsTr("They look the same: %1.").arg(about(clash.old))
                     : qsTr("The one that is there: %1.\nThe new one: %2.").arg(about(clash.old)).arg(about(clash.fresh)),
                 no: qsTr("Skip it"), doesNot: answer("skip"),
-                other: clash.folders ? qsTr("Make it one") : qsTr("Replace"), doesOther: answer("replace"),
+                // What is only in Miracle Drive is never written over from here.
+                other: clash.folders ? qsTr("Make it one") : clash.away ? "" : qsTr("Replace"), doesOther: answer("replace"),
                 yes: qsTr("Keep both"), does: answer("both"),
                 // Who copies a card for the second time only wants what is new on it.
                 stay: clash.alike, ticked: clash.alike,
                 tick: !clash.many ? "" : clash.alike ? qsTr("Do this for all that look the same") : qsTr("The same for all of them")
             });
         }
-        // A drive without a Trash.
-        function onWithout(paths: var, called: string): void {
-            root.ask({ title: qsTr("Delete %1 for good?").arg(called), about: qsTr("This drive has no Trash, so it can't be brought back."), no: qsTr("Keep it"), yes: qsTr("Delete"),
-                does: () => Worker.tell({ "delete": paths }) });
+        // A drive without a Trash, or something that isn't on this computer.
+        function onWithout(paths: var, called: string, away: var): void {
+            const about = !away ? qsTr("This drive has no Trash, so it can't be brought back.")
+                : away.rest ? qsTr("What was on this computer is in the Trash. %1 of it, %2, only in your Drive, and there is no Trash for that.").arg(Words.many(away.files, "files")).arg(Plan.sizeText(away.bytes))
+                : qsTr("It is only in your Drive, and there is no Trash for that. It goes from all of your devices.");
+            root.ask({ title: qsTr("Delete %1 for good?").arg(called), about: about, no: qsTr("Keep it"), yes: qsTr("Delete"), does: () => Worker.tell({ "delete": paths }) });
+        }
+        // It goes from this computer, but never from Miracle Drive.
+        function onLeaves(said: var): void {
+            const view = root.front ? root.front.view : null, files = said.leaves.map(path => ({ path: path })), some = said.number > 1;
+            if (said.stays.length > 0)
+                root.tell(qsTr("Not all of it can be only in your Drive"), said.stays.slice(0, 4).map(one => qsTr("“%1”: %2").arg(Plan.nameOf(one.path)).arg(one.reason)).join("\n"));
+            if (view)
+                view.say((some ? qsTr("%1 leave this computer and stay in your Drive.") : qsTr("%1 leaves this computer and stays in your Drive.")).arg(Words.name(said)), qsTr("Undo"),
+                    () => Worker.tell({ keep: files, here: true }));
+        }
+        function onArrived(path: string): void {
+            if (root.front)
+                root.front.view.say(qsTr("“%1” is here now.").arg(Plan.nameOf(path)), qsTr("Open"), () => Worker.tell({ open: [path], app: "" }));
         }
         function onBroke(): void {
             root.tell(qsTr("That broke off in the middle"), qsTr("What has arrived is complete, and everything else is still where it was. Do the same once more, and only the rest is copied."));
@@ -71,8 +87,13 @@ Scope {
                 return;
             }
             const view = root.front ? root.front.view : null, where = job.to ? Plan.nameOf(job.to) : "";
-            if (job.state !== "done")
+            if (job.state !== "done" || job.kind === "send" || job.kind === "keep")
                 return;
+            if (job.kind === "fetch") {
+                if (job.seconds > 4 && view)
+                    view.say((job.number === 1 ? qsTr("%1 is here now.") : qsTr("%1 are here now.")).arg(Words.name(job)), "", null);
+                return;
+            }
             if (job.seconds > 4 && job.made.length > 0 && (!view || !root.front.active))
                 root.tellAway(job, where);
             if (!view)
@@ -122,7 +143,10 @@ Scope {
 
     function sayWrong(job: var): void {
         const whole = job.wrong.find(one => ["full", "unplugged"].includes(one.why)), to = job.to ? Plan.nameOf(job.to) : "";
-        if (whole && whole.why === "full")
+        if (job.kind === "fetch" && job.wrong[0].why === "noRoom")
+            root.tell(qsTr("There isn't enough room for %1").arg(Words.many(job.wrong.length, job.wrong.length === job.number ? job.word : "things")),
+                qsTr("This computer needs %1 more. As soon as there is room, the rest comes by itself.").arg(Plan.sizeText(job.need)));
+        else if (whole && whole.why === "full")
             root.tell(qsTr("There isn't enough room on %1").arg(to), job.need ? qsTr("It needs %1 more. Nothing was copied.").arg(Plan.sizeText(job.need)) : qsTr("What fitted is there. Nothing half was left behind."));
         else if (whole)
             root.tell(qsTr("%1 was unplugged").arg(job.pulled ? job.pulled.name : to), job.pulled && !job.pulled.to ? qsTr("What had arrived is safe in %1. The rest is still on it.").arg(to)

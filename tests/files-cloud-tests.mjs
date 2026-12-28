@@ -66,6 +66,19 @@ check("and one in a folder that is here", names((await hear(one => one.list === 
 tell({ look: join(drive, "Nothing") });
 check("one that nobody has is gone", (await hear(one => one.list === join(drive, "Nothing"), "Nothing")).wrong, "gone");
 
+// --- a project whose folders are in it ------------------------------------------------------------------------------
+const rowsOf = async (folder, what, fits = () => true) => (await hear(one => one.inside === folder && fits(one.rows), what)).rows.map(row => [row.name, row.count, row.away ?? false, row.mark?.state ?? ""]);
+tell({ inside: drive });
+check("a project's folders in the order of the work, and how much is in them", await rowsOf(drive, "the folders of a project"),
+    [["Films", 3, false, "partly"], ["Family channel", 1, true, ""], ["Story worlds", 1, false, ""]]);
+tell({ inside: lake });
+check("a project that isn't here isn't gone", [(await hear(one => one.inside === lake, "a project that isn't here")).wrong ?? ""], [""]);
+put(join(drive, "Story worlds/Lore.md"));
+check("a new file counts", (await rowsOf(drive, "the new number"))[2], ["Story worlds", 2, false, ""]);
+fs.rmSync(join(drive, "Story worlds/Lore.md"));
+await rowsOf(drive, "the old number");
+tell({ outside: lake });
+
 // --- it comes, and goes ---------------------------------------------------------------------------------------------
 moon.kept = true;
 Object.assign(moon, { done: 3 });
@@ -81,6 +94,7 @@ const come = await hear(one => one.changed === films, "the clip");
 check("when it has come, it is the same file in the same place", [come.files, come.gone],
     [[{ path: join(films, "Moon rise.mov"), name: "Moon rise.mov", folder: false, kind: "video", size: 9, changed: Date.parse("2026-12-22T18:40:10Z") / 1000 }], []]);
 check("and has no mark any more", (await hear(one => one.marks === films, "the marks")).of, {});
+check("a project counts the same", heard.filter(one => one.inside).every(one => one.rows[0].count === 3), true);
 await still(1200);
 check("nothing blinked", heard.filter(one => one.changed).length, 0);
 heard.length = 0;

@@ -296,51 +296,67 @@ async function refresh(path, one) {
 }
 
 // --- the folders of a project, and how much is in each -----------------------------------
-const insides = new Map();
+// `own` are the ones on the disk. In a project of Miracle Drive there can be more that are
+// only there, and all of them are told together, each time that something is different.
+const insides = new Map();              // path: { count, watches, timer, cloud, found, own, wrong, told, counts, turn }
 
 export function inside(path) {
     const now = insides.get(path);
     if (now) {
         now.count++;
-        count(path, now);
+        now.told = "";
+        count(path, now).catch(complain);
         return;
     }
-    const one = { count: 1, watches: new Map(), timer: 0, wrong: "" };
+    const one = { count: 1, watches: new Map(), timer: 0, found: null, own: null, wrong: "", told: "", counts: 0, turn: 0 };
     insides.set(path, one);
-    count(path, one);
+    one.cloud = Cloud.watch(path, found => {
+        one.found = found;
+        tellRows(path, one).catch(complain);
+    });
+    count(path, one).catch(complain);
 }
 export function outside(path) {
     const one = insides.get(path);
     if (!one || --one.count > 0)
         return;
     insides.delete(path);
+    Cloud.unwatch(one.cloud);
     for (const watch of one.watches.values())
         watch.cancel();
     if (one.timer)
         GLib.source_remove(one.timer);
 }
+async function namesIn(path) {
+    const names = new Set();
+    try {
+        for await (const some of children(fileOf(path), "standard::name,standard::is-hidden", null))
+            some.filter(info => !info.get_is_hidden()).forEach(info => names.add(info.get_name()));
+    } catch {
+        // Closed for us, or not here.
+    }
+    return names;
+}
 async function count(path, one) {
-    const rows = [], wish = "standard::name,standard::display-name,standard::type,standard::is-hidden";
-    one.wrong = "";
+    const rows = [], wish = "standard::name,standard::display-name,standard::type,standard::is-hidden", mine = ++one.counts;
+    let wrong = "";
     try {
         for await (const some of children(fileOf(path), wish, null))
             for (const info of some)
                 if (info.get_file_type() === Gio.FileType.DIRECTORY && !info.get_is_hidden())
                     rows.push({ name: info.get_display_name(), path: GLib.build_filenamev([path, info.get_name()]), count: 0 });
-        for (const row of rows.slice(0, 40)) {
-            try {
-                for await (const some of children(fileOf(row.path), "standard::name,standard::is-hidden", null))
-                    row.count += some.filter(info => !info.get_is_hidden()).length;
-            } catch {
-                row.count = 0;          // closed for us
-            }
-        }
+        for (const row of rows.slice(0, 40))
+            row.count = (await namesIn(row.path)).size;
     } catch (error) {
-        one.wrong = isGone(error) ? "gone" : error.message;
+        wrong = isGone(error) ? "gone" : error.message;
     }
+    if (mine !== one.counts)
+        return;                         // it is already being counted again
+    Object.assign(one, { own: rows, wrong });
+    await Cloud.settled(one.cloud);
+    await tellRows(path, one);
     if (insides.get(path) !== one)
         return;
-    say({ inside: path, rows: plan.projectOrder(rows), ...one.wrong && { wrong: one.wrong } });
     for (const each of [path, ...rows.slice(0, 40).map(row => row.path)]) {
         if (one.watches.has(each))
             continue;
@@ -351,7 +367,7 @@ async function count(path, one) {
                     return;
                 one.timer = GLib.timeout_add(GLib.PRIORITY_DEFAULT, 400, () => {
                     one.timer = 0;
-                    count(path, one);
+                    count(path, one).catch(complain);
                     return GLib.SOURCE_REMOVE;
                 });
             });
@@ -360,6 +376,26 @@ async function count(path, one) {
             // Then the number is right again the next time.
         }
     }
+}
+async function tellRows(path, one) {
+    if (one.own === null)
+        return;                         // the disk is still being read
+    const turn = ++one.turn, marks = one.found?.marks ?? {}, all = one.own.map(row => ({ ...row, mark: marks[GLib.path_get_basename(row.path)] }));
+    for (const { id, name, path: there, kind, mark } of one.found?.away ?? [])
+        if (kind === "folder" && !name.startsWith(".") && !all.some(row => row.path === there))
+            all.push({ name, path: there, count: 0, away: true, id, mark: mark.state === "away" ? undefined : mark });
+    // What isn't here counts, too. The disk is read after that: what is just coming is then on
+    // one side or on both, but never on none.
+    await Promise.all(all.slice(0, 40).filter(row => row.away || ["coming", "noRoom", "partly", "leaving"].includes(row.mark?.state)).map(async row => {
+        const away = (await Cloud.folder(row.path))?.away ?? [], names = await namesIn(row.path);
+        away.filter(each => !each.name.startsWith(".")).forEach(each => names.add(each.name));
+        row.count = names.size;
+    }));
+    if (insides.get(path) !== one || turn !== one.turn)
+        return;
+    const wrong = one.wrong === "gone" && one.found ? "" : one.wrong, said = { inside: path, rows: plan.projectOrder(all), ...wrong && { wrong } };
+    if (one.told !== (one.told = JSON.stringify(said)))
+        say(said);
 }
 
 // --- every other place ---------------------------------------------------------------------

@@ -3,8 +3,8 @@
 // =============================================================================
 // Places: the column on the left
 // =============================================================================
-// First the folders of the project, then this computer, then what is plugged in.
-// Below them, what is being copied right now.
+// First the folders of the project, then Miracle Drive, then this computer, then what is
+// plugged in. Below them, what is being copied right now.
 // =============================================================================
 import QtQuick
 
@@ -30,13 +30,31 @@ Item {
             return [{ glyph: drive ? "disk" : "plus", faint: drive !== "", name: drive ? qsTr("Plug in “%1”").arg(drive) : view.projectFolder ? qsTr("Find its folder") : qsTr("Give it a folder"),
                 does: row => view.window.frame.popUnder(root.giveRows(), row) }];
         }
-        const rows = view.projectRows.map(row => ({ glyph: Plan.signOf(row.name), name: row.name, path: row.path, tail: row.count > 0 ? row.count.toLocaleString(Qt.locale(), "f", 0) : "", menu: () => root.rowsFor(row.path, false) }));
+        const rows = view.projectRows.map(row => ({ glyph: Plan.signOf(row.name), name: row.name, path: row.path, tail: row.count > 0 ? row.count.toLocaleString(Qt.locale(), "f", 0) : "",
+            mark: row.mark || (row.away ? Worker.away : null), faint: !!row.away, menu: () => root.rowsForCloud(row) }));
         if (rows.length === 0)
             return [{ glyph: "folder", name: Plan.nameOf(view.projectFolder), path: view.projectFolder, menu: () => root.rowsFor(view.projectFolder, false) }];
         if (rows.length <= root.most + 1 || root.everything)
             return rows;
         return rows.slice(0, root.most).concat([{ glyph: "dots", name: qsTr("More"), tail: String(rows.length - root.most), does: () => root.everything = true }]);
     }
+    // The folders of Miracle Drive: what is here comes first, then what is only there.
+    property bool unfolded: false
+    readonly property var cloudRows: {
+        const cloud = Worker.cloud;
+        if (cloud.root === "")
+            return [];
+        if (cloud.state === "away")
+            return [{ glyph: "disk", faint: true, name: qsTr("Plug in “%1”").arg(cloud.disk || qsTr("its drive")), does: () => {} }];
+        const rows = cloud.rows.map(row => ({ glyph: Plan.signOf(row.name), name: row.name, path: row.path, mark: row.mark || (row.here ? null : Worker.away), faint: !row.here,
+            key: (row.here ? "0" : "1") + Plan.sortKey(row.name), menu: () => root.rowsForCloud({ path: row.path, id: row.id, away: !row.here, mark: row.mark }) })).sort((a, b) => a.key < b.key ? -1 : 1);
+        if (rows.length === 0)
+            return cloud.state === "" ? [{ glyph: "plus", name: qsTr("New folder"), does: () => { root.view.go(cloud.root); root.view.newFolder(); } }] : [];
+        if (rows.length <= 4 || root.unfolded || rows.slice(3).some(row => row.path === root.view.place))
+            return rows;
+        return rows.slice(0, 3).concat([{ glyph: "down", name: qsTr("%1 more").arg(rows.length - 3), does: () => root.unfolded = true }]);
+    }
+    readonly property string cloudWord: ({ offline: qsTr("Offline"), signIn: qsTr("Signed out"), moving: qsTr("Moving"), noRoom: qsTr("No room") })[Worker.cloud.state] || ""
     readonly property var computerRows: {
         const places = Worker.places;
         return [{ glyph: "home", name: qsTr("Home"), path: places.home }, { glyph: "page", name: qsTr("Documents"), path: places.own.documents }, { glyph: "download", name: qsTr("Downloads"), path: places.own.downloads }]
@@ -56,6 +74,10 @@ Item {
     function rowsFor(path: string, pinned: bool): var {
         return [{ text: qsTr("Open"), does: () => root.view.go(path) }, { text: qsTr("Open in a new window"), does: () => root.view.another(path) },
             pinned ? null : undefined, pinned ? { text: qsTr("Take it off the list"), does: () => Memory.pin(path, false) } : undefined];
+    }
+    function rowsForCloud(row: var): var {
+        const more = root.view.keepRows([row]);
+        return root.rowsFor(row.path, false).slice(0, 2).concat(more.length > 0 ? [null, ...more] : []);
     }
     function rowsForDrive(drive: var): var {
         if (!drive.folder)
@@ -86,17 +108,17 @@ Item {
             // A row stays the same one while its number changes, or it would forget that
             // the mouse is on it, or that something is being let go on it.
             Repeater {
-                model: 3
+                model: 4
                 Column {
                     id: group
                     required property int index
-                    readonly property var rows: [root.projectRows, root.computerRows, root.driveRows][group.index]
-                    visible: group.rows.length > 0
+                    readonly property var rows: [root.projectRows, root.cloudRows, root.computerRows, root.driveRows][group.index]
+                    visible: group.rows.length > 0 || group.index === 1 && Worker.cloud.root !== ""
                     width: column.width
 
                     Item {
                         id: head
-                        readonly property string folder: group.index === 0 ? root.view.projectFolder : ""
+                        readonly property string folder: [root.view.projectFolder, Worker.cloud.state === "away" ? "" : Worker.cloud.root, "", ""][group.index]
                         readonly property bool on: head.folder !== "" && root.view.place === head.folder
                         width: parent.width
                         height: 42
@@ -107,12 +129,20 @@ Item {
                             id: title
                             x: 24
                             y: 18
-                            width: parent.width - 48
+                            width: parent.width - 48 - (standing.visible ? standing.width + 8 : 0)
                             elide: Text.ElideRight
                             textFormat: Text.PlainText
-                            text: [root.view.projectName, qsTr("This computer"), qsTr("Plugged in")][group.index]
+                            text: [root.view.projectName, qsTr("Miracle Drive"), qsTr("This computer"), qsTr("Plugged in")][group.index]
                             color: head.on || above.hovered && head.folder !== "" ? Look.ink : Look.quiet
                             font { family: Look.words; pixelSize: Look.small; weight: head.on ? Font.DemiBold : Font.Normal }
+                        }
+                        Text {
+                            id: standing
+                            visible: group.index === 1 && text !== ""
+                            anchors { right: parent.right; rightMargin: 24; baseline: title.baseline }
+                            text: root.cloudWord
+                            color: ["noRoom", "signIn"].includes(Worker.cloud.state) ? Look.warning : Look.quiet
+                            font { family: Look.words; pixelSize: Look.small }
                         }
                         HoverHandler { id: above }
                         Tap { enabled: head.folder !== ""; onTapped: root.view.go(head.folder) }

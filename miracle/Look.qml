@@ -36,6 +36,8 @@ Singleton {
     readonly property bool strong: Desk.strong
     readonly property color ink: root.strong ? (root.day ? "#000000" : "#FFFFFF") : root.day ? "#14212A" : "#EAF1F4"
     readonly property color quiet: root.strong ? (root.day ? "#26343C" : "#DCE6EB") : root.day ? "#4C616D" : "#A9BAC4"
+    // Between the two, for the name of something that isn't on this computer.
+    readonly property color faint: Qt.tint(root.quiet, Qt.alpha(root.ink, 0.4))
     readonly property string ground: root.day ? "#EDF3F5" : "#181F25"
     readonly property color accent: AccentMath.readable(Desk.accent, root.ground)
     // Whatever is switched on or chosen, and the letters on it.

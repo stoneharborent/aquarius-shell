@@ -63,6 +63,7 @@ FocusScope {
         { name: qsTr("Trash"), folder: "trash:///" }, { name: qsTr("Home"), folder: root.places.home },
         { name: qsTr("Documents"), folder: root.places.own.documents }, { name: qsTr("Downloads"), folder: root.places.own.downloads }
     ].concat(root.places.drives.map(drive => ({ name: Words.drive(drive), folder: drive.folder })),
+        [{ name: qsTr("Miracle Drive"), folder: Worker.cloud.root }], Worker.cloud.rows.map(row => ({ name: row.name, folder: row.path })),
         Memory.pins.map(path => ({ name: Plan.nameOf(path), folder: path })),
         root.projectFolder ? [{ name: root.projectName, folder: root.projectFolder }] : [],
         root.projectRows.map(row => ({ name: row.name, folder: row.path }))).filter(one => one.folder)
@@ -229,7 +230,7 @@ FocusScope {
         Object.keys(before).filter(path => !now[path]).forEach(path => before[path].destroy());
     }
     Component { id: listing; Listing {} }
-    readonly property var nothing: ({ all: [], files: [], paths: [], ready: false, wrong: "", odd: 0, look: ({}) })
+    readonly property var nothing: ({ all: [], files: [], paths: [], ready: false, wrong: "", odd: 0, away: false, look: ({}) })
 
     readonly property var listed: root.listings[root.folder] || root.nothing
     readonly property var last: root.listings[root.where] || root.nothing
@@ -349,6 +350,15 @@ FocusScope {
         function onTaken(name: string, tag: int): void {
             if (tag === root.tag)
                 root.say(Words.wrongName("taken", name), "", null);
+        }
+        function onUnseen(path: string, why: string): void {
+            const file = root.picked[0];
+            if (path !== root.peeks.path || !file || file.path !== path)
+                return;
+            if (why === "large")
+                root.say(qsTr("%1 is too large to look at from here.").arg(Words.called([file])), qsTr("Bring it here"), () => root.keep([file], true, false));
+            else
+                root.say(qsTr("Your Drive can't be reached right now."), "", null);
         }
         function onStepped(way: string, tag: int): void {
             const path = root.peeks.path;
@@ -522,7 +532,29 @@ FocusScope {
         else if (folder)
             root.go(folder.path);
         else if (files.length > 0)
-            Worker.tell({ open: files.map(file => file.path), app: "" });
+            root.openAll(files);
+    }
+    // A clip that isn't here plays from Miracle Drive at once. Anything else comes first, and
+    // then it opens.
+    function openAll(files: var): void {
+        const here = files.filter(file => !file.away), away = files.filter(file => file.away);
+        if (here.length > 0)
+            Worker.tell({ open: here.map(file => file.path), app: "" });
+        if (files.length === 1 && away.length === 1 && ["video", "audio"].includes(files[0].kind))
+            root.glance(files[0], false);
+        else if (away.length > 0)
+            root.keep(away, true, true);
+    }
+    // Whether it lies on this computer, or only in Miracle Drive.
+    function keep(files: var, here: bool, opens: bool): void {
+        Worker.tell({ keep: files.map(file => ({ path: file.path, id: file.id })), here: here, opens: opens });
+    }
+    function keepRows(files: var): var {
+        if (files.length === 0 || ["away", "moving"].includes(Worker.cloud.state) || !files.every(file => file.away || Worker.holds(file.path) && file.path !== Worker.cloud.root))
+            return [];
+        const can = Plan.choicesFor(files.map(file => file.mark || Worker.markOf(file)));
+        return [can.bring ? { text: files.length === 1 ? qsTr("Bring it here") : qsTr("Bring them here"), does: () => root.keep(files, true, false) } : undefined,
+            can.let ? { text: qsTr("Only in your Drive"), does: () => root.keep(files, false, false) } : undefined].filter(row => row);
     }
     function goIn(): void { root.into !== "" ? root.enter() : root.open(root.picked); }
     readonly property string icon: Qt.resolvedUrl("../../miracle/art/icons/files.png")
@@ -532,10 +564,11 @@ FocusScope {
     property var peeks: ({ tag: 0, path: "" })
     function peek(): void { root.glance(root.picked[0], false); }
     function glance(file: var, stays: bool): void {
-        if (!file)
+        // Of a folder that isn't here there is nothing to see.
+        if (!file || file.away && file.folder)
             return;
         root.peeks = { tag: Worker.tag(), path: file.path };
-        Worker.tell({ peek: file.real || file.path, stays: stays, tag: root.peeks.tag });
+        Worker.tell(Object.assign({ peek: file.real || file.path, stays: stays, tag: root.peeks.tag }, file.away ? { id: file.id, version: file.version, size: file.size } : {}));
     }
     // With a click in this window it would only stand behind it.
     readonly property bool awake: root.Window.active
@@ -690,15 +723,16 @@ FocusScope {
     }
     // For whatever is chosen: from the menu under the name, and with the right button.
     function pickedRows(): var {
-        const files = root.picked, one = files.length === 1 ? files[0] : null, clips = files.filter(file => file.kind === "video");
+        const files = root.picked, one = files.length === 1 ? files[0] : null, clips = files.filter(file => file.kind === "video"), here = !files.some(file => file.away), keeps = root.keepRows(files);
         if (root.bin)
             return [{ text: qsTr("Bring back"), does: () => root.bring() }, null, { text: qsTr("Delete for good"), hint: "Cmd Backspace", does: () => root.erase() }];
         return [
             { text: qsTr("Open"), hint: "Return", does: () => root.open(files) },
             one && one.folder ? { text: qsTr("Open in a new window"), does: () => root.another(one.path) } : undefined,
-            files.some(file => file.folder) ? undefined : { text: qsTr("Open with"), more: () => root.appRows(app => root.openWith(app.id)) },
+            files.some(file => file.folder) || !here ? undefined : { text: qsTr("Open with"), more: () => root.appRows(app => root.openWith(app.id)) },
             one && !one.folder ? { text: qsTr("Always open with"), more: () => root.appRows(app => Worker.tell({ always: root.offer.type, app: app.id })) } : undefined,
-            { text: qsTr("Quick look"), hint: "Space", off: !one, does: () => root.peek() },
+            { text: qsTr("Quick look"), hint: "Space", off: !one || one.folder && !here, does: () => root.peek() },
+            keeps.length > 0 ? null : undefined, ...keeps,
             null,
             { text: qsTr("Copy"), hint: "Cmd C", does: () => root.copy(false) },
             { text: qsTr("Cut"), hint: "Cmd X", does: () => root.copy(true) },
@@ -707,7 +741,7 @@ FocusScope {
             null,
             { text: qsTr("Rename"), hint: "F2", off: !one, does: () => root.rename() },
             Worker.can.zip ? { text: qsTr("Make a zip"), does: () => root.zip() } : undefined,
-            Worker.can.ready && clips.length > 0 && clips.length === files.length ? { text: qsTr("Make ready for editing"), does: () => Worker.tell({ tool: "ready", files: clips.map(file => file.path) }) } : undefined,
+            Worker.can.ready && here && clips.length > 0 && clips.length === files.length ? { text: qsTr("Make ready for editing"), does: () => Worker.tell({ tool: "ready", files: clips.map(file => file.path) }) } : undefined,
             one && one.folder ? { text: qsTr("Keep on the left"), on: Memory.pins.includes(one.path), does: () => Memory.pin(one.path, !Memory.pins.includes(one.path)) } : undefined,
             one && one.folder && one.path !== root.projectFolder ? { text: qsTr("Use for %1").arg(root.projectName), does: () => root.give(one.path) } : undefined,
             null,
@@ -721,7 +755,7 @@ FocusScope {
     function shareRows(): var {
         const files = root.picked;
         return [{ text: qsTr("Copy it"), hint: "Cmd C", does: () => root.copy(false) },
-            { text: qsTr("Copy where it is"), does: () => { Quickshell.clipboardText = root.real(files).join("\n"); root.say(qsTr("Paste it anywhere you can type."), "", null); } },
+            files.some(file => file.away) ? undefined : { text: qsTr("Copy where it is"), does: () => { Quickshell.clipboardText = root.real(files).join("\n"); root.say(qsTr("Paste it anywhere you can type."), "", null); } },
             root.otherDrives.length > 0 ? null : undefined, ...root.driveRows(files).map(row => Object.assign(row, { text: qsTr("Copy to %1").arg(row.text) }))];
     }
     function plusMenu(): var {
@@ -895,7 +929,7 @@ FocusScope {
                 elide: Text.ElideRight
                 textFormat: Text.PlainText
                 text: root.note.text || (root.searching && root.wish !== "" ? (root.finding ? qsTr("Looking for “%1”").arg(root.wish) : qsTr("%1 found").arg(Words.many(root.files.length, Plan.wordFor(root.files))))
-                    : root.several ? qsTr("%1 chosen").arg(Words.together(root.picked)) : Words.together(root.into !== "" ? root.last.files : root.files))
+                    : root.several ? qsTr("%1 chosen").arg(Words.together(root.picked)) : Words.inside(root.into !== "" ? root.last.files : root.files))
                     + (root.note.text || root.last.odd === 0 ? "" : ", " + qsTr("%1 with a name that can't be read").arg(root.last.odd))
                 color: root.note.text ? Look.ink : Look.quiet
                 font { family: Look.words; pixelSize: Look.small }

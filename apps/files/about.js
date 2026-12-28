@@ -167,7 +167,7 @@ async function next(line) {
             again = Boolean(by.id);     // else it keeps the drawing of its kind
         }
         if (kind === "video" || kind === "audio") {
-            say({ about: path, changed, picture, seconds: 0 });
+            say({ about: path, changed, picture, seconds: 0, more: true });
             seconds = await lengthOf(by);
         }
     } catch (error) {
@@ -427,8 +427,9 @@ async function watch() {
 // into a file that is gone again later. "" if it is too large for that, or can't come now.
 const LOOKS = `${GLib.get_user_cache_dir()}/miracleos/looks`;
 async function addressOf({ path, id, version, size }) {
-    if (["video", "audio"].includes(kindOf(path, typeOf(path))))
-        return Cloud.link(id, "proxy");
+    const by = shownBy({ path, id, size });
+    if (["video", "audio"].includes(kindOf(by.from, by.type)))
+        return by.id ? Cloud.link(by.id, "proxy") : GLib.filename_to_uri(by.from, null);
     if (size > MOST)
         return "";
     const folder = `${LOOKS}/${version}`, file = Gio.File.new_for_path(`${folder}/${GLib.path_get_basename(path)}`), part = Gio.File.new_for_path(`${folder}/${GLib.uuid_string_random()}`);
