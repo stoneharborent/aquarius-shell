@@ -29,6 +29,22 @@ is "then a new one only waits in the list" 's["inBar"] == "" and len(s["notices"
 press 1143 145; press 1142 93; sleep 1
 is "Clear all clears all" 'not s["quiet"] and s["notices"] == []'
 AQ_HOLD=2 hands key Escape; sleep 1
+# A click does something, wherever it lands.
+heard="${OUT}/notice-clicks.txt"; gdbus monitor --session --dest org.freedesktop.Notifications > "${heard}" 2>&1 & listener=$!
+wishing() { gdbus call --session --dest org.freedesktop.Notifications --object-path /org/freedesktop/Notifications \
+    --method org.freedesktop.Notifications.Notify "$1" 0 "" "$2" "Click anywhere on this one" "['default', 'Show']" "{'desktop-entry': <'$1'>}" 5000 > /dev/null; }
+clicks() { grep -c "ActionInvoked.*'default'" "${heard}"; }
+gnome-calculator > /dev/null 2>&1 & sleep 4; gnome-text-editor > /dev/null 2>&1 & sleep 6; settle
+is "another app is in front" 'not apps["org.gnome.calculator"]["front"]'
+wishing org.gnome.Calculator "Sums are done"; sleep 1.5; press 800 24; sleep 2
+is "a click on the words in the bar brings the app to the front" 'apps["org.gnome.calculator"]["front"] and s["inBar"] == "" and s["notices"] == []'
+if [ "$(clicks)" = 1 ]; then ok "and the app hears of it"; else bad "the app heard $(clicks) clicks: $(cat "${heard}")"; fi
+pkill -x gnome-calculato; sleep 2
+wishing org.gnome.Calculator "More sums"; sleep 8
+opens 4-notice-wish press 1082 24; press 1000 250; sleep 7; settle
+is "a click in the list starts an app that had gone" 'apps["org.gnome.calculator"]["windows"] == 1 and s["panel"] == "" and s["notices"] == []'
+if [ "$(clicks)" = 2 ]; then ok "after asking it first"; else bad "the app heard $(clicks) clicks"; fi
+pkill -x gnome-calculato; pkill -x gnome-text-edit; kill "${listener}"; sleep 2; settle
 # GNOME's own apps have a way of their own.
 gnome_way() { gdbus call --session --dest org.gtk.Notifications --object-path /org/gtk/Notifications --method "org.gtk.Notifications.$1" org.gnome.Nautilus copying "${@:2}" > /dev/null; }
 gnome_way AddNotification "{'title': <'Copied'>, 'body': <'12 files'>}"; sleep 3

@@ -3,7 +3,8 @@
 // =============================================================================
 // NoticePill: the newest notification, for a moment, in the bar
 // =============================================================================
-// It covers no window. It stays while the mouse is on it.
+// It covers no window. It stays while the mouse is on it, and a click anywhere on it
+// shows what it is about.
 // =============================================================================
 import QtQuick
 
@@ -45,6 +46,9 @@ Item {
         height: parent.height
         radius: height / 2
         color: Look.chosen
+
+        // All of it, not only the button.
+        Tap { onTapped: if (root.here) Notices.show(root.item) }
 
         AppPicture {
             id: picture
@@ -102,7 +106,6 @@ Item {
                 color: Look.knob
                 font { family: Look.words; pixelSize: Look.small; weight: Font.DemiBold }
             }
-            Tap { onTapped: if (root.here) Notices.show(root.item) }
         }
     }
 }

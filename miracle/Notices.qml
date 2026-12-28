@@ -17,6 +17,7 @@ import QtQuick
 
 import Quickshell
 import Quickshell.Services.Notifications
+import Quickshell.Wayland
 
 import "../components/notifications/progress.js" as Progress
 import "../services"
@@ -92,27 +93,66 @@ Singleton {
         return n.appIcon ? Quickshell.iconPath(n.appIcon, true) : "";
     }
 
-    // What the app wants to happen, or else its window comes to the front. In
-    // the project it belongs to.
+    // Its window comes to the front, in the project where that is, and what the app
+    // wants to happen, happens. The app can't come to the front by itself: the engine
+    // only lets it when it can prove that somebody clicked, and Quickshell doesn't
+    // pass that proof on.
     function show(item: var): void {
         const n = item.n;
         const stays = n.resident;
-        if (item.project !== "")
-            Projects.open(item.project);
         const wish = n.actions.find(action => action.identifier === "default");
-        const app = ProjectApps.items.find(app => app.key === item.key);
+        const mine = root.windowsOf(item.key);
+        const window = mine.find(one => Projects.ownerOf(one) === item.project) || mine[0];
+        const project = window ? Projects.ownerOf(window) : item.project;
+        if (project !== "")
+            Projects.open(project);
+        if (window)
+            window.activate();
+        else if (item.entry && !wish)
+            item.entry.execute();
         if (wish) {
+            late.expect(item.key, window ? null : item.entry);
             // This puts it away as well.
             wish.invoke();
-        } else {
-            if (app && app.windows.length > 0)
-                app.windows[0].activate();
-            else if (item.entry)
-                item.entry.execute();
-            if (!stays)
-                root.clear(item);
+        } else if (!stays) {
+            root.clear(item);
         }
         Panels.close();
+    }
+    function windowsOf(key: string): var {
+        return key === "" ? [] : ToplevelManager.toplevels.values.filter(window => AppIdentity.keyFor(window.appId || "", AppIdentity.lookup(window.appId)) === key);
+    }
+    // A window that opens because of that click comes to the front too. An app that has
+    // no window, and doesn't open one, is started. A click always does something.
+    Timer {
+        id: late
+
+        property var before: []
+        property string key: ""
+        property var entry: null
+        property int turns: 0
+
+        function expect(key: string, entry: var): void {
+            late.before = ToplevelManager.toplevels.values.slice();
+            late.key = key;
+            late.entry = entry;
+            late.turns = 0;
+            late.restart();
+        }
+        interval: 250
+        repeat: true
+        onTriggered: {
+            const fresh = ToplevelManager.toplevels.values.filter(window => !late.before.includes(window));
+            late.turns++;
+            if (fresh.length > 0) {
+                fresh[fresh.length - 1].activate();
+                late.stop();
+            } else if (late.turns === 12) {
+                if (late.entry && root.windowsOf(late.key).length === 0)
+                    late.entry.execute();
+                late.stop();
+            }
+        }
     }
     function clear(item: var): void {
         item.n.dismiss();
