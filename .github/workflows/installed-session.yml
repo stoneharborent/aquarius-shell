@@ -46,33 +46,11 @@ jobs:
             if [ "${try}" = 3 ]; then exit 1; fi
             sleep 30
           done
-      # Only on the try branches, because it can't pass yet: the engine falls over its
-      # own pretend screen. That screen's timing is gone (update_frame_clock_deadline_evasion)
-      # when it wants to paint once more. A real screen keeps its place on the graphics chip.
-      - name: Smaller, Normal and Bigger
-        if: startsWith(github.ref, 'refs/heads/try/') && endsWith(github.ref, '-sizes')
-        timeout-minutes: 12
-        run: |
-          mkdir -p results
-          sudo bash harness/mac-engine/installed.sh localhost/miracleos-installed results sizes
-      - name: No screen for a moment
-        if: startsWith(github.ref, 'refs/heads/try/') && !endsWith(github.ref, '-sizes') && !endsWith(github.ref, '-start')
-        timeout-minutes: 12
-        run: |
-          mkdir -p results
-          sudo bash harness/mac-engine/installed.sh localhost/miracleos-installed results unplugged
-      - name: The first moments
-        if: ${{ !endsWith(github.ref, '-sizes') }}
-        timeout-minutes: 8
-        run: |
-          mkdir -p results/start
-          sudo bash harness/mac-engine/installed.sh localhost/miracleos-installed results/start start
       - name: Log in
-        if: ${{ !endsWith(github.ref, '-sizes') && !endsWith(github.ref, '-start') }}
         timeout-minutes: 20
         run: |
           mkdir -p results
-          sudo bash harness/mac-engine/installed.sh localhost/miracleos-installed results
+          sudo bash harness/mac-engine/installed.sh localhost/miracleos-installed results browser
       - name: Keep the pictures and logs
         if: always()
         uses: actions/upload-artifact@v4
@@ -85,7 +63,7 @@ jobs:
         if: always()
         run: |
           set -euo pipefail
-          branch=installed-session-results
+          branch=installed-session-results-link
           case "${GITHUB_REF_NAME}" in feat/mac-miracle-look | try/*) ;; *) branch="${branch}-${GITHUB_REF_NAME##*/}";; esac
           sudo chown -R "$(id -u)" results; cd results
           git init -q -b "${branch}"

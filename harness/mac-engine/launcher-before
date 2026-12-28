@@ -1,0 +1,39 @@
+#!/bin/sh
+# SPDX-FileCopyrightText: 2026 Stone Harbor Entertainment
+# SPDX-License-Identifier: Apache-2.0
+# Opens our own browser:
+#   miracleos-browser [ADDRESS...]                  a window, or a page in the one that is open
+#   miracleos-browser --private-window [ADDRESS]    a window nobody hears of
+# MIRACLE_BROWSER says where the browser is (apps/browser/app/make.sh).
+app="${MIRACLE_BROWSER:-/usr/lib/miracleos-browser}"
+# What belongs to the person, and what the browser can always get again. Neither is any
+# business of others on this computer.
+export XRE_PROFILE_PATH="${XDG_DATA_HOME:-${HOME}/.local/share}/miracleos/browser"
+export XRE_PROFILE_LOCAL_PATH="${XDG_CACHE_HOME:-${HOME}/.cache}/miracleos/browser"
+(umask 077 && mkdir -p "${XRE_PROFILE_PATH}" "${XRE_PROFILE_LOCAL_PATH}")
+
+# Firefox remembers how its windows were put together, with every word in them, until there is a new
+# Firefox. A new version of ours makes it look again.
+if ! cmp -s "${app}/stamp" "${XRE_PROFILE_LOCAL_PATH}/stamp"; then
+    export MOZ_PURGE_CACHES=1
+    cp "${app}/stamp" "${XRE_PROFILE_LOCAL_PATH}/stamp"
+fi
+
+# Its windows are its own, also beside a normal Firefox.
+export MOZ_APP_REMOTINGNAME=miracleos-browser MOZ_APP_LAUNCHER=miracleos-browser MOZ_DBUS_REMOTE=1 MOZ_ENABLE_WAYLAND=1
+# A system that goes back a version brings the browser of that time, and the pages stay.
+export MOZ_ALLOW_DOWNGRADE=1
+# When it falls, Mozilla isn't told: it isn't their Firefox any more.
+export MOZ_CRASHREPORTER_DISABLE=1
+# The system has the video format most calls are made in.
+calls=/usr/lib64/mozilla/plugins/gmp-gmpopenh264/system-installed
+[ ! -d "${calls}" ] || export MOZ_GMP_PATH="${calls}"
+
+# systemd ends whatever an app has started together with that app, and a link is often
+# opened from another one. So the browser gets a place of its own. What it has to say goes
+# into the journal, because an app that reads along would wait until the browser is closed.
+set -- "${app}/firefox" "$@"
+[ ! -S "${XDG_RUNTIME_DIR:-/}/systemd/private" ] \
+    || set -- systemd-run --user --scope --quiet --collect --slice=app.slice --unit="app-miracleos\\x2dbrowser-$$.scope" -- \
+        systemd-cat --identifier=miracleos-browser "$@"
+exec "$@" < /dev/null
