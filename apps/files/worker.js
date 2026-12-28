@@ -12,7 +12,7 @@
 //         {"facts": path, "real"} {"sum": [path], "tag"} {"used": path, "in": folder}
 //         {"apps": path, "real"} {"open": [path], "app"} {"always": type, "app"}
 //         {"peek": path}                            a quick look
-//         {"copy": [path], "to"} {"move": [path], "to"} {"drop": [path], "to"}
+//         {"copy": [path], "to", "twin": "%1 copy"} {"move": [path], "to"} {"drop": [path], "to"}
 //         {"trash": [path]} {"delete": [path]} {"empty": true} {"bring": [path]}
 //         {"make": name, "in", "tag"} {"makeAll": folder, "names", "tag"}
 //         {"rename": path, "name", "tag"} {"zip": [path], "in", "name"}
@@ -157,7 +157,7 @@ await hear({
     open: (paths, all) => About.open(paths, all.app),
     always: (type, all) => About.always(type, all.app),
     peek: path => About.peek(path),
-    copy: (paths, all) => Jobs.transfer("copy", paths, all.to),
+    copy: (paths, all) => Jobs.transfer("copy", paths, all.to, all.twin),
     move: (paths, all) => Jobs.transfer("move", paths, all.to),
     drop: (paths, all) => Jobs.drop(paths, all.to),
     trash: paths => Jobs.trash(paths),

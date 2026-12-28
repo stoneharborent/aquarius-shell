@@ -79,6 +79,7 @@ const known = [{ name: "Home", folder: "/home/r" }, { name: "Footage", folder: "
 check("the way to a folder", p.trail("/home/r/film/Footage/Day 1", known), [{ name: "Footage", folder: "/home/r/film/Footage" }, { name: "Day 1", folder: "/home/r/film/Footage/Day 1" }]);
 check("outside of every place", p.trail("/usr/share", known).map(one => one.folder), ["/", "/usr", "/usr/share"]);
 check("a name that only begins the same", p.isInside("/home/r2", "/home/r"), false);
+check("the drive it is on", ["/run/media/r/T7 Shield/Film", "/run/media/r", "/home/r/run/media/x/y"].map(p.driveIn), ["T7 Shield", "", ""]);
 check("nothing goes into itself", p.goingTo(["/a/b", "/a/c"], "/a/b/d", false), ["/a/c"]);
 check("moving to the same folder does nothing", [p.goingTo(["/a/b"], "/a", false), p.goingTo(["/a/b"], "/a", true)], [[], ["/a/b"]]);
 const taken = list => name => list.includes(name);
@@ -86,6 +87,10 @@ check("a free name", p.freeName("Tower.mov", false, taken(["Tower.mov", "Tower 2
 check("a name with a number keeps it", p.freeName("Scene 4.mov", false, taken(["Scene 4.mov"])), "Scene 4 2.mov");
 check("two endings", p.freeName("cards.tar.gz", false, taken(["cards.tar.gz"])), "cards 2.tar.gz");
 check("a folder with a dot", p.freeName("Day.One", true, taken(["Day.One"])), "Day.One 2");
+const twins = ["Tower.mov", "Tower copy.mov", "Day 2", "Day 2 copy"];
+check("a copy beside the first one", ["Hands.mov", "Tower.mov", "Tower copy.mov", "Day 2 copy"].map(name => p.freeName(name, false, taken(["Hands.mov", ...twins]), "%1 copy")),
+    ["Hands copy.mov", "Tower copy 2.mov", "Tower copy 2.mov", "Day 2 copy 2"]);
+check("and in other words", [p.freeName("Turm.mov", false, taken(["Turm.mov"]), "Kopie von %1"), p.freeName("$& copy", true, taken(["$& copy"]), "%1 copy")], ["Kopie von Turm.mov", "$& copy 2"]);
 check("a hidden file", p.freeName(".profile", false, taken([".profile"])), ".profile 2");
 check("what is chosen while renaming", [p.wordsOf("Tower.mov", false), p.wordsOf("Day.One", true), p.wordsOf(".profile", false)], [5, 7, 8]);
 check("names that can't be", [p.wrongName(" ", false), p.wrongName("a/b", false), p.wrongName("é".repeat(128), false), p.wrongName("a", true), p.wrongName("Day 1", false)], ["empty", "sign", "long", "taken", ""]);

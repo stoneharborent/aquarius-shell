@@ -24,8 +24,12 @@ Item {
 
     readonly property var projectRows: {
         const view = root.view;
-        if (view.projectFolder === "" || view.projectWrong !== "")
-            return [{ glyph: "plus", name: view.projectWrong !== "" ? qsTr("Find its folder") : qsTr("Give it a folder"), does: row => view.window.frame.popUnder(root.giveRows(), row) }];
+        if (view.projectFolder === "" || view.projectWrong !== "") {
+            // Many projects live on a drive that isn't always there.
+            const drive = view.projectWrong === "gone" ? Plan.driveIn(view.projectFolder) : "";
+            return [{ glyph: drive ? "disk" : "plus", faint: drive !== "", name: drive ? qsTr("Plug in “%1”").arg(drive) : view.projectFolder ? qsTr("Find its folder") : qsTr("Give it a folder"),
+                does: row => view.window.frame.popUnder(root.giveRows(), row) }];
+        }
         const rows = view.projectRows.map(row => ({ glyph: Plan.signOf(row.name), name: row.name, path: row.path, tail: row.count > 0 ? row.count.toLocaleString(Qt.locale(), "f", 0) : "", menu: () => root.rowsFor(row.path, false) }));
         if (rows.length === 0)
             return [{ glyph: "folder", name: Plan.nameOf(view.projectFolder), path: view.projectFolder, menu: () => root.rowsFor(view.projectFolder, false) }];

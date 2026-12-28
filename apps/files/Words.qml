@@ -36,6 +36,9 @@ Singleton {
         return files.length === 1 ? qsTr("“%1”").arg(Plan.shortName(files[0])) : root.many(files.length, Plan.wordFor(files));
     }
 
+    // What a copy beside the first one is called.
+    readonly property string twin: qsTr("%1 copy")
+
     // The same for what the helper tells: { number, word, first }.
     function name(some: var): string {
         return some.number === 1 ? qsTr("“%1”").arg(some.first) : root.many(some.number, some.word);

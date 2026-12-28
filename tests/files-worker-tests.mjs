@@ -172,6 +172,9 @@ check("it says what is new", one.made, [join(film, "Exports/Long.mov")]);
 check("and what it was", [one.number, one.word, one.first], [1, "clips", "Long"]);
 one = await job({ copy: [clip], to: join(film, "Footage") });
 check("one more in the same folder", sum(join(film, "Footage/Long 2.mov")), print);
+await job({ copy: [clip], to: join(film, "Footage"), twin: "%1 copy" });
+check("it says that it is a copy", sum(join(film, "Footage/Long copy.mov")), print);
+fs.rmSync(join(film, "Footage/Long copy.mov"));
 await job({ copy: [join(film, "Footage"), join(film, "Scripts")], to: join(film, "Exports") });
 check("whole folders, also what is hidden", all(join(film, "Exports/Footage")), all(join(film, "Footage")));
 one = await job({ copy: [film], to: join(film, "Exports") });
@@ -226,6 +229,7 @@ check("and two again", [all(day), all(card)], [["1.mov", "sound", "sound/1.wav"]
 
 // --- moving, names, the Trash ----------------------------------------------------------------------------
 one = await job({ move: [join(film, "Footage/Long 2.mov")], to: join(film, "Scripts") });
+tell({ move: [join(film, "Scripts/Long 2.mov")], to: join(film, "Scripts") });
 check("moving", [fs.existsSync(join(film, "Footage/Long 2.mov")), sum(join(film, "Scripts/Long 2.mov")) === print], [false, true]);
 tell({ rename: join(film, "Scripts/Long 2.mov"), name: "Draft 1.fountain", tag: 1 });
 check("a name that is taken", (await hear(each => each.taken, "taken")).taken, "Draft 1.fountain");

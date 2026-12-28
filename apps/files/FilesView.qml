@@ -375,7 +375,7 @@ FocusScope {
         const files = Memory.pasted();
         if (files.length === 0 || !root.writes)
             return;
-        Worker.tell({ [Memory.cut ? "move" : "copy"]: files, to: root.folder });
+        Worker.tell({ [Memory.cut ? "move" : "copy"]: files, to: root.folder, twin: Words.twin });
         if (Memory.cut)
             Memory.copy([], false);
     }
@@ -387,11 +387,11 @@ FocusScope {
         }
         const copying = action === Qt.CopyAction, files = Plan.goingTo(paths, folder, copying);
         if (files.length > 0)
-            Worker.tell({ [copying ? "copy" : "drop"]: files, to: folder });
+            Worker.tell({ [copying ? "copy" : "drop"]: files, to: folder, twin: Words.twin });
     }
     function twin(): void {
         if (root.picked.length > 0 && root.writes)
-            Worker.tell({ copy: root.picked.map(file => file.path), to: root.folder });
+            Worker.tell({ copy: root.picked.map(file => file.path), to: root.folder, twin: Words.twin });
     }
     function trash(): void {
         if (root.bin)

@@ -196,7 +196,7 @@ function note(job, folder) {
 export const tidy = () => Unfinished.tidy(settle, inUse);
 
 // --- names ---------------------------------------------------------------------------------
-const free = (folder, name, inside) => plan.freeName(name, inside, wish => folder.get_child(wish).query_exists(null));
+const free = (folder, name, inside, twin) => plan.freeName(name, inside, wish => folder.get_child(wish).query_exists(null), twin);
 
 // Gives something its name, on the same drive. Never over something else: if there
 // is one with that name in the meantime, both stay. Gives back where it is now.
@@ -219,13 +219,13 @@ const isElsewhere = error => is(error, Wrong.NOT_SUPPORTED, Wrong.WOULD_RECURSE)
 const nameFor = (info, target) => target.strict ? plan.nameOnDrive(info.get_name()) : info.get_name();
 
 // Everything is asked before the first byte moves, so nobody has to stay with a
-// big card. Gives { how }: "" if the name is free, "both", "replace", "skip" or
-// "into" for two folders that become one. Then `inside` has the same for all that
+// big card. Gives { how }: "" if the name is free, "twin" for a copy beside itself,
+// "both", "replace", "skip", or "into" for two folders that become one. Then `inside` has the same for all that
 // lies in them, by name. Folders in those become one too: only files are asked about.
 async function foresee(job, from, info, folder, target, inside) {
     const old = folder.get_child(nameFor(info, target)), there = await infoOf(old);
     if (!there || from.equal(old))
-        return { how: there ? "both" : "" };
+        return { how: there ? "twin" : "" };
     const both = isFolder(there) && isFolder(info), how = both && inside ? "replace" : await ask(job, old, there, info);
     if (how !== "replace" || !both)
         return { how, there };
@@ -308,18 +308,19 @@ async function put(job, from, info, folder, target, answer) {
     if (job.stop.is_cancelled())
         throw new Stopped();
     stillThere(job);
-    const old = folder.get_child(nameFor(info, target)), name = old.get_basename();
+    const old = folder.get_child(nameFor(info, target)), name = old.get_basename(), how = answer?.how;
     job.name = from.get_basename();
     tell(job);
-    if (answer?.how === "skip")
+    if (how === "skip")
         return false;
     if (![Type.DIRECTORY, Type.REGULAR, Type.SYMBOLIC_LINK].includes(info.get_file_type())) {
         job.wrong.push({ path: pathOf(from), why: "cannot" });
         return false;
     }
-    const aside = answer?.how === "replace" ? await away(job, old, folder) : null;
+    const aside = how === "replace" ? await away(job, old, folder) : null;
     try {
-        const whole = await bringOver(job, from, info, folder, answer?.how === "both" ? free(folder, name, isFolder(info)) : name, target, answer);
+        const own = how === "both" || how === "twin" ? free(folder, name, isFolder(info), how === "twin" ? job.twin : "") : name;
+        const whole = await bringOver(job, from, info, folder, own, target, answer);
         if (aside)
             await erase(job, aside, answer.there);
         return whole;
@@ -398,10 +399,15 @@ async function driveOf(path) {
 }
 const diskOf = async file => (await infoOf(file, "id::filesystem"))?.get_attribute_string("id::filesystem") ?? "";
 
-export function transfer(kind, paths, to) {
-    const job = begin(kind, paths, to), folder = fileOf(to), from = paths.length > 0 ? GLib.path_get_dirname(paths[0]) : to;
-    job.moving = kind === "move";
-    return carry(job, true, async () => {
+// `twin` is what a copy beside the first one is called, see freeName().
+export async function transfer(kind, wished, to, twin = "") {
+    // To move something to where it already is does nothing.
+    const paths = kind === "move" ? wished.filter(path => plan.parentOf(path) !== to) : wished;
+    if (paths.length === 0)
+        return;
+    const job = begin(kind, paths, to), folder = fileOf(to), from = GLib.path_get_dirname(paths[0]);
+    Object.assign(job, { moving: kind === "move", twin });
+    await carry(job, true, async () => {
         const target = await about(folder), sources = [];
         job.drives = [await driveOf(to), await driveOf(from)].filter(drive => drive.disk !== "");
         let far = false;
@@ -446,7 +452,7 @@ export function transfer(kind, paths, to) {
 // Let go with the mouse: on the same drive that moves it, on another one it copies.
 export async function drop(paths, to) {
     const disk = await diskOf(fileOf(to)), there = await Promise.all(paths.map(path => diskOf(fileOf(path))));
-    return transfer(there.every(one => one === disk) ? "move" : "copy", paths, to);
+    await transfer(there.every(one => one === disk) ? "move" : "copy", paths, to);
 }
 // Until here a part of it may only be in the memory of the computer. "Done" has to
 // mean that somebody can unplug the drive.

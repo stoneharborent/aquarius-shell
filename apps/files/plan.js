@@ -235,6 +235,10 @@ function parentOf(path) {
 function isInside(path, folder) {
     return path === folder || String(path).indexOf(String(folder).replace(/\/+$/, "") + "/") === 0;
 }
+// The drive that a folder is on, by where the system puts them: "T7 Shield".
+function driveIn(path) {
+    return (/^\/run\/media\/[^/]+\/([^/]+)/.exec(String(path)) || ["", ""])[1];
+}
 // The way from a place down to a folder: [{ name, folder }], the place first.
 // `known` is [{ name, folder }], and the place that lies nearest counts.
 function trail(folder, known) {
@@ -258,11 +262,20 @@ function goingTo(files, folder, copying) {
 
 // "Tower.mov" and then "Tower 2.mov". A name that ends in a number counts on, but
 // "Scene 4.mov" doesn't turn into "Scene 5.mov": that would say something else.
-function freeName(name, folder, isTaken) {
+// What is copied beside itself is a "Tower copy.mov". `twin` is how that is said:
+// "%1 copy".
+function freeName(name, folder, isTaken, twin) {
     if (!isTaken(name))
         return name;
     var end = folder ? "" : (/(?:.)(\.tar\.[a-z0-9]{1,4}|\.[A-Za-z0-9]{1,8})$/.exec(name) || ["", ""])[1];
     var first = name.slice(0, name.length - end.length);
+    if (twin) {
+        // A copy of a copy is one more of the first.
+        var around = twin.split("%1"), plain = first.replace(/ \d+$/, ""), rest = plain.length - around[1].length;
+        first = plain.indexOf(around[0]) === 0 && rest > 0 && plain.lastIndexOf(around[1]) === rest ? plain : around.join(first);
+        if (!isTaken(first + end))
+            return first + end;
+    }
     for (var n = 2; ; n++)
         if (!isTaken(first + " " + n + end))
             return first + " " + n + end;

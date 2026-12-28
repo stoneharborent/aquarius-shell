@@ -72,18 +72,24 @@ export async function* children(folder, wish, stop, flags = Gio.FileQueryInfoFla
 }
 
 // --- a folder that somebody looks at -----------------------------------------------------
-const seen = new Map();                 // path: { count, stop, files: Map, changed: Set }
+const seen = new Map();                 // path: { count, stop, files: Map, changed: Set, wrong }
 
 export function look(path) {
     const now = seen.get(path);
     if (now) {
         now.count++;
-        if (now.ready)
+        if (now.wrong)
+            lost(path, now, now.wrong);
+        else if (now.ready)
             tell(path, now);
         return;
     }
-    const one = { count: 1, stop: new Gio.Cancellable(), files: new Map(), changed: new Set(), timer: 0, ready: false };
+    const one = { count: 1, stop: new Gio.Cancellable(), files: new Map(), changed: new Set(), timer: 0, ready: false, wrong: "" };
     seen.set(path, one);
+    begin(path, one);
+}
+function begin(path, one) {
+    one.watch?.cancel();
     try {
         one.watch = fileOf(path).monitor_directory(Gio.FileMonitorFlags.WATCH_MOVES, null);
         one.watch.connect("changed", (_watch, file, other, what) => {
@@ -110,9 +116,10 @@ export function leave(path) {
     if (one.timer)
         GLib.source_remove(one.timer);
 }
-function lost(path, one) {
+function lost(path, one, wrong = "gone") {
     one.files.clear();
-    say({ list: path, files: [], wrong: "gone" });
+    one.wrong = wrong;
+    say({ list: path, files: [], wrong });
 }
 function tell(path, one, more = false) {
     say({ list: path, files: [...one.files.values()], ...more && { more }, ...one.odd && { odd: one.odd } });
@@ -140,11 +147,12 @@ async function read(path, one) {
         }
     } catch (error) {
         if (!isStopped(error))
-            say({ list: path, files: [], wrong: WHY.find(([kind]) => error.matches?.(Gio.IOErrorEnum, kind))?.[1] ?? error.message });
+            lost(path, one, WHY.find(([kind]) => error.matches?.(Gio.IOErrorEnum, kind))?.[1] ?? error.message);
         return;
     }
     one.files = found;
     one.ready = true;
+    one.wrong = "";
     tell(path, one);
 }
 function soon(path, one, time) {
@@ -197,7 +205,7 @@ export function inside(path) {
         count(path, now);
         return;
     }
-    const one = { count: 1, watches: new Map(), timer: 0 };
+    const one = { count: 1, watches: new Map(), timer: 0, wrong: "" };
     insides.set(path, one);
     count(path, one);
 }
@@ -213,7 +221,7 @@ export function outside(path) {
 }
 async function count(path, one) {
     const rows = [], wish = "standard::name,standard::display-name,standard::type,standard::is-hidden";
-    let wrong = "";
+    one.wrong = "";
     try {
         for await (const some of children(fileOf(path), wish, null))
             for (const info of some)
@@ -228,11 +236,11 @@ async function count(path, one) {
             }
         }
     } catch (error) {
-        wrong = isGone(error) ? "gone" : error.message;
+        one.wrong = isGone(error) ? "gone" : error.message;
     }
     if (insides.get(path) !== one)
         return;
-    say({ inside: path, rows: plan.projectOrder(rows), ...wrong && { wrong } });
+    say({ inside: path, rows: plan.projectOrder(rows), ...one.wrong && { wrong: one.wrong } });
     for (const each of [path, ...rows.slice(0, 40).map(row => row.path)]) {
         if (one.watches.has(each))
             continue;
@@ -318,6 +326,19 @@ function placesSoon() {
 }
 for (const what of ["mount-added", "mount-removed", "mount-changed", "volume-added", "volume-removed", "volume-changed"])
     drives.connect(what, placesSoon);
+// Many projects live on a drive that isn't always there. Once it is plugged in, what
+// was gone comes back by itself.
+drives.connect("mount-added", () => {
+    for (const [path, one] of seen)
+        if (one.wrong)
+            begin(path, one);
+    for (const [path, one] of insides) {
+        for (const watch of one.watches.values())
+            watch.cancel();
+        one.watches.clear();
+        count(path, one).catch(complain);
+    }
+});
 // The program that keeps the Trash doesn't notice one that is made later, on a
 // computer where nobody threw anything away yet.
 for (const part of ["files", "info"])
