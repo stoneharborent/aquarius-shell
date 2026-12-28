@@ -98,6 +98,12 @@ press 1076 329; sleep 3
 says "and it is saved there" "files: ${HOME}/Pictures/Stills/Draft 4.pdf"
 want save
 is "next time in this project it is there at once" '"Stills" in s["files"]["places"]'
+AQ_HOLD=2 hands type "Draft 5"; AQ_HOLD=2 hands key Return; sleep 3
+want save; AQ_HOLD=2 hands type "Draft 5"; AQ_HOLD=2 hands key Return; sleep 2
+is "Return asks before it replaces" '"Draft 5.pdf" in s["asks"]'
+AQ_HOLD=2 hands key Return; sleep 3
+if grep -q "^files: .*/Draft 5.pdf$" /tmp/want.txt; then ok "and Return again replaces it"; else bad "after Return twice: $(cat /tmp/want.txt)"; fi
+want save
 kill "${app}"; sleep 2
 is "an app that is gone takes its question along" 's["files"] == {}'
 

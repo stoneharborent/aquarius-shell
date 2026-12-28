@@ -54,17 +54,29 @@ PanelWindow {
         Qt.callLater(root.hands);
         Qt.callLater(field.all);
     }
-    // The answer "no" goes back to the name. Without this the app would get the keys.
-    property bool asked: false
+    // While it asks "Replace it?" the keys stay in this window and are passed on. The
+    // engine wouldn't give them back: a window only gets them as it opens, or by a click.
     Connections {
         target: Ask
         function onOpenChanged(): void {
-            if (Ask.open) {
-                root.asked = FileAsk.open && field.Window.active;
-            } else if (root.asked && FileAsk.open) {
-                root.fresh = true;
+            if (!FileAsk.open)
+                return;
+            if (Ask.open)
+                answers.forceActiveFocus();
+            else
                 root.begin();
-            }
+        }
+    }
+    Item {
+        id: answers
+        Keys.onPressed: event => {
+            event.accepted = true;
+            if (event.isAutoRepeat)
+                return;
+            if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter)
+                Ask.answer(true);
+            else if (event.key === Qt.Key_Escape)
+                Ask.answer(false);
         }
     }
     Connections {
@@ -110,7 +122,8 @@ PanelWindow {
         opacity: Math.min(1, pane.arrived * 1.6)
         Behavior on height { NumberAnimation { duration: Look.fade * 1.5; easing.type: Easing.OutCubic } }
 
-        Keys.onEscapePressed: root.leave()
+        // Not when it is still held down from the question.
+        Keys.onEscapePressed: event => { if (!event.isAutoRepeat) root.leave(); }
         Keys.onReturnPressed: root.go()
         Keys.onEnterPressed: root.go()
 
