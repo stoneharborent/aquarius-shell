@@ -43,12 +43,17 @@ export class Favorites {
     async here() {
         const known = new Map(this.book.all("Favorite").map(({ id }) => [short(id), id]));
         const { children = [] } = await PlacesUtils.promiseBookmarksTree(FOLDER);
-        return children.filter(one => one.type === PlacesUtils.TYPE_X_MOZ_PLACE && isWeb(one.uri)).map(({ guid, title, uri }) => ({ guid, id: known.get(guid) ?? long(guid), title, url: uri }));
+        return children.filter(one => one.type === PlacesUtils.TYPE_X_MOZ_PLACE && isWeb(one.uri)).map(({ guid, index, title, uri }) => ({ guid, index, id: known.get(guid) ?? long(guid), title, url: uri }));
     }
     // --- what somebody does with them -------------------------------------------------------------
-    async add({ title, url }) {
-        if (!(await this.here()).some(one => one.url === address(url)))
-            await bookmarks.insert({ parentGuid: FOLDER, title, url });
+    // In front of `next`, or behind all others when that is null. One that is there already only moves when
+    // somebody says where to.
+    async add({ title, url }, next) {
+        const here = await this.here(), old = here.find(one => one.url === address(url)), index = here.find(({ id }) => id === next)?.index ?? bookmarks.DEFAULT_INDEX;
+        if (!old)
+            await bookmarks.insert({ parentGuid: FOLDER, title, url, index });
+        else if (next !== undefined && next !== old.id)
+            await bookmarks.update({ guid: old.guid, parentGuid: FOLDER, index: old.index < index ? index - 1 : index });
     }
     async remove({ url }) {
         for (const { guid } of (await this.here()).filter(one => one.url === address(url)))

@@ -96,6 +96,7 @@ export class Sync {
             this.watch(window);
             await begun;
             await this.pages.enter(window);
+            Services.obs.notifyObservers(null, NEWS);
         }, "browser-delayed-startup-finished");
         await begun;
         // First what somebody did in the very last moment before, and then what the records know.

@@ -88,14 +88,20 @@ export class Pieces {
         }
         return popup;
     }
-    // The picture of a site in `place`, or its letter.
+    // The picture of a site in `place`, or its letter. What stands there stays until the new one can be
+    // seen: a page gets another picture when it wakes up, and all of them do when it gets dark.
     show(place, address, host, name) {
         const text = host || name || "?", key = `${address} ${text}`;
         if (place.dataset.picture === key)
             return;
         place.dataset.picture = key;
-        const letter = () => put(this.make("b.our-letter", {}, [...text][0].toUpperCase()), { style: `--tone: ${toneOf(text)}` });
-        place.replaceChildren(address ? this.make("img.our-picture", { src: address, alt: "", draggable: "false", error: () => place.replaceChildren(letter()) }) : letter());
+        const set = one => place.dataset.picture === key && place.replaceChildren(one);
+        const letter = () => set(put(this.make("b.our-letter", {}, [...text][0].toUpperCase()), { style: `--tone: ${toneOf(text)}` }));
+        if (address) {
+            const picture = this.make("img.our-picture", { src: address, alt: "", draggable: "false" });
+            picture.decode().then(() => set(picture), letter);
+        } else
+            letter();
     }
     // Brings what is in `place` in line with `items`. Who stays is the same element as before, so that
     // the mouse, the keys and whatever is moving don't lose it.

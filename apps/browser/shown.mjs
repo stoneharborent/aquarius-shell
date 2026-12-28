@@ -9,7 +9,7 @@
 //
 // A private window has its own pages, and the favorites. It knows nothing of projects.
 // =============================================================================
-import { addressOf, closedIn, isAsleep, isEmpty, tabsIn, titleOf } from "./pages.mjs";
+import { addressOf, closedIn, isAsleep, isEmpty, tabsIn, titleOf, wasAt } from "./pages.mjs";
 import { part } from "./parts.mjs";
 import { openProject } from "./projects.mjs";
 import { DEFAULT_GROUP, isWeb, plainAddress, sessionOf } from "./records.mjs";
@@ -19,6 +19,7 @@ const { PlacesUtils } = part("resource://gre/modules/PlacesUtils.sys.mjs");
 const { PrivateBrowsingUtils } = part("resource://gre/modules/PrivateBrowsingUtils.sys.mjs");
 
 const NO_NAME = "My project";           // the desktop calls it that too
+const PATIENCE = 2000;                  // how long a new window waits for its pages
 const UNSAFE = ["not-secure", "secure-cert-user-overridden"];
 const EVENTS = ["TabOpen", "TabClose", "TabSelect", "TabMove", "TabShow", "TabHide", "TabAttrModified"];
 const tellAll = () => Services.obs.notifyObservers(null, NEWS);
@@ -82,8 +83,14 @@ export class Shown {
             next = 0;
             tell();
         });
+        window.setTimeout(() => {
+            this.isLate = true;
+            soon();
+        }, PATIENCE);
         EVENTS.forEach(name => window.gBrowser.tabContainer.addEventListener(name, soon));
         window.gBrowser.addTabsProgressListener({ onLocationChange: soon, onSecurityChange: soon });
+        // Firefox gives every page another picture then, and says so nowhere.
+        window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", soon);
         Services.obs.addObserver(soon, NEWS);
         window.addEventListener("unload", () => Services.obs.removeObserver(soon, NEWS), { once: true });
     }
@@ -116,20 +123,29 @@ export class Shown {
     // Where it is, and what it is called. One that wakes up is blank for a moment, and every page is
     // without a title until it has loaded. Then it keeps the one it had.
     placeOf(tab) {
-        const before = this.places.get(tab);
-        if (before && this.isWaking(tab))
-            return before;
-        const address = addressOf(tab), place = { address, title: titleOf(tab) || (before?.address === address ? before.title : "") };
+        const isWaking = this.isWaking(tab);
+        let place = this.places.get(tab);
+        // The first page of a new window was never seen here, but it was written down.
+        if (isWaking && !place?.address && wasAt(tab))
+            place = { address: wasAt(tab), title: tab.label };
+        else if (!isWaking || !place) {
+            const address = addressOf(tab);
+            place = { address, title: titleOf(tab) || (place?.address === address ? place.title : "") };
+        }
         this.places.set(tab, place);
         return place;
     }
     isWaking(tab) {
         return this.window.SessionStore.isTabRestoring(tab);
     }
+    // A new window can be meant for pages that come a moment later.
+    get isSettled() {
+        return this.isPrivate || this.isLate || Boolean(Sync.here?.pages.isSettled(this.window));
+    }
     // Nothing is open in the page in front: that is where the favorites are.
     get isStart() {
         const { gBrowser } = this.window, tab = gBrowser.selectedTab;
-        return !this.isWaking(tab) && !tab.hasAttribute("busy") && this.window.isBlankPageURL(tab.linkedBrowser.currentURI.spec);
+        return this.isSettled && !this.isWaking(tab) && !tab.hasAttribute("busy") && this.window.isBlankPageURL(tab.linkedBrowser.currentURI.spec);
     }
     // The page in front is on its way.
     get loads() {
@@ -146,6 +162,10 @@ export class Shown {
             id: group.id, name: nameOf(group, pages), count: count[group.id]?.length ?? 0, isProject: Boolean(pages.projects.projectOf(group.id)),
         }));
     }
+    // Whether anybody knows which ones there are.
+    get knowsFavorites() {
+        return Sync.here !== null;
+    }
     get favorites() {
         return Sync.here ? sessionOf(Sync.here.book).favorites.map(one => ({ ...one, host: hostOf(one.url), picture: pictureOf(one.url) })) : [];
     }
@@ -153,16 +173,23 @@ export class Shown {
     get closed() {
         return this.isPrivate ? [] : closedIn(this.window).map(one => ({ ...one, host: hostOf(one.url) }));
     }
-    // The favorite that is the page in front, if it is one.
-    get favorite() {
-        const { address } = this.placeOf(this.window.gBrowser.selectedTab), plain = plainAddress(address);
+    // The favorite that a page is, if it is one.
+    favoriteOf(tab) {
+        const { address } = this.placeOf(tab), plain = plainAddress(address);
         return address === "" ? null : this.favorites.find(({ url }) => plainAddress(url) === plain) ?? null;
+    }
+    get favorite() {
+        return this.favoriteOf(this.window.gBrowser.selectedTab);
     }
 
     // Where somebody is, for the line at the top: { kind, before, name, isSafe }. What counts in an address
-    // is its end, before the first slash. "paypal.com.example.org" belongs to example.org.
+    // is its end, before the first slash. "paypal.com.example.org" belongs to example.org. Of a page that is
+    // still on its way nobody knows yet whether others can read along.
     get address() {
         const { gBrowser, gIdentityHandler } = this.window, tab = gBrowser.selectedTab, { currentURI: uri } = tab.linkedBrowser;
+        const next = this.isWaking(tab) ? this.placeOf(tab).address : askedFor(tab);
+        if (isWeb(next))
+            return { kind: "comes", ...halves(Services.io.newURI(next), hostOf(next)), isSafe: true };
         if (uri.schemeIs("file"))
             return { kind: "file", before: "", name: decodeURIComponent(uri.filePath).replace(/\/$/, "").split("/").at(-1) || "/", isSafe: true };
         const host = isWeb(uri.spec) ? hostOf(uri.spec) : "";
@@ -212,10 +239,10 @@ export class Shown {
     star() {
         return this.favorite ? this.unstar(this.favorite) : this.keep(this.window.gBrowser.selectedTab);
     }
-    async keep(tab) {
-        const { address, title } = this.placeOf(tab);
+    async keep(tab, next) {
+        const { address, title } = this.placeOf(tab), url = this.favoriteOf(tab)?.url ?? address;
         if (address !== "")
-            await Sync.here.favorites.add({ title: title || hostOf(address), url: address });
+            await Sync.here.favorites.add({ title: title || hostOf(address), url }, next);
     }
     unstar(favorite) {
         return Sync.here.favorites.remove(favorite);

@@ -114,17 +114,21 @@ Singleton {
     FontLoader { source: "art/fonts/Saira-Medium.ttf" }
 
     // --- telling the other apps ----------------------------------------------
-    // Waits a moment, because at the very start the place and the choice are
-    // still being read and the first answer can be the wrong one.
+    // Waits a moment at the very start, because the place and the choice are
+    // still being read and the first answer can be the wrong one. After that the
+    // apps change together with the desktop. The browser reads its colors from
+    // the file below as soon as it hears of this, so the file has to be first.
     onDayChanged: if (!Desk.app) tell.restart()
     onGnomeAccentChanged: if (!Desk.app) tell.restart()
     readonly property string gnomeAccent: AccentMath.gnomeName(Desk.accent)
+    property bool started: false
 
     Timer {
         id: tell
-        interval: 1500
+        interval: root.started ? 260 : 1500
         running: !Desk.app
         onTriggered: {
+            root.started = true;
             const set = ["gsettings", "set", "org.gnome.desktop.interface"];
             Quickshell.execDetached([...set, "color-scheme", root.day ? "default" : "prefer-dark"]);
             Quickshell.execDetached([...set, "accent-color", root.gnomeAccent]);

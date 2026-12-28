@@ -30,8 +30,10 @@ calls=/usr/lib64/mozilla/plugins/gmp-gmpopenh264/system-installed
 [ ! -d "${calls}" ] || export MOZ_GMP_PATH="${calls}"
 
 # systemd ends whatever an app has started together with that app, and a link is often
-# opened from another one. So the browser gets a place of its own.
+# opened from another one. So the browser gets a place of its own. What it has to say goes
+# into the journal, because an app that reads along would wait until the browser is closed.
 set -- "${app}/firefox" "$@"
 [ ! -S "${XDG_RUNTIME_DIR:-/}/systemd/private" ] \
-    || set -- systemd-run --user --scope --quiet --collect --slice=app.slice --unit="app-miracleos\\x2dbrowser-$$.scope" -- "$@"
-exec "$@"
+    || set -- systemd-run --user --scope --quiet --collect --slice=app.slice --unit="app-miracleos\\x2dbrowser-$$.scope" -- \
+        systemd-cat --identifier=miracleos-browser "$@"
+exec "$@" < /dev/null

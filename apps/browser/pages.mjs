@@ -62,6 +62,8 @@ export function closedIn(window) {
     return SessionStore.getClosedTabDataForWindow(window).filter(({ state }) => (state.extData?.[GROUP] ?? "") === group)
         .map(({ closedId, title, state }) => ({ id: closedId, title, url: state.entries[(state.index || state.entries.length) - 1]?.url ?? "" }));
 }
+// Where it was when that was written down the last time. A page that wakes up is blank until its site answers.
+export const wasAt = tab => read(tab, SHOWN);
 // Somebody went on in it, and that isn't written down yet.
 const isFurther = tab => addressOf(tab) !== "" && addressOf(tab) !== read(tab, SHOWN);
 // It wasn't opened to be empty. The first page of a window can still be on its way.
@@ -82,6 +84,8 @@ export class Pages {
         this.closed = new Set();        // closed here, and not written down yet
         this.areBack = false;           // the windows of the last time
         this.fresh = new WeakSet();     // their title counts. Later ones like "(3) Inbox" don't
+        this.settled = new WeakSet();   // windows that have the pages they came for
+        this.given = new Set();         // pages that went to another project a moment ago
     }
 
     // --- what happens in a window -----------------------------------------------------------
@@ -181,6 +185,9 @@ export class Pages {
             this.greet(window, fresh);
         }
     }
+    isSettled(window) {
+        return this.settled.has(window);
+    }
     // A new window shows the group of the page it was made for, or of the project somebody is in,
     // or it goes on with the group of the window before.
     async enter(window) {
@@ -197,6 +204,7 @@ export class Pages {
     // Whoever comes back to a project sees the page of the last time there, and not the empty one that
     // the window came with.
     greet(window, fresh) {
+        this.settled.add(window);
         const { gBrowser } = window, more = tabsIn(window).filter(tab => !tab.hidden && !fresh.includes(tab));
         if (more.length === 0 || hasLink(window))
             return;
@@ -299,7 +307,9 @@ export class Pages {
     give(tab, group) {
         write(tab, GROUP, group);
         write(tab, SEEN, new Date().toISOString());
+        this.given.add(read(tab, ID));
         this.fill(windowOf(tab));
+        windowOf(tab).gBrowser.moveTabToEnd(tab);
         this.sleep(tab);
         this.changed();
     }
@@ -350,7 +360,9 @@ export class Pages {
         const tabs = this.open(), session = sessionOf(this.book), known = new Map(session.tabs.filter(tab => !this.closed.has(tab.id)).map(tab => [tab.id, tab]));
         this.closed.clear();
         const isPage = id => known.has(id) || tabs.has(id) && addressOf(tabs.get(id)) !== "";
-        const order = weave([...known.keys()], this.windows.map(window => tabsIn(window).map(tab => read(tab, ID)).filter(isPage)));
+        // What went to another project comes last there, as a new page would.
+        const order = weave([...known.keys()], this.windows.map(window => tabsIn(window).map(tab => read(tab, ID)).filter(isPage))).toSorted((a, b) => this.given.has(a) - this.given.has(b));
+        this.given.clear();
         const pages = order.map(id => tabs.has(id) ? this.describe(id, tabs.get(id), known.get(id)) : known.get(id));
         return {
             // The first group is there without a record. Whoever gave it a name on another

@@ -38,13 +38,20 @@ const PDF = (() => {
 const PAGES = {
     docs: '<p><a id="on" href="/lens?size=40&gclid=me">The lens</a></p><p><a id="file" href="/clips.zip" download>The clips</a></p><p><button onclick="open(\'/order\', \'\', \'width=520,height=430\')">Order</button></p>',
     pushy: "<script>addEventListener('load', () => open('/offer'))</script>",
+    news: `<link rel=icon href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"><circle cx="8" cy="8" r="8"/></svg>'>`,
 };
-const sites = createServer((request, answer) => {
+// While it takes its time, the site of the tower answers only once somebody says `hurry()`.
+let hurry = null;
+const takeTime = () => new Promise(over => { hurry = over; });
+let patience = null;
+const sites = createServer(async (request, answer) => {
     const name = request.url.slice(1).replace(/\?.*/, "");
     if (name === "slow")
         return;
+    if (name === "tower")
+        await patience;
     const [kind, body] = { "clips.zip": ["application/zip", "clips"], "agreement.pdf": ["application/pdf", PDF] }[name] ?? ["text/html", `<title>${name}</title>${PAGES[name] ?? ""}`];
-    answer.writeHead(200, { "Content-Type": kind }).end(body);
+    answer.writeHead(200, { "Content-Type": kind, ...name === "tower" && { "Cache-Control": "no-store" } }).end(body);
 });
 await new Promise(ready => sites.listen(0, "127.0.0.1", ready));
 const { port } = sites.address(), site = (name, host = "127.0.0.1") => `http://${host}:${port}/${name}`;
@@ -53,11 +60,12 @@ const HOSTS = ["www.lightjournal.example", "paypal.com.signin.example"];
 const box = new PretendBox(), phone = new Device(box), FILM = crypto.randomUUID(), CHANNEL = crypto.randomUUID(), day = 86400000;
 const page = (group, title, at) => ({ id: crypto.randomUUID(), group, url: site(title), title, seen: `2026-12-2${at}T10:00:00.000Z` });
 const noon = back => new Date(new Date().setHours(12, 0, 0, 0) - back * day);
-// { pages, favorites, history }, by their names.
+// { pages, others, favorites, history }, by their names.
 const onPhone = async () => {
     await phone.sync();
     const { tabs, favorites } = r.sessionOf(phone.book);
-    return { pages: tabs.filter(({ group }) => group === FILM).map(({ title }) => title), favorites: favorites.map(({ title }) => title), history: phone.book.all("History").map(({ fields }) => fields.title).sort() };
+    const pagesOf = id => tabs.filter(({ group }) => group === id).map(({ title }) => title);
+    return { pages: pagesOf(FILM), others: pagesOf(CHANNEL), favorites: favorites.map(({ title }) => title), history: phone.book.all("History").map(({ fields }) => fields.title).sort() };
 };
 
 // The colors that the desktop writes down for its apps.
@@ -91,9 +99,14 @@ const spot = (selector, words = "") => firefox.run(async (selector, words) => {
 }, selector, words);
 const click = async (selector, words, button = 0) => mouse(to(await spot(selector, words)), { type: "pointerDown", button }, { type: "pointerUp", button });
 const point = async (selector, words) => mouse(to(await spot(selector, words)));
-const pull = async (from, onto) => {
+const hold = async (from, onto) => {
     const start = await spot(...from), end = await spot(...onto);
-    await mouse(to(start), { type: "pointerDown", button: 0 }, to([start[0], (start[1] + end[1]) / 2 | 0], 60), to([start[0], end[1]], 60), { type: "pause", duration: 60 }, { type: "pointerUp", button: 0 });
+    await mouse(to(start), { type: "pointerDown", button: 0 }, to([start[0], (start[1] + end[1]) / 2 | 0], 60), to(end, 60), { type: "pause", duration: 60 });
+};
+const letGo = () => mouse({ type: "pointerUp", button: 0 });
+const pull = async (from, onto) => {
+    await hold(from, onto);
+    await letGo();
 };
 // The same on the page in front.
 async function onFront(work, ...args) {
@@ -149,11 +162,11 @@ const see = (...what) => firefox.run((...what) => {
     const row = one => {
         const { textContent } = one.querySelector(".our-words");
         return one.classList.contains("our-chosen") ? `**${textContent}**` : textContent;
-    }, lock = document.querySelector(".our-lock");
+    }, lock = document.querySelector(".our-lock"), isSeen = selector => document.querySelector(selector).checkVisibility({ visibilityProperty: true });
     const found = {
-        name: () => text(".our-name .our-words"), heading: () => text(".our-heading"), tiles: () => all(".our-tile").map(({ title }) => title),
+        name: () => text(".our-name .our-words"), heading: () => text(".our-heading"), tiles: () => all(".our-tile").filter(one => !one.hidden).map(one => one.classList.contains("our-guest") ? "**here**" : one.title),
         pages: () => all(".our-page").map(row), fresh: () => row(document.querySelector(".our-new")), others: () => all(".our-other").map(one => `${row(one)} ${one.querySelector(".our-number").textContent}`),
-        address: () => [lock.hidden ? "" : lock.dataset.sign, text(".our-before"), text(".our-host")], said: () => document.querySelector(".our-saying") ? text(".our-said") : "",
+        address: () => [lock.hidden ? "" : lock.dataset.sign, text(".our-before"), text(".our-host")], onItsWay: () => [isSeen(".our-lock") ? "lock" : "", isSeen(".our-host") ? text(".our-host") : "", document.querySelector(".our-again").title], said: () => document.querySelector(".our-saying") ? text(".our-said") : "",
         isStart: () => document.documentElement.hasAttribute("our-start"), isInField: () => gURLBar.focused, blank: () => gBrowser.visibleTabs.filter(tab => isBlankPageURL(tab.linkedBrowser.currentURI.spec)).length,
         layer: () => text(".our-layer .our-big"), entries: () => all(".our-list > *").map(one => one.className === "our-day" ? one.textContent : row(one)), nothing: () => text(".our-nothing"),
         question: () => [text(".our-question .our-big"), document.activeElement?.closest(".our-question") ? document.activeElement.textContent : null], menu: () => all(".our-menu[label], .our-menu").filter(({ state }) => state === "open").map(menu => [...menu.children].map(({ label }) => label ?? "")),
@@ -162,18 +175,20 @@ const see = (...what) => firefox.run((...what) => {
     return what.map(name => found[name]());
 }, ...what);
 const one = async what => (await see(what))[0];
-// Into the first window of this kind, as soon as it is there: "normal", "small" or "private".
-const into = async kind => firefox.goTo(await firefox.run(async kind => {
+// Into the first window of this kind, as soon as it is there: "normal", "small" or "private". With a name
+// it is the one of that project.
+const into = async (kind, name = "") => firefox.goTo(await firefox.run(async (kind, name) => {
     const { NavigableManager } = ChromeUtils.importESModule("chrome://remote/content/shared/NavigableManager.sys.mjs");
     const kindOf = ({ document: { documentElement: root }, toolbar }) => root.hasAttribute("our-private") ? "private" : toolbar.visible ? "normal" : "small";
+    const isIt = ({ document }) => document.documentElement.hasAttribute("our-window") && ["", document.querySelector(".our-heading")?.textContent].includes(name);
     for (let tries = 0; tries < 100; tries++) {
-        const window = [...Services.wm.getEnumerator("navigator:browser")].find(window => window.document.documentElement.hasAttribute("our-window") && window.gBrowserInit?.delayedStartupFinished && kindOf(window) === kind);
+        const window = [...Services.wm.getEnumerator("navigator:browser")].find(window => isIt(window) && window.gBrowserInit?.delayedStartupFinished && kindOf(window) === kind);
         if (window)
             return NavigableManager.getIdForBrowsingContext(window.browsingContext);
         await new Promise(over => setTimeout(over, 50));
     }
-    throw new Error(`There is no ${kind} window`);
-}, kind));
+    throw new Error(`There is no ${kind} window ${name}`);
+}, kind, name));
 const windows = () => firefox.run(() => [...Services.wm.getEnumerator("navigator:browser")].length);
 
 try {
@@ -217,13 +232,15 @@ try {
     await click(".our-back");
     await sees("the way back", ["open", "Not secure  ", "lightjournal.example"], () => one("address"));
     await write(site("slow"));
+    await sees("while a page is on its way the line at the top already has its name", ["", "127.0.0.1", "Stop"], () => one("onItsWay"));
     await click(".our-again");
-    await sees("a page that doesn't come can be stopped", ["Load it again", ["open", "Not secure  ", "lightjournal.example"]], async () => [await firefox.run(() => document.querySelector(".our-again").title), await one("address")]);
+    await sees("one that doesn't come can be stopped", ["Load it again", ["open", "Not secure  ", "lightjournal.example"]], async () => [await firefox.run(() => document.querySelector(".our-again").title), await one("address")]);
     await click(".our-back");
     await sees("back to where it began", "lock", async () => (await one("address"))[0]);
     await begin();
     await write(site("slow"));
-    await sees("a new one has a name before it comes, and its place is at the end", [["location", "casting", "docs", "**127.0.0.1**"], "New page"], () => see("pages", "fresh"));
+    await sees("a new one has a name before it comes, and its place is at the end", [["location", "casting", "docs", "**127.0.0.1**"], "New page", ["", "127.0.0.1", "Stop"]], () => see("pages", "fresh", "onItsWay"));
+    await sees("and no words of Firefox's about it", false, () => firefox.run(() => document.getElementById("statuspanel").checkVisibility()));
     await click(".our-again");
     await sees("whoever stops it can go on typing", [["location", "casting", "docs"], "**New page**", true, site("slow")], async () => [...await see("pages", "fresh", "isInField"), await firefox.run(() => gURLBar.value)]);
 
@@ -253,12 +270,39 @@ try {
     await sees("a page can be pulled up", [["**docs**", "location", "casting"], ["docs", "location", "casting"]], async () => [await one("pages"), (await onPhone()).pages]);
     await pull([".our-page", "casting"], [".our-tiles"]);
     await sees("up to the favorites", [["Mail", "casting"], ["Mail", "casting"]], async () => [await one("tiles"), (await onPhone()).favorites]);
+    await pull([".our-page", "docs"], [".our-tile", "Mail"]);
+    await sees("where it goes in front of another one", [["docs", "Mail", "casting"], ["docs", "Mail", "casting"], ["**docs**", "location", "casting"]], async () => [await one("tiles"), (await onPhone()).favorites, await one("pages")]);
+    await pull([".our-page", "docs"], [".our-tile", "casting"]);
+    await sees("one that is there already moves", [["Mail", "casting", "docs"], ["Mail", "casting", "docs"]], async () => [await one("tiles"), (await onPhone()).favorites]);
+    await press(CMD, "d");
+    await sees("and leaves", ["Mail", "casting"], () => one("tiles"));
+    const hint = () => firefox.run(() => [...document.querySelectorAll(".our-page")].find(one => one.textContent.includes("location")).title.split("\n")[0]);
+    await hold([".our-page", "location"], [".our-tile", "Mail"]);
+    await sees("while somebody holds it up there, it is shown among them, without its hint", [["**here**", "Mail", "casting"], ""], async () => [await one("tiles"), await hint()]);
+    await press(ESCAPE);
+    await letGo();
+    await sees("Escape puts it back, and letting go is no click", [["Mail", "casting"], "location", ["**docs**", "location", "casting"]], async () => [await one("tiles"), await hint(), await one("pages")]);
     await pull([".our-page", "casting"], [".our-other", "Family channel"]);
-    await sees("or to another project", [["**docs**", "location"], ["Family channel 3"]], () => see("pages", "others"));
+    await sees("or to another project", [["**docs**", "location"], ["Family channel 3"], ["music", "thumbnail", "casting"]], async () => [...await see("pages", "others"), (await onPhone()).others]);
     await firefox.run(() => document.querySelector(".our-page.our-chosen").focus());
     await press(DOWN);
     await press(ENTER);
     await sees("with the keys, too", ["docs", "**location**"], () => one("pages"));
+    await begin();
+    await go(site("tower"));
+    await click(".our-page", "docs");
+    await firefox.run(async () => {
+        const tab = [...gBrowser.tabs].find(({ label }) => label === "tower");
+        await gBrowser.prepareDiscardBrowser(tab);
+        gBrowser.discardBrowser(tab, { forceDiscard: true });
+    });
+    patience = takeTime();
+    await click(".our-page", "tower");
+    await sees("one that wakes up has its name and its place, and no lock until its site has answered", [["docs", "location", "**tower**"], "New page", ["", "127.0.0.1", "Stop"]], () => see("pages", "fresh", "onItsWay"));
+    hurry();
+    await sees("and then it is there", [["docs", "location", "**tower**"], ["lock", "127.0.0.1", "Load it again"]], () => see("pages", "onItsWay"));
+    await press(CMD, "w");
+    await click(".our-page", "location");
 
     // --- the favorites -----------------------------------------------------------------------------------------------------
     await press(CMD, "d");
@@ -337,6 +381,26 @@ try {
     await sees("a page from the address field, and the settings are gone", [null, "lightjournal.example"], async () => [await one("layer"), (await one("address"))[2]]);
     await click(".our-lock");
     await sees("the lock says whose page it is", ["lightjournal.example", "Not secure. Others can read and change what you send"], () => firefox.run(() => [".our-what", ".our-about"].map(name => document.querySelector(`.our-panel .our-whose ${name}`).textContent)));
+    await sees("with the picture that the list has", true, () => firefox.run(() => {
+        const [list, panel] = [".our-chosen", ".our-whose"].map(place => document.querySelector(`${place} .our-picture`)?.src);
+        return Boolean(list) && list === panel;
+    }));
+    // Firefox draws the picture of this site itself, once for the light and once for the dark.
+    const turn = isDark => firefox.run(async isDark => {
+        const dark = "ui.systemUsesDarkTheme", { firstChild: before } = document.querySelector(".our-chosen .our-place"), seen = [];
+        if (isDark)
+            Services.prefs.setIntPref(dark, 1);
+        else
+            Services.prefs.clearUserPref(dark);
+        for (const until = Date.now() + 5000; Date.now() < until && seen.at(-1) !== "another";) {
+            await new Promise(over => requestAnimationFrame(over));
+            const { firstChild: now } = document.querySelector(".our-chosen .our-place");
+            seen.push(!now?.naturalWidth ? "nothing" : now === before ? "the old one" : "another");
+        }
+        return [...new Set(seen)].filter(what => what !== "the old one");
+    }, isDark);
+    await sees("it gets another one with the dark, and its place is never empty on the way", ["another"], () => turn(true), 0);
+    await sees("and with the light", ["another"], () => turn(false), 0);
     await click('.our-panel [aria-label="Camera"] .our-part', "Never");
     await click(".our-panel .our-tool", "Larger");
     const rules = () => firefox.run(() => {
@@ -428,6 +492,24 @@ try {
     await sees("and the history knows nothing of it", false, async () => (await one("entries")).includes("secret"));
     await press(ESCAPE);
 
+    // --- another project ----------------------------------------------------------------------------------------------------------------------------------
+    // The new window writes down whether it was ever without a page on the way.
+    await firefox.run(() => {
+        const hear = window => {
+            Services.obs.removeObserver(hear, "browser-window-before-show");
+            const { documentElement: root } = window.document;
+            new window.MutationObserver(() => root.setAttribute("was-empty", "")).observe(root, { attributes: true, attributeFilter: ["our-start"] });
+        };
+        Services.obs.addObserver(hear, "browser-window-before-show");
+    });
+    await click(".our-other", "Family channel");
+    await into("normal", "Family channel");
+    await sees("it opens with its pages, and with nothing else before them", [["music", "thumbnail", "**casting**"], ["Short film 5"], false], async () => [...await see("pages", "others"), await firefox.run(() => document.documentElement.hasAttribute("was-empty"))]);
+    await press(CMD, SHIFT, "w").catch(() => {});
+    await firefox.goTo();
+    desktop.show("short-film");
+    await into("normal", "Short film");
+
     // --- how large it is ----------------------------------------------------------------------------------------------------------------------------------
     await press(F11);
     await sees("the whole screen is for the page", [true, false, false], () => firefox.run(() => [window.fullScreen, ...[".our-side", ".our-corner"].map(name => document.querySelector(name).checkVisibility() && document.querySelector(name).getBoundingClientRect().bottom > 0)]));
@@ -494,8 +576,10 @@ try {
     await click(".our-page", "location");
     await press(CMD, "h");
     await sees("a broken page of ours says so and closes, and the window goes on", [null, "That didn't open", "Short film"], () => see("layer", "said", "name"));
-    await firefox.run(() => ChromeUtils.importESModule("resource://miracle/window/window.mjs").frameOf(window).head.draw = () => { throw new Error("on purpose, the head"); });
-    await click(".our-page", "docs");
+    await firefox.run(() => {
+        ChromeUtils.importESModule("resource://miracle/window/window.mjs").frameOf(window).head.draw = () => { throw new Error("on purpose, the head"); };
+        gBrowser.selectedTab = gBrowser.visibleTabs.find(({ label }) => label === "docs");
+    });
     await sees("a broken window is Firefox's own again, with every page", [false, 0, true, true, true], () => firefox.run(() => [document.documentElement.hasAttribute("our-window"), document.querySelectorAll('[class^="our-"]').length,
         document.querySelector("#TabsToolbar").checkVisibility(), gBrowser.visibleTabs.some(tab => tab.label === "location"), [...document.querySelectorAll("notification-message")].some(bar => bar.message?.includes("didn't work"))]));
 } catch (error) {

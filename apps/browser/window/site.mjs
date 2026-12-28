@@ -13,7 +13,7 @@ const ANSWERS = { ask: "Ask", allow: "Allow", block: "Never" };
 const lineOf = ({ kind, isSafe, isBroken }) => kind === "file" ? "A file on this computer" : isBroken ? "It couldn't show that it really is this site" : isSafe ? "Only you and this site can read what you send" : "Not secure. Others can read and change what you send";
 
 export function openSite(frame, under) {
-    const { window, document, pieces, shown } = frame, { address } = shown, site = new Site(window), { host, picture } = shown.site(site.address.spec), name = host || address.name;
+    const { window, document, pieces, shown } = frame, { address } = shown, site = new Site(window), { host = "", picture = "" } = shown.pages.find(({ inFront }) => inFront) ?? {}, name = host || address.name;
     const popup = document.createXULElement("panel"), shows = [];
     const change = async work => {
         await work();

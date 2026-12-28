@@ -48,11 +48,14 @@ microphone or your location, or load trackers. The size of its letters is there 
 the page back.
 
 **In the column** you can pull a page up or down, onto the favorites, or onto another project.
-A finished download can be pulled into a folder in Files. The middle button of a mouse closes a
-page, and a click on the plus with the right button shows the ones that you closed last.
+Among the favorites it lands right where you let go, and Escape puts it back. A finished
+download can be pulled into a folder in Files. The middle button of a mouse closes a page, and
+a click on the plus with the right button shows the ones that you closed last.
 
 **A private window is always dark,** like Private on the phone. It has your favorites and no
 projects, and it forgets everything when you close the last one.
+
+**It gets light and dark together with the desktop,** and so do websites that have both.
 
 | Keys | What they do |
 |---|---|

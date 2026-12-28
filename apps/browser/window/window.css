@@ -6,9 +6,10 @@
  * The measures are those of the drawing that was picked, and of Files. What changes in
  * Firefox's own parts is in firefox.css.
  * ============================================================================= */
-@font-face { font-family: Figtree; font-weight: 400; src: url("resource://miracle-art/fonts/Figtree-Regular.ttf"); }
-@font-face { font-family: Figtree; font-weight: 500; src: url("resource://miracle-art/fonts/Figtree-Medium.ttf"); }
-@font-face { font-family: Figtree; font-weight: 600; src: url("resource://miracle-art/fonts/Figtree-SemiBold.ttf"); }
+/* MiracleOS has the first three of them, and then the words are there with the window and not a moment later. */
+@font-face { font-family: Figtree; font-weight: 400; src: local("Figtree Regular"), url("resource://miracle-art/fonts/Figtree-Regular.ttf"); }
+@font-face { font-family: Figtree; font-weight: 500; src: local("Figtree Medium"), url("resource://miracle-art/fonts/Figtree-Medium.ttf"); }
+@font-face { font-family: Figtree; font-weight: 600; src: local("Figtree SemiBold"), url("resource://miracle-art/fonts/Figtree-SemiBold.ttf"); }
 @font-face { font-family: Saira; font-weight: 400; src: url("resource://miracle-art/fonts/Saira-Regular.ttf"); }
 
 /* --- measures ------------------------------------------------------------------------------------------- */
@@ -66,7 +67,7 @@
 .our-address {
     position: absolute; inset: 0; z-index: 1; pointer-events: none; color: var(--our-ink);
     #urlbar-container:has(> #urlbar:is([focused], [open], [pageproxystate="invalid"])) > & { visibility: hidden; }
-    :root[our-layered] #urlbar-container:has(> #urlbar:not([focused], [open])) > & { visibility: visible; }
+    :root:is([our-layered], [our-coming]) #urlbar-container:has(> #urlbar:not([focused], [open])) > & { visibility: visible; }
     & button { pointer-events: auto; }
 }
 /* What somebody typed stands in the field until the page answers. It can be stopped all that time. */
@@ -74,6 +75,7 @@
 /* These are for a page. */
 :root[our-layered] :is(.our-again, .our-share) { visibility: hidden; }
 .our-where, .our-said { position: absolute; inset: 0 34px; display: flex; align-items: center; justify-content: center; gap: 2px; min-width: 0; transition: opacity .16s; }
+:root[our-coming] .our-lock { visibility: hidden; }
 .our-lock[aria-expanded="true"] { background: var(--our-lit); color: var(--our-ink); }
 .our-lock { display: grid; place-items: center; flex: 0 0 auto; width: 26px; height: 26px; border-radius: 8px; color: var(--our-quiet); &:hover { background: var(--our-lit); color: var(--our-ink); } }
 /* A name that is too long loses its beginning, because its end says whose it is. The dots have to be
@@ -86,7 +88,7 @@
 .our-again { position: absolute; inset: 0 0 0 auto; width: 34px; border-radius: 10px; color: var(--our-quiet); &:hover { color: var(--our-ink); } }
 
 /* In the field itself, as long as somebody can type there. */
-.our-seek { display: none; margin-inline: 9px 4px; color: var(--our-quiet); #urlbar:is([focused], [open]) &, :root:not([our-layered]) #urlbar[pageproxystate="invalid"] & { display: block; } }
+.our-seek { display: none; margin-inline: 9px 4px; color: var(--our-quiet); #urlbar:is([focused], [open]) &, :root:not([our-layered], [our-coming]) #urlbar[pageproxystate="invalid"] & { display: block; } }
 
 /* --- the column ------------------------------------------------------------------------------------------- */
 .our-side { display: flex; flex-direction: column; flex: 0 0 var(--our-column); min-width: 0; color: var(--our-ink); user-select: none; }
@@ -96,7 +98,7 @@
     &:hover { background: var(--our-edge); }
 }
 .our-tiles { display: flex; flex-flow: row wrap; gap: 3px; flex: 0 0 auto; height: 36px; margin: 12px 13px 0; overflow: hidden; border-radius: 11px; &.our-target { box-shadow: 0 0 0 2px var(--our-chosen); } }
-.our-tile { --size: 20px; width: 36px; height: 36px; padding: 8px; border-radius: 11px; background: var(--our-field); &:hover { background: var(--our-lit); } }
+.our-tile { --size: 20px; width: 36px; height: 36px; padding: 8px; border-radius: 11px; background: var(--our-field); &:hover { background: var(--our-lit); } &.our-guest { background: var(--our-chosen); } }
 .our-scroll { flex: 1 1 0; min-height: 0; padding: 0 12px 12px 11px; overflow: hidden auto; scrollbar-width: thin; scrollbar-color: var(--our-edge) transparent; }
 .our-heading { margin: 0; padding: 14px 12px 6px; font-size: 13px; line-height: 26px; color: var(--our-quiet); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .our-second { padding-top: 10px; }

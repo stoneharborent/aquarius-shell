@@ -15,6 +15,8 @@ import { put } from "./pieces.mjs";
 
 const WIDE = 220, SMALLEST = 170, LARGEST = 420, PICTURES = 56, ROOM = 760;
 const COLUMN = "miracle.column";        // how wide somebody made it. 0 is only the pictures
+const HAD = "miracle.favorites";        // whether there were any the last time
+const PATIENCE = 1000;                  // how long a new favorite may take
 // A project gets a drawing after its name, like the folders in Files.
 const SIGNS = [["film", /film|movie|foot|clip|video|cinema|short/i], ["video", /channel|youtube|vlog|stream|reel/i], ["sound", /sound|audio|music|podcast|score/i], ["photo", /photo|picture|image|thumb|poster|art/i],
     ["page", /script|doc|note|story|stories|writing|draft|paper|novel|book|world|screenplay/i]];
@@ -69,10 +71,12 @@ export class Side {
     }
 
     // --- what is in it --------------------------------------------------------------------------------
+    // Nothing moves away under somebody's hand.
     draw() {
+        if (this.drag.held)
+            return;
         const { shown, pieces, layers: { front } } = this.frame, { pages, isStart } = shown, others = shown.others.filter(({ count }) => count > 0);
-        pieces.fill(this.tiles, shown.favorites, { id: ({ id }) => id, make: one => this.tile(one), show: (tile, one) => this.showTile(tile, one) });
-        this.tiles.hidden = this.tiles.childElementCount === 0;
+        this.drawTiles();
         pieces.write(this.heading, shown.name);
         pieces.fill(this.pages, pages, { id: ({ tab }) => tab, make: page => this.row(page), show: (row, page) => this.showRow(row, page, page.inFront && !front) });
         // With no page in front, the first one is where the keys begin.
@@ -83,10 +87,36 @@ export class Side {
         pieces.fill(this.others, others, { id: ({ id }) => id, make: one => this.other(one), show: (row, one) => this.showOther(row, one) });
     }
 
+    // The favorites come a moment after the window. Their place is there at once, so the pages below don't jump.
+    drawTiles() {
+        const { shown, pieces } = this.frame, { favorites } = shown, ids = favorites.map(({ id }) => id).join();
+        if (shown.knowsFavorites && Services.prefs.getBoolPref(HAD, false) !== favorites.length > 0)
+            Services.prefs.setBoolPref(HAD, favorites.length > 0);
+        this.tiles.hidden = !Services.prefs.getBoolPref(HAD, false);
+        if (this.guest && this.before === ids)
+            return;
+        this.guest?.leave();
+        this.guest = null;
+        this.before = ids;
+        pieces.fill(this.tiles, favorites, { id: ({ id }) => id, make: one => this.tile(one), show: (tile, one) => this.showTile(tile, one) });
+    }
+    // Somebody put a page among them, and the records know that a moment later. Until then it stays where
+    // it was let go.
+    welcome(guest) {
+        this.guest = guest;
+        this.frame.window.setTimeout(() => {
+            if (this.guest === guest) {
+                this.before = null;
+                this.draw();
+            }
+        }, PATIENCE);
+    }
+
     tile({ id }) {
         const { shown, pieces } = this.frame, here = () => shown.favorites.find(one => one.id === id);
         const go = event => event.button < 2 && here() && this.frame.go(here().url, event);
         const tile = pieces.button("our-tile", "", go);
+        tile.dataset.favorite = id;
         tile.addEventListener("auxclick", go);
         tile.addEventListener("contextmenu", event => here() && this.frame.pop(favoriteRows(this.frame, here()), event));
         return tile;

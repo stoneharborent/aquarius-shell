@@ -84,6 +84,9 @@ export class Head {
             this.again.replaceChildren(pieces.glyph(this.loads ? "cross" : "again", 15));
             pieces.name(this.again, this.loads ? "Stop" : "Load it again");
         }
+        // Whether others can read along comes out once the site has answered. Until then its sign is missing, and
+        // the name already stands where it will be.
+        this.root.toggleAttribute("our-coming", !front && address.kind === "comes");
         const sign = address.kind === "web" ? address.isBroken ? "info" : address.isSafe ? "lock" : "open" : address.kind === "file" ? "page" : "info";
         if (this.lock.dataset.sign !== sign) {
             this.lock.dataset.sign = sign;

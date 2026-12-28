@@ -23,7 +23,7 @@
     --window-min-width: 380px !important;
     --font-size-root: 14px !important;
     font: 500 14px Figtree, sans-serif !important;
-    & body { box-sizing: border-box !important; background: var(--our-ground) !important; color: var(--our-ink) !important; border: 1px solid var(--our-edge) !important; border-radius: 14px !important; overflow: clip !important; opacity: 1 !important; }
+    & body { box-sizing: border-box !important; background: var(--our-ground) !important; color: var(--our-ink) !important; border: 1px solid var(--our-edge) !important; border-radius: 14px !important; overflow: clip !important; opacity: 1 !important; transition: none !important; }
     &:is([sizemode="maximized"], [sizemode="fullscreen"], [inFullscreen], [inDOMFullscreen]) body { border: 0 !important; border-radius: 0 !important; }
     & #navigator-toolbox { flex: 0 0 auto !important; background: none !important; border: 0 !important; }
     & #browser { background: none !important; }
@@ -64,6 +64,8 @@
         & #navigator-toolbox { z-index: 100 !important; }
         & #urlbar:not([focused], [open]) #urlbar-input { opacity: 0 !important; }
     }
+    /* Neither does a page on its way need what Firefox would write there. */
+    &[our-coming] #urlbar:not([focused], [open]) #urlbar-input { opacity: 0 !important; }
     /* On the start page it stands in the page. */
     &[our-start] {
         & #navigator-toolbox { z-index: 100 !important; }
@@ -102,8 +104,8 @@
     }
     /* A question has the size that it needs. */
     & .dialogBox { resize: none !important; }
-    /* Where a link leads to. */
-    & #statuspanel { margin: 0 !important; padding: 0 !important; & #statuspanel-inner { height: auto !important; } }
+    /* Where a link leads to. "Looking up example.com…" is left out: the ring in the list turns meanwhile. */
+    & #statuspanel { margin: 0 !important; padding: 0 !important; &:not([type="overLink"]) { display: none !important; } & #statuspanel-inner { height: auto !important; } }
     & #statuspanel-label { margin: 0 0 6px 6px !important; padding: 4px 10px !important; border: 1px solid var(--our-edge) !important; border-radius: 9px !important; background: var(--our-pane) !important; color: var(--our-ink) !important; font: 500 13px/18px Figtree, sans-serif !important; }
     /* Searching in a page: the words, how often they are there, and the way from one to the next. */
     & findbar {
