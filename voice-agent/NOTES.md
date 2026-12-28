@@ -1,0 +1,65 @@
+# Notes for whoever goes on with this
+
+What we found out while building the first test, December 28, 2026. GNOME Shell and Mutter 51, GTK 4, Quickshell 0.3.2,
+Firefox, Python 3.15, in the image `aquarius-os-mac:miracle-testing` (desktop `bd5e325`) and on a test desktop.
+
+## Mouse and keyboard
+
+- `org.gnome.Mutter.RemoteDesktop` gives a real mouse and keyboard without a dialog. A click needs a place in a stream of
+  the screen (`org.gnome.Mutter.ScreenCast`). Nobody has to look at that stream, but it has to be there.
+- The stream counts in dots, the desktop in points: 2 to 1 on the Neo.
+- Press and release of a key have to go out together. With time between them, an app on a slow screen thinks that the key is
+  held down and writes the letter again and again.
+- Mutter drops letters that aren't on the keyboard layout. `InsertText` of the accessibility service takes any letter and puts
+  a whole text in at once. Its length counts **bytes**. Firefox's fields don't take it, so they get keys.
+- Keys typed while Control or Command is still held turn into shortcuts. We wait until the talk key is quiet.
+- Popovers of GTK 4 open only with a real click, and so do rows and check boxes: they have no action to press.
+- In a session without a screen and keyboard (rehearsals), a pretend keyboard and mouse have to exist all the time
+  (`rehearsal/poke.py hold`), or apps never get the keyboard.
+
+## What is on the screen
+
+- Places come from the window's corner, because apps on Wayland don't know where they are. We add the window's own place.
+- GTK 4 names roles differently than GTK 3. Go by the number of the role.
+- Qt and Firefox stay silent until `toolkit-accessibility` is on, and Firefox also until `IsEnabled` says so.
+- Quickshell is on the accessibility bus twice, and only one of the two knows about windows.
+- While its menu is open, a GTK 4 menu button is named by everything in the menu.
+- A page of a GTK stack passes on its own place as that of what it holds, so all of it is one margin off.
+- A window that has just opened can change places for a moment, and a fresh Files window has nothing focused.
+- A question takes the ACTIVE state away from the window behind it, and fades out for a moment after its answer.
+- Which window has the keyboard: `zwlr_foreign_toplevel_manager_v1`. It also brings a window to the front.
+- The save panel is a layer window of the desktop, not a window of the app.
+
+## Apps
+
+- Start them in a scope of their own (`systemd-run --user --scope`), or they end together with whoever started them.
+- Firefox's very first start shows a welcome and swallows what is typed.
+- Freefall's parser takes `open "Settings: Sound"` for a link. Our pages are called "Sound settings".
+- Freefall has its key names from the Mac, where Delete is what is called Backspace here. We send the real Delete.
+
+## The desktop around it
+
+- Our notes leave the bar after six seconds, urgent ones too, because `take()` in `miracle/Notices.qml` starts the clock for
+  every new one. A note changed with `--replace-id` changes in place, but isn't shown again. So we send a new note as critical,
+  then normal, then critical again: turning critical stops the clock.
+- A shortcut that is held down fires again after half a second, then every 30 ms.
+- A shortcut's command gets `DCONF_PROFILE`, `XDG_SESSION_DESKTOP`, `XDG_RUNTIME_DIR` and `WAYLAND_DISPLAY`.
+- The keyring opens with the password at the login (`pam_oo7`). In a session without one it stays locked and asks.
+- `Gcr.SystemPrompt` asks our Yes or No in front of everything, and no app can answer it. Return is yes, Escape is no.
+
+## Freefall
+
+- The brain closes a connection on which no `session.create` arrives within 10 seconds. So the hands connect when the words
+  are there, not when the key is pressed.
+- Driving needs the owner's secret word: `FREEFALL_OWNER_TOKEN` together with `FREEFALL_OWNER_BRAIN` for the client.
+- Its own loop asks for a new plan after each step and has a second model check it. That took too long, so ours
+  (`brain/miracle/loop.py`) lets Claude write a few lines at once, runs each one as soon as it is written, and asks a second
+  model only where a button's name doesn't settle it.
+- Ours talks to Claude directly (`claude.py`), because we need the pictures, the caching and the thinking just so.
+- It keeps the last three requests in memory for ten minutes, for "now make it bigger". Never on the disk.
+
+## GitHub's ARM machine
+
+- It has no graphics chip. At the Neo's size (2408x1506) everything on the screen is slow there, so its times say nothing about
+  the Neo.
+- It pulls the image in about two minutes. The whole rehearsal needs about ten.

@@ -130,6 +130,7 @@ def error(kind, message="x"):
     [
         (401, {}, error("authentication_error", "invalid x-api-key"), None, "Claude didn't accept your key."),
         (402, {}, error("billing_error", "no credit"), None, "Your credit at Claude is used up."),
+        (400, {}, error("invalid_request_error", "This API key is not scoped to a workspace"), None, "This key is for"),
         (400, {}, error("invalid_request_error", "Your credit balance is too low"), None, "Your credit at Claude"),
         (404, {}, error("not_found_error", "model: x"), None, "Claude doesn't have this model any more."),
         (429, {"retry-after": "3"}, error("rate_limit_error"), 3.0, "That was too much for your Claude account"),

@@ -119,6 +119,8 @@ def in_words(error: BaseException) -> str:
         return "Claude won't help with this one. Try saying it in another way."
     if status == 402 or "credit balance" in said or "billing" in said:
         return "Your credit at Claude is used up. Add some at platform.claude.com, under Billing."
+    if "not scoped to a workspace" in said:
+        return "This key is for your whole organization. Make one at platform.claude.com with a workspace as its scope."
     if status in (401, 403):
         return "Claude didn't accept your key. Make a new one at platform.claude.com and give it to me."
     if status == 404:
