@@ -96,9 +96,13 @@ pub struct Shown {
     pub popups: Vec<Rect>,
     /// Questions and boxes inside a window: name and place.
     pub dialogs: Vec<(String, Rect)>,
-    /// Panels of the desktop that belong to the app for now, the one on top
-    /// last. Behind them nothing can be used.
+    /// Panels of the desktop beside or over the window, the one on top last.
     pub panels: Vec<Rect>,
+    /// They have the keyboard: nothing behind them can be used.
+    pub taken: bool,
+    /// How many of the dialogs wait for an answer. One in a panel that stands
+    /// beside the window does not.
+    pub asking: usize,
 }
 
 const NAME: usize = 160;
@@ -453,8 +457,9 @@ impl Walk<'_> {
 }
 
 /// The list for these windows, the one on top last. `places` holds, for each
-/// window of the read, where it is on the screen.
-pub fn shown(raw: &Raw, places: &[(usize, Place)]) -> Shown {
+/// window of the read, where it is on the screen. `keys`: the app's window has
+/// the keyboard, so a panel only stands beside it.
+pub fn shown(raw: &Raw, places: &[(usize, Place)], keys: bool) -> Shown {
     let mut out = Shown::default();
     for &(root, place) in places {
         let before = out.dialogs.len();
@@ -486,7 +491,13 @@ pub fn shown(raw: &Raw, places: &[(usize, Place)]) -> Shown {
             // The bar and the wallpaper are windows like that as well.
             let Some((_, pane)) = out.dialogs.get(before) else { continue };
             out.panels.push(*pane);
-            out.items.iter_mut().for_each(|i| i.seen = false);
+            if !keys {
+                out.taken = true;
+                out.items.iter_mut().for_each(|i| i.seen = false);
+            }
+        }
+        if !(place.panel && keys) {
+            out.asking = out.dialogs.len();
         }
         out.popups.extend(w.popups);
         out.items.extend(w.found.into_iter().filter(|f| !f.gone).map(|f| f.item).filter(|i| {
@@ -660,7 +671,7 @@ mod tests {
         let roots: Vec<Node> = s.raw.roots.iter().map(|r| s.raw.nodes[*r].clone()).collect();
         let places: Vec<(usize, Place)> =
             pair(&roots, &[s.window]).into_iter().map(|(i, p)| (s.raw.roots[i], p)).collect();
-        shown(&s.raw, &places)
+        shown(&s.raw, &places, true)
     }
 
     fn lines(s: &Shown) -> Vec<String> {
@@ -694,13 +705,13 @@ mod tests {
         let mut s: Seen = serde_json::from_str(include_str!("seen/files-downloads.json")).unwrap();
         let look = |s: &Seen| {
             let place = place(s.raw.nodes[0].rect.unwrap(), &s.window);
-            chosen(&s.raw, &shown(&s.raw, &[(s.raw.roots[0], place)]))
+            chosen(&s.raw, &shown(&s.raw, &[(s.raw.roots[0], place)], true))
         };
         assert!(look(&s).is_empty(), "the sidebar says Downloads");
         for n in s.raw.nodes.iter_mut().filter(|n| n.name.starts_with("clip-002") || n.name.starts_with("clip-003")) {
             n.states |= 1 << state::SELECTED;
         }
-        assert_eq!(look(&s), ["clip-002.txt. File", "clip-003.txt. File"]);
+        assert_eq!(look(&s), ["clip-003.txt. File", "clip-002.txt. File"], "newest first there");
     }
 
     #[test]
@@ -802,7 +813,7 @@ mod tests {
             width: 400.0,
             height: 300.0,
         };
-        let s = shown(&raw, &pair(&raw.nodes[..1], &[win]));
+        let s = shown(&raw, &pair(&raw.nodes[..1], &[win]), true);
         has(&s, "text \"Can’t reach example.org. Ask here for help.\"");
         has(&s, "link \"Ask here\"");
     }
@@ -871,14 +882,20 @@ mod tests {
         let notes = pair(&raw.nodes[..1], &[win])[0].1;
         let (saving, whole) = (panel_place([0, 0, 453, 705], screen), panel_place([0, 0, 1204, 753], screen));
 
-        let s = shown(&raw, &[(0, notes)]);
+        let s = shown(&raw, &[(0, notes)], true);
         assert_eq!(lines(&s), ["button \"New\" [61, 150, 60, 30]"]);
-        let s = shown(&raw, &[(0, notes), (2, saving), (5, whole)]);
+        let s = shown(&raw, &[(0, notes), (2, saving), (5, whole)], false);
         assert_eq!(lines(&s), ["button \"Save\" in dialog of 0 [1051, 298, 128, 40]"]);
         assert_eq!(s.panels, [[761.0, 58.0, 433.0, 300.0]], "the pane, not the glass around it");
-        let s = shown(&raw, &[(0, notes), (2, saving), (5, whole), (7, whole)]);
+        assert_eq!((s.taken, s.asking), (true, 1));
+        let s = shown(&raw, &[(0, notes), (2, saving), (5, whole), (7, whole)], false);
         assert_eq!(lines(&s), ["button \"Replace\" in dialog of 1 [640, 430, 128, 40]"]);
-        assert_eq!(s.panels.len(), 2);
+        assert_eq!((s.panels.len(), s.asking), (2, 2));
+
+        // Another app's panel stands beside this window, and both can be used.
+        let s = shown(&raw, &[(0, notes), (2, saving), (5, whole)], true);
+        assert_eq!(lines(&s).len(), 2, "{s:?}");
+        assert_eq!((s.panels.len(), s.taken, s.asking), (1, false, 0));
     }
 
     #[test]

@@ -44,7 +44,7 @@ fn look(app: Option<&str>) -> Result<serde_json::Value, String> {
         raw = access.read(&objs, Duration::from_millis(3000));
         let places: Vec<(usize, elements::Place)> =
             raw.roots.iter().copied().zip(pairs.iter().map(|(_, p)| *p)).collect();
-        shown = elements::shown(&raw, &places);
+        shown = elements::shown(&raw, &places, true);
     }
     let read = start.elapsed();
     Ok(json!({

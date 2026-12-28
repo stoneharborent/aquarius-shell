@@ -6,6 +6,7 @@
 
 use std::cell::RefCell;
 use std::collections::HashMap;
+use std::os::unix::process::CommandExt;
 use std::path::Path;
 use std::process::{Command, Stdio};
 use std::rc::Rc;
@@ -52,8 +53,15 @@ pub fn keeps_secrets(app: &str) -> bool {
     SECRETS.iter().any(|s| app.contains(s))
 }
 
-/// How long an app may take to tell what is in its window.
-const READ: Duration = Duration::from_millis(1500);
+/// How long an app may take to tell what is in its window. Most need a few
+/// hundredths of a second, but not while they draw something big.
+const READ: Duration = Duration::from_millis(2500);
+/// How long the agent's app may take to get the keyboard back, and how long
+/// another one may have it before the agent believes it.
+const RETURNS: Duration = Duration::from_millis(3000);
+const PASSES: Duration = Duration::from_millis(900);
+/// How long a new window has to stay in front before the agent works in it.
+const STAYS: Duration = Duration::from_millis(120);
 /// How long an app may take to show its first window. Steam needs longer, and
 /// then says so itself.
 const START: Duration = Duration::from_secs(12);
@@ -164,10 +172,10 @@ impl Look {
 
     /// Whether a click there goes to the agent's app.
     fn may_click(&self, x: f64, y: f64) -> bool {
-        if let Some(panel) = self.shown.panels.last() {
-            return contains(*panel, x, y);
+        if self.shown.taken {
+            return self.shown.panels.last().is_some_and(|p| contains(*p, x, y));
         }
-        if self.shown.popups.iter().any(|p| contains(*p, x, y)) {
+        if self.on_top().any(|p| contains(p, x, y)) {
             return true;
         }
         self.window.as_ref().is_some_and(|w| contains(w.rect(), x, y)) && !self.over.iter().any(|o| contains(*o, x, y))
@@ -431,6 +439,7 @@ impl World {
             display: target.display,
             binding: target.binding,
             name: target.name,
+            id: target.app,
         })
     }
 
@@ -438,6 +447,7 @@ impl World {
     fn arrival(&mut self, wanted: &Wanted, before: &[(u64, String)]) -> Result<Win, String> {
         let start = Instant::now();
         let mut behind: Option<Instant> = None;
+        let mut came: Option<(u64, Instant)> = None;
         while start.elapsed() < START {
             let windows = self.desk.windows()?;
             let front = self.sort_out(&windows);
@@ -447,13 +457,19 @@ impl World {
                 && let Some(w) = front.window
             {
                 // A folder may open in the window that is there already.
-                if own(&w) && (wanted.any_window || changed(&w) || start.elapsed() > Duration::from_millis(1200)) {
-                    return Ok(w);
-                }
+                let it = own(&w) && (wanted.any_window || changed(&w) || start.elapsed() > Duration::from_millis(1200));
                 // Some windows go by another name than their app.
                 let new = !before.iter().any(|(id, _)| *id == w.id);
-                if new && !own(&w) && start.elapsed() > Duration::from_millis(1500) && !windows.iter().any(own) {
-                    return Ok(w);
+                let odd = new && !own(&w) && start.elapsed() > Duration::from_millis(1500) && !windows.iter().any(own);
+                if it || odd {
+                    // Another app that has just started can still come over it.
+                    let since = came.filter(|(id, _)| *id == w.id).map_or_else(Instant::now, |(_, t)| t);
+                    if since.elapsed() >= STAYS {
+                        return Ok(w);
+                    }
+                    came = Some((w.id, since));
+                } else {
+                    came = None;
                 }
             }
             if windows.iter().any(own) && behind.get_or_insert_with(Instant::now).elapsed() > Duration::from_millis(250) {
@@ -476,7 +492,8 @@ impl World {
             return Ok(());
         }
         let windows = self.desk.windows()?;
-        let front = self.sort_out(&windows).window.filter(|w| w.app == self.target.app);
+        let Front { window: front, has_keys } = self.sort_out(&windows);
+        let front = front.filter(|w| w.app == self.target.app);
         let Some(window) = front.or_else(|| windows.iter().find(|w| w.app == self.target.app).cloned()) else {
             return Err("the window is gone".into());
         };
@@ -487,7 +504,7 @@ impl World {
             fresh: true,
             ..Default::default()
         };
-        if let Err(why) = self.read(&window, &windows, &mut look) {
+        if let Err(why) = self.read(&window, &windows, has_keys, &mut look) {
             look.trouble = Some(why);
         }
         self.look = look;
@@ -499,7 +516,7 @@ impl World {
         self.screens.get(nth).or(self.screens.first()).map_or([0.0; 4], |s| s.rect)
     }
 
-    fn read(&mut self, window: &Win, windows: &[Win], look: &mut Look) -> Result<(), String> {
+    fn read(&mut self, window: &Win, windows: &[Win], has_keys: bool, look: &mut Look) -> Result<(), String> {
         let apps = self.access.apps()?;
         let (app, nth, place) = teller(&apps, self.target.binding.pid, window)
             .ok_or("silent_app: this app doesn't tell what is in its window")?;
@@ -518,7 +535,7 @@ impl World {
         if places.first().is_none_or(|(root, _)| raw.nodes[*root].obj != wanted[0].0) {
             return Err("silent_app: this app didn't answer".into());
         }
-        look.shown = elements::shown(&raw, &places);
+        look.shown = elements::shown(&raw, &places, has_keys);
         look.raw = raw;
         Ok(())
     }
@@ -576,9 +593,9 @@ impl World {
     }
 
     /// The agent's app has to be in front. After a question it takes a moment
-    /// until it is again.
+    /// until it is again, and so does a panel until it tells about itself.
     fn in_front(&mut self) -> Result<Vec<Win>, String> {
-        let until = Instant::now() + Duration::from_millis(900);
+        let start = Instant::now();
         loop {
             let windows = self.desk.windows()?;
             let front = self.sort_out(&windows);
@@ -586,7 +603,7 @@ impl World {
             if mine && (front.has_keys || self.saving(&windows)) {
                 return Ok(windows);
             }
-            if Instant::now() >= until {
+            if start.elapsed() > if mine { RETURNS } else { PASSES } {
                 return Err("not_in_front: another window is in front now".into());
             }
             if !stop::nap(Duration::from_millis(40)) {
@@ -642,7 +659,7 @@ impl World {
     fn awake(&mut self) -> Result<(), String> {
         let asked = ask::over().is_some_and(|t| t < Duration::from_secs(2));
         // Our own panel takes the keyboard when it opens.
-        if !self.look.shown.panels.is_empty() || (self.tells == Some(false) && !asked) {
+        if self.look.shown.taken || (self.tells == Some(false) && !asked) {
             return Ok(());
         }
         let start = Instant::now();
@@ -677,7 +694,7 @@ impl World {
         self.look.fresh = false;
         let Look { raw, shown, .. } = &self.look;
         let on = self.look.focused();
-        let dialog = on.and_then(|i| i.dialog).or(shown.dialogs.len().checked_sub(1));
+        let dialog = on.and_then(|i| i.dialog).or(shown.asking.checked_sub(1));
         let words = |d: usize| {
             let inside = shown.items.iter().filter(|i| i.dialog == Some(d) && i.role == "text");
             let all = std::iter::once(shown.dialogs[d].0.clone()).chain(inside.map(|i| i.name.clone()));
@@ -686,7 +703,7 @@ impl World {
         json!({
             "app": self.target.app,
             "name": self.target.name,
-            "panel": !shown.panels.is_empty(),
+            "panel": shown.taken,
             "focus": on.map(|i| json!({
                 "role": i.role,
                 "name": i.name,
@@ -889,11 +906,13 @@ fn brings(events: &[PlannedEvent]) -> Option<bool> {
     }
 }
 
-/// Start a program that lives on without us.
+/// Start a program that lives on without us, also when somebody ends us and
+/// everything we belong to.
 fn start(run: &[String]) -> Result<(), String> {
     let (program, rest) = run.split_first().ok_or("open_failed: nothing to start")?;
     let mut child = Command::new(program)
         .args(rest)
+        .process_group(0)
         // What only the brain and we may know.
         .env_remove(freefall_client_core::owner::TOKEN_ENV)
         .stdin(Stdio::null())

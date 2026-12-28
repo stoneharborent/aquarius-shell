@@ -12,7 +12,8 @@ set -uo pipefail
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck source=voice-agent/rehearsal/session.sh
 . "${here}/session.sh"
-image="$1" program="$2" out="$3"
+# shellcheck disable=SC2034  # session.sh reads them
+image="$1" program="$2" out="$3" screen=2408x1506 scale=2
 mkdir -p "${out}" /tmp/tools && cp "${program}" /tmp/tools/agent && cp "${here}/poke.py" "${here}/page.html" /tmp/tools/ && chmod -R a+rX /tmp/tools
 start "${image}" /tmp/tools || exit 1
 # Our own windows and Firefox only tell about themselves when somebody listens.

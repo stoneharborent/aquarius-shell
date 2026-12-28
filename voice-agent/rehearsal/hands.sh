@@ -40,26 +40,30 @@ try() {    # try NAME ORDER...: a list of orders, and every picture the brain wo
     local name="$1"; shift
     say "${name}"
     me mkdir -p "/tmp/keep/${name}"
-    if ! me timeout 100 /tools/agent miracle try --apps /tmp/apps.json --ask /tools/ask.js --keep "/tmp/keep/${name}" "$@" \
-        | grep --line-buffered -v '"event":"\(picture\|did\)"'; then bad "${name}"; fi
+    if ! me timeout 150 /tools/agent miracle try --apps /tmp/apps.json --ask /tools/ask.js --keep "/tmp/keep/${name}" "$@" \
+        | tee "${out}/${name}.log" | grep --line-buffered -v '"event":"\(picture\|did\)"'; then bad "${name}"; fi
+    echo "  pictures took $(sed -n 's/.*"event":"picture","ms":\([0-9]*\).*/\1/p' "${out}/${name}.log" | sort -n | tr '\n' ' ')ms"
     podman cp "mac:/tmp/keep/${name}" "${out}/${name}" > /dev/null 2>&1
 }
 is_there() { if me test -e "$1"; then ok "$2"; else bad "$2"; fi; }
 
-try calculator 'in Files' 'open "Calculator"' 'press [2]' 'press [4]' 'press [×]' 'press [1]' 'press [8]' 'press [=]' 'has 432' \
+try calculator 'open "Calculator"' 'press [2]' 'press [4]' 'press [×]' 'press [1]' 'press [8]' 'press [=]' 'has 432' \
     'click [C]' 'click [7]' 'has field: 7' 'type "*6"' 'press enter' 'has 42' 'now' 'press [Main Menu]' 'has Preferences' 'press escape' 'lacks Preferences'
 
 try text 'open "Text Editor"' 'type "buy two SD cards and charge the Komodo batteries"' 'has Komodo' 'press ctrl+s' 'press ctrl+a' 'type "shoot list"' \
     'now' 'see' 'press [Save]' 'lacks What is it called?' 'see'
 me find /home/tester /var/home/tester -name 'shoot list*' -not -path '*/.*' 2> /dev/null | sort -u | while read -r f; do echo "  ${f}: $(me cat "${f}")"; done
 try text-again 'press ctrl+t' 'type "naïve café – “quoted”"' 'has naïve café' 'press ctrl+s' 'has What is it called?' 'press ctrl+a' 'type "shoot list"' \
-    'press [Save]' 'has Replace' 'now' 'press escape' 'lacks Replace' 'press return' 'has Replace' 'press return' 'lacks What is it called?' 'see'
+    'press [Save]' 'has Replace' 'now' 'press escape' 'lacks Replace' 'now' 'press [Save]' 'has Replace' 'press return' 'lacks What is it called?' 'see'
 me find /home/tester /var/home/tester -name 'shoot list*' -not -path '*/.*' 2> /dev/null | sort -u | while read -r f; do echo "  ${f}: $(me cat "${f}")"; done
 
 answer Return Escape
 try files 'open "Files"' 'press ctrl+shift+n' 'has Folder Name' 'type "Shoot Day 3"' 'press [Create]' 'has Shoot Day 3. Folder' \
     'click [Shoot Day 3. Folder]' 'has “Shoot Day 3” selected' 'now' 'ask Move the folder “Shoot Day 3” to the trash?' 'press delete' \
     'lacks Shoot Day 3. Folder' 'now' 'press ctrl+z' 'has Shoot Day 3. Folder' 'fails no: ask And everything else too?'
+# A panel that nobody has answered stands beside the other apps.
+try aside 'open "Text Editor"' 'press ctrl+t' 'type "left open"' 'press ctrl+s' 'has What is it called?' 'open "Files"' 'has View Options' 'now' \
+    'open "Text Editor"' 'press [button: Cancel]' 'lacks What is it called?'
 try downloads 'open "Downloads"' 'has clip-001' 'press [View Options]' 'press [Last Modified]' 'now' 'see'
 
 try settings 'open "Settings: Sound"' 'has Volume' 'click [slider: Volume]' 'now' 'see' 'open "Settings: Color and look"' 'has Coral' 'press [Coral]' 'see' \

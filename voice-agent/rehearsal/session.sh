@@ -6,6 +6,11 @@
 # /its-last-part. Afterwards `me CMD` runs something as the person in the
 # session, `root CMD` as the system. harness/mac-engine/installed.sh does the
 # same for the desktop itself and says why each line is there.
+#
+# The screen is as large as the Neo's in points, with one dot for each. Without
+# a graphics chip the computer paints every dot by itself, and with the Neo's
+# four for each point a panel over a window takes seconds. For the real ones set
+# screen=2408x1506 scale=2 first.
 # =============================================================================
 failures=0
 say() { echo ""; echo "== $*"; }
@@ -29,15 +34,17 @@ start() {
     for _ in $(seq 60); do
         case "$(root systemctl is-system-running 2> /dev/null)" in running|degraded) break;; esac; sleep 2
     done
-    root bash -s <<'IN'
+    # shellcheck disable=SC2154  # whoever sources this may set it
+    root env screen="${screen:-1204x753}" bash -s <<'IN'
 id tester > /dev/null 2>&1 || useradd --create-home tester
 mkdir -p /etc/systemd/user/org.gnome.Shell@.service.d /etc/environment.d
 cat > /etc/systemd/user/org.gnome.Shell@.service.d/pretend.conf <<'UNIT'
 [Service]
 ExecStart=
-ExecStart=/usr/bin/gnome-shell --mode=%i --headless --virtual-monitor 2408x1506
+ExecStart=/usr/bin/gnome-shell --mode=%i --headless --virtual-monitor SCREEN
 TimeoutStartSec=120
 UNIT
+sed -i "s/SCREEN/${screen}/" /etc/systemd/user/org.gnome.Shell@.service.d/pretend.conf
 cat > /etc/environment.d/90-pretend.conf <<'ENV'
 LIBGL_ALWAYS_SOFTWARE=1
 GSK_RENDERER=cairo
@@ -79,7 +86,7 @@ log_in() {
         bad "the desktop never started"; root journalctl -b --no-pager | tail -120; return 1
     fi
     sleep 20
-    me gdctl set --logical-monitor --primary --monitor Meta-0 --scale 2
+    me gdctl set --logical-monitor --primary --monitor Meta-0 --scale "${scale:-1}"
     sleep 5
     names="$(me systemctl --user show-environment | sed -n 's/^XDG_CURRENT_DESKTOP=//p')"
     ok "logged in to MiracleOS (${names})"

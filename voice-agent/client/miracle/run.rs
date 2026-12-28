@@ -180,7 +180,7 @@ fn work<T: Transport>(setup: &Setup, apps: &Rc<Apps>, world: &Shared, transport:
     };
     let mut c = Client::new(config, transport, backends(world));
     c.set_user_monitor(stop::monitor());
-    c.set_target_in_front();
+    c.set_target_in_front(&target.app);
     c.set_asker(Box::new(Question::new(setup.ask.clone())));
     let (w, a) = (world.clone(), apps.clone());
     c.set_opener(Box::new(move |name| {
@@ -252,7 +252,7 @@ fn attend<T: Transport>(c: &mut Client<T>, world: &Shared, most: Duration, told:
             }
             Moved::To(t) => {
                 tell(json!({ "event": "app", "name": t.name }));
-                c.retarget(t.display, t.binding, &t.name)?;
+                c.retarget(t.display, t.binding, &t.name, &t.app)?;
             }
         }
         let taking = Instant::now();

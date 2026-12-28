@@ -309,10 +309,10 @@ index f6fde01..45a41ce 100644
                      y: n.rect[1],
                      w: n.rect[2],
 diff --git a/clients/core/src/session.rs b/clients/core/src/session.rs
-index 84066af..7dd5b35 100644
+index 84066af..cd5bc27 100644
 --- a/clients/core/src/session.rs
 +++ b/clients/core/src/session.rs
-@@ -91,6 +91,44 @@ fn another_freefall(error: String) -> String {
+@@ -91,6 +91,46 @@ fn another_freefall(error: String) -> String {
  /// Drains the user's input since the last call (the OS monitor).
  pub type UserMonitor = Box<dyn FnMut() -> Vec<UserEvent>>;
  
@@ -342,6 +342,8 @@ index 84066af..7dd5b35 100644
 +    pub display: u32,
 +    pub binding: TargetBinding,
 +    pub name: String,
++    /// What the system calls that app; empty when it is no app.
++    pub id: String,
 +}
 +
 +/// This client can go on in another app: `client.state` then names the new one.
@@ -357,7 +359,7 @@ index 84066af..7dd5b35 100644
  /// A key name as the planner reads it: Return or Space, under any alias.
  fn submit_key(key: &str) -> Option<&'static str> {
      match key {
-@@ -202,6 +240,12 @@ pub struct Client<T: Transport> {
+@@ -202,6 +242,13 @@ pub struct Client<T: Transport> {
      /// brain messages and before every command, so takeover and Esc twice
      /// fire while a batch runs.
      monitor: Option<UserMonitor>,
@@ -365,23 +367,24 @@ index 84066af..7dd5b35 100644
 +    asker: Option<Box<dyn Asker>>,
 +    opener: Option<Opener>,
 +    teller: Option<Teller>,
-+    /// The client only works while its target is in front, and says so.
-+    target_in_front: bool,
++    /// The client only works while its target is in front, and says so with
++    /// the id of that app.
++    target_in_front: Option<String>,
      /// The last pixel click this client posted, with the frame it was in:
      /// a password field under it has focus for the `type` after it.
      clicked: Option<((i64, i64), Mapping)>,
-@@ -263,6 +307,10 @@ impl<T: Transport> Client<T> {
+@@ -263,6 +310,10 @@ impl<T: Transport> Client<T> {
              finished: Vec::new(),
              stopped: false,
              monitor: None,
 +            asker: None,
 +            opener: None,
 +            teller: None,
-+            target_in_front: false,
++            target_in_front: None,
              clicked: None,
              secure_focus: false,
              log: Vec::new(),
-@@ -340,6 +388,9 @@ impl<T: Transport> Client<T> {
+@@ -340,6 +391,9 @@ impl<T: Transport> Client<T> {
          if target_app.is_some() {
              capabilities.push(CAPABILITIES[1].to_string()); // element tables need a bound target
          }
@@ -391,7 +394,7 @@ index 84066af..7dd5b35 100644
          // The brain uses the first display until the frame metadata arrives.
          let mut displays = self.b.capture.displays();
          if self.cfg.platform.as_deref() == Some("windows")
-@@ -593,7 +644,14 @@ impl<T: Transport> Client<T> {
+@@ -593,7 +647,14 @@ impl<T: Transport> Client<T> {
                  self.run_queue()?;
              }
              BrainEvent::ConfirmRequest(r) => {
@@ -407,7 +410,7 @@ index 84066af..7dd5b35 100644
                  // The summary is the line asked about: a typed value prints as its length.
                  self.log
                      .push(without_typed_text(&format!("confirm {:?}: {}", approved, r.summary)));
-@@ -606,10 +664,12 @@ impl<T: Transport> Client<T> {
+@@ -606,10 +667,12 @@ impl<T: Transport> Client<T> {
                  )?;
              }
              BrainEvent::AxQuery(q) => {
@@ -422,7 +425,7 @@ index 84066af..7dd5b35 100644
                          (privacy::element_table(&tree, target, m.frame).0, Some(m.frame))
                      }
                      _ => (Vec::new(), None),
-@@ -625,6 +685,7 @@ impl<T: Transport> Client<T> {
+@@ -625,6 +688,7 @@ impl<T: Transport> Client<T> {
                          app,
                          elements,
                          frame,
@@ -430,7 +433,7 @@ index 84066af..7dd5b35 100644
                      },
                  )?;
              }
-@@ -866,6 +927,77 @@ impl<T: Transport> Client<T> {
+@@ -866,6 +930,80 @@ impl<T: Transport> Client<T> {
          self.monitor = Some(monitor);
      }
  
@@ -451,8 +454,8 @@ index 84066af..7dd5b35 100644
 +
 +    /// Every `client.state` names the target as the app in front. Only for a
 +    /// client that checks this before it acts.
-+    pub fn set_target_in_front(&mut self) {
-+        self.target_in_front = true;
++    pub fn set_target_in_front(&mut self, id: &str) {
++        self.target_in_front = Some(id.to_string());
 +    }
 +
 +    /// Wait for the person's answer. The socket is read meanwhile (the brain
@@ -486,7 +489,10 @@ index 84066af..7dd5b35 100644
 +    /// Go on in another app: the one an `open` brought up, or the one a press
 +    /// of the agent's own led to. Pictures, tables and focus of the app before
 +    /// are forgotten, so nothing planned on them can run in the new one.
-+    pub fn retarget(&mut self, display: u32, binding: TargetBinding, name: &str) -> Result<(), String> {
++    pub fn retarget(&mut self, display: u32, binding: TargetBinding, name: &str, id: &str) -> Result<(), String> {
++        if let Some(in_front) = &mut self.target_in_front {
++            *in_front = id.to_string();
++        }
 +        self.cfg.scope = CaptureScope::Private {
 +            display,
 +            binding,
@@ -508,7 +514,7 @@ index 84066af..7dd5b35 100644
      /// Feed everything the user did since the last poll to the session.
      /// Returns the strongest decision (KillAll over Interrupt over Ignore).
      pub fn poll_user(&mut self) -> Result<Decision, String> {
-@@ -887,7 +1019,19 @@ impl<T: Transport> Client<T> {
+@@ -887,7 +1025,19 @@ impl<T: Transport> Client<T> {
      /// `open "name"`: no input events. A session with a target app opens only
      /// that app (`Notepad` is `notepad.exe`). Dry-run plans it; the clients
      /// have no launcher yet, so acting says so instead of acknowledging it.
@@ -523,26 +529,33 @@ index 84066af..7dd5b35 100644
 +            let opened = opener(name);
 +            self.opener = Some(opener);
 +            let o = opened?;
-+            self.retarget(o.display, o.binding, &o.name)?;
++            self.retarget(o.display, o.binding, &o.name, &o.id)?;
 +            return Ok(json!({ "via": o.via, "open": o.kind, "opened_app": o.name, "retargeted": true }));
 +        }
          let app = |s: &str| s.trim().to_lowercase().trim_end_matches(".exe").to_string();
          if let CaptureScope::Private { name: target, .. } = &self.cfg.scope
              && app(name) != app(target)
-@@ -1046,6 +1190,7 @@ impl<T: Transport> Client<T> {
+@@ -1046,9 +1196,13 @@ impl<T: Transport> Client<T> {
          pointer: Point,
          frontmost: Option<TargetBinding>,
      ) -> Result<(), String> {
-+        let frontmost = frontmost.or(if self.target_in_front { self.binding() } else { None });
++        let frontmost = frontmost.or(self.target_in_front.as_ref().and(self.binding()));
++        let frontmost_app = privacy::frontmost_for_wire(frontmost, &self.cfg.scope);
++        let id = self.target_in_front.clone().filter(|id| !id.is_empty());
          let state = ClientState {
              held,
-             frontmost_app: privacy::frontmost_for_wire(frontmost, &self.cfg.scope),
+-            frontmost_app: privacy::frontmost_for_wire(frontmost, &self.cfg.scope),
++            frontmost_bundle: frontmost_app.as_ref().and(id),
++            frontmost_app,
+             pointer,
+             drive_consent: (self.cfg.mode == Mode::Drive).then_some(self.cfg.drive_consent),
+             ax_focus: self.reported_focus.clone(),
 diff --git a/clients/core/tests/session_follow.rs b/clients/core/tests/session_follow.rs
 new file mode 100644
-index 0000000..058033e
+index 0000000..8c9b71a
 --- /dev/null
 +++ b/clients/core/tests/session_follow.rs
-@@ -0,0 +1,251 @@
+@@ -0,0 +1,259 @@
 +//! A client that asks the person and goes on in another app: `set_asker`,
 +//! `set_opener`, `retarget`, `set_target_in_front`. The brain is a script in
 +//! memory, the OS a fake.
@@ -553,7 +566,7 @@ index 0000000..058033e
 +
 +use freefall_client_core::fakes::{self, FakeHandles};
 +use freefall_client_core::privacy::{AxNode, CaptureScope, TargetBinding};
-+use freefall_client_core::protocol::Mode;
++use freefall_client_core::protocol::{Mode, Point};
 +use freefall_client_core::safety::{UserEvent, UserEventKind};
 +use freefall_client_core::session::{Asker, Opened};
 +use freefall_client_core::transport::{Incoming, MemTransport, Transport, mem_pair};
@@ -705,12 +718,13 @@ index 0000000..058033e
 +            display: 1,
 +            binding: MAIL,
 +            name: "Mail".into(),
++            id: "org.example.Mail".into(),
 +        }),
 +        _ => Err(format!("open_not_found: no {name}")),
 +    };
 +    let (mut c, mut brain, h) = session(|c| {
 +        c.set_opener(Box::new(opener));
-+        c.set_target_in_front();
++        c.set_target_in_front("org.example.Notes");
 +    });
 +    let hello = brain.last("session.create");
 +    assert!(hello["capabilities"].as_array().unwrap().contains(&json!("target.follow")), "{hello}");
@@ -732,7 +746,8 @@ index 0000000..058033e
 +    };
 +
 +    let said = run(&mut c, &mut brain, "c1", "open \"Mail\"");
-+    let state = said.iter().position(|(k, d)| k == "client.state" && d["frontmost_app"] == "Mail");
++    let mail = |d: &Value| (d["frontmost_app"].clone(), d["frontmost_bundle"].clone());
++    let state = said.iter().position(|(k, d)| k == "client.state" && mail(d) == (json!("Mail"), json!("org.example.Mail")));
 +    let done = said.iter().position(|(k, _)| k == "computer.command.results");
 +    assert!(state.unwrap() < done.unwrap(), "the brain hears of the new app before the result: {said:?}");
 +    assert_eq!(
@@ -750,7 +765,7 @@ index 0000000..058033e
 +
 +#[test]
 +fn elements_are_read_from_the_app_it_went_to() {
-+    let (mut c, mut brain, h) = session(|c| c.set_target_in_front());
++    let (mut c, mut brain, h) = session(|c| c.set_target_in_front("org.example.Notes"));
 +    h.tree.borrow_mut().push(AxNode {
 +        role: "button".into(),
 +        title: Some("Send".into()),
@@ -760,8 +775,14 @@ index 0000000..058033e
 +        ..Default::default()
 +    });
 +    h.alive.borrow_mut().insert(MAIL.pid, MAIL.start_time);
-+    c.retarget(1, MAIL, "Mail").unwrap();
-+    assert_eq!(brain.last("client.state")["frontmost_app"], "Mail");
++    c.send_state(Vec::new(), Point { x: 0.0, y: 0.0 }, None).unwrap();
++    assert_eq!(brain.last("client.state")["frontmost_bundle"], "org.example.Notes");
++    c.retarget(1, MAIL, "Mail", "org.example.Mail").unwrap();
++    let state = brain.last("client.state");
++    assert_eq!((&state["frontmost_app"], &state["frontmost_bundle"]), (&json!("Mail"), &json!("org.example.Mail")));
++    // The desktop itself is no app.
++    c.retarget(1, MAIL, "Desktop", "").unwrap();
++    assert_eq!(brain.last("client.state").get("frontmost_bundle"), None);
 +    // The fake still photographs Notes: nothing of it may go out.
 +    let _ = c.capture_once();
 +    assert!(!brain.heard().iter().any(|(k, _)| k == "ax.elements"));
@@ -795,10 +816,18 @@ index 0000000..058033e
 +    assert!(brain.last("ax.result").get("now").is_none());
 +}
 diff --git a/clients/core/tests/spec.rs b/clients/core/tests/spec.rs
-index 5a3a375..bb71099 100644
+index 5a3a375..999d452 100644
 --- a/clients/core/tests/spec.rs
 +++ b/clients/core/tests/spec.rs
-@@ -213,6 +213,7 @@ fn client_payloads_fit_the_spec() {
+@@ -158,6 +158,7 @@ fn client_payloads_fit_the_spec() {
+         &ClientState {
+             held: vec![],
+             frontmost_app: None,
++            frontmost_bundle: None,
+             pointer: Point { x: 1.0, y: 2.0 },
+             drive_consent: Some(false),
+             ax_focus: Some(brain::AxFocus {
+@@ -213,6 +214,7 @@ fn client_payloads_fit_the_spec() {
              app: None,
              elements: els,
              frame: Some([10, 10]),
@@ -899,10 +928,20 @@ index 0a61cb0..4d59257 100644
          Ok(split) => split,
          Err(e) => {
 diff --git a/clients/protocol/src/lib.rs b/clients/protocol/src/lib.rs
-index e245dcc..d97baec 100644
+index e245dcc..c9e82e1 100644
 --- a/clients/protocol/src/lib.rs
 +++ b/clients/protocol/src/lib.rs
-@@ -329,6 +329,10 @@ pub struct AxElement {
+@@ -289,6 +289,9 @@ pub struct ClientState {
+     pub held: Vec<String>,
+     /// The target's name when it is frontmost, else null: never another app's name.
+     pub frontmost_app: Option<String>,
++    /// The id of the app `frontmost_app` names, from clients that know it.
++    #[serde(default, skip_serializing_if = "Option::is_none")]
++    pub frontmost_bundle: Option<String>,
+     pub pointer: Point,
+     #[serde(skip_serializing_if = "Option::is_none")]
+     pub drive_consent: Option<bool>,
+@@ -329,6 +332,10 @@ pub struct AxElement {
      /// safety gate; omitted outside a dialog.
      #[serde(default, skip_serializing_if = "Option::is_none")]
      pub dialog: Option<String>,
@@ -913,7 +952,7 @@ index e245dcc..d97baec 100644
      pub x: i64,
      pub y: i64,
      pub w: i64,
-@@ -367,6 +371,9 @@ pub struct AxResult {
+@@ -367,6 +374,9 @@ pub struct AxResult {
      pub elements: Vec<AxElement>,
      #[serde(skip_serializing_if = "Option::is_none")]
      pub frame: Option<[u32; 2]>,
@@ -923,7 +962,7 @@ index e245dcc..d97baec 100644
  }
  
  // ------------------------------------------------------------------ brain -> client
-@@ -475,6 +482,9 @@ pub struct AxQuery {
+@@ -475,6 +485,9 @@ pub struct AxQuery {
      pub query_id: String,
      #[serde(default)]
      pub app: Option<String>,
