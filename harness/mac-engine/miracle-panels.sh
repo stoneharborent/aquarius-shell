@@ -65,7 +65,7 @@ pkill -x gnome-calculato; pkill -x gnome-text-edit; kill "${listener}"; sleep 2;
 # A window that another app wants to bring to the front stays where it is, because
 # nobody clicked. The engine only marks it, and then the bar says so. Every time.
 for page in one two three; do echo "page ${page}" > "/tmp/page-${page}.txt"; done
-page() { gnome-text-editor "/tmp/page-$1.txt" > /dev/null 2>&1; sleep 4; }
+page() { gnome-text-editor "/tmp/page-$1.txt" > /dev/null 2>&1; sleep "${2:-4}"; }
 gnome-text-editor > /dev/null 2>&1 & sleep 6; gnome-calculator > /dev/null 2>&1 & sleep 5; settle
 is "an app waits behind another one" 'not apps["org.gnome.texteditor"]["front"] and s["notices"] == []'
 page one
@@ -76,7 +76,7 @@ page two
 is "a second page is news as well" 's["inBar"] == "Text Editor" and len(s["notices"][0]["titles"]) == 1'
 sleep 6; opens 4-notices-ready press 1082 24; press 1142 93; sleep 1; AQ_HOLD=2 hands key Escape; sleep 1
 is "it can be cleared away" 's["notices"] == []'
-page three
+page three 1.5      # it leaves the bar after six seconds, and the click takes three
 is "and the next page is news again" 's["inBar"] == "Text Editor"'
 press 800 24; sleep 2
 is "a click on it brings the app to the front" 'apps["org.gnome.texteditor"]["front"] and s["notices"] == []'
