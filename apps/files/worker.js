@@ -12,7 +12,7 @@
 //         {"facts": path, "real"} {"sum": [path], "tag"} {"used": path, "in": folder}
 //         {"apps": path, "real"} {"open": [path], "app"} {"always": type, "app"}
 //         {"peek": path, "stays", "tag"} {"unpeek": true}    a quick look, and the end of it
-//         {"copy": [path], "to", "twin": "%1 copy"} {"move": [path], "to"} {"drop": [path], "to"}
+//         {"copy": [path], "to", "twin": "%1 copy"} {"move": [path], "to"} {"drop": [path], "to", "twin"}
 //         {"trash": [path]} {"delete": [path]} {"empty": true} {"bring": [path]}
 //         {"make": name, "in", "tag"} {"makeAll": folder, "names", "tag"}
 //         {"rename": path, "name", "tag"} {"zip": [path], "in", "name"}
@@ -31,7 +31,7 @@
 //         {"job": {...}} {"ask": {...}} {"cannot": [path], number, word, first} {"past": { undo, redo }}
 //         {"made": path, tag} {"renamed": [from, to], tag} {"taken": name, tag}
 //         {"found": text, in, files, done}
-//         {"mounted": drive, folder} {"unplug": drive, name} {"wrong": what, why, name}
+//         {"mounted": drive, folder} {"unplug": drive} {"wrong": what, why, drive}
 //
 // When the window goes away, a job that is running stops at once. The window
 // stays alive in the background until all of them are done.
@@ -40,7 +40,7 @@ import Gio from "gi://Gio";
 import GLib from "gi://GLib";
 import GObject from "gi://GObject";
 
-import { hear, later, say } from "../talk.js";
+import { complain, hear, later, say, wait } from "../talk.js";
 import * as About from "./about.js";
 import * as Edits from "./edits.js";
 import * as Folders from "./folders.js";
@@ -104,33 +104,59 @@ const Asker = GObject.registerClass(class Asker extends Gio.MountOperation {
 const whyNot = error => error.matches?.(Gio.IOErrorEnum, Gio.IOErrorEnum.BUSY) ? "busy" : error.matches?.(Gio.IOErrorEnum, Gio.IOErrorEnum.FAILED_HANDLED) ? "" : error.message;
 
 async function mount(id) {
-    const volume = Folders.volumeOf(id);
+    const volume = Folders.volumeOf(id), drive = Folders.told(id);
     try {
         if (!volume.get_mount())
             await later(volume, "mount", Gio.MountMountFlags.NONE, new Asker(), null);
         say({ mounted: id, folder: volume.get_mount().get_root().get_path() });
     } catch (error) {
-        say({ wrong: "mount", why: whyNot(error), name: volume?.get_name() ?? "" });
+        say({ wrong: "mount", why: whyNot(error), drive });
     }
 }
 // Everything that still has to be written goes to the drive first. After that it
 // can be unplugged.
 async function eject(id) {
-    const one = Folders.mountOf(id);
+    const one = Folders.mountOf(id), drive = Folders.told(id);
     if (!one)
         return;
-    const name = one.get_name(), drive = one.get_drive();
-    try {
-        if (one.can_eject())
-            await later(one, "eject_with_operation", Gio.MountUnmountFlags.NONE, new Asker(), null);
-        else
-            await later(one, "unmount_with_operation", Gio.MountUnmountFlags.NONE, new Asker(), null);
-        if (drive?.can_stop() && !drive.get_volumes().some(volume => volume.get_mount()))
-            await later(drive, "stop", Gio.MountUnmountFlags.NONE, new Asker(), null).catch(() => {});
-        say({ unplug: id, name });
-    } catch (error) {
-        say({ wrong: "eject", why: whyNot(error), name });
+    const folder = one.get_root().get_path(), machine = one.get_drive();
+    if (Jobs.uses(folder)) {
+        say({ wrong: "eject", why: "job", drive });
+        return;
     }
+    About.letGo(folder).catch(complain);
+    try {
+        // Files itself may still be reading a clip there. That is over in a moment.
+        for (let tries = 1; ; tries++) {
+            try {
+                await later(one, one.can_eject() ? "eject_with_operation" : "unmount_with_operation", Gio.MountUnmountFlags.NONE, new Asker(), null);
+                break;
+            } catch (error) {
+                if (whyNot(error) !== "busy" || tries === 8)
+                    throw error;
+                await wait(500);
+            }
+        }
+        if (machine?.can_stop() && !machine.get_volumes().some(volume => volume.get_mount()))
+            await later(machine, "stop", Gio.MountUnmountFlags.NONE, new Asker(), null).catch(() => {});
+        say({ unplug: drive });
+    } catch (error) {
+        say({ wrong: "eject", why: whyNot(error), drive });
+    }
+}
+
+// Let go with the mouse, and then Control means a copy. Who presses it on the way is
+// only heard by the engine: an app isn't told about keys during a drag.
+async function drop(paths, to, twin) {
+    let copying = false;
+    try {
+        const [found] = (await later(Gio.DBus.session, "call", "org.gnome.Shell", "/io/github/stoneharborent/Miracle/Pictures",
+            "io.github.stoneharborent.Miracle.Pictures", "Under", null, null, Gio.DBusCallFlags.NO_AUTO_START, 1000, null)).deepUnpack();
+        copying = JSON.parse(found).control === true;
+    } catch {
+        // Another desktop than ours doesn't tell.
+    }
+    await (copying ? Jobs.transfer("copy", paths, to, twin) : Jobs.drop(paths, to));
 }
 
 // Clips that can be edited at once, and whole camera cards. Both tell how far
@@ -161,7 +187,7 @@ await hear({
     unpeek: () => About.unpeek(),
     copy: (paths, all) => Jobs.transfer("copy", paths, all.to, all.twin),
     move: (paths, all) => Jobs.transfer("move", paths, all.to),
-    drop: (paths, all) => Jobs.drop(paths, all.to),
+    drop: (paths, all) => drop(paths, all.to, all.twin),
     trash: paths => Jobs.trash(paths),
     delete: paths => Jobs.remove(paths),
     empty: () => Jobs.empty(),

@@ -80,17 +80,19 @@ Scope {
         function onClosed(path: string): void {
             root.tell(qsTr("No app here can open “%1”").arg(Plan.nameOf(path)), qsTr("Click it with the right button and choose “Open with” to try one anyway."));
         }
-        function onUnplug(name: string): void {
+        function onUnplug(drive: var): void {
             if (root.front)
-                root.front.view.say(qsTr("You can unplug %1 now.").arg(name), "", null);
+                root.front.view.say(qsTr("You can unplug %1 now.").arg(Words.drive(drive)), "", null);
         }
         function onMounted(drive: string, folder: string): void {
             if (root.front)
                 root.front.view.go(folder);
         }
-        function onFailed(what: string, why: string, name: string): void {
+        function onFailed(what: string, why: string, drive: var): void {
             if (why !== "")
-                root.tell(what === "eject" ? qsTr("%1 can't go yet").arg(name) : qsTr("%1 can't be opened").arg(name), why === "busy" ? qsTr("An app still uses something on it. Close that first, and try again.") : why);
+                root.tell((what === "eject" ? qsTr("%1 can't go yet") : qsTr("%1 can't be opened")).arg(Words.drive(drive)),
+                    why === "busy" ? qsTr("An app still uses something on it. Close that first, and try again.")
+                    : why === "job" ? qsTr("Files still has something to do on it. Try again when that is done.") : why);
         }
     }
 

@@ -23,8 +23,8 @@ Rectangle {
     width: 196
     height: 36
     radius: 11
-    color: root.on ? Look.chosen : hover.hovered || drop.containsDrag && drop.fits ? Look.lit : "transparent"
-    border { width: drop.containsDrag && drop.fits ? 2 : 0; color: Look.accent }
+    color: root.on ? Look.chosen : hover.hovered || landing.over ? Look.lit : "transparent"
+    border { width: landing.over ? 2 : 0; color: Look.accent }
     opacity: root.place.faint ? 0.6 : 1
 
     Accessible.role: Accessible.PageTab
@@ -79,19 +79,5 @@ Rectangle {
         HoverHandler { id: out }
         Tap { gesturePolicy: TapHandler.WithinBounds; onTapped: Worker.tell({ eject: root.place.drive.id }) }
     }
-    DropArea {
-        id: drop
-        property bool fits: false
-        anchors.fill: parent
-        enabled: !!root.place.path
-        onEntered: drag => {
-            fits = root.view.load.enter(drag, root.place.path);
-            open.restart();
-        }
-        onPositionChanged: drag => fits = root.view.load.enter(drag, root.place.path)
-        onDropped: event => root.view.load.letGo(event, root.place.path)
-        onExited: open.stop()
-    }
-    // Held over a place for a while, it opens. The Trash doesn't.
-    Timer { id: open; interval: 900; onTriggered: if (drop.containsDrag && drop.fits && !root.place.path.startsWith("trash:")) root.view.go(root.place.path) }
+    Landing { id: landing; view: root.view; folder: root.place.path || "" }
 }

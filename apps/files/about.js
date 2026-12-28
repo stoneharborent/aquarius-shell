@@ -126,6 +126,14 @@ async function next() {
         next();
 }
 
+// Somebody wants to unplug a drive: nothing on it is read any more.
+export async function letGo(folder) {
+    const on = path => plan.isInside(path, folder);
+    wanted = wanted.filter(({ path, real }) => !on(real ?? path));
+    if (shown && on(Gio.File.new_for_uri(shown.uri).get_path() ?? ""))
+        await unpeek();
+}
+
 // --- everything about one file ---------------------------------------------------------------
 function bytesOf(path) {
     const stream = Gio.File.new_for_path(path).read(null);
@@ -260,21 +268,44 @@ Gio.DBus.session.signal_subscribe(null, "org.freedesktop.DBus.Properties", "Prop
         there = false;
 });
 
+// Whether a program has something to do: it uses the processor, or waits for a drive.
+async function works(number) {
+    const now = () => {
+        const [state, ...all] = new TextDecoder().decode(GLib.file_get_contents(`/proc/${number}/stat`)[1]).split(") ").pop().split(" ");
+        return { state, spent: Number(all[10]) + Number(all[11]) };     // hundredths of a second
+    };
+    try {
+        const before = now();
+        await wait(1000);
+        const after = now();
+        return after.state === "D" || after.spent - before.spent > 5;
+    } catch {
+        return false;                   // it is gone
+    }
+}
 // It can get stuck while it closes a small clip (GStreamer 1.28.9 does that), and then its
-// window would stand there for good. So it is ended when it says nothing for four seconds.
+// window would stand there for good. So it is ended when it says nothing for four seconds
+// and does nothing either. A slow computer needs longer than that to show the first clip.
+let silent = 0;
 async function answers() {
     try {
         await ask([LOOK[0], LOOK[1], "org.freedesktop.DBus.Properties"], "Get", new GLib.Variant("(ss)", [LOOK[2], "Visible"]), 4000);
+        silent = 0;
     } catch (error) {
         if (failedWith(error, Gio.DBusError, "SERVICE_UNKNOWN", "NAME_HAS_NO_OWNER"))
             return false;
         if (failedWith(error, Gio.IOErrorEnum, "TIMED_OUT")) {
             const [number] = (await ask(["org.freedesktop.DBus", "/org/freedesktop/DBus", "org.freedesktop.DBus"], "GetConnectionUnixProcessID", new GLib.Variant("(s)", [LOOK[0]]), 1000)).deepUnpack();
+            if (++silent < 8 && await works(number))
+                return true;
+            silent = 0;
+            printerr("the quick look got stuck, and was ended");
             await run(["kill", "-KILL", String(number)]);
             return false;
         }
+        silent = 0;                     // that it can't say it is an answer too
     }
-    return true;                        // that it can't say it is an answer too
+    return true;
 }
 let watched = false;
 async function watch() {

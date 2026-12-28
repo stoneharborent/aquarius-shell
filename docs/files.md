@@ -30,7 +30,9 @@ brings it back. (On a Mac keyboard, Cmd does what Ctrl does here.)
 | Look at it quickly | Press Space. The arrow keys go to the next clip, Space closes it again. F2 and Delete work there too. |
 | Find something in this folder | Ctrl+F, and type |
 | Choose several | Drag a frame around them, or hold Ctrl or Shift and click |
-| Copy, cut, paste | Ctrl+C, Ctrl+X, Ctrl+V, or drag it to where it should go |
+| Copy, cut, paste | Ctrl+C, Ctrl+X, Ctrl+V |
+| Move something | Drag it there. Hold it over a folder for a moment and the folder opens, so you can go deeper. On another drive it is always a copy. |
+| Copy it with the mouse | Hold Ctrl while you drag. You can also press it on the way. |
 | Put a copy beside it | Ctrl+D |
 | Give it another name | F2 |
 | Throw it away | Delete. It goes to the Trash. |
@@ -60,6 +62,8 @@ in, and everything comes back by itself when you do.
   one.
 - **Moving to another drive deletes the first one last,** after the copy is there and has
   the right size.
+- **"You can unplug it now" means it.** Files only says so when everything is written. If a
+  copy is still running, or another app still uses the card, it tells you that instead.
 - **The computer doesn't go to sleep** during a big copy, and you can close the window: the
   copying goes on, and a notification tells you when it's done.
 
@@ -86,6 +90,7 @@ That is why the window never stands still while something big is copied.
 | `apps/files/Places.qml` | The left side. |
 | `apps/files/Tiles.qml`, `Lines.qml` | The grid and the list. |
 | `apps/files/Details.qml` | The right side. |
+| `apps/files/Load.qml` | What hangs from the mouse while you drag, and where it would go. `Landing.qml` marks one such place. |
 | `apps/files/plan.js` | The rules without a picture: order, names, sizes, what fits where. |
 | `apps/files/worker.js` | The helper. Beside it: `jobs.js` copies and moves, `folders.js` reads folders and drives, `about.js` finds out what a clip says about itself, `edits.js` and `edits.py` look for the edits that use it. |
 | `apps/files/door.js` | Listens when another app says "show me this file". |
@@ -127,9 +132,10 @@ If something goes wrong, `qs log -p files.qml` shows what it said last.
 - **A double click opens the wrong app.** Click the file with the right button, choose
   "Always open with", and pick the right one. If the system knows no app for it at all,
   clips open in Editor and scripts in Writer.
-- **The quick look freezes when you close it.** Wait five seconds, then it goes away by
+- **The quick look freezes when you close it.** Wait a few seconds, then it goes away by
   itself. It is GNOME's own program (`sushi`), and it can get stuck with clips that are
-  very small. Files asks it every second whether it still answers, and ends it if not.
+  very small. Files asks it every second whether it still answers. If it doesn't, and
+  doesn't work on anything either, Files ends it.
 
 ---
 
@@ -138,6 +144,7 @@ If something goes wrong, `qs log -p files.qml` shows what it said last.
 - **A real camera.** What Files says about the camera, the frame rate and the pieces of a
   clip was tried with clips made for the test, never with a real clip from the Nikon ZR or
   a RED.
+- **A real memory card.** Ejecting was tried with files that pretend to be drives.
 - **A real Mac.** So far it only ran without a graphics chip, on a screen that isn't there.
 
 ## Ideas for later

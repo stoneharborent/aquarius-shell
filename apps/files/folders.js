@@ -304,6 +304,8 @@ async function plugged() {
     return out;
 }
 let asked = 0;
+let known = [];                         // the drives, as the window knows them
+export const told = id => known.find(drive => drive.id === id) ?? { id, name: "", card: "" };
 export async function tellPlaces() {
     const mine = ++asked, all = await plugged();
     let bin = 0;
@@ -312,8 +314,10 @@ export async function tellPlaces() {
     } catch {
         bin = -1;                       // this computer has no Trash
     }
-    if (mine === asked)
+    if (mine === asked) {
+        known = all;
         say({ places: { home: HOME, own: Object.fromEntries(Object.entries(own).filter(([, folder]) => GLib.file_test(folder, GLib.FileTest.IS_DIR))), drives: all, bin } });
+    }
 }
 let telling = 0;
 function placesSoon() {

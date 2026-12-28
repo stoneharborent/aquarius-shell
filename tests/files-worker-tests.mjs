@@ -43,7 +43,9 @@ process.on("uncaughtException", error => {
     console.log(`  FAIL ${error.stack}`);
     process.exit(1);
 });
-process.on("exit", () => other && fs.rmSync(other, { recursive: true, force: true }));
+// What is thrown away on the other drive stays in a Trash there. If it is from here, it goes too.
+const bin = other && join(process.argv[2], `.Trash-${process.getuid()}`), ours = other ? [other, ...fs.existsSync(bin) ? [] : [bin]] : [];
+process.on("exit", () => ours.forEach(folder => fs.rmSync(folder, { recursive: true, force: true })));
 
 let failed = 0, done = 0;
 function check(what, found, wanted) {
@@ -148,7 +150,10 @@ async function looker(last, does) {
                 print(JSON.stringify([uri.split("/").pop(), closes]));
                 ${does}
             },
-            Close: () => GLib.usleep(60000000),
+            Close() {
+                print('"closing"');
+                GLib.usleep(60000000);
+            },
         });
         object.export(Gio.DBus.session, "/org/gnome/NautilusPreviewer");
         Gio.DBus.session.own_name("org.gnome.NautilusPreviewer", Gio.BusNameOwnerFlags.NONE, () => print("ready"), null);
@@ -372,12 +377,15 @@ if (other) {
 }
 fs.rmSync(large, { force: true });
 
-// --- a quick look that gets stuck while it closes --------------------------------------------------
-// It takes five seconds until it is ended, and everything below goes on meanwhile.
-const stuck = await looker("", "");
+// --- a quick look that has a lot to do first, and then gets stuck while it closes ------------------
+// Only the second is a reason to end it. Everything below goes on meanwhile.
+const stuck = await looker("", "setTimeout(() => { for (const end = Date.now() + 6500; Date.now() < end;); }, 100);");
 tell({ peek: join(film, "Footage/Tower, wide.mov"), tag: 7 });
 await stuck.line();
-tell({ unpeek: true });
+const closing = new Promise(next => setTimeout(next, 7500)).then(() => {
+    tell({ unpeek: true });
+    return stuck.line();
+}).catch(() => "ended while it was busy");
 
 // --- between two drives ----------------------------------------------------------------------------------------
 if (other) {
@@ -407,7 +415,8 @@ tell({ drop: [put(join(home, "drop.txt"))], to: film });
 await hear(over, "letting go on the same drive");
 check("letting go on the same drive moves", [fs.existsSync(join(home, "drop.txt")), fs.existsSync(join(film, "drop.txt"))], [false, true]);
 
-check("a quick look that is stuck is ended", await Promise.race([stuck.gone, new Promise(late => setTimeout(late, 15000, "still there"))]), "SIGKILL");
+check("a quick look may take its time", await closing, "closing");
+check("but one that is stuck is ended", await Promise.race([stuck.gone, new Promise(late => setTimeout(late, 15000, "still there"))]), "SIGKILL");
 
 // --- the end ---------------------------------------------------------------------------------------------------------
 const left = join(home, ".local/state/miracleos/files-unfinished.json");
@@ -415,7 +424,7 @@ check("nothing is noted as unfinished", fs.existsSync(left), false);
 helper.stdin.end();
 const code = await new Promise(end => helper.on("exit", end));
 check("it ends by itself", code, 0);
-if (helper.errors.replace(/small pictures of videos can't be made here\n/, "").trim() !== "")
+if (helper.errors.replace(/small pictures of videos can't be made here\n|the quick look got stuck, and was ended\n/g, "").trim() !== "")
     console.log(helper.errors);
 
 console.log(`  ${done - failed} of ${done} checks on apps/files/worker.js passed`);

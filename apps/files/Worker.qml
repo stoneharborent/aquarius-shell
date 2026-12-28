@@ -46,8 +46,8 @@ Singleton {
     signal closed(string path)              // no app opens it
     signal stepped(string way, int tag)     // the quick look wants the next one, or its name, or the Trash
     signal mounted(string drive, string folder)
-    signal unplug(string name)
-    signal failed(string what, string why, string name)
+    signal unplug(var drive)
+    signal failed(string what, string why, var drive)
 
     function tell(order: var): void {
         helper.write(JSON.stringify(order) + "\n");
@@ -159,9 +159,9 @@ Singleton {
         } else if (said.mounted !== undefined) {
             root.mounted(said.mounted, said.folder);
         } else if (said.unplug !== undefined) {
-            root.unplug(said.name);
+            root.unplug(said.unplug);
         } else if (said.wrong !== undefined) {
-            root.failed(said.wrong, said.why, said.name);
+            root.failed(said.wrong, said.why, said.drive);
         }
     }
 

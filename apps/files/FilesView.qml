@@ -53,15 +53,12 @@ FocusScope {
     readonly property var known: [
         { name: qsTr("Trash"), folder: "trash:///" }, { name: qsTr("Home"), folder: root.places.home },
         { name: qsTr("Documents"), folder: root.places.own.documents }, { name: qsTr("Downloads"), folder: root.places.own.downloads }
-    ].concat(root.places.drives.map(drive => ({ name: root.driveName(drive), folder: drive.folder })),
+    ].concat(root.places.drives.map(drive => ({ name: Words.drive(drive), folder: drive.folder })),
         Memory.pins.map(path => ({ name: Plan.nameOf(path), folder: path })),
         root.projectFolder ? [{ name: root.projectName, folder: root.projectFolder }] : [],
         root.projectRows.map(row => ({ name: row.name, folder: row.path }))).filter(one => one.folder)
     readonly property var way: root.folder === "" ? [] : Plan.trail(root.folder, root.known)
     readonly property string title: root.way.length === 0 ? qsTr("Files") : root.way[root.way.length - 1].name || qsTr("This computer")
-    function driveName(drive: var): string {
-        return drive.name || (drive.card === "Camera" ? qsTr("Camera card") : drive.card ? qsTr("%1 card").arg(drive.card) : qsTr("Drive"));
-    }
 
     property bool begins: false
     function begin(folder: string, file: string): void {
@@ -185,6 +182,13 @@ FocusScope {
                 Worker.tell({ look: root.folder });
             if (root.inside !== "")
                 Worker.tell({ inside: root.inside });
+        }
+        // Nobody stays in a folder of the card that they have just ejected.
+        function onUnplug(drive: var): void {
+            const there = path => drive.folder !== "" && Plan.isInside(path, drive.folder);
+            const next = root.projectRows.map(row => row.path).find(path => !there(path));
+            if (there(root.folder))
+                root.go(next || root.places.home);
         }
         function onListed(folder: string, files: var, said: var): void {
             if (folder !== root.folder)
@@ -563,7 +567,7 @@ FocusScope {
     }
     readonly property var otherDrives: root.places.drives.filter(drive => drive.folder && !Plan.isInside(root.folder, drive.folder))
     function driveRows(files: var): var {
-        return root.otherDrives.map(drive => ({ text: root.driveName(drive), does: () => Worker.tell({ copy: root.real(files), to: drive.folder }) }));
+        return root.otherDrives.map(drive => ({ text: Words.drive(drive), does: () => Worker.tell({ copy: root.real(files), to: drive.folder }) }));
     }
     function shareRows(): var {
         const files = root.picked;
@@ -690,21 +694,13 @@ FocusScope {
             anchors { fill: parent; topMargin: crumbs.visible ? 44 : 0; bottomMargin: 44 }
             sourceComponent: root.look.list ? lines : tiles
             // Something that comes from elsewhere can be let go anywhere here.
-            DropArea {
-                id: anywhere
-                anchors.fill: parent
-                z: -1
-                enabled: root.writes || root.bin
-                onEntered: drag => root.load.enter(drag, root.folder)
-                onPositionChanged: drag => root.load.enter(drag, root.folder)
-                onDropped: drop => root.load.letGo(drop, root.folder)
-            }
+            Landing { id: anywhere; view: root; wide: true; folder: root.writes || root.bin ? root.folder : "" }
         }
         Component { id: tiles; Tiles { view: root } }
         Component { id: lines; Lines { view: root } }
 
         Rectangle {
-            visible: anywhere.containsDrag && !root.load.ours
+            visible: anywhere.over && !root.load.ours
             anchors { fill: middle; margins: 6 }
             radius: 12
             color: "transparent"

@@ -58,8 +58,8 @@ Item {
                     width: word.width + 16
                     height: 34
                     radius: 10
-                    color: drop.containsDrag && drop.fits || hover.hovered && !one.last ? Look.lit : "transparent"
-                    border { width: drop.containsDrag && drop.fits ? 2 : 0; color: Look.accent }
+                    color: landing.over || hover.hovered && !one.last ? Look.lit : "transparent"
+                    border { width: landing.over ? 2 : 0; color: Look.accent }
                     Accessible.role: Accessible.Link
                     Accessible.name: one.modelData.name
                     Accessible.onPressAction: root.view.go(one.modelData.folder)
@@ -75,15 +75,7 @@ Item {
                     }
                     HoverHandler { id: hover }
                     Tap { onTapped: root.view.go(one.modelData.folder) }
-                    DropArea {
-                        id: drop
-                        property bool fits: false
-                        anchors.fill: parent
-                        enabled: !root.view.bin
-                        onEntered: drag => fits = root.view.load.enter(drag, one.modelData.folder)
-                        onPositionChanged: drag => fits = root.view.load.enter(drag, one.modelData.folder)
-                        onDropped: event => root.view.load.letGo(event, one.modelData.folder)
-                    }
+                    Landing { id: landing; view: root.view; folder: root.view.bin ? "" : one.modelData.folder }
                 }
             }
         }

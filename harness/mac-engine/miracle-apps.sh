@@ -36,6 +36,8 @@ until_it() {
     done
 }
 at() { press $((137 + $1)) $((58 + $2)); }
+# pull X Y X2 Y2 SECONDS: takes what is at the first place, holds it over the second, lets go
+pull() { AQ_HOLD=2 AQ_BEFORE_DROP="$5" hands drag $((137 + $1)) $((58 + $2)) $((137 + $3)) $((58 + $4)); sleep 2; }
 cmd() { AQ_HOLD=2 hands chord Control "$1"; sleep 2; }
 there() { if [ -e "${FILM}/$2" ]; then ok "$1"; else bad "$1. ${2} is not there"; fi; }
 gone() { if [ -e "${FILM}/$2" ]; then bad "$1. ${2} is still there"; else ok "$1"; fi; }
@@ -86,14 +88,30 @@ cmd z; gone "Undo takes it back" "Exports/Clouds, drift.mov"
 at 99 112; sleep 1; at 613 125; AQ_HOLD=2 hands key F2 + type "First light" + key Return; sleep 2
 there "renamed, and it keeps its ending" "Footage/First light.mov"
 cmd z; there "and back" "Footage/Dawn.mov"
-at 613 125; AQ_HOLD=2 hands key Delete; until_it 10 'f["bin"]'
+bin="$(files | python3 -c 'import json,sys; print(json.load(sys.stdin)["bin"])')"
+at 613 125; AQ_HOLD=2 hands key Delete; until_it 10 "f['bin'] > ${bin}"
 gone "Delete throws it away" "Footage/Dawn.mov"
-shows "into the Trash" 'f["bin"] == 1'
+shows "into the Trash" "f['bin'] == ${bin} + 1"
 cmd z; there "and Undo brings it back" "Footage/Dawn.mov"
-AQ_HOLD=4 AQ_BEFORE_DROP=7 hands drag $((137 + 461)) $((58 + 125)) $((137 + 309)) $((58 + 125)) &
-sleep 5; shot 20-files-pulled; wait $!; sleep 2
-there "pulled onto a folder it goes in there" "Footage/Day 2/Clouds, drift.mov"
+
+say "Pulled with the mouse"
+pull 461 125 309 125 0.2
+there "onto a folder, and it goes in there" "Footage/Day 2/Clouds, drift.mov"
 cmd z; there "and back" "Footage/Clouds, drift.mov"
+# Held there for a while the folder opens, and what lies under the mouse is another place.
+pull 461 125 309 125 4
+there "it also goes in there once the folder has opened" "Footage/Day 2/Clouds, drift.mov"
+shows "and the folder did open" 'f["title"] == "Day 2" and f["names"] == ["Clouds, drift.mov"]'
+cmd z; there "and back again" "Footage/Clouds, drift.mov"
+at 99 112; sleep 1
+AQ_KEY=Control pull 461 125 99 226 0.2; until_it 10 'not f["jobs"]'
+there "with Control, pressed on the way, it is copied" "Exports/Clouds, drift.mov"
+there "and the first one stays" "Footage/Clouds, drift.mov"
+cmd z; gone "Undo takes the copy back" "Exports/Clouds, drift.mov"
+pull 461 125 99 419 5 &
+sleep 5; shot 20-files-pulled; wait $!
+gone "in the Trash it is gone" "Footage/Clouds, drift.mov"
+cmd z; there "and it comes back" "Footage/Clouds, drift.mov"
 
 say "The same name twice"
 cp "${FILM}/Footage/Folds.mov" "${FILM}/Footage/Day 2/Dawn.mov"
@@ -121,9 +139,16 @@ press 73 74; sleep 2; settle
 if [ "$(wide)" = 930 ]; then ok "and makes it small again"; else bad "it is $(wide) wide, not 930"; fi
 
 say "With other apps"
-at 461 125; AQ_HOLD=2 hands key space; sleep 12; settle; shot 20-files-quick
-# Its window is there, but it is no app of its own in the bar.
-is "Space gives a quick look" 'sum(p["windows"] for p in s["projects"] if p["name"] == s["project"]) == sum(app["windows"] for app in s["apps"]) + 1'
+at 461 125; AQ_HOLD=2 hands key space
+# A machine without a graphics chip needs a while for it. Its window is there then, but it
+# is no app of its own in the bar.
+quick='sum(p["windows"] for p in s["projects"] if p["name"] == s["project"]) == sum(app["windows"] for app in s["apps"]) + 1'
+for tries in $(seq 40); do
+    python3 -c 'import json,sys; s=json.loads(sys.argv[1]); sys.exit(not eval(sys.argv[2]))' "$(status)" "${quick}" 2> /dev/null && break; sleep 1
+done
+note "it took ${tries} looks: $(pgrep -af NautilusPreviewer | head -n 2 | tr '\n' ' ')"
+settle; shot 20-files-quick
+is "Space gives a quick look" "${quick}"
 AQ_HOLD=2 hands key Right; sleep 5; shot 20-files-quick-next
 shows "with the arrows it goes through the clips" 'f["chosen"] == ["Dawn.mov"]'
 AQ_HOLD=2 hands key Escape; sleep 2; pkill -f NautilusPreviewer; sleep 1

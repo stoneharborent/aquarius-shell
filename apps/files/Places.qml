@@ -46,7 +46,7 @@ Item {
             .filter(row => row.path);
     }
     readonly property var driveRows: Worker.places.drives.map(drive => ({
-        glyph: drive.card ? "card" : "disk", name: root.view.driveName(drive), path: drive.folder, tail: drive.size > 0 ? Plan.sizeText(drive.size) : "", drive: drive, faint: drive.folder === "",
+        glyph: drive.card ? "card" : "disk", name: Words.drive(drive), path: drive.folder, tail: drive.size > 0 ? Plan.sizeText(drive.size) : "", drive: drive, faint: drive.folder === "",
         does: drive.folder ? null : () => Worker.tell({ mount: drive.id }),
         menu: () => root.rowsForDrive(drive)
     }))

@@ -79,14 +79,16 @@ export class Pictures {
         }
     }
 
-    // The app under the mouse, and whether a button is still held.
+    // The app under the mouse, and what is still held: its button, and Control. An
+    // app that is in the middle of a drag isn't told about keys.
     Under() {
         const [x, y, keys] = global.get_pointer();
         const window = this._windows().find(one => {
             const area = one.get_frame_rect();
             return x >= area.x && x < area.x + area.width && y >= area.y && y < area.y + area.height;
         });
-        return JSON.stringify({app: window?.get_wm_class() ?? '', held: (keys & Clutter.ModifierType.BUTTON1_MASK) !== 0});
+        return JSON.stringify({app: window?.get_wm_class() ?? '', held: (keys & Clutter.ModifierType.BUTTON1_MASK) !== 0,
+            control: (keys & Clutter.ModifierType.CONTROL_MASK) !== 0});
     }
 
     async TakeAsync([file, id, area], invocation) {

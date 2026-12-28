@@ -73,6 +73,8 @@ function tell(job, state) {
     say({ job: { id, kind, state: job.state, to, all, done, number, word, first, at, name, wrong, made, need, pulled, seconds: job.began ? (now - job.began) / 1e6 : 0 } });
 }
 export const busy = () => jobs.size > 0;
+// Whether one of them has something to do in this folder, or below it.
+export const uses = folder => [...jobs.values()].some(job => [job.to, ...job.files].some(path => plan.isInside(path, folder)));
 
 // Somebody pulled a drive out. The folder where it was can still be there, and then the
 // rest would go to the computer's own drive without a word.

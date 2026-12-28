@@ -109,7 +109,7 @@ ShellRoot {
                 lengths: view.files.map(file => Worker.fact(file.path).seconds).filter(seconds => seconds > 0),
                 project: view.projectName,
                 rows: view.projectRows.map(row => [row.name, row.count]),
-                drives: Worker.places.drives.map(drive => view.driveName(drive)),
+                drives: Worker.places.drives.map(drive => Words.drive(drive)),
                 bin: Worker.places.bin,
                 searching: view.searching,
                 renaming: view.renaming,

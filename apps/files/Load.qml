@@ -6,6 +6,10 @@
 // It is a real drag of the whole desktop, so files can go into any other app, and
 // files from there can come here. On the same drive they move, on another one
 // they are copied, and with Control they are always copied.
+//
+// One area for the whole window looks where they are, and not one for every place:
+// whenever the mouse goes from one area to the next, or a folder opens under it, the
+// engine hears "not here" for a moment. Who lets go just then loses what they carry.
 // =============================================================================
 import QtQuick
 
@@ -35,20 +39,65 @@ Item {
         return root.ours ? Memory.carried.map(file => file.path)
             : Array.from(event.urls || []).map(String).filter(url => url.startsWith("file:///")).map(url => decodeURIComponent(url.slice(7)));
     }
-    // Says whether it can go there.
-    function enter(event: var, folder: string): bool {
+    // Whether they can go into this folder.
+    function fits(event: var, folder: string): bool {
         const paths = root.pathsOf(event), copying = !root.ours || event.proposedAction === Qt.CopyAction;
-        const fits = folder.startsWith("trash:") ? paths.some(path => !path.startsWith("trash:")) : Plan.goingTo(paths, folder, copying).length > 0;
-        event.accepted = fits;
-        return fits;
+        return folder.startsWith("trash:") ? paths.some(path => !path.startsWith("trash:")) : Plan.goingTo(paths, folder, copying).length > 0;
     }
     function letGo(event: var, folder: string): void {
-        const paths = root.pathsOf(event);
-        if (paths.length === 0)
-            return;
         event.accept(root.ours ? event.proposedAction : Qt.CopyAction);
         // From another app it is only ours to copy, unless both are on the same drive.
-        root.view.dropped(paths, folder, root.ours && event.proposedAction !== Qt.CopyAction ? Qt.MoveAction : Qt.CopyAction);
+        root.view.dropped(root.pathsOf(event), folder, root.ours && event.proposedAction !== Qt.CopyAction ? Qt.MoveAction : Qt.CopyAction);
+    }
+
+    // --- where they would go ---------------------------------------------------------
+    readonly property var landings: []
+    property Item over: null                    // the one under the mouse, if they fit
+    property point mouse                        // where that is, in the window
+    property var opened: null                   // where it was when a folder opened under it
+
+    function aim(event: var): void {
+        root.mouse = area.mapToItem(null, event.x, event.y);
+        // A folder that has just opened takes them itself, and not the one that happens to
+        // lie under the mouse now.
+        if (root.opened && Math.abs(root.mouse.x - root.opened.x) + Math.abs(root.mouse.y - root.opened.y) > 8)
+            root.opened = null;
+        const under = root.landings.filter(one => one.holds(root.mouse.x, root.mouse.y)), wide = under.find(one => one.wide), small = under.find(one => !one.wide);
+        const landing = (root.opened ? wide || small : small || wide) || null;
+        root.over = landing && root.fits(event, landing.folder) ? landing : null;
+        event.accepted = root.over !== null;
+    }
+    function leave(): void {
+        root.over = null;
+        root.opened = null;
+    }
+    // Held over a folder for a while, it opens. The Trash doesn't.
+    onOverChanged: root.over && !root.over.wide && !root.over.folder.startsWith("trash:") ? open.restart() : open.stop()
+    Timer {
+        id: open
+        interval: 900
+        onTriggered: {
+            root.opened = root.mouse;
+            root.view.go(root.over.folder);
+        }
+    }
+    DropArea {
+        id: area
+        parent: root.view
+        anchors.fill: parent
+        onEntered: event => {
+            root.aim(event);
+            event.accepted = true;              // or it isn't told where the mouse goes from here
+        }
+        onPositionChanged: event => root.aim(event)
+        onExited: root.leave()
+        onDropped: event => {
+            root.aim(event);
+            const landing = root.over;
+            root.leave();
+            if (landing)
+                root.letGo(event, landing.folder);
+        }
     }
 
     Item {
@@ -56,7 +105,8 @@ Item {
         Drag.dragType: Drag.Automatic
         Drag.supportedActions: Qt.CopyAction | Qt.MoveAction
         Drag.proposedAction: Qt.MoveAction
-        Drag.hotSpot: Qt.point(70, 44)
+        // Below the pointer, so that the name of the place it is over can still be read.
+        Drag.hotSpot: Qt.point(-14, -6)
         Drag.mimeData: ({ "text/uri-list": Memory.carried.map(file => "file://" + (file.real || file.path).split("/").map(encodeURIComponent).join("/")).join("\r\n") + "\r\n" })
         Drag.onDragFinished: {
             source.Drag.active = false;

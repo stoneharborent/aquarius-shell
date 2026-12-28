@@ -11,6 +11,7 @@ FilesWindow 1.0 FilesWindow.qml
 Framing 1.0 Framing.qml
 Hands 1.0 Hands.qml
 JobCard 1.0 JobCard.qml
+Landing 1.0 Landing.qml
 Line 1.0 Line.qml
 Lines 1.0 Lines.qml
 Load 1.0 Load.qml

@@ -13,8 +13,7 @@ Item {
     required property var view
     required property var file
 
-    // Something hangs over this folder that can go in.
-    readonly property bool over: drop.containsDrag && drop.fits
+    readonly property alias over: landing.over
     readonly property alias near: hover.hovered
 
     anchors.fill: parent
@@ -35,19 +34,5 @@ Item {
         target: null
         onActiveChanged: if (pull.active) root.view.load.carry(root.file)
     }
-    DropArea {
-        id: drop
-        property bool fits: false
-        anchors.fill: parent
-        enabled: root.file.folder && !root.view.bin
-        onEntered: drag => {
-            fits = root.view.load.enter(drag, root.file.path);
-            open.restart();
-        }
-        onPositionChanged: drag => fits = root.view.load.enter(drag, root.file.path)
-        onDropped: event => root.view.load.letGo(event, root.file.path)
-        onExited: open.stop()
-    }
-    // Held over a folder for a while, it opens.
-    Timer { id: open; interval: 900; onTriggered: if (root.over) root.view.go(root.file.path) }
+    Landing { id: landing; view: root.view; folder: root.file.folder && !root.view.bin ? root.file.path : "" }
 }

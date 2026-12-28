@@ -36,6 +36,11 @@ Singleton {
         return files.length === 1 ? qsTr("“%1”").arg(Plan.shortName(files[0])) : root.many(files.length, Plan.wordFor(files));
     }
 
+    // What a drive is called. Many camera cards have no name of their own.
+    function drive(one: var): string {
+        return one.name || (one.card === "Camera" ? qsTr("Camera card") : one.card ? qsTr("%1 card").arg(one.card) : qsTr("Drive"));
+    }
+
     // What a copy beside the first one is called.
     readonly property string twin: qsTr("%1 copy")
 

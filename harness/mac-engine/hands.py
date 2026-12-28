@@ -9,7 +9,9 @@ a person's click takes, which calling into our shell directly would not.
     hands.py doubleclick X Y
     hands.py rightclick X Y
     hands.py move X Y
-    hands.py drag X Y X2 Y2     press, go there in steps, let go
+    hands.py drag X Y X2 Y2     press, go there in steps, let go. AQ_BEFORE_DROP is how
+                                long it stays there, AQ_KEY a key that is held from
+                                halfway on
     hands.py key NAME           Escape, Return, Tab, ...
     hands.py type "some text"
     hands.py cmdtab             hold Alt, press Tab twice, let go
@@ -89,13 +91,19 @@ def act(what, *rest):
         x, y, x2, y2 = (float(n) for n in rest)
         move(x, y)
         do("NotifyPointerButton", "(ib)", 0x110, True)
-        for _ in range(12):
+        held = KEYS.get(os.environ.get("AQ_KEY"))
+        for step in range(12):
+            if held and step == 6:
+                key(held, True)
             do("NotifyPointerMotionRelative", "(dd)", (x2 - x) / 12, (y2 - y) / 12)
             time.sleep(0.04)
         time.sleep(float(os.environ.get("AQ_BEFORE_DROP", "0.5")))
         # No hand is ever quite still.
         do("NotifyPointerMotionRelative", "(dd)", 1.0, 0.0)
         do("NotifyPointerButton", "(ib)", 0x110, False)
+        if held:
+            time.sleep(0.5)
+            key(held, False)
     elif what == "key":
         tap(KEYS[rest[0]])
     elif what == "type":
