@@ -17,7 +17,7 @@
 say "The new desktop"
 export QT_QPA_PLATFORM=wayland QT_QUICK_BACKEND=software
 # Settings and Files are in the lists of apps too. Their commands are these.
-export PATH="${SHELL_DIR}/session/gnome:${PATH}" MIRACLE_SHELL="${SHELL_DIR}" MIRACLE_QS="${QS}"
+export PATH="${SHELL_DIR}/session/gnome:${SHELL_DIR}/session/miracleos:${PATH}" MIRACLE_SHELL="${SHELL_DIR}" MIRACLE_QS="${QS}"
 
 # A project to show. It names GNOME's Files, as everybody's did before there was one
 # of our own. Our own apps are not in the Mac image yet, so for their
