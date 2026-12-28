@@ -316,6 +316,13 @@ if me pgrep -x zenity > /dev/null; then ok "after many falls it asks what to do"
 me python3 /harness/hands.py key Return; sleep 15
 is "Try again brings it back" 's["project"] == "Short film"'
 
+# What is seen for a moment at logging in and out, held still.
+say "Behind the desktop"
+me systemctl --user stop files.service miracleos-desktop.service; sleep 4
+shot 7-behind
+lit="$(me grim -t ppm - | python3 -c 'import sys; print(sum(1 for dot in sys.stdin.buffer.read().split(b"\n", 3)[3] if dot))')"
+same "it is black, and not GNOME's picture" "${lit}" 0
+
 say "Logging out"
 me gnome-session-quit --logout --no-prompt
 if wait_for 60 bash -c '! podman exec mac systemctl is-active --quiet pretend-login@miracleos'; then ok "it logs out"; else bad "it doesn't log out"; root mac systemctl stop pretend-login@miracleos; fi
@@ -327,6 +334,7 @@ say "Logging in to GNOME, as before"
 root mac systemctl start pretend-login@gnome
 if wait_for 120 running org.gnome.Shell@user.service; then ok "GNOME is running"; else bad "GNOME didn't start"; fi
 sleep 25; shot 8-gnome
+if setting user get org.gnome.desktop.background picture-uri | grep -q file:; then ok "GNOME keeps its picture"; else bad "GNOME lost its picture"; fi
 if me pgrep -x quickshell > /dev/null; then bad "our desktop runs in GNOME"; else ok "our desktop stays out of it"; fi
 me gnome-extensions list --enabled > "${OUT}/extensions-gnome.txt"
 if grep -q dash-to-dock "${OUT}/extensions-gnome.txt"; then ok "GNOME has its dock"; else bad "GNOME lost its dock"; fi
