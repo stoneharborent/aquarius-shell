@@ -11,26 +11,30 @@ import { spawn } from "node:child_process";
 import { mkdirSync, writeFileSync } from "node:fs";
 import net from "node:net";
 
-const PREFS = {
-    // Everything goes to a door that is shut, except what is on this computer.
-    "network.proxy.type": 1, "network.proxy.http": "127.0.0.1", "network.proxy.http_port": 9, "network.proxy.ssl": "127.0.0.1", "network.proxy.ssl_port": 9,
-    "network.proxy.no_proxies_on": "127.0.0.1", "network.captive-portal-service.enabled": false, "network.connectivity-service.enabled": false,
+// Everything goes to one door on this computer, except what is on it. Door 9 is shut. And
+// what goes wrong inside is said out loud.
+export const through = door => ({
+    "network.proxy.type": 1, "network.proxy.http": "127.0.0.1", "network.proxy.http_port": door, "network.proxy.ssl": "127.0.0.1", "network.proxy.ssl_port": door,
+    "network.proxy.no_proxies_on": "127.0.0.1", "network.proxy.allow_bypass": false, "network.proxy.failover_direct": false, "devtools.console.stdout.chrome": true,
+});
+// So that a Firefox nobody has set up says nothing and asks nothing.
+const PLAIN = {
+    ...through(9), "network.captive-portal-service.enabled": false, "network.connectivity-service.enabled": false,
     "browser.shell.checkDefaultBrowser": false, "browser.aboutwelcome.enabled": false, "browser.startup.homepage_override.mstone": "ignore",
     "datareporting.policy.dataSubmissionEnabled": false, "app.normandy.enabled": false, "browser.startup.page": 3,
     "browser.tabs.closeWindowWithLastTab": false,
-    // What goes wrong inside is said out loud.
-    "devtools.console.stdout.chrome": true,
 };
 
 export class Firefox {
     id = 0;
     asked = new Map();
 
-    static async start(program, profile, port = 2828) {
+    // `profile` is its folder, also when `program` brings one of its own.
+    static async start(program, profile, { port = 2828, prefs = PLAIN, env = { HOME: profile }, args = ["--no-remote", "--profile", profile] } = {}) {
         const firefox = new Firefox();
         mkdirSync(profile, { recursive: true });
-        writeFileSync(`${profile}/user.js`, Object.entries({ ...PREFS, "marionette.port": port }).map(([name, value]) => `user_pref("${name}", ${JSON.stringify(value)});\n`).join(""));
-        firefox.program = spawn(program, ["--headless", "--no-remote", "--marionette", "--profile", profile], { stdio: ["ignore", "pipe", "pipe"], env: { ...process.env, HOME: profile, MOZ_CRASHREPORTER_DISABLE: "1", MOZ_REMOTE_ALLOW_SYSTEM_ACCESS: "1" } });
+        writeFileSync(`${profile}/user.js`, Object.entries({ ...prefs, "marionette.port": port }).map(([name, value]) => `user_pref("${name}", ${JSON.stringify(value)});\n`).join(""));
+        firefox.program = spawn(program, ["--headless", "--marionette", ...args], { stdio: ["ignore", "pipe", "pipe"], env: { ...process.env, MOZ_CRASHREPORTER_DISABLE: "1", MOZ_REMOTE_ALLOW_SYSTEM_ACCESS: "1", ...env } });
         firefox.gone = new Promise(done => firefox.program.once("exit", done));
         firefox.said = "";
         for (const way of [firefox.program.stdout, firefox.program.stderr])
@@ -80,6 +84,15 @@ export class Firefox {
         if (value.error)
             throw new Error(value.error);
         return value.value ?? null;
+    }
+    // The same in the page that is open.
+    async inPage(work, ...args) {
+        await this.send("Marionette:SetContext", { value: "content" });
+        try {
+            return await this.run(work, ...args);
+        } finally {
+            await this.send("Marionette:SetContext", { value: "chrome" });
+        }
     }
     // Ends like a person would end it, so that it finds its pages again.
     async quit() {

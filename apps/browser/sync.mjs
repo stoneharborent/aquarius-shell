@@ -21,11 +21,24 @@ import { Visits } from "./visits.mjs";
 
 const AT_ONCE = 200, SOON = 2000, OFTEN = 60000;
 const now = () => new Date().toISOString();
-// AbortSignal.timeout() needs a window, and here is none.
-function limit() {
-    const stop = new AbortController();
-    setTimeout(() => stop.abort(), 20000);
-    return stop.signal;
+
+// The way to the box. The browser insists on a secure page everywhere, but a box in the house
+// may not have one, and its address is the one somebody signed in to. What it is asked with
+// goes nowhere else, so nobody can send it on.
+function fetch(address, { method, headers, body }) {
+    return new Promise((done, failed) => {
+        const request = new XMLHttpRequest({ mozAnon: true });
+        request.open(method, address);
+        const channel = request.channel.QueryInterface(Ci.nsIHttpChannel);
+        channel.loadInfo.httpsOnlyStatus |= Ci.nsILoadInfo.HTTPS_ONLY_EXEMPT;
+        channel.loadFlags |= Ci.nsIRequest.LOAD_BYPASS_CACHE | Ci.nsIRequest.INHIBIT_CACHING;
+        channel.redirectionLimit = 0;
+        Object.entries(headers).forEach(([name, value]) => request.setRequestHeader(name, value));
+        request.timeout = 20000;
+        request.onload = () => done({ ok: request.status >= 200 && request.status < 300, status: request.status, json: async () => JSON.parse(request.responseText) });
+        request.onerror = request.ontimeout = ({ type }) => failed(new Error(`The box doesn't answer (${type})`));
+        request.send(body);
+    });
 }
 
 export class Sync {
@@ -122,7 +135,7 @@ export class Sync {
             await this.store.keep("server", account.server);
         }
         this.account = account;
-        this.box = account ? new Box(account, (...args) => fetch(...args), limit) : null;
+        this.box = account ? new Box(account, fetch) : null;
         this.tell(account ? "fine" : "alone");
     }
     // Only one round at a time. Who asks during one gets another one after it.

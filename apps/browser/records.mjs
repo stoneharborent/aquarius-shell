@@ -238,15 +238,15 @@ export class BoxError extends Error {
     }
 }
 export class Box {
-    // `limit` gives a signal that ends a question nobody answers.
-    constructor({ server, token }, fetch, limit = () => AbortSignal.timeout(20000)) {
-        Object.assign(this, { server: server.replace(/\/+$/, ""), token, fetch, limit });
+    // `fetch` is the browser's own way to the box, and gives up when nobody answers.
+    constructor({ server, token }, fetch) {
+        Object.assign(this, { server: server.replace(/\/+$/, ""), token, fetch });
     }
     async ask(path, body) {
         let answer, said;
         try {
-            answer = await this.fetch(`${this.server}${path}`, { method: body ? "POST" : "GET", signal: this.limit(), credentials: "omit", cache: "no-store",
-                headers: { Authorization: `Bearer ${this.token}`, ...body && { "Content-Type": "application/json" } }, ...body && { body: JSON.stringify(body) } });
+            answer = await this.fetch(`${this.server}${path}`, { method: body ? "POST" : "GET", ...body && { body: JSON.stringify(body) },
+                headers: { Authorization: `Bearer ${this.token}`, ...body && { "Content-Type": "application/json" } } });
             // Somebody else can answer for it, like the sign-in page of a hotel.
             said = answer.ok ? await answer.json() : await answer.json().catch(() => null);
         } catch (error) {
