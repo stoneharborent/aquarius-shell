@@ -43,6 +43,7 @@ Singleton {
     signal ended(var job)
     signal asked(var clash)
     signal without(var paths, string called)    // the Trash can't have these
+    signal broke()                          // the helper fell over in the middle of something
     signal closed(string path)              // no app opens it
     signal stepped(string way, int tag)     // the quick look wants the next one, or its name, or the Trash
     signal mounted(string drive, string folder)
@@ -190,6 +191,8 @@ Singleton {
         onExited: code => {
             console.warn("the helper of Files ended with", code);
             root.awake = false;
+            if (root.busy)
+                root.broke();
             root.jobs = [];
             again.start();
         }

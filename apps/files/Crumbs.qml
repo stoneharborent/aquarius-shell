@@ -98,10 +98,17 @@ Item {
             onAccepted: {
                 if (root.view.files.length > 0)
                     root.view.pick(root.view.paths[0], "only");
-                root.view.forceActiveFocus();
+                root.view.takeKeys();
             }
             Keys.onEscapePressed: root.view.searching = false
             Keys.onDownPressed: field.accepted()
+            Connections {
+                target: root.view
+                function onSeeking(): void {
+                    field.forceActiveFocus();
+                    field.all();
+                }
+            }
             Timer { id: wait; interval: 180; onTriggered: root.view.search(field.text) }
         }
     }

@@ -99,7 +99,8 @@ Singleton {
     function why(reason: string): string {
         return ({ gone: qsTr("it isn't there any more"), closed: qsTr("it is closed for you"), locked: qsTr("nothing can be written there"),
             cannot: qsTr("this kind of file can't go there"), inside: qsTr("a folder can't go into itself"), large: qsTr("it is larger than 4 GB, and that drive can't take files that large"),
-            changed: qsTr("it changed while it was being copied") })[reason] || reason;
+            changed: qsTr("it changed while it was being copied"), newer: qsTr("it was saved again in the meantime, and only the older one has arrived"),
+            filled: qsTr("there is something new in it") })[reason] || reason;
     }
     function wrongName(what: string, name: string): string {
         return ({ empty: qsTr("A name needs at least one letter."), sign: qsTr("A name can't have a “/” in it."), long: qsTr("That name is too long."),

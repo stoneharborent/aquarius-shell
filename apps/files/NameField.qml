@@ -29,7 +29,7 @@ Rectangle {
             over = true;
             over = root.view.renameTo(root.file, name);
             if (over)
-                root.view.forceActiveFocus();
+                root.view.takeKeys();
         }
         anchors { fill: parent; leftMargin: 8; rightMargin: 8 }
         verticalAlignment: TextInput.AlignVCenter

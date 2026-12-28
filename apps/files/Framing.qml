@@ -30,7 +30,7 @@ MouseArea {
     preventStealing: true
 
     onPressed: event => {
-        root.view.forceActiveFocus();
+        root.view.takeKeys();
         root.framing = false;
         root.startX = event.x;
         root.startY = event.y + root.list.contentY;

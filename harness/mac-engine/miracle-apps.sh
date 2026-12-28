@@ -145,6 +145,8 @@ cmd 2; settle; shot 20-files-list
 shows "Command 2 is the list" 'f["list"]'
 cmd f; AQ_HOLD=2 hands type tower; sleep 1; settle; shot 20-files-find
 shows "Command F finds a name" 'f["names"] == ["Tower, close.mov", "Tower, wide.mov"]'
+AQ_HOLD=2 hands key Return + key Down; sleep 1
+shows "and after Return the arrows go through what was found" 'f["chosen"] == ["Tower, wide.mov"]'
 AQ_HOLD=2 hands key Escape; sleep 1; cmd 1
 # wide APP: how wide its window is
 wide() { busctl --user --json=short call org.gnome.Shell /io/github/stoneharborent/Miracle/Pictures io.github.stoneharborent.Miracle.Pictures Windows \

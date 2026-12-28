@@ -7,9 +7,11 @@
 //
 //   - A copy is made under a hidden name and only gets its real one when it is
 //     whole. Whatever has a real name is complete.
-//   - Nothing is ever written over. "Replace" puts the old one in the Trash first.
+//   - Nothing is ever written over. "Replace" puts the old one in the Trash, and only
+//     once the new one is there.
 //   - Moving to another drive is copying first. What was there before goes away at
-//     the very end, once the drive has everything, and only if all of it arrived.
+//     the very end, once the drive has everything, and only if all of it arrived and
+//     nobody wrote in it since.
 //   - Everything that was done is written down in steps, so it can be undone.
 //
 // One big job runs at a time, because two of them only make a drive slower.
@@ -24,9 +26,11 @@ import * as Unfinished from "./unfinished.js";
 
 const { FileCopyFlags: How, FileType: Type, IOErrorEnum: Wrong } = Gio;
 const LINKS = Gio.FileQueryInfoFlags.NOFOLLOW_SYMLINKS, NORMAL = GLib.PRIORITY_DEFAULT;
-const WISH = "standard::name,standard::type,standard::size,standard::is-symlink,time::modified";
+const WISH = "standard::name,standard::type,standard::size,standard::is-symlink,time::modified,time::modified-usec";
 const is = (error, ...kinds) => kinds.some(kind => error.matches?.(Wrong, kind));
 const isFolder = info => info.get_file_type() === Type.DIRECTORY;
+// Another one means that somebody wrote in it.
+const stamp = info => info ? [info.get_size(), info.get_attribute_uint64("time::modified"), info.get_attribute_uint32("time::modified-usec")].join() : "gone";
 async function infoOf(file, wish = WISH) {
     try {
         return await later(file, "query_info_async", wish, LINKS, NORMAL, null);
@@ -274,8 +278,8 @@ async function weight(job, file, info) {
     return scale.all;
 }
 
-async function copyFile(job, from, info, folder, name) {
-    const part = hidden(folder, "part"), before = job.done;
+async function copyFile(job, from, info, folder, name, makeRoom) {
+    const part = hidden(folder, "part"), before = job.done, was = job.moving ? stamp(await infoOf(from)) : "";
     note(job, folder);
     // GLib can tell how far it is, but not safely to a helper like this one.
     const watch = GLib.timeout_add(NORMAL, 200, () => {
@@ -291,7 +295,10 @@ async function copyFile(job, from, info, folder, name) {
         const now = await infoOf(part), after = await infoOf(from);
         if (!info.get_is_symlink() && now?.get_size() !== after?.get_size())
             throw new Error("changed");
+        await makeRoom?.();
         const at = await settle(part, folder, name, false);
+        if (job.moving)
+            job.leaving.push({ file: from, at, was });
         job.done = before + info.get_size();
         tell(job);
         return at;
@@ -324,12 +331,20 @@ async function put(job, from, info, folder, target, answer) {
         job.wrong.push({ path: pathOf(from), why: "cannot" });
         return false;
     }
-    const aside = how === "replace" ? await away(job, old, folder) : null;
+    let aside = null;
+    const makeRoom = async () => aside = await away(job, old, folder);
     try {
+        // A file that is copied, or comes from another drive, arrives first. Then the old one
+        // is still there when somebody stops it in the middle.
+        const first = how === "replace" && !isFolder(info) && !(job.moving && await diskOf(from) === target.disk);
+        if (how === "replace" && !first)
+            await makeRoom();
         const own = how === "both" || how === "twin" ? free(folder, name, isFolder(info), how === "twin" ? job.twin : "") : name;
-        const whole = await bringOver(job, from, info, folder, own, target, answer);
-        if (aside)
+        const whole = await bringOver(job, from, info, folder, own, target, answer, first ? makeRoom : null);
+        if (aside && whole)
             await erase(job, aside, answer.there);
+        else if (aside)
+            await settle(aside, folder, name, isFolder(answer.there));
         return whole;
     } catch (error) {
         if (aside)
@@ -337,9 +352,9 @@ async function put(job, from, info, folder, target, answer) {
         throw error;
     }
 }
-async function bringOver(job, from, info, folder, name, target, answer) {
+async function bringOver(job, from, info, folder, name, target, answer, makeRoom = null) {
     const inside = isFolder(info), into = answer?.how === "into";
-    if (job.moving && !into) {
+    if (job.moving && !into && !makeRoom) {
         try {
             const at = await settle(from, folder, name, inside);
             job.steps.push(["moved", pathOf(from), pathOf(at)]);
@@ -351,11 +366,9 @@ async function bringOver(job, from, info, folder, name, target, answer) {
         }
     }
     if (!inside) {
-        const at = await copyFile(job, from, info, folder, name);
+        const at = await copyFile(job, from, info, folder, name, makeRoom);
         if (answer)
             job.steps.push(["made", pathOf(at), pathOf(from)]);
-        if (job.moving)
-            job.leaving.push(from);
         return true;
     }
 
@@ -389,7 +402,7 @@ async function bringOver(job, from, info, folder, name, target, answer) {
         await later(at, "set_attributes_async", day, LINKS, NORMAL, null).catch(() => {});
     }
     if (job.moving && whole)
-        job.leaving.push(from);
+        job.leaving.push({ file: from, at });
     return whole;
 }
 
@@ -478,17 +491,37 @@ async function finish(job, path) {
 }
 // What was moved to another drive, or a folder that is empty now.
 async function letGo(job) {
-    for (const file of job.leaving) {
+    for (const { file, was } of job.leaving) {
+        const path = pathOf(file);
         try {
-            const at = pathOf(file);
+            // Somebody can save a script again while the rest is still on its way.
+            const now = was && await infoOf(file);
+            if (now && stamp(now) !== was) {
+                job.wrong.push({ path, why: "newer" });
+                continue;
+            }
             await later(file, "delete_async", NORMAL, null);
-            job.gone.add(at);
+            job.gone.add(path);
         } catch (error) {
-            fail(job, file, error);
+            if (!is(error, Wrong.NOT_EMPTY))
+                fail(job, file, error);
+            else if (!job.wrong.some(one => plan.isInside(one.path, path)))
+                job.wrong.push({ path, why: "filled" });
         }
     }
-    // Going back brings it to the old drive then, and not to the Trash.
-    job.steps = job.steps.map(step => step[0] === "made" && job.gone.has(step[2]) ? ["moved", step[2], step[1]] : step);
+    // Going back brings it to the old drive then, and not to the Trash. If a part of a folder
+    // had to stay, the rest of it comes back in pieces.
+    job.steps = job.steps.flatMap(([what, at, from]) => {
+        if (what !== "made" || !from)
+            return [[what, at, from]];
+        if (job.gone.has(from))
+            return [["moved", from, at]];
+        const pieces = [];
+        for (const one of job.leaving.map(each => ({ path: pathOf(each.file), at: pathOf(each.at) })).reverse())
+            if (job.gone.has(one.path) && plan.isInside(one.path, from) && !pieces.some(piece => plan.isInside(one.path, piece[1])))
+                pieces.push(["moved", one.path, one.at]);
+        return [[what, at, from], ...pieces];
+    });
 }
 
 // --- the Trash ------------------------------------------------------------------------------------
@@ -498,6 +531,20 @@ async function bin(job, file) {
     const path = pathOf(file), id = await which(file);
     await later(file, "trash_async", NORMAL, null);
     job.steps.push(["binned", path, id]);
+}
+// Some drives have no Trash. Then the window asks what has to happen with these.
+async function binOr(cannot, job, file) {
+    try {
+        await bin(job, file);
+    } catch (error) {
+        if (!is(error, Wrong.NOT_SUPPORTED))
+            throw error;
+        cannot.push(pathOf(file));
+    }
+}
+function askAbout(cannot) {
+    if (cannot.length > 0)
+        say({ cannot, ...called(cannot) });
 }
 // The one that has to make room. Null if it is in the Trash.
 async function away(job, old, folder) {
@@ -520,20 +567,15 @@ export function trash(paths) {
         for (const file of paths.map(fileOf)) {
             job.at++;
             try {
-                await bin(job, file);
+                await binOr(cannot, job, file);
             } catch (error) {
-                // A drive without a Trash. The window asks what has to happen then.
-                if (is(error, Wrong.NOT_SUPPORTED))
-                    cannot.push(pathOf(file));
-                else
-                    fail(job, file, error);
+                fail(job, file, error);
             }
             tell(job);
         }
-        if (cannot.length > 0) {
+        if (cannot.length > 0)
             Object.assign(job, called(job.steps.map(step => step[1])));
-            say({ cannot, ...called(cannot) });
-        }
+        askAbout(cannot);
     });
 }
 async function erase(job, file, info) {
@@ -706,14 +748,14 @@ export async function goBack(way) {
     const from = way === "undo" ? past : ahead;
     if (from.length === 0 || busy())
         return;
-    const one = from.pop(), todo = plan.opposite(one.steps), job = begin(way, todo.map(step => step[1]));
+    const one = from.pop(), todo = plan.opposite(one.steps), job = begin(way, todo.map(step => step[1])), cannot = [];
     Object.assign(job, { of: one.kind, number: one.number });
     await carry(job, false, async () => {
         for (const [what, path, more] of todo) {
             const file = fileOf(path);
             try {
                 if (what === "bin") {
-                    await bin(job, file);
+                    await binOr(cannot, job, file);
                 } else if (what === "move") {
                     await back(job, file, fileOf(more));
                 } else {
@@ -727,6 +769,7 @@ export async function goBack(way) {
                 fail(job, file, error);
             }
         }
+        askAbout(cannot);
     });
     tellPast();
 }

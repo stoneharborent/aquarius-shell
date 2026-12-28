@@ -62,6 +62,9 @@ Scope {
             root.ask({ title: qsTr("Delete %1 for good?").arg(called), about: qsTr("This drive has no Trash, so it can't be brought back."), no: qsTr("Keep it"), yes: qsTr("Delete"),
                 does: () => Worker.tell({ "delete": paths }) });
         }
+        function onBroke(): void {
+            root.tell(qsTr("That broke off in the middle"), qsTr("What has arrived is complete, and everything else is still where it was. Do the same once more, and only the rest is copied."));
+        }
         function onEnded(job: var): void {
             if (job.wrong.length > 0) {
                 root.sayWrong(job);

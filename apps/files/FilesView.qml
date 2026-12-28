@@ -25,6 +25,11 @@ FocusScope {
 
     signal another(string folder)
 
+    // Has the keyboard while no field has it. A scope can't take it by itself: it hands it
+    // on to whatever had it last. The keys go up from here, to Keys.onPressed below.
+    Item { id: hands; focus: true }
+    function takeKeys(): void { hands.forceActiveFocus(); }
+
     // --- the project ------------------------------------------------------------------
     readonly property var own: (Desk.saved.projects || {})[root.project] || {}
     readonly property string projectName: root.own.name || qsTr("My project")
@@ -230,7 +235,8 @@ FocusScope {
         function onFound(text: string, folder: string, files: var, done: bool): void {
             if (!root.searching || text !== root.wish || folder !== root.folder)
                 return;
-            root.results = root.results.concat(files);
+            root.results = root.anew ? files : root.results.concat(files);
+            root.anew = false;
             root.finding = !done;
         }
         function onMade(path: string, tag: int): void {
@@ -283,7 +289,17 @@ FocusScope {
             // others.
             if (job.made && root.window.front)
                 root.waitFor(job.made.filter(path => Plan.parentOf(path) === root.folder));
+            // What was found may be gone now, or have another name.
+            if (root.searching && root.wish !== "" && job.kind !== "copy") {
+                root.anew = true;
+                root.find();
+            }
         }
+    }
+    // Some places far away don't tell when something changes there.
+    function readAgain(): void {
+        Worker.tell({ leave: root.folder });
+        Worker.tell({ look: root.folder });
     }
     function waitFor(paths: var): void {
         root.hope = paths;
@@ -295,16 +311,29 @@ FocusScope {
     property string wish: ""
     property var results: []
     property bool finding: false
+    property bool anew: false               // what comes now takes the place of the old results
+    signal seeking()
+    function seek(): void {
+        root.searching = true;
+        root.seeking();
+    }
     function search(text: string): void {
         root.wish = text.trim();
         root.results = [];
+        root.anew = false;
+        root.find();
+    }
+    function find(): void {
         root.finding = root.wish !== "";
         Worker.tell({ find: root.wish, in: root.folder, hidden: Memory.hidden });
     }
     onSearchingChanged: {
         root.search("");
-        if (!root.searching)
-            root.forceActiveFocus();
+        if (root.searching)
+            return;
+        root.takeKeys();
+        // What was found and chosen can be seen between the others now.
+        Qt.callLater(root.revealAll);
     }
 
     // --- what is chosen ------------------------------------------------------------------------
@@ -327,7 +356,7 @@ FocusScope {
         root.chosen = now.chosen;
     }
     function tapped(file: var, count: int, modifiers: int): void {
-        root.forceActiveFocus();
+        root.takeKeys();
         const plain = !(modifiers & (Qt.ControlModifier | Qt.ShiftModifier));
         if (count === 2 && plain)
             root.open([file]);
@@ -335,7 +364,7 @@ FocusScope {
             root.pick(file.path, modifiers & Qt.ControlModifier ? "also" : modifiers & Qt.ShiftModifier ? "until" : "only");
     }
     function none(): void {
-        root.forceActiveFocus();
+        root.takeKeys();
         root.chosen = [];
     }
     function reveal(): void {
@@ -421,6 +450,7 @@ FocusScope {
         const files = Memory.pasted();
         if (files.length === 0 || !root.writes)
             return;
+        root.searching = false;
         Worker.tell({ [Memory.cut ? "move" : "copy"]: files, to: root.folder, twin: Words.twin });
         if (Memory.cut)
             Memory.copy([], false);
@@ -460,6 +490,7 @@ FocusScope {
     function newFolder(): void {
         if (!root.writes)
             return;
+        root.searching = false;
         root.tag = Worker.tag();
         Worker.tell({ make: qsTr("New folder"), in: root.folder, tag: root.tag });
     }
@@ -606,7 +637,7 @@ FocusScope {
         return [
             { text: qsTr("New window"), hint: "Cmd N", does: () => root.another(root.folder) },
             { text: qsTr("New folder"), hint: "Shift Cmd N", off: !root.writes, does: () => root.newFolder() },
-            { text: qsTr("Find"), hint: "Cmd F", does: () => root.searching = true },
+            { text: qsTr("Find"), hint: "Cmd F", does: () => root.seek() },
             null, ...root.undoRows(), null,
             { text: some ? Words.called(root.picked) : qsTr("What is chosen"), off: !some, more: some ? root.pickedRows() : [] },
             { text: qsTr("Paste"), hint: "Cmd V", off: Memory.pasted().length === 0 || !root.writes, does: () => root.paste() },
@@ -637,14 +668,14 @@ FocusScope {
     readonly property var ways: ({ [Qt.Key_Left]: "left", [Qt.Key_Right]: "right", [Qt.Key_Up]: "up", [Qt.Key_Down]: "down",
         [Qt.Key_Home]: "first", [Qt.Key_End]: "last", [Qt.Key_PageUp]: "above", [Qt.Key_PageDown]: "below" })
     readonly property var keys: ({
-        "Ctrl N": () => root.another(root.folder), "Ctrl Shift N": () => root.newFolder(), "Ctrl F": () => root.searching = true, "Ctrl W": () => root.window.left(),
+        "Ctrl N": () => root.another(root.folder), "Ctrl Shift N": () => root.newFolder(), "Ctrl F": () => root.seek(), "Ctrl W": () => root.window.left(),
         "Ctrl Z": () => root.undo(), "Ctrl Shift Z": () => root.redo(), "Ctrl Y": () => root.redo(),
         "Ctrl C": () => root.copy(false), "Ctrl X": () => root.copy(true), "Ctrl V": () => root.paste(), "Ctrl D": () => root.twin(), "Ctrl A": () => root.chosen = root.paths,
         "Ctrl 1": () => root.change({ list: false }), "Ctrl 2": () => root.change({ list: true }), "Ctrl H": () => Memory.set("hidden", !Memory.hidden),
         "Ctrl I": () => Memory.set("details", !Memory.details), "Alt Return": () => Memory.set("details", !Memory.details),
         "Return": () => root.open(root.picked), "Ctrl O": () => root.open(root.picked), "Ctrl Down": () => root.open(root.picked), "Alt Down": () => root.open(root.picked),
         "Ctrl Up": () => root.up(), "Alt Up": () => root.up(), "Ctrl [": () => root.back(), "Alt Left": () => root.back(), "Ctrl ]": () => root.forward(), "Alt Right": () => root.forward(),
-        "Space": () => root.peek(), "F2": () => root.rename(), "Ctrl R": () => Worker.tell({ look: root.folder }),
+        "Space": () => root.peek(), "F2": () => root.rename(), "Ctrl R": () => root.readAgain(),
         "Delete": () => root.trash(), "Ctrl Backspace": () => root.trash(), "Shift Delete": () => root.erase(), "Ctrl Shift Backspace": () => root.erase(),
         "Escape": () => root.searching ? root.searching = false : root.none(), "F10": () => root.window.frame.openMenu(), "Menu": () => root.window.frame.openMenu()
     })

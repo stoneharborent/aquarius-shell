@@ -363,6 +363,16 @@ if (other) {
     one = (await hear(over, "stopping")).job;
     check("a copy that is stopped leaves nothing", [one.state, all(other), fs.existsSync(large)], ["stopped", [], true]);
 
+    // The same, but it was to replace another one.
+    put(join(other, "Large.mov"), "the old one");
+    heard.length = 0;
+    tell({ copy: [large], to: other });
+    tell({ answer: (await hear(each => each.ask, "a question about the large one")).ask.id, how: "replace" });
+    tell({ stop: (await hear(each => each.job?.state === "busy" && each.job.done > 0, "a large copy that replaces")).job.id });
+    one = (await hear(over, "stopping that")).job;
+    check("and the old one is still there", [one.state, all(other), text(join(other, "Large.mov"))], ["stopped", ["Large.mov"], "the old one"]);
+    fs.rmSync(join(other, "Large.mov"));
+
     // The helper falls over in the middle of it.
     heard.length = 0;
     tell({ copy: [large], to: other });
@@ -439,6 +449,26 @@ if (other) {
         one = await job({ move: [reel], to: other });
         check("what couldn't be read stays, and its folder", [one.wrong.map(each => each.why), all(reel)], [["closed"], ["Day 2", "Day 2/Clip 2.mov"]]);
     }
+    // Somebody saves a script again while the rest of its folder is still on the way.
+    const work = join(home, "Work"), drafts = ["Draft 1.fountain", "Draft 2.fountain", "More/Draft 3.fountain", "More/Draft 4.fountain"];
+    drafts.forEach(name => put(join(work, name), randomBytes(4e6)));
+    heard.length = 0;
+    tell({ move: [work], to: other });
+    let early;
+    while (!(early = drafts.find(name => fs.existsSync(join(other, "Work", name)))))
+        await new Promise(setImmediate);
+    helper.kill("SIGSTOP");
+    fs.writeFileSync(join(work, early), "the newest words");
+    helper.kill("SIGCONT");
+    one = (await hear(over, "a script that is saved on the way")).job;
+    check("what is saved again on the way stays, and nothing else",
+        [one.wrong, all(work).filter(name => name !== "More"), all(join(other, "Work")).length], [[{ path: join(work, early), why: "newer" }], [early], 5]);
+    tell({ back: "undo" });
+    const rest = (await hear(each => each.cannot, "a question about what is left there")).cannot;
+    one = (await hear(over, "undo a part of a folder")).job;
+    check("and going back brings the rest", [one.wrong, all(work), text(join(work, early))], [[], [...drafts, "More"].sort(), "the newest words"]);
+    check("what is left on a drive without a Trash is asked about", [rest, all(join(other, "Work"))], [[join(other, "Work")], early.startsWith("More") ? ["More", early] : [early, "More"]]);
+    fs.rmSync(join(other, "Work"), { recursive: true });
     tell({ drop: [put(join(home, "drop.txt"))], to: other });
     await hear(over, "letting go on another drive");
     check("letting go on another drive copies", [fs.existsSync(join(home, "drop.txt")), fs.existsSync(join(other, "drop.txt"))], [true, true]);

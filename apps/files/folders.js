@@ -131,6 +131,7 @@ async function read(path, one) {
     const folder = fileOf(path), found = new Map();
     let told = GLib.get_monotonic_time();
     one.odd = 0;
+    one.reading = true;
     try {
         for await (const some of children(folder, LOOK, one.stop)) {
             for (const info of some) {
@@ -152,6 +153,8 @@ async function read(path, one) {
         if (!isStopped(error))
             lost(path, one, WHY.find(([kind]) => error.matches?.(Gio.IOErrorEnum, kind))?.[1] ?? error.message);
         return;
+    } finally {
+        one.reading = false;
     }
     one.files = found;
     one.ready = true;
@@ -172,7 +175,7 @@ function soon(path, one, time) {
     });
 }
 async function refresh(path, one) {
-    if (!one.ready)
+    if (!one.ready || one.reading)
         return soon(path, one, 200);
     const names = [...one.changed];
     one.changed.clear();

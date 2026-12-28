@@ -29,7 +29,7 @@ brings it back. (On a Mac keyboard, Cmd does what Ctrl does here.)
 |---|---|
 | Open something | Double click it, or press Return |
 | Look at it quickly | Press Space. The arrow keys go to the next clip, Space closes it again. F2 and Delete work there too. |
-| Find something in this folder | Ctrl+F, and type |
+| Find something in this folder | Ctrl+F, and type. After Return the arrow keys go through what was found, and Escape ends it. |
 | Choose several | Drag a frame around them, or hold Ctrl or Shift and click |
 | Copy, cut, paste | Ctrl+C, Ctrl+X, Ctrl+V |
 | Move something | Drag it there. Hold it over a folder for a moment and the folder opens, so you can go deeper. On another drive it is always a copy. |
@@ -41,6 +41,7 @@ brings it back. (On a Mac keyboard, Cmd does what Ctrl does here.)
 | Make a new folder | Ctrl+Shift+N |
 | Open another window | Ctrl+N |
 | See hidden files | Ctrl+H |
+| Read the folder again | Ctrl+R. Only a drive on the network needs that. |
 
 Everything else is in the menu: click the name of the folder at the top of the window, or
 click a file with the right button.
@@ -64,8 +65,11 @@ in, and everything comes back by itself when you do.
 - **A copy only gets its real name when it is complete.** Until then it has a name that
   shows it isn't done. If the card is pulled out halfway, no half clip looks like a whole
   one.
+- **"Replace" keeps the old one until the new one is there.** Stop it in the middle, and
+  nothing has changed. After that the old one is in the Trash.
 - **Moving to another drive deletes the first one last,** after the copy is there and has
-  the right size.
+  the right size. If you save a script again while the rest of its folder is still on the
+  way, the newer one stays where it is, and Files tells you.
 - **"You can unplug it now" means it.** Files only says so when everything is written. If a
   copy is still running, or another app still uses the card, it tells you that instead.
 - **A drive that was formatted on a Mac can only be read.** The system opens it that way,
