@@ -167,7 +167,7 @@ fi
 sizes() {
     local size number=0
     say "Smaller, Normal and Bigger"
-    pick() { echo "{\"size\": \"$1\"}" | me bash -c 'export MIRACLE_SIZES=all; { cat; sleep 2; } | gjs -m /usr/share/aquarius-shell/miracle/keeper.js' | grep -E '"wrong"' | cut -c1-300 | sed 's/^/  /'; }
+    pick() { me bash -c 'export MIRACLE_SIZES=all; { echo "{\"size\": \"$1\"}"; sleep 2; } | gjs -m /usr/share/aquarius-shell/miracle/keeper.js' pick "$1" | grep -E '"wrong"' | cut -c1-300 | sed 's/^/  /'; }
     dots() { me gdctl show | grep -oE '[0-9]{4}x[0-9]{4}' | head -n 1; }
     for size in smaller:3212x2008 normal:2408x1506 bigger:1928x1204 normal:2408x1506 smaller:3212x2008; do
         number=$((number + 1)); pick "${size%:*}"
