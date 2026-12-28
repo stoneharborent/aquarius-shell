@@ -3,6 +3,8 @@
 import asyncio
 import json
 import stat
+import time
+from contextlib import contextmanager
 
 import pytest
 from test_miracle_chat import answer as chat_answer
@@ -101,6 +103,7 @@ def talk(tmp_path, ring, monkeypatch):  # noqa: F811
         tries: list = []  # (choice, key) of each try
         ends: list = []  # of the tries; when there is none left it works
         ran: list = []  # commands
+        front = False  # whether somebody brings a page to the front now
         home, run = tmp_path / "test", tmp_path / "test-run"
 
         def __call__(self, *types):
@@ -121,7 +124,14 @@ def talk(tmp_path, ring, monkeypatch):  # noqa: F811
         print(question)
         return t.types.pop(0)
 
+    @contextmanager
+    def page_in_front():
+        t.front = True
+        yield
+        t.front = False
+
     monkeypatch.setenv("COLUMNS", "1000")  # one line for each sentence
+    monkeypatch.setattr(choose, "page_in_front", page_in_front)
     monkeypatch.setattr(choose, "attempt", attempt)
     monkeypatch.setattr(choose, "input", types, raising=False)
     monkeypatch.setattr(choose, "getpass", types)
@@ -214,7 +224,7 @@ def test_claude_code_has_to_be_fetched_first(talk, code, monkeypatch, capsys):  
             away.rename(code)
             here[0] = ""
         else:
-            assert not any(k.startswith("ANTHROPIC") for k in kw["env"])
+            assert not any(k.startswith("ANTHROPIC") for k in kw["env"]) and talk.front
             here[0] = "plan"
 
     monkeypatch.setattr(choose.subprocess, "run", runs)
@@ -243,6 +253,7 @@ def test_a_chatgpt_plan(talk, ring, monkeypatch, capsys):  # noqa: F811
         if len(asked) == 1:
             raise NotSignedIn("You said no on ChatGPT's page.")
         show("https://auth.openai.com/page")
+        assert talk.front
         return mine
 
     monkeypatch.setattr(chatgpt, "sign_in", sign_in)
@@ -266,6 +277,25 @@ def test_a_chatgpt_plan(talk, ring, monkeypatch, capsys):  # noqa: F811
     talk.ends = [{"ok": False, "why": "OpenAI doesn't let me use your ChatGPT plan."}]
     assert talk("3", "2", "") == 0
     assert "chatgpt" not in ring and out_again == ["r"] and read(talk.home).who == "claude"
+
+
+def test_the_hands_bring_the_page_to_the_front(tmp_path, monkeypatch):
+    hands, log = tmp_path / "hands", tmp_path / "log"
+    hands.write_text(f'#!/bin/sh\necho "$*" >> {log}\ncat\necho over >> {log}\n')
+    hands.chmod(0o755)
+    monkeypatch.setenv("MIRACLE_HANDS", str(hands))
+    monkeypatch.setenv("MIRACLE_APPS", "/apps.json")
+    with pytest.raises(KeyboardInterrupt), choose.page_in_front():
+        while not log.exists() or not log.read_text():
+            time.sleep(0.01)
+        assert log.read_text() == "miracle page --apps /apps.json\n"
+        raise KeyboardInterrupt
+    assert log.read_text().endswith("\nover\n"), "it hears when the sign-in is over"
+    # Without them the page is there all the same.
+    for gone in ("/nowhere", ""):
+        monkeypatch.setenv("MIRACLE_HANDS", gone)
+        with choose.page_in_front():
+            pass
 
 
 def test_another_one(talk, ring, capsys):  # noqa: F811

@@ -18,6 +18,8 @@ const ACTIVATED: u32 = 2;
 
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct Top {
+    /// Its number on this connection.
+    pub id: u32,
     pub app: String,
     pub title: String,
     pub activated: bool,
@@ -102,7 +104,8 @@ impl Dispatch<wl_seat::WlSeat, ()> for Known {
 impl Dispatch<Manager, ()> for Known {
     fn event(known: &mut Self, _: &Manager, event: manager::Event, _: &(), _: &Connection, _: &QueueHandle<Self>) {
         if let manager::Event::Toplevel { toplevel } = event {
-            known.all.push((toplevel, Top::default()));
+            let id = toplevel.id().protocol_id();
+            known.all.push((toplevel, Top { id, ..Top::default() }));
         }
     }
     event_created_child!(Known, Manager, [

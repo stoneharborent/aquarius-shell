@@ -134,13 +134,17 @@ podman cp mac:/tmp/said "${out}/said" > /dev/null 2>&1
 
 say "the page where one signs in to Claude"
 # The one step that everything above has skipped. This is the real page, and only whether it opens: nobody signs in.
-front() { me "${home}/miracle-agent/parts/hands" miracle look | python3 -c 'import json, sys; print(*json.load(sys.stdin)["windows"][0][1:3])'; }
-terminal "${home}/.local/bin/claude auth login --claudeai"
-sees "If the browser didn't open" 30
-for _ in $(seq 15); do sleep 2; window="$(front)"; case "${window}" in *irefox*laude*) break;; esac; done
+# Web is open already, so it has to come over Terminal, and Terminal back at the end.
+terminal "env -u MIRACLE_PRETEND ${agent} brain"
+sees "Number: " && types 1
+sees "Sign in with your Claude account"
+in_front '*irefox *laude*' 40
 shot sign-in 753
-case "${window}" in *irefox*) ok "in front is ${window}";; *) bad "in front is ${window}";; esac
 me pkill -INT -f 'claude auth login'
+sees "You aren't signed in with your plan."
+in_front '*Ptyxis *'
+poke key Control c
+sees "Stopped. Nothing has changed."
 
 remove_it
 as_before

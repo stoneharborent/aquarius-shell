@@ -6,6 +6,7 @@ pub mod ask;
 pub mod desk;
 pub mod elements;
 pub mod hands;
+pub mod page;
 pub mod run;
 pub mod script;
 pub mod stop;
@@ -85,32 +86,24 @@ fn tree(name: &str) -> Result<serde_json::Value, String> {
 }
 
 pub fn main(args: &[String]) -> i32 {
-    match args.first().map(String::as_str) {
-        Some("run") => run::main(&args[1..]),
-        Some("try") => run::script(&args[1..]),
-        Some("tree") => match tree(args.get(1).map_or("", String::as_str)) {
-            Ok(v) => {
-                println!("{v}");
-                0
-            }
-            Err(e) => {
-                eprintln!("{e}");
-                1
-            }
-        },
-        Some("look") => match look(args.get(1).map(String::as_str)) {
-            Ok(v) => {
-                println!("{v}");
-                0
-            }
-            Err(e) => {
-                eprintln!("{e}");
-                1
-            }
-        },
+    let said = match args.iter().map(String::as_str).collect::<Vec<_>>()[..] {
+        ["run", ..] => return run::main(&args[1..]),
+        ["try", ..] => return run::script(&args[1..]),
+        ["page", "--apps", file] => page::run(std::path::Path::new(file)),
+        ["tree"] => tree("").map(|v| println!("{v}")),
+        ["tree", name, ..] => tree(name).map(|v| println!("{v}")),
+        ["look"] => look(None).map(|v| println!("{v}")),
+        ["look", app, ..] => look(Some(app)).map(|v| println!("{v}")),
         _ => {
-            eprintln!("miracle run|try --apps FILE --ask FILE [--brain URL] [ORDER...] | look [APP] | tree NAME");
-            2
+            eprintln!("miracle run|try --apps FILE --ask FILE [--brain URL] [ORDER...] | page --apps FILE | look [APP] | tree NAME");
+            return 2;
+        }
+    };
+    match said {
+        Ok(()) => 0,
+        Err(why) => {
+            eprintln!("{why}");
+            1
         }
     }
 }

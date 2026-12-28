@@ -16,7 +16,8 @@ import shutil
 import subprocess
 import textwrap
 import time
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
+from contextlib import contextmanager, suppress
 from getpass import getpass
 from io import BytesIO
 from pathlib import Path
@@ -89,6 +90,30 @@ def works(choice: Choice, folder: Path, key: str | None = None) -> bool:
     return True
 
 
+@contextmanager
+def page_in_front() -> Iterator[None]:
+    """A page that a command in Terminal opens stays behind Terminal when the
+    browser is open already. The hands bring it to the front, and Terminal back
+    at the end. Without them the person does that."""
+    hands, apps = os.environ.get("MIRACLE_HANDS"), os.environ.get("MIRACLE_APPS")
+    helper, nothing = None, subprocess.DEVNULL
+    if hands and apps:
+        command = [hands, "miracle", "page", "--apps", apps]
+        with suppress(OSError):
+            helper = subprocess.Popen(
+                command, stdin=subprocess.PIPE, stdout=nothing, stderr=nothing, start_new_session=True
+            )
+    try:
+        yield
+    finally:
+        if helper:
+            helper.stdin.close()
+            try:
+                helper.wait(3)
+            except subprocess.TimeoutExpired:
+                helper.kill()
+
+
 # ------------------------------------------------------ the list of them all
 def choose(home: Path, folder: Path) -> int:
     now = read(home)
@@ -159,7 +184,8 @@ def claude_plan(way: Way, folder: Path, now: Choice | None) -> Choice | None:
         say("Sign in with your Claude account now. The page opens in your browser.")
         # A key in the surroundings would get in the way.
         env = {k: v for k, v in os.environ.items() if not k.startswith(("ANTHROPIC_", "CLAUDE_CODE_"))}
-        subprocess.run([command, "auth", "login", "--claudeai"], env=env)
+        with page_in_front():
+            subprocess.run([command, "auth", "login", "--claudeai"], env=env)
         if claude_code.signed_in(command, pretend()) != "plan":
             print("You aren't signed in with your plan.")
             return None
@@ -181,7 +207,8 @@ def chatgpt_plan(way: Way, folder: Path, now: Choice | None) -> Choice | None:
 
     fake = pretend()
     auth, base_url = (fake, f"{fake}/v1") if fake else (chatgpt.AUTH, way.base_url)
-    mine = chatgpt.sign_in(show, auth, before)
+    with page_in_front():
+        mine = chatgpt.sign_in(show, auth, before)
     keep(way, json.dumps(mine))
     choice = Choice(way.id, small(chatgpt.models(mine["access"], base_url)) or way.model)
     if works(choice, folder):

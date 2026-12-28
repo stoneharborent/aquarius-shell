@@ -76,6 +76,9 @@ Learned from `miracleos-files` as it is in `484ee19`. Every other app of ours wi
 - A shortcut's command gets `DCONF_PROFILE`, `XDG_SESSION_DESKTOP`, `XDG_RUNTIME_DIR` and `WAYLAND_DISPLAY`.
 - The keyring opens with the password at the login (`pam_oo7`). In a session without one it stays locked and asks.
 - `Gcr.SystemPrompt` asks our Yes or No in front of everything, and no app can answer it. Return is yes, Escape is no.
+- A page that a command in Terminal opens stays behind Terminal when the browser is open already, because nobody has clicked on
+  anything, and our bar shows no sign of it. So `hands miracle page` runs beside the two sign-ins: it brings the page to the
+  front, once, and Terminal back at the end. In the rehearsals `front.py` does the same for the windows that a click opens.
 
 ## Freefall
 

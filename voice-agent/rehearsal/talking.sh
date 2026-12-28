@@ -80,6 +80,19 @@ at = said.find(sys.argv[2], int(sys.argv[1])); print(at + len(sys.argv[2])); sys
     return 1
 }
 said() { me grep -qF -- "$1" /tmp/terminal.log; }
+in_front() {    # in_front PATTERN [SECONDS]: until that window is, by its app and its title
+    local window end=$(($(date +%s) + ${2:-10}))
+    while :; do
+        window="$(me "${home}/miracle-agent/parts/hands" miracle look |
+            python3 -c 'import json, sys; print(*json.load(sys.stdin)["windows"][0][1:3])')"
+        # shellcheck disable=SC2053  # it is a pattern
+        [[ "${window}" == $1 ]] && { ok "in front is ${window}"; return 0; }
+        [ "$(date +%s)" -ge "${end}" ] && break
+        sleep 1
+    done
+    bad "in front is ${window}"
+    return 1
+}
 # The one command, as it is written in the steps.
 fetch_it() { terminal 'mkdir -p ~/miracle-agent && curl -fsSL http://127.0.0.1:8000/package.tar.gz | tar -xz --strip-components=1 -C ~/miracle-agent && ~/miracle-agent/miracle setup'; }
 ready() {    # ready NAME: until the setup is through

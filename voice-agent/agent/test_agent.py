@@ -99,6 +99,8 @@ if what == "--try":
     print(json.dumps({"ok": True, "who": "Claude", "said": "Orange", "seconds": 0.8} if who == "good" else
                      {"ok": False, "who": "Claude", "why": who or "Nobody does the thinking yet.", "later": "used up" in who}))
 elif what == "--choose":
+    if not (os.access(os.environ["MIRACLE_HANDS"], os.X_OK) and os.path.exists(os.environ["MIRACLE_APPS"])):
+        sys.exit("nobody can bring a page to the front")
     try:
         choice.write_text(input("Number: "))
     except KeyboardInterrupt:

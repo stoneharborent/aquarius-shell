@@ -14,7 +14,7 @@ from ws_test_server import APP_OWNER_TOKEN, owner_fields, socket_dir, ws_connect
 from freefall import miracle
 from freefall.commands import NORM1000
 from freefall.config import Config
-from freefall.miracle import loop, words
+from freefall.miracle import loop
 from freefall.miracle.asking import Thinker
 from freefall.providers.base import ProviderError, StreamTiming
 from freefall.server import Hub
@@ -161,7 +161,7 @@ class Desk:
 
 
 @asynccontextmanager
-async def desktop(monkeypatch, *answers, checks=(), shelf=words.Shelf()):
+async def desktop(monkeypatch, *answers, checks=()):
     monkeypatch.delenv("MIRACLE_APPS", raising=False)
     planner, checker = Claude(*answers), Claude(*checks)
     monkeypatch.setattr(miracle, "thinkers", (planner, checker))
