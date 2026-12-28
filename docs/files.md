@@ -57,7 +57,10 @@ in, and everything comes back by itself when you do.
 ### What it promises about your files
 
 - **It asks before it copies, not halfway.** If a file with the same name is there already,
-  you decide first: keep both, replace, or leave it out.
+  you decide first: skip it, replace it, or keep both.
+- **You can copy the same card twice.** If a clip has the same name, size and time as the
+  one that is there, Files suggests to skip it, and all others like it. So only what is
+  new on the card arrives. A new clip with an old name is still asked about.
 - **A copy only gets its real name when it is complete.** Until then it has a name that
   shows it isn't done. If the card is pulled out halfway, no half clip looks like a whole
   one.

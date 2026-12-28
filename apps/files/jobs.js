@@ -69,8 +69,8 @@ function tell(job, state) {
         return;
     job.told = now;
     job.state = state ?? job.state;
-    const { id, kind, to, all, done, number, word, first, at, name, wrong, made, need, pulled } = job;
-    say({ job: { id, kind, state: job.state, to, all, done, number, word, first, at, name, wrong, made, need, pulled, seconds: job.began ? (now - job.began) / 1e6 : 0 } });
+    const { id, kind, to, all, done, number, skipped, word, first, at, name, wrong, made, need, pulled } = job;
+    say({ job: { id, kind, state: job.state, to, all, done, number, skipped, word, first, at, name, wrong, made, need, pulled, seconds: job.began ? (now - job.began) / 1e6 : 0 } });
 }
 export const busy = () => jobs.size > 0;
 // Whether one of them has something to do in this folder, or below it.
@@ -167,22 +167,27 @@ function sleepAgain(awake) {
         Gio.DBus.session.call(...session, "Uninhibit", new GLib.Variant("(u)", [awake]), null, Gio.DBusCallFlags.NONE, 1000, null, null);
 }
 
-// Something has that name already. `rule` keeps an answer that is meant for all.
+// Something has that name already. `rule` keeps an answer that is meant for all. One that
+// was given for files that look the same doesn't count for one that looks different: a
+// camera that began at 0001 again has new clips with old names.
 async function ask(job, target, there, info) {
-    const both = isFolder(there) && isFolder(info);
-    if (job.rule[both])
-        return job.rule[both];
     const about = one => ({ folder: isFolder(one), size: one.get_size(), changed: one.get_modification_date_time()?.to_unix() ?? 0 });
+    const old = about(there), fresh = about(info), both = old.folder && fresh.folder;
+    // Cards count the time in steps of two seconds.
+    const alike = !old.folder && !fresh.folder && old.size === fresh.size && Math.abs(old.changed - fresh.changed) <= 2;
+    const rule = both ? job.rule.folders : (alike && job.rule.alike) || job.rule.files;
+    if (rule)
+        return rule;
     const { how, all } = await new Promise(done => {
         job.answer = done;
-        say({ ask: { id: job.id, kind: job.kind, name: target.get_basename(), path: pathOf(target), folders: both, old: about(there), fresh: about(info), many: job.number > 1 || job.deep } });
+        say({ ask: { id: job.id, kind: job.kind, name: target.get_basename(), path: pathOf(target), folders: both, alike, old, fresh, many: job.number > 1 || job.deep } });
         tell(job, "asking");
     });
     job.answer = null;
     if (how === "stop")
         throw new Stopped();
     if (all)
-        job.rule[both] = how;
+        job.rule[both ? "folders" : alike ? "alike" : "files"] = how;
     tell(job, "busy");
     return how;
 }
@@ -410,7 +415,8 @@ export async function transfer(kind, wished, to, twin = "") {
     const job = begin(kind, paths, to), folder = fileOf(to), from = GLib.path_get_dirname(paths[0]);
     Object.assign(job, { moving: kind === "move", twin });
     await carry(job, true, async () => {
-        const target = await about(folder), sources = [];
+        const target = await about(folder);
+        let sources = [];
         job.drives = [await driveOf(to), await driveOf(from)].filter(drive => drive.disk !== "");
         let far = false;
         for (const path of paths) {
@@ -423,6 +429,14 @@ export async function transfer(kind, wished, to, twin = "") {
             sources.push([file, info, await foresee(job, file, info, folder, target, false)]);
             far ||= await diskOf(file) !== target.disk;
         }
+        // What is left out isn't counted as copied.
+        const wanted = sources.filter(source => source[2].how !== "skip");
+        if (wanted.length < sources.length) {
+            Object.assign(job, called(wanted.map(([file]) => pathOf(file))), { skipped: sources.length - wanted.length });
+            sources = wanted;
+        }
+        if (sources.length === 0)
+            return;
         // On the same drive moving takes no time at all.
         if (kind === "copy" || far) {
             tell(job, "counting");
@@ -434,7 +448,7 @@ export async function transfer(kind, wished, to, twin = "") {
                 job.need = job.all - target.free;
                 throw new Over("full");
             }
-            job.plain = far && sources.length > 0 && (await about(sources[0][0].get_parent())).strict;
+            job.plain = far && (await about(sources[0][0].get_parent())).strict;
             job.began = GLib.get_monotonic_time();
         }
         tell(job, "busy");

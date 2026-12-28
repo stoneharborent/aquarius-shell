@@ -3,8 +3,8 @@
 // =============================================================================
 // Question: one pane in the middle, and everything else dimmed, the bar too.
 // =============================================================================
-// Return says yes, Escape says no. A click beside it does nothing, so that a
-// question never disappears by accident. See Ask.qml.
+// Return gives the answer that has the color, mostly yes, and Escape says no. A click
+// beside it does nothing, so that a question never disappears by accident. See Ask.qml.
 // =============================================================================
 import QtQuick
 
@@ -59,8 +59,8 @@ PanelWindow {
         Behavior on scale { NumberAnimation { duration: Look.fade * 1.5; easing.type: Easing.OutCubic } }
 
         focus: true
-        Keys.onReturnPressed: Ask.answer(true)
-        Keys.onEnterPressed: Ask.answer(true)
+        Keys.onReturnPressed: Ask.answer(!Ask.about.stay)
+        Keys.onEnterPressed: Ask.answer(!Ask.about.stay)
         Keys.onEscapePressed: Ask.answer(false)
         Keys.onSpacePressed: if (Ask.about.tick) Ask.ticked = !Ask.ticked
 
@@ -142,9 +142,9 @@ PanelWindow {
                 readonly property int count: 1 + (Ask.about.no !== "" ? 1 : 0) + (Ask.about.other ? 1 : 0)
                 readonly property int wide: (what.width - 12 * (answers.count - 1)) / answers.count
                 spacing: 12
-                PushButton { visible: Ask.about.no !== ""; width: answers.wide; height: 46; label: Ask.about.no || qsTr("Not now"); onUse: Ask.answer(false) }
+                PushButton { visible: Ask.about.no !== ""; width: answers.wide; height: 46; main: !!Ask.about.stay; label: Ask.about.no || qsTr("Not now"); onUse: Ask.answer(false) }
                 PushButton { visible: !!Ask.about.other; width: answers.wide; height: 46; label: Ask.about.other || ""; onUse: Ask.other() }
-                PushButton { width: answers.wide; height: 46; main: true; label: Ask.about.yes || qsTr("Go ahead"); onUse: Ask.answer(true) }
+                PushButton { width: answers.wide; height: 46; main: !Ask.about.stay; label: Ask.about.yes || qsTr("Go ahead"); onUse: Ask.answer(true) }
             }
         }
     }

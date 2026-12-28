@@ -206,7 +206,7 @@ Item {
                 }
             }
 
-            Item { width: 1; height: 24; visible: !root.none }
+            Item { width: 1; height: 24; visible: !root.none || empty.visible }
             PushButton {
                 visible: !root.none
                 width: parent.width
@@ -250,6 +250,7 @@ Item {
                 }
             }
             PushButton {
+                id: empty
                 visible: root.none && root.view.bin && Worker.places.bin > 0
                 width: parent.width
                 height: 42

@@ -47,11 +47,14 @@ Scope {
             root.ask({
                 title: qsTr("“%1” is in %2 already").arg(clash.name).arg(folder),
                 about: clash.folders ? qsTr("Both can become one folder. Then you are asked about files with the same name.")
+                    : clash.alike ? qsTr("They look the same: %1.").arg(about(clash.old))
                     : qsTr("The one that is there: %1.\nThe new one: %2.").arg(about(clash.old)).arg(about(clash.fresh)),
                 no: qsTr("Skip it"), doesNot: answer("skip"),
                 other: clash.folders ? qsTr("Make it one") : qsTr("Replace"), doesOther: answer("replace"),
                 yes: qsTr("Keep both"), does: answer("both"),
-                tick: clash.many ? qsTr("The same for all of them") : ""
+                // Who copies a card for the second time only wants what is new on it.
+                stay: clash.alike, ticked: clash.alike,
+                tick: !clash.many ? "" : clash.alike ? qsTr("Do this for all that look the same") : qsTr("The same for all of them")
             });
         }
         // A drive without a Trash.
@@ -74,8 +77,8 @@ Scope {
             const count = Words.name(job);
             if (job.kind === "trash" && job.number > 0)
                 view.say((job.number === 1 ? qsTr("%1 is in the Trash.") : qsTr("%1 are in the Trash.")).arg(count), qsTr("Undo"), () => view.undo());
-            else if ((job.kind === "copy" || job.kind === "move") && job.seconds > 4)
-                view.say(job.kind === "copy" ? qsTr("%1 copied to %2.").arg(count).arg(where) : qsTr("%1 moved to %2.").arg(count).arg(where), "", null);
+            else if (job.kind === "copy" || job.kind === "move")
+                root.sayCopied(job, count, where);
         }
         function onClosed(path: string): void {
             root.tell(qsTr("No app here can open “%1”").arg(Plan.nameOf(path)), qsTr("Click it with the right button and choose “Open with” to try one anyway."));
@@ -94,6 +97,15 @@ Scope {
                     why === "busy" ? qsTr("An app still uses something on it. Close that first, and try again.")
                     : why === "job" ? qsTr("Files still has something to do on it. Try again when that is done.") : why);
         }
+    }
+
+    // Short ones can be seen anyway, unless something was left out.
+    function sayCopied(job: var, count: string, where: string): void {
+        const copied = job.kind === "copy", skipped = job.skipped || 0;
+        const left = skipped === 0 ? "" : job.number === 0 ? qsTr("All of it is in %1 already.").arg(where) : skipped === 1 ? qsTr("1 was there already.") : qsTr("%1 were there already.").arg(skipped);
+        const text = job.number === 0 ? (copied ? qsTr("Nothing was copied.") : qsTr("Nothing was moved.")) : (copied ? qsTr("%1 copied to %2.") : qsTr("%1 moved to %2.")).arg(count).arg(where);
+        if (left !== "" || job.seconds > 4)
+            root.front.view.say([text, left].join(" ").trim(), "", null);
     }
 
     // Somebody is busy elsewhere, or closed the window. A click on the notification shows

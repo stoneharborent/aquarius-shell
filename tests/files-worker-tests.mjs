@@ -248,11 +248,14 @@ for (const name of ["one.txt", "two.txt", "three.txt"]) {
     put(join(a, name), "new");
     put(join(b, name), "old");
 }
+let asked = [];
 async function clash(order, ...answers) {
     heard.length = 0;
+    asked = [];
     tell(order);
     for (const how of answers) {
         const { ask } = await hear(each => each.ask, "a question");
+        asked.push([ask.name, ask.alike]);
         tell({ answer: ask.id, ...how });
     }
     return (await hear(over, "the end of a clash")).job;
@@ -271,6 +274,24 @@ await clash({ copy: ["one.txt", "two.txt", "three.txt"].map(name => join(a, name
 check("the same answer for all", all(b), ["one 2.txt", "one.txt", "three 2.txt", "three.txt", "two 2.txt", "two.txt"]);
 one = await clash({ copy: ["one.txt", "two.txt"].map(name => join(a, name)), to: b }, { how: "stop" });
 check("stopping at the question", [one.state, all(b).length], ["stopped", 6]);
+
+// The same card once more. Two clips are there already, the third is a new one with an old
+// name, and the fourth is new. Cards count the time in steps of two seconds.
+const shelf = join(home, "shelf"), again = join(home, "again"), noon = 1798300800;
+for (const [folder, name, what, when] of [[shelf, "1.mov", "same", noon], [shelf, "2.mov", "same", noon + 1], [shelf, "3.mov", "old", noon],
+    [again, "1.mov", "same", noon], [again, "2.mov", "same", noon], [again, "3.mov", "new", noon + 60], [again, "4.mov", "new", noon]]) {
+    put(join(folder, name), what);
+    fs.utimesSync(join(folder, name), when, when);
+}
+const card4 = ["1.mov", "2.mov", "3.mov", "4.mov"].map(name => join(again, name));
+one = await clash({ copy: card4, to: shelf }, { how: "skip", all: true }, { how: "both" });
+check("a card that is copied again: once for what looks the same, and still for a new clip with an old name",
+    [asked, all(shelf), text(join(shelf, "3 2.mov"))], [[["1.mov", true], ["3.mov", false]], ["1.mov", "2.mov", "3 2.mov", "3.mov", "4.mov"], "new"]);
+check("and only what is new is counted", [one.number, one.skipped, one.first], [2, 2, "3"]);
+one = await clash({ copy: card4, to: shelf }, { how: "skip", all: true }, { how: "skip" });
+check("nothing new on it", [one.state, one.number, one.skipped, all(shelf).length], ["done", 0, 4, 5]);
+one = await clash({ copy: [card4[2], card4[0]], to: shelf }, { how: "replace", all: true });
+check("an answer for all of them is for all of them", [asked, one.number, text(join(shelf, "3.mov"))], [[["3.mov", false]], 2, "new"]);
 
 // Two folders that become one.
 const day = join(home, "day"), card = join(home, "card/day");

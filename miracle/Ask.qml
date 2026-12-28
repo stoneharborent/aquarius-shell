@@ -11,8 +11,10 @@
 // Our own apps ask in the same way (apps/AppWindow.qml), and some of their questions
 // have more to them: `picture` is an icon instead of a drawing, `other` a third
 // answer between the two, with doesOther(), and doesNot() is what no does. `tick`
-// is a line to tick, and all three are told whether it is. An empty `no` leaves
-// only the one button. A second question waits until the first is answered.
+// is a line to tick, and all three are told whether it is; `ticked` ticks it from the
+// start. With `stay`, no is the better answer: it has the color, and Return gives it. An
+// empty `no` leaves only the one button. A second question waits until the first is
+// answered.
 // =============================================================================
 pragma Singleton
 
@@ -37,7 +39,7 @@ Singleton {
         }
         root.screen = screen;
         root.about = about;
-        root.ticked = false;
+        root.ticked = !!about.ticked;
         root.shown = true;
         root.open = true;
     }

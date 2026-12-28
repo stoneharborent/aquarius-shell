@@ -49,12 +49,13 @@ Singleton {
         return some.number === 1 ? qsTr("“%1”").arg(some.first) : root.many(some.number, some.word);
     }
 
-    // "Dec 23", or with the year if it was another one, and what time it was today.
+    // "Dec 23", or with the year if it was another one, and what time it was today, written
+    // like on the bar.
     function day(seconds: real, exact: bool): string {
         if (!(seconds > 0))
             return "";
         const then = new Date(seconds * 1000), now = new Date(), locale = Qt.locale();
-        const clock = then.toLocaleTimeString(locale, Locale.ShortFormat);
+        const clock = Qt.formatTime(then, "h:mm AP");
         if (then.toDateString() === now.toDateString())
             return exact ? qsTr("Today, %1").arg(clock) : clock;
         const text = then.toLocaleDateString(locale, then.getFullYear() === now.getFullYear() ? "MMM d" : "MMM d, yyyy");
