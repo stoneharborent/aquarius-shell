@@ -1799,6 +1799,12 @@ if command -v node > /dev/null 2>&1; then
         fail "Files would show or do something wrong (listed above)."
     fi
 
+    if node tests/browser-tests.mjs; then
+        pass "the browser and the phone end up with the same tabs, favorites and history"
+    else
+        fail "the browser would lose or mix up what it shares with the phone (listed above)."
+    fi
+
     # The part of Files that copies and throws away, with real files. It needs what GNOME
     # has, also its Trash, so on a Mac it can't run. harness/mac-engine/miracle-apps.sh always does.
     if command -v gjs > /dev/null 2>&1 && [ -d /dev/shm ] && dbus-run-session -- gjs -c 'const { Gio } = imports.gi;
