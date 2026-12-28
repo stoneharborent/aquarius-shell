@@ -72,7 +72,7 @@ Scope {
             if (!view)
                 return;
             const count = Words.name(job);
-            if (job.kind === "trash")
+            if (job.kind === "trash" && job.number > 0)
                 view.say((job.number === 1 ? qsTr("%1 is in the Trash.") : qsTr("%1 are in the Trash.")).arg(count), qsTr("Undo"), () => view.undo());
             else if ((job.kind === "copy" || job.kind === "move") && job.seconds > 4)
                 view.say(job.kind === "copy" ? qsTr("%1 copied to %2.").arg(count).arg(where) : qsTr("%1 moved to %2.").arg(count).arg(where), "", null);
@@ -108,7 +108,8 @@ Scope {
         if (whole && whole.why === "full")
             root.tell(qsTr("There isn't enough room on %1").arg(to), job.need ? qsTr("It needs %1 more. Nothing was copied.").arg(Plan.sizeText(job.need)) : qsTr("What fitted is there. Nothing half was left behind."));
         else if (whole)
-            root.tell(qsTr("%1 was unplugged").arg(to), qsTr("What had arrived is safe there. Everything else is still where it was."));
+            root.tell(qsTr("%1 was unplugged").arg(job.pulled ? job.pulled.name : to), job.pulled && !job.pulled.to ? qsTr("What had arrived is safe in %1. The rest is still on it.").arg(to)
+                : qsTr("What had arrived is safe there. Everything else is still where it was."));
         else if (job.kind === "undo" || job.kind === "redo")
             root.tell(qsTr("Not all of it could be undone"), root.reasons(job.wrong));
         else

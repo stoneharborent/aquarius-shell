@@ -20,6 +20,7 @@ import GLib from "gi://GLib";
 
 import { complain, later, say, wait } from "../talk.js";
 import { BIN, LOOK, children, entry, fileOf, isGone, isStopped, kindOf, pathOf, plan } from "./folders.js";
+import * as Unfinished from "./unfinished.js";
 
 const { FileCopyFlags: How, FileType: Type, IOErrorEnum: Wrong } = Gio;
 const LINKS = Gio.FileQueryInfoFlags.NOFOLLOW_SYMLINKS, NORMAL = GLib.PRIORITY_DEFAULT;
@@ -57,7 +58,7 @@ export function called(files) {
 function begin(kind, files, to = "") {
     const job = { id: ++count, kind, to, files, state: "waiting", all: 0, done: 0, ...called(files), at: 0,
         name: files.length > 0 ? GLib.path_get_basename(files[0]) : "", began: 0, told: 0,
-        stop: new Gio.Cancellable(), wrong: [], steps: [], rule: {}, leaving: [], gone: new Set() };
+        stop: new Gio.Cancellable(), wrong: [], steps: [], rule: {}, leaving: [], gone: new Set(), drives: [], half: new Set() };
     jobs.set(job.id, job);
     return job;
 }
@@ -68,10 +69,27 @@ function tell(job, state) {
         return;
     job.told = now;
     job.state = state ?? job.state;
-    const { id, kind, to, all, done, number, word, first, at, name, wrong, made, need } = job;
-    say({ job: { id, kind, state: job.state, to, all, done, number, word, first, at, name, wrong, made, need, seconds: job.began ? (now - job.began) / 1e6 : 0 } });
+    const { id, kind, to, all, done, number, word, first, at, name, wrong, made, need, pulled } = job;
+    say({ job: { id, kind, state: job.state, to, all, done, number, word, first, at, name, wrong, made, need, pulled, seconds: job.began ? (now - job.began) / 1e6 : 0 } });
 }
 export const busy = () => jobs.size > 0;
+
+// Somebody pulled a drive out. The folder where it was can still be there, and then the
+// rest would go to the computer's own drive without a word.
+function diskNow(path) {
+    try {
+        return fileOf(path).query_info("id::filesystem", Gio.FileQueryInfoFlags.NONE, null).get_attribute_string("id::filesystem");
+    } catch {
+        return "";
+    }
+}
+function stillThere(job) {
+    const gone = job.drives.find(drive => diskNow(drive.path) !== drive.disk);
+    if (!gone)
+        return;
+    job.pulled = { name: gone.name, to: gone.path === job.to };
+    throw new Over("unplugged");
+}
 
 const REASONS = new Map([[Wrong.NOT_FOUND, "gone"], [Wrong.PERMISSION_DENIED, "closed"], [Wrong.READ_ONLY, "locked"], [Wrong.NOT_SUPPORTED, "cannot"]]);
 function fail(job, file, error) {
@@ -81,8 +99,7 @@ function fail(job, file, error) {
         throw new Stopped();
     if (is(error, Wrong.NO_SPACE))
         throw new Over("full");
-    if (job.to && !fileOf(job.to).query_exists(null))
-        throw new Over("unplugged");
+    stillThere(job);
     job.wrong.push({ path: pathOf(file), why: [...REASONS].find(([kind]) => is(error, kind))?.[1] ?? error.message });
 }
 // Runs one. Big ones wait for each other.
@@ -112,11 +129,12 @@ async function carry(job, big, work) {
         }
     }
     jobs.delete(job.id);
+    if (!job.pulled?.to)
+        [...job.half].filter(path => !inUse(path)).forEach(Unfinished.unmark);
     job.made ??= job.steps.filter(step => step[0] !== "binned").map(step => step[0] === "moved" ? step[2] : step[1]);
     remember(job);
     tell(job, end);
     sleepAgain(awake);
-    tidyNotes();
     free();
 }
 export function stop(id) {
@@ -169,57 +187,13 @@ async function ask(job, target, there, info) {
 export const answer = (id, how, all) => jobs.get(id)?.answer?.({ how, all });
 
 // --- hidden names while it isn't whole ----------------------------------------------------
-// ".miracle-1a2b3c4d.part" is being written. ".miracle-1a2b3c4d.old.Tower.mov" was
-// put aside, on a drive without a Trash, until the new one has arrived. If the
-// computer stops in the middle of it, the next start puts both right.
-const notes = Gio.File.new_for_path(`${GLib.get_user_state_dir()}/miracleos/files-unfinished.json`);
-const noted = new Set();
 const hidden = (folder, end) => folder.get_child(`.miracle-${GLib.uuid_string_random().slice(0, 8)}.${end}`);
-function note(folder) {
-    const path = folder.get_path();
-    if (!path || noted.has(path))
-        return;
-    noted.add(path);
-    try {
-        GLib.mkdir_with_parents(notes.get_parent().get_path(), 0o700);
-        notes.replace_contents(JSON.stringify([...noted]), null, false, Gio.FileCreateFlags.PRIVATE, null);
-    } catch (error) {
-        complain(error);
-    }
+const inUse = path => [...jobs.values()].some(job => job.half.has(path));
+function note(job, folder) {
+    job.half.add(folder.get_path());
+    Unfinished.mark(folder.get_path());
 }
-function tidyNotes() {
-    if (busy() || noted.size === 0)
-        return;
-    noted.clear();
-    try {
-        notes.delete(null);
-    } catch {
-        // It wasn't written.
-    }
-}
-export async function tidy() {
-    let folders = [];
-    try {
-        folders = JSON.parse(new TextDecoder().decode(notes.load_contents(null)[1]));
-        notes.delete(null);
-    } catch {
-        return;                         // everything was finished
-    }
-    for (const folder of folders.map(fileOf)) {
-        try {
-            for await (const some of children(folder, "standard::name", null)) {
-                for (const name of some.map(info => info.get_name())) {
-                    if (/^\.miracle-[0-9a-f]{8}\.part$/.test(name))
-                        folder.get_child(name).delete(null);
-                    else if (/^\.miracle-[0-9a-f]{8}\.old\./.test(name))
-                        await settle(folder.get_child(name), folder, name.slice(22), false);
-                }
-            }
-        } catch (error) {
-            complain(error);            // a drive that isn't there now
-        }
-    }
-}
+export const tidy = () => Unfinished.tidy(settle, inUse);
 
 // --- names ---------------------------------------------------------------------------------
 const free = (folder, name, inside) => plan.freeName(name, inside, wish => folder.get_child(wish).query_exists(null));
@@ -295,7 +269,7 @@ async function weight(job, file, info) {
 
 async function copyFile(job, from, info, folder, name) {
     const part = hidden(folder, "part"), before = job.done;
-    note(folder);
+    note(job, folder);
     // GLib can tell how far it is, but not safely to a helper like this one.
     const watch = GLib.timeout_add(NORMAL, 200, () => {
         later(part, "query_info_async", "standard::size", LINKS, NORMAL, null).then(now => {
@@ -333,6 +307,7 @@ async function copyFile(job, from, info, folder, name) {
 async function put(job, from, info, folder, target, answer) {
     if (job.stop.is_cancelled())
         throw new Stopped();
+    stillThere(job);
     const old = folder.get_child(nameFor(info, target)), name = old.get_basename();
     job.name = from.get_basename();
     tell(job);
@@ -417,13 +392,18 @@ async function about(folder) {
     return { free: info?.has_attribute("filesystem::free") ? info.get_attribute_uint64("filesystem::free") : -1, disk: await diskOf(folder),
         small: /^(msdos|vfat)/.test(kind), strict: /^(msdos|vfat|exfat|ntfs|fuseblk|smb|cifs)/.test(kind) };
 }
+async function driveOf(path) {
+    const file = fileOf(path), mount = await later(file, "find_enclosing_mount_async", NORMAL, null).catch(() => null);
+    return { path, disk: diskNow(path), name: mount?.get_name() || file.get_basename() };
+}
 const diskOf = async file => (await infoOf(file, "id::filesystem"))?.get_attribute_string("id::filesystem") ?? "";
 
 export function transfer(kind, paths, to) {
-    const job = begin(kind, paths, to), folder = fileOf(to);
+    const job = begin(kind, paths, to), folder = fileOf(to), from = paths.length > 0 ? GLib.path_get_dirname(paths[0]) : to;
     job.moving = kind === "move";
     return carry(job, true, async () => {
         const target = await about(folder), sources = [];
+        job.drives = [await driveOf(to), await driveOf(from)].filter(drive => drive.disk !== "");
         let far = false;
         for (const path of paths) {
             const file = fileOf(path), info = await infoOf(file);
@@ -509,7 +489,7 @@ async function away(job, old, folder) {
             throw error;
     }
     const aside = hidden(folder, `old.${old.get_basename()}`);
-    note(folder);
+    note(job, folder);
     return settle(old, folder, aside.get_basename(), false);
 }
 export function trash(paths) {
@@ -528,8 +508,10 @@ export function trash(paths) {
             }
             tell(job);
         }
-        if (cannot.length > 0)
+        if (cannot.length > 0) {
+            Object.assign(job, called(job.steps.map(step => step[1])));
             say({ cannot, ...called(cannot) });
+        }
     });
 }
 async function erase(job, file, info) {
@@ -656,7 +638,7 @@ export function pack(paths, path, name) {
             await weigh(job, file, await infoOf(file), {});
         tell(job, "busy");
         const part = hidden(folder, "part"), tool = Autoar.Compressor.new(paths.map(fileOf), part, Autoar.Format.ZIP, Autoar.Filter.NONE, false);
-        note(folder);
+        note(job, folder);
         tool.set_output_is_dest(true);
         tool.connect("progress", (_tool, size) => {
             job.done = Number(size);

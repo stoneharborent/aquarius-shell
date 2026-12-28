@@ -255,7 +255,7 @@ async function count(path, one) {
 }
 
 // --- every other place ---------------------------------------------------------------------
-const drives = Gio.VolumeMonitor.get();
+export const drives = Gio.VolumeMonitor.get();
 const own = {};
 for (const [key, which] of Object.entries({ documents: "DOCUMENTS", downloads: "DOWNLOAD", videos: "VIDEOS", pictures: "PICTURES", music: "MUSIC", desktop: "DESKTOP" })) {
     const folder = GLib.get_user_special_dir(GLib.UserDirectory[`DIRECTORY_${which}`]);

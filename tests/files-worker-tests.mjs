@@ -292,8 +292,37 @@ if (other) {
         await new Promise(next => setTimeout(next, 100));
     check("the next start tidies up", [all(other), text(join(other, "Tower.mov"))], [["Tower.mov"], "was put aside"]);
     fs.rmSync(join(other, "Tower.mov"));
+
+    // Somebody pulls the drive out, and plugs it in again later.
+    const stick = join(other, "Stick"), reel = join(home, "Card");
+    const pull = async (order, folder) => {
+        heard.length = 0;
+        tell(order);
+        await hear(each => each.job?.state === "busy" && each.job.done > 0, "a copy to a drive");
+        fs.renameSync(folder, `${folder} away`);
+        const { job } = await hear(over, "the end without a drive");
+        return [job.wrong.map(each => each.why), job.pulled];
+    };
+    fs.mkdirSync(stick);
+    check("the drive goes", await pull({ copy: [large], to: stick }, stick), [["unplugged"], { name: "Stick", to: true }]);
+    check("what was half done is still on it", [all(`${stick} away`).map(name => /^\.miracle-.{8}\.part$/.test(name)), fs.existsSync(stick)], [[true], false]);
+    fs.renameSync(`${stick} away`, stick);
+    helper.stdin.end();
+    await new Promise(end => helper.on("exit", end));
+    start();
+    await hear(each => each.can, "a start with the drive back");
+    for (let n = 0; n < 50 && all(stick).length > 0; n++)
+        await new Promise(next => setTimeout(next, 100));
+    check("and goes once the drive is back", all(stick), []);
+    fs.mkdirSync(reel);
+    fs.renameSync(large, join(reel, "1.mov"));
+    put(join(reel, "2.mov"));
+    check("the card goes", await pull({ copy: [join(reel, "1.mov"), join(reel, "2.mov")], to: stick }, reel), [["unplugged"], { name: "Card", to: false }]);
+    check("then nothing half is left behind", all(stick), []);
+    fs.rmSync(`${reel} away`, { recursive: true });
+    fs.rmSync(stick, { recursive: true });
 }
-fs.rmSync(large);
+fs.rmSync(large, { force: true });
 
 // --- between two drives ----------------------------------------------------------------------------------------
 if (other) {

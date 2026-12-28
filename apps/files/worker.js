@@ -142,6 +142,7 @@ function tool(which, files) {
 
 say({ can: { zip: Jobs.packs, ready: INGEST !== null } });
 Jobs.tidy();
+Folders.drives.connect("mount-added", () => Jobs.tidy());
 Folders.tellPlaces();
 await hear({
     look: folder => Folders.look(folder),
