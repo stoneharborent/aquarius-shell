@@ -30,6 +30,8 @@ const file = (name, more) => ({ path: `/f/${name}`, name, folder: false, kind: "
 // --- what something is ----------------------------------------------------------------
 check("the folders of a project", ["Footage", "Sound", "Scripts", "Exports", "Stills", "Day 2"].map(p.signOf), ["film", "sound", "page", "download", "photo", "folder"]);
 check("a camera folder, but not a cameo", ["Cam A", "Camera B", "Cameo"].map(p.signOf), ["film", "film", "folder"]);
+check("the folders of Miracle Drive", ["Films", "Family channel", "Music", "Thumbnails", "Story worlds", "Archive"].map(p.signOf), ["film", "video", "sound", "photo", "book", "folder"]);
+check("a word in another one is something else", ["Worldwide", "Folklore", "Reeling", "Facebook"].map(p.signOf), ["folder", "folder", "folder", "folder"]);
 check("a RED clip is a folder", [p.isClip(file("A001_C001.RDC", { folder: true })), p.isClip(file("A001.RDM", { folder: true }))], [true, false]);
 check("what they are together", [[file("a")], [file("a"), file("b", { kind: "image" })], [file("b", { kind: "image" })], [file("d", { folder: true })], []].map(p.wordFor), ["clips", "files", "photos", "folders", "files"]);
 check("which of them one app can open", [["a.mov", "b.MP4"], ["a.pdf", "b.PDF"], ["a.fountain", "b.pdf"], ["a.mov", "b.wav"]].map(names => p.alike(names.map(name => file(name, { kind: { mov: "video", MP4: "video", wav: "audio" }[name.slice(2)] || "text" })))), [true, true, false, false]);
@@ -74,6 +76,20 @@ check("typing a letter", [p.jump(words, "h", -1), p.jump(words, "h", 1), p.jump(
 check("typing more", [p.jump(words, "ho", 1), p.jump(words, "e", 0), p.jump(words, "x", 0), p.jump([], "a", -1), p.jump(words, "", 0)], [2, 3, -1, -1, -1]);
 check("a frame round two rows", p.framed(100, 50, 300, 200, 3, 152, 164, 138, 106, 7), [0, 1, 3, 4]);
 check("between the tiles is nothing", p.framed(140, 110, 150, 160, 3, 152, 164, 138, 106, 7), []);
+
+// --- Miracle Drive -----------------------------------------------------------------------------------
+const half = { doneBytes: 50, totalBytes: 100 };
+check("nothing to say about what is in step", [undefined, { state: "partly", files: 3 }, { state: "leaving" }].map(p.signFor), [null, null, null]);
+check("an arrow down for what isn't here", [{ state: "away" }, { state: "coming" }].map(p.signFor), [{ glyph: "get", part: -1, warns: false }, { glyph: "get", part: -1, warns: false }]);
+check("a ring while it is on its way", [{ state: "coming", ...half }, { state: "sending", doneBytes: 120, totalBytes: 100 }].map(p.signFor), [{ glyph: "get", part: 0.5, warns: false }, { glyph: "send", part: 1, warns: false }]);
+check("none for what only waits", [{ state: "edited", ...half }, { state: "waiting", ...half }].map(p.signFor), [{ glyph: "send", part: -1, warns: false }, { glyph: "lock", part: -1, warns: false }]);
+check("a warning when it can't go on", [{ state: "noRoom", ...half }, { state: "never", reason: "x" }].map(p.signFor), [{ glyph: "get", part: -1, warns: true }, { glyph: "alert", part: -1, warns: true }]);
+check("what isn't here can be seen through", [p.seenOf(file("a"), { state: "sending" }), p.seenOf(file("a", { away: true }), undefined), p.seenOf(file("a", { away: true }), { state: "coming" })], [1, 0.4, 0.72]);
+const choices = states => p.choicesFor(states.map(state => state && { state }));
+check("what is only there can be brought here", choices(["away"]), { bring: true, let: false });
+check("what is here can go, also while it still comes", [choices([""]), choices(["coming"]), choices(["sending"])], [{ bring: false, let: true }, { bring: false, let: true }, { bring: false, let: true }]);
+check("and for some of each there are both", [choices(["partly"]), choices(["away", ""])], [{ bring: true, let: true }, { bring: true, let: true }]);
+check("nothing for what never gets there, or goes already", choices(["never", "leaving"]), { bring: false, let: false });
 
 // --- where things are ----------------------------------------------------------------------------
 const known = [{ name: "Home", folder: "/home/r" }, { name: "Footage", folder: "/home/r/film/Footage" }];

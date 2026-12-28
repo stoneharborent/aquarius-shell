@@ -42,7 +42,7 @@ Item {
     onWideChanged: if (root.wide) later.restart()
     // Only a folder with others in it holds more than what is seen.
     readonly property bool deep: root.none && root.view.projectFolder !== "" && Plan.isInside(root.view.folder, root.view.projectFolder) && root.view.all.some(file => file.folder)
-    readonly property string which: root.none ? root.view.folder + (root.deep ? root.view.all.length : "") : root.files.map(file => file.path + (file.writing ? "" : file.changed)).join("\n")
+    readonly property string which: root.none ? root.view.folder + (root.deep ? root.view.all.length : "") : root.files.map(file => file.path + (file.writing ? "" : file.changed) + (file.away ? "~" + (file.holds ? file.holds.files : "") : "")).join("\n")
     onWhichChanged: later.restart()
     Component.onCompleted: {
         root.shown = root.one;

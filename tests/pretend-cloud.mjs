@@ -17,8 +17,10 @@
 import { randomBytes, randomUUID } from "node:crypto";
 import fs from "node:fs";
 import http from "node:http";
-import { basename, dirname, join, relative, sep } from "node:path";
+import { basename, dirname, extname, join, relative, sep } from "node:path";
 
+// A player wants to know what it gets.
+const TYPES = { ".mov": "video/quicktime", ".mp4": "video/mp4", ".webm": "video/webm", ".wav": "audio/wav", ".mp3": "audio/mpeg", ".jpg": "image/jpeg", ".png": "image/png", ".txt": "text/plain", ".pdf": "application/pdf" };
 const plain = text => text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 class Refusal extends Error {
     constructor(status, message) {
@@ -351,7 +353,7 @@ export class PretendCloud {
         await this.before(item);
         const file = join(this.store, item.id), range = /^bytes=(\d+)-(\d*)$/.exec(request.headers.range ?? "");
         const start = range ? Number(range[1]) : 0, end = range?.[2] ? Math.min(Number(range[2]), item.size - 1) : item.size - 1;
-        answer.writeHead(range ? 206 : 200, { "content-type": "application/octet-stream", "accept-ranges": "bytes", "content-length": end - start + 1, ...range && { "content-range": `bytes ${start}-${end}/${item.size}` } });
+        answer.writeHead(range ? 206 : 200, { "content-type": TYPES[extname(item.name).toLowerCase()] ?? "application/octet-stream", "accept-ranges": "bytes", "content-length": end - start + 1, ...range && { "content-range": `bytes ${start}-${end}/${item.size}` } });
         if (item.size === 0 || request.method === "HEAD")
             return answer.end();
         const bytes = fs.createReadStream(file, { start, end }).on("data", some => this.streamed += some.length).on("error", () => answer.destroy());

@@ -49,7 +49,7 @@ Singleton {
         case "edited": return folder ? qsTr("Not all of it is in your Drive yet") : qsTr("Not in your Drive yet");
         case "waiting": return qsTr("Goes to your Drive when “%1” is done with it").arg(mark.holder);
         case "leaving": return qsTr("Leaves this computer in a moment");
-        case "partly": return qsTr("%1 of it only in your Drive").arg(root.many(mark.files, "files"));
+        case "partly": return qsTr("%1 only in your Drive").arg(root.many(mark.files, "files"));
         case "never": return qsTr("Can't be in your Drive: %1").arg(mark.reason);
         }
         return "";
@@ -132,7 +132,7 @@ Singleton {
             cannot: qsTr("this kind of file can't go there"), inside: qsTr("a folder can't go into itself"), large: qsTr("it is larger than 4 GB, and that drive can't take files that large"),
             changed: qsTr("it changed while it was being copied"), newer: qsTr("it was saved again in the meantime, and only the older one has arrived"),
             filled: qsTr("there is something new in it"), far: qsTr("your Drive can't be reached right now"), taken: qsTr("something else has that name there"),
-            loose: qsTr("only folders can lie directly in Miracle Drive, so put it into one of them"), away: qsTr("it is only in your Drive, so it isn't in the zip") })[reason] || reason;
+            loose: qsTr("only folders can lie directly in Miracle Drive, so put it into one of them"), needed: qsTr("Miracle Drive keeps your files there"), away: qsTr("it is only in your Drive, so it isn't in the zip") })[reason] || reason;
     }
     function wrongName(what: string, name: string): string {
         return ({ empty: qsTr("A name needs at least one letter."), sign: qsTr("A name can't have a “/” in it."), long: qsTr("That name is too long."),

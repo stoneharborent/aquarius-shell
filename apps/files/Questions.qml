@@ -61,7 +61,7 @@ Scope {
         // A drive without a Trash, or something that isn't on this computer.
         function onWithout(paths: var, called: string, away: var): void {
             const about = !away ? qsTr("This drive has no Trash, so it can't be brought back.")
-                : away.rest ? qsTr("What was on this computer is in the Trash. %1 of it, %2, only in your Drive, and there is no Trash for that.").arg(Words.many(away.files, "files")).arg(Plan.sizeText(away.bytes))
+                : away.rest ? qsTr("What was on this computer is in the Trash. The rest, %1 with %2, is only in your Drive, and there is no Trash for that.").arg(Words.many(away.files, "files")).arg(Plan.sizeText(away.bytes))
                 : qsTr("It is only in your Drive, and there is no Trash for that. It goes from all of your devices.");
             root.ask({ title: qsTr("Delete %1 for good?").arg(called), about: about, no: qsTr("Keep it"), yes: qsTr("Delete"), does: () => Worker.tell({ "delete": paths }) });
         }
@@ -128,8 +128,11 @@ Scope {
         const copied = job.kind === "copy", skipped = job.skipped || 0;
         const left = skipped === 0 ? "" : job.number === 0 ? qsTr("All of it is in %1 already.").arg(where) : skipped === 1 ? qsTr("1 was there already.") : qsTr("%1 were there already.").arg(skipped);
         const text = job.number === 0 ? (copied ? qsTr("Nothing was copied.") : qsTr("Nothing was moved.")) : (copied ? qsTr("%1 copied to %2.") : qsTr("%1 moved to %2.")).arg(count).arg(where);
-        if (left !== "" || job.seconds > 4)
-            root.front.view.say([text, left].join(" ").trim(), "", null);
+        // Elsewhere the same pull with the mouse would have moved it.
+        const kept = !job.kept || job.number === 0 ? "" : job.number === 1 ? qsTr("It stays in your Drive.") : qsTr("They stay in your Drive.");
+        // Without a word of its own, it still takes away the line about something earlier.
+        const says = left !== "" || kept !== "" || job.seconds > 4;
+        root.front.view.say(says ? [text, left, kept].filter(part => part !== "").join(" ") : "", "", null);
     }
 
     // Somebody is busy elsewhere, or closed the window. A click on the notification shows

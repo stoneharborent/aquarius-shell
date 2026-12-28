@@ -10,7 +10,7 @@
 //         {"inside": folder} {"outside": folder}    the same for the folders in it
 //         {"about": [file]}                         pictures and lengths, please
 //         {"large": path, "real", "changed"}        a sharp picture of the one that is looked at
-//         {"facts": path, "real"} {"sum": [path], "tag"} {"used": path, "in": folder}
+//         {"facts": path, "real"} {"sum": [path], "away": [file], "tag"} {"used": path, "in": folder}
 //         {"apps": path, "real"} {"open": [path], "app"} {"always": type, "app"}
 //         {"peek": path, "stays", "tag"} {"unpeek": true}    a quick look, and the end of it
 //         {"copy": [path], "to", "twin": "%1 copy"} {"move": [path], "to"} {"drop": [path], "to", "twin"}
@@ -23,19 +23,28 @@
 //         {"find": text, "in", "hidden"}            "" ends it
 //         {"mount": drive} {"eject": drive}
 //         {"tool": "ready" or "card", "files": [path]}
+//         {"keep": [file], "here", "opens"}         of Miracle Drive: bring them here, or let them go
+//         {"added": path, "id"}                     on which device something came into it
+//         {"stop": "fetch"}                         nothing more has to come
 //
 //   says  {"list": folder, files, more, odd, wrong} {"changed": folder, files, gone}
 //         {"inside": folder, rows: [{ name, path, count }], wrong}
 //         {"places": { home, own: { documents, ... }, drives, bin }} {"can": { zip, ready }}
-//         {"about": path, changed, picture, seconds} {"large": path, changed, picture}
-//         {"facts": path, ...} {"sum": tag, size, files, folders}
+//         {"about": path, changed, picture, seconds, more, again} {"large": path, changed, picture}
+//         {"facts": path, ...} {"sum": tag, size, files, folders, far: { files, bytes }}
 //         {"used": path, in: [name]} {"apps": path, type, first, usual, all, more} {"closed": path}
 //         {"step": "left" "right" "up" "down" "open" "rename" "trash", tag}   what the quick look wants
-//         {"job": {...}} {"ask": {...}} {"cannot": [path], number, word, first} {"past": { undo, redo }}
+//         {"unseen": path, why: "large" "far" "app"}   why there is no quick look
+//         {"job": {...}} {"ask": {...}} {"cannot": [path], number, word, first, away} {"past": { undo, redo }}
 //         {"made": path, tag} {"renamed": [from, to], tag} {"taken": name, tag}
 //         {"found": text, in, files, done}
 //         {"mounted": drive, folder} {"unplug": drive} {"wrong": what, why, drive}
 //         {"start": [word], app}                    a program, please, in a place of its own
+//         {"cloud": {...}} {"marks": folder, of: { name: mark }}   Miracle Drive, see cloud.js
+//         {"added": path, device, at} {"ready": path} {"leaves": [path], ...}    and keep.js
+//
+// A file that is only in Miracle Drive is one like all others, with `away` and `id`: what the
+// service there knows it by.
 //
 // When the window goes away, a job that is running stops at once. The window
 // stays alive in the background until all of them are done.

@@ -477,7 +477,11 @@ export async function peek({ path, stays, tag, ...far }) {
     } catch {
         shown = null;
         there = false;
-        open([far.id ? uri : path], ""); // without that program it is opened
+        // Without that program it is opened. An address is something that only players know.
+        if (!far.id || uri.startsWith("file:") || usualFor(path)?.supports_uris())
+            open([far.id ? uri : path], "");
+        else
+            say({ unseen: path, why: "app" });
     }
 }
 // Somebody goes on in our window, and it would only stand behind that.

@@ -12,15 +12,17 @@
 // The service writes down where it listens (control.json). On a line that stays open
 // ("/events") it says when something is different, and then we ask again.
 //
-//   says  {"cloud": { root, state, disk, rows: [{ id, name, path, here, mark }] }}
+//   says  {"cloud": { root, state, lost, disk, rows: [{ id, name, path, here, mark }] }}
 //         root is "" when there is nothing to show, state one of "" "offline" "signIn"
-//         "moving" "away" "noRoom". Marks are the service's own: { state, files, doneBytes,
-//         totalBytes, holder, reason }.
+//         "moving" "away" "noRoom". When it is "away", `lost` is the folder that isn't where
+//         it belongs, its own or one in it, and `disk` the drive with that, if anybody knows.
+//         Marks are the service's own: { state, files, doneBytes, totalBytes, holder, reason }.
 // =============================================================================
 import Gio from "gi://Gio";
 import GLib from "gi://GLib";
 
 import { complain, later, say, wait } from "../talk.js";
+import { plan } from "./folders.js";
 
 let Soup = null;
 try {
@@ -205,6 +207,8 @@ export async function search(words, path, isInside) {
 // What it knows of a folder. Null: the folder isn't in it. Nothing: it can't say right now.
 export async function folder(path) {
     await started;
+    if (status?.state === "moving")
+        return undefined;
     if (root === "" || !path.startsWith("/"))
         return null;
     try {
@@ -238,8 +242,10 @@ function everything() {
 let rows = [], told = "", counting = 0;
 async function locations() {
     const mine = ++counting;
-    if (status?.state === "moving")
+    if (status?.state === "moving") {
+        tell();
         return;                         // nobody can say anything now, and all of it comes along
+    }
     let all = [];
     if (root !== "" && status.location.available) {
         try {
@@ -265,9 +271,19 @@ function stateOf({ state, mustSignIn, location, connected, noRoom }) {
         return "away";
     return mustSignIn ? "signIn" : !connected && state !== "starting" ? "offline" : noRoom ? "noRoom" : "";
 }
+// Which drive has to be plugged in. A folder in it can be a link to one of its own.
+function diskOf({ drive, missing }) {
+    if (!missing)
+        return drive ?? "";
+    try {
+        return plan.driveIn(Gio.File.new_for_path(missing).query_info("standard::symlink-target", Gio.FileQueryInfoFlags.NOFOLLOW_SYMLINKS, null).get_symlink_target());
+    } catch {
+        return "";
+    }
+}
 function tell() {
-    const there = status?.signedIn === true;
-    const cloud = { root: there ? status.root : "", state: there ? stateOf(status) : "", disk: there && status.location.drive || "", rows: there ? rows : [] };
+    const there = status?.signedIn === true, state = there ? stateOf(status) : "", isLost = state === "away";
+    const cloud = { root: there ? status.root : "", state, lost: isLost ? status.location.missing ?? status.root : "", disk: isLost ? diskOf(status.location) : "", rows: there ? rows : [] };
     if (told !== (told = JSON.stringify(cloud)))
         say({ cloud });
 }

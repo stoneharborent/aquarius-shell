@@ -1808,6 +1808,14 @@ if command -v node > /dev/null 2>&1; then
         else
             fail "Files would lose or spoil something (listed above)."
         fi
+        # The same with a pretended Miracle Drive, of which some files are not on this computer.
+        for part in "" -jobs -safe -keep; do
+            if node "tests/files-cloud${part}-tests.mjs"; then
+                pass "Files and Miracle Drive agree (files-cloud${part}-tests.mjs)"
+            else
+                fail "something of Miracle Drive would get lost, or look wrong (listed above)."
+            fi
+        done
     else
         echo "  SKIP gjs or gvfs is not installed; what Files does with real files isn't tried."
     fi

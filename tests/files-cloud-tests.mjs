@@ -26,7 +26,7 @@ const names = files => files.map(file => `${file.name}${file.away ? " (away)" : 
 start();
 await hear(one => one.can, "that it is there");
 let cloud = (await hear(one => one.cloud, "that there is no Miracle Drive")).cloud;
-check("without the service nothing is shown", cloud, { root: "", state: "", disk: "", rows: [] });
+check("without the service nothing is shown", cloud, { root: "", state: "", lost: "", disk: "", rows: [] });
 put(join(films, "Dawn.mov"), "dawn", "2026-12-22T06:12:40Z");
 tell({ look: films });
 check("its folder is one like all others", names((await hear(one => one.list === films, "Films")).files), ["Dawn.mov"]);

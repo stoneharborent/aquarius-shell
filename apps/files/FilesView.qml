@@ -355,10 +355,10 @@ FocusScope {
             const file = root.picked[0];
             if (path !== root.peeks.path || !file || file.path !== path)
                 return;
-            if (why === "large")
-                root.say(qsTr("%1 is too large to look at from here.").arg(Words.called([file])), qsTr("Bring it here"), () => root.keep([file], true, false));
-            else
+            if (why === "far")
                 root.say(qsTr("Your Drive can't be reached right now."), "", null);
+            else
+                root.say((why === "large" ? qsTr("%1 is too large to look at from here.") : qsTr("No app here can play %1 from your Drive.")).arg(Words.called([file])), qsTr("Bring it here"), () => root.keep([file], true, false));
         }
         function onStepped(way: string, tag: int): void {
             const path = root.peeks.path;
@@ -723,29 +723,29 @@ FocusScope {
     }
     // For whatever is chosen: from the menu under the name, and with the right button.
     function pickedRows(): var {
-        const files = root.picked, one = files.length === 1 ? files[0] : null, clips = files.filter(file => file.kind === "video"), here = !files.some(file => file.away), keeps = root.keepRows(files);
+        const files = root.picked, one = files.length === 1 ? files[0] : null, clips = files.filter(file => file.kind === "video"), here = !files.some(file => file.away), keeps = root.keepRows(files), stays = files.some(file => Worker.needs(file.path));
         if (root.bin)
             return [{ text: qsTr("Bring back"), does: () => root.bring() }, null, { text: qsTr("Delete for good"), hint: "Cmd Backspace", does: () => root.erase() }];
         return [
             { text: qsTr("Open"), hint: "Return", does: () => root.open(files) },
             one && one.folder ? { text: qsTr("Open in a new window"), does: () => root.another(one.path) } : undefined,
             files.some(file => file.folder) || !here ? undefined : { text: qsTr("Open with"), more: () => root.appRows(app => root.openWith(app.id)) },
-            one && !one.folder ? { text: qsTr("Always open with"), more: () => root.appRows(app => Worker.tell({ always: root.offer.type, app: app.id })) } : undefined,
+            one && !one.folder && here ? { text: qsTr("Always open with"), more: () => root.appRows(app => Worker.tell({ always: root.offer.type, app: app.id })) } : undefined,
             { text: qsTr("Quick look"), hint: "Space", off: !one || one.folder && !here, does: () => root.peek() },
             keeps.length > 0 ? null : undefined, ...keeps,
             null,
             { text: qsTr("Copy"), hint: "Cmd C", does: () => root.copy(false) },
-            { text: qsTr("Cut"), hint: "Cmd X", does: () => root.copy(true) },
+            { text: qsTr("Cut"), hint: "Cmd X", off: stays, does: () => root.copy(true) },
             { text: qsTr("Duplicate"), hint: "Cmd D", does: () => root.twin() },
             root.otherDrives.length > 0 ? { text: qsTr("Copy to"), more: root.driveRows(files) } : undefined,
             null,
-            { text: qsTr("Rename"), hint: "F2", off: !one, does: () => root.rename() },
-            Worker.can.zip ? { text: qsTr("Make a zip"), does: () => root.zip() } : undefined,
+            { text: qsTr("Rename"), hint: "F2", off: !one || stays, does: () => root.rename() },
+            Worker.can.zip && files.some(file => !file.away) ? { text: qsTr("Make a zip"), does: () => root.zip() } : undefined,
             Worker.can.ready && here && clips.length > 0 && clips.length === files.length ? { text: qsTr("Make ready for editing"), does: () => Worker.tell({ tool: "ready", files: clips.map(file => file.path) }) } : undefined,
             one && one.folder ? { text: qsTr("Keep on the left"), on: Memory.pins.includes(one.path), does: () => Memory.pin(one.path, !Memory.pins.includes(one.path)) } : undefined,
             one && one.folder && one.path !== root.projectFolder ? { text: qsTr("Use for %1").arg(root.projectName), does: () => root.give(one.path) } : undefined,
             null,
-            { text: qsTr("Move to the Trash"), hint: "Cmd Backspace", does: () => root.trash() }
+            { text: files.every(file => file.away) ? qsTr("Delete") : qsTr("Move to the Trash"), hint: "Cmd Backspace", off: stays, does: () => root.trash() }
         ];
     }
     readonly property var otherDrives: root.places.drives.filter(drive => drive.folder && !Plan.isInside(root.folder, drive.folder))

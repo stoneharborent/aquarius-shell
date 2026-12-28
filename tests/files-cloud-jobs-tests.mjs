@@ -110,9 +110,9 @@ check("that is one step to go back", [ended.number, heard.findLast(each => each.
 ended = await job({ back: "undo" });
 check("and all of it is there again", [fine(ended), all(out), holds("Story worlds/Raw")], [DONE, [], ["A001.mov", "A002.mov", "Sound", "Sound/A001.wav"]]);
 ended = await job({ drop: [inDrive("Family channel/Moon rise.mov")], to: out });
-check("let go with the mouse it is copied, and stays on all other devices", [fine(ended), ended.kind, text(inOut("Moon rise.mov")), has("Family channel/Moon rise.mov")?.id], [DONE, "copy", "moon rise", moon]);
+check("let go with the mouse it is copied, and stays on all other devices", [fine(ended), ended.kind, ended.kept, text(inOut("Moon rise.mov")), has("Family channel/Moon rise.mov")?.id], [DONE, "copy", true, "moon rise", moon]);
 ended = await job({ drop: [inDrive("Family channel/Moon rise.mov")], to: inDrive("Films") });
-check("inside of it, it is moved", [fine(ended), ended.kind, has("Films/Moon rise.mov")?.id], [DONE, "move", moon]);
+check("inside of it, it is moved", [fine(ended), ended.kind, ended.kept, has("Films/Moon rise.mov")?.id], [DONE, "move", false, moon]);
 
 // --- its own folder, where only folders can be -------------------------------------------------------------------------
 ended = await job({ copy: [inFilm("One.mov")], to: drive });
@@ -122,6 +122,14 @@ ended = await job({ copy: [inOut("Garden")], to: drive });
 check("a folder has", [fine(ended), holds("Garden")], [DONE, ["Rose.mov"]]);
 ended = await job({ move: [inDrive("Names/Far")], to: drive });
 check("what isn't here has to come for that", [fine(ended), holds("Far"), has("Names/Far"), text(inDrive("Far/Away.mov"))], [DONE, ["Away.mov", "Cut"], null, "far"]);
+
+// Under another name or somewhere else it would be no Miracle Drive any more.
+for (const [name, order] of Object.entries({ renamed: { rename: drive, name: "Old drive", tag: 7 }, moved: { move: [drive], to: out }, "thrown away": { trash: [drive] }, deleted: { delete: [drive] } })) {
+    ended = await job(order);
+    check(`it can't be ${name}`, [ended.wrong, fs.existsSync(drive)], [[{ path: drive, why: "needed" }], true]);
+}
+ended = await job({ trash: [home] });
+check("nor can a folder that has it in it", [ended.wrong, fs.existsSync(drive)], [[{ path: home, why: "needed" }], true]);
 
 // --- two folders become one -----------------------------------------------------------------------------------------------
 pretend.put("Day 1/Selects/E001.mov", { text: "e001 new", here: false });

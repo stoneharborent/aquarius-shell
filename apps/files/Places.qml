@@ -45,7 +45,7 @@ Item {
         if (cloud.root === "")
             return [];
         if (cloud.state === "away")
-            return [{ glyph: "disk", faint: true, name: qsTr("Plug in “%1”").arg(cloud.disk || qsTr("its drive")), does: () => {} }];
+            return [{ glyph: "disk", faint: true, name: cloud.disk ? qsTr("Plug in “%1”").arg(cloud.disk) : cloud.lost === cloud.root ? qsTr("Its folder is missing") : qsTr("“%1” is missing").arg(Plan.nameOf(cloud.lost)), does: () => root.sayLost(cloud) }];
         const rows = cloud.rows.map(row => ({ glyph: Plan.signOf(row.name), name: row.name, path: row.path, mark: row.mark || (row.here ? null : Worker.away), faint: !row.here,
             key: (row.here ? "0" : "1") + Plan.sortKey(row.name), menu: () => root.rowsForCloud({ path: row.path, id: row.id, away: !row.here, mark: row.mark }) })).sort((a, b) => a.key < b.key ? -1 : 1);
         if (rows.length === 0)
@@ -68,6 +68,15 @@ Item {
         does: drive.folder ? null : () => Worker.tell({ mount: drive.id }),
         menu: () => root.rowsForDrive(drive)
     }))
+
+    // Nobody should have to be afraid for their files.
+    function sayLost(cloud: var): void {
+        const name = Plan.nameOf(cloud.lost), parent = Plan.parentOf(cloud.lost), place = parent === Worker.places.home ? qsTr("Home") : Plan.nameOf(parent);
+        root.view.window.ask({ picture: root.view.icon, no: "", yes: qsTr("All right"), does: () => {},
+            title: cloud.disk ? qsTr("“%1” is on “%2”").arg(name).arg(cloud.disk) : qsTr("“%1” isn't where it was").arg(name),
+            about: cloud.disk ? qsTr("Plug that drive in, and everything goes on by itself. Until then nothing in your Drive is changed or deleted.")
+                : qsTr("It belongs in %1. Put it back there, and everything goes on by itself. Until then nothing in your Drive is changed or deleted.").arg(place) });
+    }
 
     function keyOf(row: var): string { return row.drive ? row.drive.id : row.path || row.name; }
 

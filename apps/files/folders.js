@@ -21,7 +21,7 @@ import { complain, later, say, script, wait } from "../talk.js";
 import * as Cloud from "./cloud.js";
 
 export const plan = script(import.meta.url.replace(/[^/]+$/, "plan.js"), ["signOf", "smallOnes", "plainKey", "freeName", "nameOnDrive", "opposite", "isInside", "parentOf", "nameOf",
-    "rateOf", "nikonFacts", "redFacts", "moment", "projectOrder", "driveName", "cardIn", "wordFor", "shortName"]);
+    "rateOf", "nikonFacts", "redFacts", "moment", "projectOrder", "driveName", "driveIn", "cardIn", "wordFor", "shortName"]);
 export const places = script(import.meta.url.replace(/apps\/files\/[^/]+$/, "miracle/places.js"), ["kindOfType", "kindOfEnding", "ending"]);
 
 export const HOME = GLib.get_home_dir();

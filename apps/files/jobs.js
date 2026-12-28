@@ -78,8 +78,8 @@ function tell(job, state) {
         return;
     job.told = now;
     job.state = state ?? job.state;
-    const { id, kind, to, all, done, number, skipped, word, first, at, name, wrong, made, need, pulled } = job;
-    say({ job: { id, kind, state: job.state, to, all, done, number, skipped, word, first, at, name, wrong, made, need, pulled, seconds: job.began ? (now - job.began) / 1e6 : 0 } });
+    const { id, kind, to, all, done, number, skipped, word, first, at, name, wrong, made, need, pulled, kept } = job;
+    say({ job: { id, kind, state: job.state, to, all, done, number, skipped, word, first, at, name, wrong, made, need, pulled, kept, seconds: job.began ? (now - job.began) / 1e6 : 0 } });
 }
 export const busy = () => jobs.size > 0;
 // Whether one of them has something to do in this folder, or below it.
@@ -113,6 +113,14 @@ function fail(job, file, error) {
         throw new Over("full");
     stillThere(job);
     job.wrong.push({ path: pathOf(file), why: [...REASONS].find(([kind]) => is(error, kind))?.[1] ?? ANSWERS[error.status] ?? error.message });
+}
+// Miracle Drive keeps its files in this folder, or in one that lies in it. With another name
+// or somewhere else, nothing in it would come to the other devices any more. So it stays.
+function stays(job, path) {
+    const isNeeded = Cloud.root !== "" && plan.isInside(Cloud.root, path);
+    if (isNeeded)
+        job.wrong.push({ path, why: "needed" });
+    return isNeeded;
 }
 // Runs one. Big ones wait for each other.
 let line = Promise.resolve();
@@ -604,14 +612,15 @@ async function driveOf(path) {
 }
 const diskOf = async file => (await infoOf(ground(file), "id::filesystem"))?.get_attribute_string("id::filesystem") ?? "";
 
-// `twin` is what a copy beside the first one is called, see freeName().
-export async function transfer(kind, wished, to, twin = "") {
+// `twin` is what a copy beside the first one is called, see freeName(), and `kept` says that
+// it was only copied because it should stay in Miracle Drive.
+export async function transfer(kind, wished, to, twin = "", kept = false) {
     // To move something to where it already is does nothing.
     const paths = kind === "move" ? wished.filter(path => plan.parentOf(path) !== to) : wished;
     if (paths.length === 0)
         return;
     const job = begin(kind, paths, to), folder = fileOf(to), from = GLib.path_get_dirname(paths[0]);
-    Object.assign(job, { moving: kind === "move", twin });
+    Object.assign(job, { moving: kind === "move", twin, kept });
     await carry(job, true, async () => {
         const there = await cloudAt(job, to), top = there ? ground(folder) : folder, target = await about(top);
         await cloudAt(job, from);
@@ -622,6 +631,8 @@ export async function transfer(kind, wished, to, twin = "") {
         job.drives = [{ ...await driveOf(pathOf(top)), to: true }, await driveOf(pathOf(ground(fileOf(from))))].filter(drive => drive.disk !== "");
         let far = false, rest = false;
         for (const path of paths) {
+            if (job.moving && stays(job, path))
+                continue;
             const file = fileOf(path), info = await known(job, file);
             // A folder in itself would never end. And a file that lies beside the folders of
             // Miracle Drive would look safe, but it would never be sent.
@@ -675,8 +686,8 @@ export async function transfer(kind, wished, to, twin = "") {
 // Let go with the mouse: on the same drive that moves it, on another one it copies. Out of
 // Miracle Drive too: moved, it would be gone from all other devices.
 export async function drop(paths, to) {
-    const disk = await diskOf(fileOf(to)), there = await Promise.all(paths.map(path => diskOf(fileOf(path)))), leaves = !Cloud.holds(to) && paths.some(Cloud.holds);
-    await transfer(there.every(one => one === disk) && !leaves ? "move" : "copy", paths, to);
+    const disk = await diskOf(fileOf(to)), there = await Promise.all(paths.map(path => diskOf(fileOf(path)))), moves = there.every(one => one === disk), leaves = !Cloud.holds(to) && paths.some(Cloud.holds);
+    await transfer(moves && !leaves ? "move" : "copy", paths, to, "", moves && leaves);
 }
 // Until here a part of it may only be in the memory of the computer. "Done" has to
 // mean that somebody can unplug the drive.
@@ -805,6 +816,8 @@ export function trash(paths) {
     return carry(job, false, async () => {
         for (const file of paths.map(fileOf)) {
             job.at++;
+            if (stays(job, pathOf(file)))
+                continue;
             try {
                 await throwAway(cannot, rests, job, file);
             } catch (error) {
@@ -832,6 +845,8 @@ export function remove(paths) {
     return carry(job, false, async () => {
         for (const file of paths.map(fileOf)) {
             job.at++;
+            if (stays(job, pathOf(file)))
+                continue;
             job.name = file.get_basename();
             tell(job);
             try {
@@ -915,6 +930,8 @@ export function makeAll(path, names, tag) {
 export function rename(path, name, tag) {
     const file = fileOf(path), folder = file.get_parent(), target = folder.get_child(name), job = begin("rename", [path]);
     return carry(job, false, async () => {
+        if (stays(job, path))
+            return;
         const there = await which(target), away = await awayIn(job, folder), far = await infoOf(file) ? null : away.get(file.get_basename());
         const taken = () => say({ taken: name, tag });
         if (there && there !== await which(file) || away.has(name))

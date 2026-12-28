@@ -9,6 +9,9 @@
 # =============================================================================
 say "Every way to copy, move, throw away and undo"
 if node "${SHELL_DIR}/tests/files-worker-tests.mjs" /dev/shm; then ok "no file gets lost"; else bad "something went wrong with a file"; fi
+for part in "" -jobs -safe -keep; do
+    if node "${SHELL_DIR}/tests/files-cloud${part}-tests.mjs"; then ok "nor one of Miracle Drive (files-cloud${part})"; else bad "something went wrong with Miracle Drive"; fi
+done
 
 # Files has clips to look into while it is used, and would miss a press of a mouse that
 # was plugged in a moment ago. A real one is always there.

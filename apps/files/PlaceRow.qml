@@ -26,7 +26,7 @@ Rectangle {
     radius: 11
     color: root.on ? Look.chosen : hover.hovered || landing.over ? Look.lit : "transparent"
     border { width: landing.over ? 2 : 0; color: Look.accent }
-    opacity: root.place.faint ? 0.6 : 1
+    opacity: root.place.faint && !root.on ? 0.6 : 1
 
     Accessible.role: Accessible.PageTab
     Accessible.name: name.text

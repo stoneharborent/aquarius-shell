@@ -79,6 +79,36 @@ the folder you are looking at.
 If that folder is on a drive that isn't plugged in, the left side says which drive to plug
 in, and everything comes back by itself when you do.
 
+### Miracle Drive
+
+If you have signed in to Miracle Drive, it has a part of its own on the left, with the folders
+in it. They are the same on all of your devices, and what you do in them happens on all of
+them. Nothing else changes: it is a folder on your computer, and every app can use it.
+
+Not everything in it has to lie on this computer. What is only in your Drive looks a little
+fainter and has a small arrow down. A ring shows how far something on its way has come, and
+an arrow up says that it isn't in your Drive yet.
+
+| You want to | Do this |
+|---|---|
+| Play a clip that isn't here | Press Space, or double click it. It plays from your Drive and isn't kept here. |
+| Have it here, also without the internet | "Bring it here", on the right or in the menu |
+| Make room on this computer | "Only in your Drive" in the menu. It leaves this computer, but no other one. |
+| Stop what is coming | Click the × on the card below. What has come already stays. |
+| Copy something out of your Drive | Drag it to another place. It is a copy, and the first one stays in your Drive. To really take it out, use Ctrl+X and Ctrl+V. |
+
+What it promises:
+
+- **Nothing leaves your Drive before all of it has arrived** in the other place. If something in
+  it isn't on this computer, it is fetched first.
+- **It never leaves out something silently.** If your Drive can't be reached, the copy says so.
+- **Throwing something away throws it away on all of your devices.** Here it lies in the Trash. What
+  was only in your Drive has no Trash, so Files asks first.
+- **"Only in your Drive" waits** until your Drive has every byte. If a file was changed here and
+  hasn't been sent yet, it stays.
+- **The folder of Miracle Drive itself can't be renamed, moved or thrown away.** Otherwise it
+  wouldn't be found any more.
+
 ### What it promises about your files
 
 - **It asks before it copies, not halfway.** If a file with the same name is there already,
@@ -130,6 +160,8 @@ That is why the window never stands still while something big is copied.
 | `apps/files/Load.qml` | What hangs from the mouse while you drag, and where it would go. `Landing.qml` marks one such place. |
 | `apps/files/plan.js` | The rules without a picture: order, names, sizes, what fits where. |
 | `apps/files/worker.js` | The helper. Beside it: `jobs.js` copies and moves, `folders.js` reads folders and drives, `about.js` finds out what a clip says about itself, `edits.js` and `edits.py` look for the edits that use it. |
+| `apps/files/cloud.js`, `keep.js` | The helper's part for Miracle Drive. A service of its own (`aquarius-sync`) carries the files to and fro. `cloud.js` asks it what is only in your Drive and how far things are, and `keep.js` brings files here or lets them go. In the code it is called "cloud", because a drive is something you plug in. |
+| `apps/files/CloudSign.qml` | The small sign at the end of a row: an arrow, or the ring. |
 | `apps/files/door.js` | Listens when another app says "show me this file". |
 | `session/gnome/miracleos-files` | The command that starts it. |
 
@@ -159,6 +191,7 @@ If something goes wrong, `qs log -p files.qml` shows what it said last.
 |---|---|---|
 | `node tests/files-tests.mjs` | The rules in `plan.js` | anywhere with Node |
 | `node tests/files-worker-tests.mjs /dev/shm` | The helper, with real files: copies that are stopped, cards that are pulled out, names that are taken | Linux with `gjs` |
+| `node tests/files-cloud-tests.mjs`, and the same with `-jobs`, `-safe` and `-keep` before `-tests` | The helper with a Miracle Drive that is pretended (`tests/pretend-cloud.mjs`): what is shown, copying and moving what isn't here, what happens when it breaks off, and bringing files here or letting them go | Linux with `gjs` |
 | `harness/mac-engine/check.sh miracle-apps` | The whole app on the Mac version's own window manager, with a real mouse and real keys. It takes pictures. | in the container, see `harness/mac-engine/README.md` |
 | `harness/mac-engine/installed.sh` | The app on an installed MiracleOS: "Show in folder", two windows, and that GNOME keeps its own | on GitHub, "Installed session" |
 
@@ -171,6 +204,11 @@ If something goes wrong, `qs log -p files.qml` shows what it said last.
   clips open in Editor and scripts in Writer.
 - **A clip shows a small camera instead of a picture.** It is still being exported or
   copied there. The picture comes when that is done.
+- **A clip in Miracle Drive has a small orange "!".** Then it can't be in your Drive, for example
+  because of its name. Click it, and the right side says why. An orange arrow down means that
+  there is no room for it on this computer.
+- **"Offline" beside Miracle Drive** means that your Drive can't be reached now. You can use
+  everything that is here, and what you change is sent later.
 - **The quick look freezes when you close it.** Wait a few seconds, then it goes away by
   itself. It is GNOME's own program (`sushi`), and it can get stuck with clips that are
   very small. Files asks it every second whether it still answers. If it doesn't, and

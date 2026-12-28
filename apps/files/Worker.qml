@@ -78,7 +78,7 @@ Singleton {
     // --- Miracle Drive --------------------------------------------------------------------
     // Its part at the left, see cloud.js. And where the files stand that a window shows:
     // { folder: { name: mark } }. What is on this computer and in step has no mark.
-    property var cloud: ({ root: "", state: "", disk: "", rows: [] })
+    property var cloud: ({ root: "", state: "", lost: "", disk: "", rows: [] })
     readonly property var marks: ({})
     property int marked: 0
     readonly property var away: ({ state: "away" })
@@ -88,6 +88,8 @@ Singleton {
         return own && own[Plan.nameOf(file.path)] || (file.away ? root.away : null);
     }
     function holds(path: string): bool { return root.cloud.root !== "" && Plan.isInside(path, root.cloud.root); }
+    // It keeps its files there, so that folder stays where it is.
+    function needs(path: string): bool { return root.cloud.root !== "" && Plan.isInside(root.cloud.root, path); }
     readonly property bool reaches: root.cloud.root !== "" && !["offline", "signIn", "moving", "away"].includes(root.cloud.state)
     onReachesChanged: root.wakeUp()
 
