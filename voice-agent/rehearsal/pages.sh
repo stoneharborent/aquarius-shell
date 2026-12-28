@@ -25,7 +25,7 @@ work="$(mktemp -d)" && mac="${work}/mac" && mkdir -p "${mac}/tools" "${work}/hom
 console="${out}/console.txt"
 
 say "what the pretend Mac needs"
-apt-get install -y -qq qemu-system-arm cpio zstd > /dev/null || exit 1
+(apt-get update && apt-get install -y --no-install-recommends qemu-system-arm cpio zstd) > /dev/null || exit 1
 qemu-system-aarch64 --version | head -n 1
 podman run --rm -i -v "${work}:/work" -v "${package}:/package:ro" -e HOME=/work/home "${image}" bash -s <<'IN' || exit 1
 set -euo pipefail

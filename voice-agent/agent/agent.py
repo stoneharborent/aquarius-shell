@@ -567,7 +567,7 @@ def setup():
     if asyncio.run(check()):
         print("\nSomething is missing. Copy these lines into our chat, and we find out what.")
         return 1
-    print("\nReady. Press Control-Command-M, say what you want, and press the same keys again.")
+    print("\nReady. Press Control-Command-M, say what you want, press the same keys again.")
     return 0
 
 
