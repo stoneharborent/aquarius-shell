@@ -58,7 +58,9 @@ is_gone()  { if me test -e "$1"; then bad "$2"; else ok "$2"; fi; }
 terminal() {    # terminal COMMAND: in a new window, and what it says goes into a file as well
     me rm -f /tmp/terminal.log
     read_to=0
-    me gtk-launch org.gnome.Ptyxis; sleep 6
+    me gtk-launch org.gnome.Ptyxis; sleep 5
+    # Behind whatever is in use, because nobody has clicked on it.
+    me python3 -I /tools/front.py org.gnome.Ptyxis
     types "$1 | tee /tmp/terminal.log"
 }
 sees() {    # sees WORDS [SECONDS]: until Terminal says that, after what was seen before
