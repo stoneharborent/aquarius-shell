@@ -8,7 +8,7 @@
 //
 //   node tests/browser-firefox-tests.mjs /usr/lib64/firefox/firefox
 // =============================================================================
-import { mkdtempSync, rmSync } from "node:fs";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -39,13 +39,19 @@ const web = `http://127.0.0.1:${site.address().port}`, on = name => `${web}/${na
 const box = new PretendBox(), server = await box.serve(), phone = new Device(box);
 const said = [];
 let firefox;
+// What the Drive leaves behind when somebody signs in.
+const signedIn = join(place, "profile/.local/state/aquarius-sync/session.json");
+function signIn(token, address = server) {
+    mkdirSync(join(signedIn, ".."), { recursive: true });
+    writeFileSync(signedIn, JSON.stringify({ server: address, email: "somebody@example.com", token, deviceId: "d", deviceName: "Neo" }));
+}
 async function begin() {
     firefox = await Firefox.start(program, join(place, "profile"));
     await firefox.run(async folder => {
         Services.io.getProtocolHandler("resource").QueryInterface(Ci.nsIResProtocolHandler).setSubstitution("miracle", Services.io.newURI(folder));
-        const { Sync } = ChromeUtils.importESModule("resource://miracle/sync.mjs");
+        const { Sync } = ChromeUtils.importESModule("resource://miracle/sync.mjs"), { signedIn } = ChromeUtils.importESModule("resource://miracle/account.mjs");
         await SessionStore.promiseAllWindowsRestored;
-        Sync.here = await Sync.start(PathUtils.join(PathUtils.profileDir, "miracle.sqlite"));
+        Sync.here = await Sync.start(PathUtils.join(PathUtils.profileDir, "miracle.sqlite"), signedIn);
     }, fileURLToPath(new URL("../apps/browser/", import.meta.url)).replace(/^/, "file://"));
 }
 // Everything that waits is done, and then both sides ask the box.
@@ -105,7 +111,7 @@ try {
     await begin();
     check("alone it is quiet", await state(), "alone");
     check("it asks DuckDuckGo and keeps trackers out", await settings(), ["DuckDuckGo", "strict", [], {}, false]);
-    await firefox.run(server => ChromeUtils.importESModule("resource://miracle/sync.mjs").Sync.here.use({ server, token: "good" }), server);
+    signIn("good");
     await meet();
     check("a new computer brings nothing of its own", [await state(), box.seq - before], ["fine", 0]);
     check("the phone's page is there, and sleeps", await strip(), ["New Tab", "(News)"]);
@@ -300,7 +306,6 @@ try {
     phone.change(session => session.tabs.push({ id: "d0000000-0000-4000-8000-000000000001", group: FILM, url: on("night"), title: "Night", seen: "2026-12-21T10:00:00.000Z" }));
     await phone.sync();
     await begin();
-    await firefox.run(server => ChromeUtils.importESModule("resource://miracle/sync.mjs").Sync.here.use({ server, token: "good" }), server);
     await meet();
     check("closed in the last moment is closed, and the rest is here again", [onPhone(FILM).map(([title]) => title), (await strip()).map(title => title.replace(/[()]/g, ""))], [[...kept.map(([title]) => title).filter(title => title !== "three"), "Night"], [...kept.map(([title]) => title).filter(title => title !== "three"), "Night"]]);
     const still = box.seq;
@@ -308,16 +313,21 @@ try {
     check("and the start changes nothing", box.seq, still);
 
     // --- without the box --------------------------------------------------------------------------------------------------------------
-    await firefox.run(server => ChromeUtils.importESModule("resource://miracle/sync.mjs").Sync.here.use({ server, token: "taken back" }), server);
+    signIn("taken back");
     await meet();
-    check("a computer that was taken out stops", await state(), "signed out");
-    await firefox.run(() => ChromeUtils.importESModule("resource://miracle/sync.mjs").Sync.here.use({ server: "http://127.0.0.1:9", token: "good" }));
+    const asked = box.asked;
+    await meet();
+    check("a computer that was taken out stops", [await state(), box.asked - asked], ["signed out", 1]);
+    signIn("good", "http://127.0.0.1:9");
     await go(on("alone"), true);
     await meet();
     check("without the box it goes on", [await state(), onPhone(FILM).some(([title]) => title === "alone")], ["away", false]);
-    await firefox.run(server => ChromeUtils.importESModule("resource://miracle/sync.mjs").Sync.here.use({ server, token: "good" }), server);
+    signIn("good");
     await meet();
     check("and tells it later", onPhone(FILM).some(([title]) => title === "alone"), true);
+    rmSync(signedIn);
+    await meet();
+    check("signed out in Files, alone here", await state(), "alone");
 } catch (error) {
     failed++;
     console.log(`  FAIL it broke off: ${error.stack}`);

@@ -33,9 +33,11 @@ export class Sync {
     timers = {};
     state = "alone";                    // or "busy", "fine", "away", "signed out", "refused"
 
-    // `path` is where the records are kept. The windows of the last time have to be back.
-    static async start(path) {
+    // `path` is where the records are kept, and `who` says { server, token }, or null as long as
+    // nobody signed in. The windows of the last time have to be back.
+    static async start(path, who) {
         const sync = new Sync(), changed = () => sync.changed();
+        sync.who = who;
         sync.store = await Store.open(path);
         // The favorites have to be there still when it writes for the last time.
         PlacesUtils.history.shutdownClient.jsclient.addBlocker("MiracleOS: write down the open pages", () => sync.end());
@@ -52,6 +54,7 @@ export class Sync {
         await sync.queue(() => sync.write());
         await sync.queue(() => sync.show([...sync.book.records.values()]));
         setInterval(() => Services.focus.activeWindow && sync.now(), OFTEN);
+        sync.now();
         return sync;
     }
     watch(window) {
@@ -109,16 +112,18 @@ export class Sync {
     }
 
     // --- the box ------------------------------------------------------------------------------------
-    // `account` is { server, token }, or null to stay alone.
-    async use(account) {
-        const before = await this.store.kept("server");
-        if (account && before !== account.server) {
+    // Somebody can sign in or out at any moment.
+    async meet() {
+        const account = await this.who();
+        if (JSON.stringify(account) === JSON.stringify(this.account))
+            return;
+        if (account && await this.store.kept("server") !== account.server) {
             await this.queue(() => this.store.startOver());
             await this.store.keep("server", account.server);
         }
+        this.account = account;
         this.box = account ? new Box(account, (...args) => fetch(...args), limit) : null;
         this.tell(account ? "fine" : "alone");
-        await this.now();
     }
     // Only one round at a time. Who asks during one gets another one after it.
     async now() {
@@ -126,9 +131,11 @@ export class Sync {
         if (this.running)
             return;
         this.running = true;
-        while (this.again && this.box && !this.ended && this.state !== "signed out") {
+        while (this.again && !this.ended) {
             this.again = false;
-            await this.once();
+            await this.meet().catch(error => console.error("MiracleOS:", error));
+            if (this.box && this.state !== "signed out")
+                await this.once();
         }
         this.running = false;
     }
