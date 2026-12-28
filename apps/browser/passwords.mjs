@@ -17,7 +17,7 @@ import { part } from "./parts.mjs";
 const { EnterprisePoliciesManager } = part("resource://gre/modules/EnterprisePoliciesParent.sys.mjs");
 const { NativeManifests } = part("resource://gre/modules/NativeManifests.sys.mjs");
 const { setTimeout, clearTimeout } = part("resource://gre/modules/Timer.sys.mjs");
-const BITWARDEN = "{446900e4-71c2-419f-a6a7-df9c091e268b}", CAME = "miracle.bitwarden";
+export const BITWARDEN = "{446900e4-71c2-419f-a6a7-df9c091e268b}", CAME = "miracle.bitwarden";
 const FROM = "https://addons.mozilla.org/firefox/downloads/latest/bitwarden-password-manager/latest.xpi";
 const OFTEN = 600000, LONG = 10000;
 
@@ -54,6 +54,11 @@ export async function bring(account) {
     if (!await AddonManager.getAddonByID(BITWARDEN))
         await (await AddonManager.getInstallForURL(FROM, { id: BITWARDEN })).install();
     Services.prefs.setBoolPref(CAME, true);
+}
+// Somebody threw it out, or it has never been here, and now it is wanted.
+export async function bringBack(account) {
+    Services.prefs.clearUserPref(CAME);
+    await bring(account);
 }
 
 // Somebody can sign in at any moment, and the place for the passwords can come later than that.

@@ -18,6 +18,9 @@ const { PlacesUtils } = part("resource://gre/modules/PlacesUtils.sys.mjs");
 const { history } = PlacesUtils, { LINK, EMBED, FRAMED_LINK, DOWNLOAD } = history.TRANSITIONS;
 const SEEN_BY_NOBODY = [EMBED, FRAMED_LINK, DOWNLOAD], DAY = 86400000;
 const alive = record => record !== null && !record.deletedAt;
+// Whoever shows the history hears this when it is different.
+export const VISITS = "miracle-visits";
+const tell = () => Services.obs.notifyObservers(null, VISITS);
 
 export class Visits {
     // `queue` runs one thing after the other, and `changed` is told that the box can hear of it.
@@ -54,6 +57,7 @@ export class Visits {
         else if (event.reason === PlacesVisitRemoved.REASON_DELETED)
             await this.forgotten(event.url);
         this.changed();
+        tell();
     }
     async visited({ url, visitTime, hidden, transitionType, lastKnownTitle }) {
         if (hidden || SEEN_BY_NOBODY.includes(transitionType))
@@ -93,6 +97,7 @@ export class Visits {
             if (!alive(record))
                 return;
             await this.store.put([tombstone(id, record.type, new Date().toISOString())], true);
+            tell();
             await this.forget(record.fields);
         });
         this.changed();
@@ -100,10 +105,19 @@ export class Visits {
     // Everything since this moment, or all of it. What sites have stored in that time goes along, as on
     // the phone, and with all of it also what they were allowed to do. Open pages and favorites stay.
     async clear(since) {
+        const isLong = since && Date.now() - since >= DAY, visited = isLong ? await this.store.visitsSince(since) : [];
         await this.queue(() => this.store.forgetHistory(new Date().toISOString(), since));
         this.changed();
-        const { Sanitizer } = part("resource:///modules/Sanitizer.sys.mjs");
-        await this.quietly(() => Sanitizer.sanitize(["browsingHistoryAndDownloads", "cookiesAndStorage", "cache", "formdata"], { range: since ? [since * 1000, Date.now() * 1000] : null }));
+        tell();
+        const { Sanitizer } = part("resource:///modules/Sanitizer.sys.mjs"), sweep = (what, from) => Sanitizer.sanitize(what, { range: from ? [from * 1000, Date.now() * 1000] : null });
+        await this.quietly(() => sweep(["browsingHistoryAndDownloads", "cache", "formdata"], since));
+        // Firefox only knows for one day which sites have stored something. For the time before, these are
+        // the sites somebody was on.
+        if (isLong) {
+            await Services.cookies.removeAllSince(since * 1000);
+            await part("resource:///modules/SiteDataManager.sys.mjs").SiteDataManager.remove([...new Set(visited.map(({ fields }) => new URL(fields.url).hostname))]);
+        }
+        await sweep(["cookiesAndStorage"], isLong ? Date.now() - DAY + 60000 : since);
         if (!since)
             Services.perms.removePermissionsExceptDefaults(Services.perms.all.filter(({ type }) => type !== LET_IN));
     }
@@ -125,6 +139,8 @@ export class Visits {
         await this.store.put(changed, false);
         if (pages.size > 0)
             await history.insertMany([...pages.values()]);
+        if (changed.length > 0)
+            tell();
     }
     async forget({ url, visitedAt }) {
         const from = new Date(visitedAt), page = isWeb(url) ? await history.fetch(url, { includeVisits: true }) : null;

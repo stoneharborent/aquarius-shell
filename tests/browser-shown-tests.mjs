@@ -83,7 +83,7 @@ const begin = () => firefox.run(() => {
 const shown = (...what) => firefox.run((...what) => {
     const { shown } = window, short = {
         pages: () => shown.pages.map(({ title, inFront, sleeps }) => sleeps ? `(${title})` : inFront ? `**${title}**` : title),
-        others: () => shown.others.map(({ name, count }) => [name, count]),
+        others: () => shown.others.filter(({ count }) => count > 0).map(({ name, count }) => [name, count]),
         favorites: () => shown.favorites.map(({ title }) => title),
         favorite: () => shown.favorite?.title ?? null,
     };

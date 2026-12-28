@@ -268,7 +268,7 @@ try {
     await sees("and with what was typed there", [true, "Tomorrow"], inFront);
     await close();
     await firefox.goTo(secret);
-    await firefox.run(() => document.getElementById("History:UndoCloseWindow").doCommand());
+    await firefox.run(() => void SessionStore.undoCloseWindow(0));
     await sees("whoever reopens it has no page twice", [["Tabs", ["forecast*"], behind]], screen);
     await sees("on the phone neither", rest, onPhone);
 

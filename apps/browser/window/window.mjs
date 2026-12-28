@@ -1,0 +1,254 @@
+// SPDX-FileCopyrightText: 2026 Stone Harbor Entertainment
+// SPDX-License-Identifier: Apache-2.0
+// =============================================================================
+// window.mjs: our own window around Firefox's pages
+// =============================================================================
+// Firefox builds its window, and just before anybody can see it ours goes over it: the
+// head, the column with the pages, and the page where one starts. Everything that shows a
+// website stays Firefox's own, and so does the field for the address.
+//
+// Each of our parts only draws what shown.mjs says. If one of them breaks, for example
+// because a new Firefox is different, the window becomes Firefox's own again and says so.
+// Nobody is left without a browser.
+// =============================================================================
+import { Fetched } from "../downloads.mjs";
+import { part } from "../parts.mjs";
+import { Shown } from "../shown.mjs";
+import { ask } from "./ask.mjs";
+import { Cards, Saved, tellWhenHere } from "./downloads.mjs";
+import { Head } from "./head.mjs";
+import { Past } from "./history.mjs";
+import { Layers } from "./layer.mjs";
+import { cutCorners, dress, undress } from "./look.mjs";
+import { Pieces, put } from "./pieces.mjs";
+import { Choices } from "./settings.mjs";
+import { Side } from "./side.mjs";
+import { openSite } from "./site.mjs";
+import { StartPage } from "./start-page.mjs";
+
+const { webrtcUI } = part("resource:///modules/webrtcUI.sys.mjs");
+const SIZE = [1120, 700];               // of the very first window
+const frames = new WeakMap();
+export const frameOf = window => frames.get(window);
+
+// What happens in place of something that Firefox would do, by the name of its command or key.
+// Null is for what there isn't in this browser.
+const INSTEAD = {
+    cmd_newNavigatorTab: frame => frame.fresh(),
+    cmd_newNavigatorTabNoEvent: frame => frame.fresh(),
+    cmd_close: (frame, event) => frame.shut(event),
+    "Browser:AddBookmarkAs": frame => frame.star(),
+    "Browser:ShowAllHistory": frame => frame.open("history"),
+    key_gotoHistory: frame => frame.open("history"),
+    "Tools:Sanitize": frame => frame.open("history")?.clear(),
+    "Tools:Downloads": frame => frame.open("downloads"),
+    "our-settings-key": frame => frame.open("settings"),
+    "History:RestoreLastClosedTabOrWindowOrSession": frame => frame.shown.reopen(),
+    // A closed window comes back when somebody opens its project. On a Mac, Shift Cmd N is a private one.
+    "History:UndoCloseWindow": ({ window }) => window.OpenBrowserWindow({ private: true }),
+    "Browser:Screenshot": null,
+    "Browser:ShowAllBookmarks": null,
+    "Browser:BookmarkAllTabs": null,
+    "Browser:AddTabSplitView": null,
+    cmd_CustomizeToolbars: null,
+    bookmarkAllTabsKb: null,
+    viewBookmarksSidebarKb: null,
+    viewBookmarksToolbarKb: null,
+    toggleSidebarKb: null,
+    viewOpenTabsSidebarKb: null,
+    key_showAllTabs: null,
+};
+
+// What leads back to the page, when something lies over it.
+const BACK = ["cmd_close", "Browser:Back", "Browser:BackOrBackDuplicate"];
+
+export class Frame {
+    constructor(window) {
+        const { document } = window;
+        Object.assign(this, { window, document, pieces: new Pieces(document), isSmall: !window.toolbar.visible, parts: [] });
+        dress(window);
+        this.shown = new Shown(window, () => this.draw());
+        this.head = new Head(this);
+        this.parts.push(this.head);
+        // A small window that a page opens is only that page, and where it comes from.
+        if (!this.isSmall) {
+            this.layers = new Layers(this, { history: Past, downloads: Saved, settings: Choices });
+            this.cards = new Cards(this);
+            this.parts.unshift(this.layers);
+            this.parts.push(new Side(this), new StartPage(this));
+            this.addKeys();
+            window.delayedStartupPromise.then(() => this.fetch()).catch(error => console.error("MiracleOS:", error));
+        }
+        this.instead = event => this.command(event);
+        document.addEventListener("command", this.instead, true);
+        this.draw();
+    }
+    // What Firefox has no key for on this system.
+    addKeys() {
+        const { document } = this, keys = document.createXULElement("keyset"), key = document.createXULElement("key");
+        put(key, { id: "our-settings-key", key: ",", modifiers: "accel" });
+        keys.append(key);
+        document.getElementById("mainKeyset").after(keys);
+        this.keys = keys;
+    }
+    // The downloads come once the window is there. They change several times a second, and the rest of
+    // the window doesn't.
+    async fetch() {
+        const { window, shown } = this;
+        let next = 0;
+        this.fetched = await Fetched.start(shown.isPrivate, () => next ||= window.requestAnimationFrame(() => {
+            next = 0;
+            this.drawDownloads();
+        }));
+        window.addEventListener("unload", () => this.fetched.end(), { once: true });
+        this.drawDownloads();
+    }
+    drawDownloads() {
+        this.show([this.cards, ...this.layers.front instanceof Saved ? [this.layers.front] : []]);
+    }
+    draw() {
+        this.show(this.parts);
+    }
+    show(parts) {
+        try {
+            parts.forEach(part => part.draw());
+        } catch (error) {
+            this.giveBack(error);
+        }
+    }
+    // Firefox's own window again, as it would be without us.
+    giveBack(error) {
+        console.error("MiracleOS: our window didn't work:", error);
+        const { window, document } = this;
+        Object.assign(this, { parts: [], layers: null, cards: null });
+        frames.delete(window);
+        document.removeEventListener("command", this.instead, true);
+        this.keys?.remove();
+        document.querySelectorAll('[class^="our-"]').forEach(one => one.remove());
+        undress(window);
+        tell(window);
+    }
+
+    // --- what somebody does ------------------------------------------------------------------------
+    command(event) {
+        const { id } = event.target, isBack = this.layers?.front && BACK.includes(id);
+        if (!isBack && !(id in INSTEAD))
+            return;
+        event.stopPropagation();
+        event.preventDefault();
+        if (isBack)
+            this.hide();
+        else
+            INSTEAD[id]?.(this, event);
+    }
+    // The history, the downloads or the settings, over the page.
+    open(name) {
+        return this.layers?.show(name);
+    }
+    hide() {
+        this.layers?.hide();
+    }
+    fresh() {
+        this.hide();
+        this.shown.open();
+    }
+    // To a site: here, or into a page behind this one, as the click says.
+    go(url, event) {
+        const where = this.window.BrowserUtils.whereToOpenLink(event, false, true);
+        if (where === "current")
+            this.hide();
+        this.shown.go(url, where, true);
+    }
+    ask(what) {
+        return ask(this, what);
+    }
+    // A menu under a button, in line with the side of it that is nearer to the edge, or where the
+    // mouse is.
+    pop(rows, under) {
+        const { document } = this, popup = this.pieces.menu(rows);
+        popup.addEventListener("popuphidden", ({ target }) => target === popup && popup.remove());
+        document.getElementById("mainPopupSet").append(popup);
+        if (under.localName)
+            this.hang(popup, under);
+        else
+            popup.openPopupAtScreen(under.screenX, under.screenY, true, under);
+    }
+    // The button stays lit for as long.
+    hang(popup, under, how) {
+        const { left, width } = under.getBoundingClientRect(), says = is => under.setAttribute("aria-expanded", is);
+        popup.setAttribute("consumeoutsideclicks", "true");
+        popup.addEventListener("popuphidden", ({ target }) => target === popup && says(false));
+        says(true);
+        popup.openPopup(under, how ?? { position: left + width / 2 > this.window.innerWidth / 2 ? "after_end" : "after_start", y: 6 });
+    }
+    // The page in front goes. With nothing left in it, the window does.
+    shut(event) {
+        const { BrowserCommands } = this.window;
+        if (this.shown.isStart && this.shown.pages.length === 0)
+            BrowserCommands.tryToCloseWindow(event);
+        else
+            BrowserCommands.closeTabOrWindow(event);
+    }
+    async star() {
+        const had = this.shown.favorite !== null;
+        await this.shown.star();
+        this.say(had ? "It isn't one of your favorites anymore" : "Added to your favorites");
+    }
+    // Without what only follows somebody around.
+    copy() {
+        const { window } = this, address = Services.io.createExposableURI(window.gBrowser.currentURI);
+        const plain = Cc["@mozilla.org/url-query-string-stripper;1"].getService(Ci.nsIURLQueryStringStripper).stripForCopyOrShare(address) ?? address;
+        Cc["@mozilla.org/widget/clipboardhelper;1"].getService(Ci.nsIClipboardHelper).copyString(plain.displaySpec);
+        this.say("The address is copied");
+    }
+    say(text) {
+        this.head.say(text);
+    }
+    // What this site is, and what it may do.
+    about(tab) {
+        this.window.gBrowser.selectedTab = tab;
+        this.hide();
+        openSite(this, this.head.lock);
+    }
+}
+
+function tell(window) {
+    const { gNotificationBox } = window;
+    gNotificationBox?.appendNotification("miracle-window", {
+        label: "The usual look of this window didn't work, so it looks different for now. Your pages are all there.", priority: gNotificationBox.PRIORITY_WARNING_MEDIUM,
+    });
+}
+
+function furnish(window) {
+    if (window.document.documentElement.getAttribute("windowtype") !== "navigator:browser")
+        return;
+    try {
+        frames.set(window, new Frame(window));
+    } catch (error) {
+        console.error("MiracleOS: our window didn't start:", error);
+        window.document.querySelectorAll('[class^="our-"]').forEach(one => one.remove());
+        undress(window);
+        tell(window);
+    }
+}
+
+export function start() {
+    try {
+        cutCorners();
+    } catch (error) {
+        console.error("MiracleOS: the corners stay as they are:", error);
+    }
+    // Firefox's sign for a camera in use is a small window of its own, and here it would lie anywhere on
+    // the screen. Ours is in the column, beside the page that uses it.
+    Object.defineProperty(webrtcUI, "showGlobalIndicator", { value: false });
+    tellWhenHere().catch(error => console.error("MiracleOS:", error));
+    // Without a size from the last time, Firefox takes all of a small screen.
+    Services.obs.addObserver(window => window.addEventListener("MozBeforeInitialXULLayout", () => {
+        const root = window.document.documentElement;
+        if (root.getAttribute("windowtype") !== "navigator:browser" || root.hasAttribute("width"))
+            return;
+        root.setAttribute("width", Math.min(SIZE[0], window.screen.availWidth - 60));
+        root.setAttribute("height", Math.min(SIZE[1], window.screen.availHeight - 60));
+    }, { capture: true, once: true }), "domwindowopened");
+    Services.obs.addObserver(furnish, "browser-window-before-show");
+}

@@ -131,8 +131,9 @@ Singleton {
         }
     }
 
-    // The engine asks for passwords and permissions itself. It reads here what
-    // that should look like: questions.js in session/gnome.
+    // The engine asks for passwords and permissions itself, and the browser is no
+    // QML. Both read here what they should look like: questions.js in session/gnome,
+    // and apps/browser/window/look.mjs.
     function css(c: color): string {
         return "rgba(" + [c.r, c.g, c.b].map(part => Math.round(part * 255)).join(",") + "," + c.a.toFixed(2) + ")";
     }
@@ -140,7 +141,7 @@ Singleton {
         ink: root.css(root.ink), quiet: root.css(root.quiet), pane: root.css(root.asking), edge: root.css(root.sheetEdge),
         field: root.css(root.field), button: root.css(root.pill), lit: root.css(root.lit), accent: root.css(root.accent),
         chosen: root.css(root.chosen), chosenInk: root.css(root.chosenInk), waiting: root.css(Qt.alpha(root.chosen, 0.45)),
-        warning: root.css(root.warning), behind: root.css(Qt.alpha(root.dim, 1))
+        warning: root.css(root.warning), behind: root.css(Qt.alpha(root.dim, 1)), ground: root.css(root.ground), line: root.css(root.line)
     })
     onClothesChanged: if (!Desk.app) dress.restart()
     Timer { id: dress; interval: 200; running: !Desk.app; onTriggered: clothesFile.setText(root.clothes) }

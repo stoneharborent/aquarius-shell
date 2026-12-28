@@ -29,9 +29,9 @@ const sites = Cc["@mozilla.org/content-pref/service;1"].getService(Ci.nsIContent
 // Firefox moves this one now and then. If it is gone, only the search engine stops to follow.
 const search = () => part("moz-src:///toolkit/components/search/SearchService.sys.mjs").SearchService;
 // The zoom of a file on this computer, or of Firefox's own pages, is nobody else's business.
-const isHost = text => URL.canParse(`https://${text}`) && new URL(`https://${text}`).hostname === text;
-const letIn = () => perms.getAllByTypes([LET_IN]).filter(({ capability, principal }) => capability === perms.ALLOW_ACTION && isHost(principal.host));
-const zooms = () => new Promise((done, failed) => {
+export const isHost = text => URL.canParse(`https://${text}`) && new URL(`https://${text}`).hostname === text;
+export const letIn = () => perms.getAllByTypes([LET_IN]).filter(({ capability, principal }) => capability === perms.ALLOW_ACTION && isHost(principal.host));
+export const zooms = () => new Promise((done, failed) => {
     const found = {};
     sites.getByName(ZOOM, null, {
         handleResult: ({ domain, value }) => { if (domain && isHost(domain)) found[domain] = value; },
@@ -88,6 +88,22 @@ const PLACES = {
         },
     },
 };
+
+// For the page with the settings, which changes them where Firefox has them.
+export const isOn = name => PLACES[name].read() === "true";
+export const turn = (name, is) => PLACES[name].write(String(is));
+export const forgetZoom = host => sites.removeByDomainAndName(host, ZOOM, null);
+// The one that is asked comes with it: { chosen, names }. The phone also has Ecosia.
+export async function engines() {
+    const { name: chosen } = await search().getDefault(), all = await search().getVisibleEngines();
+    return { chosen, names: [...new Set([...all.filter(engine => engine.isGeneralPurposeEngine).map(({ name }) => name), "Ecosia", chosen])] };
+}
+export async function searchWith(name) {
+    if (name === "Ecosia")
+        await PLACES.searchEngine.write("ecosia");
+    else
+        await search().setDefault(search().getEngineByName(name), search().CHANGE_REASON.USER);
+}
 
 export class Settings {
     // Browse asks DuckDuckGo and keeps trackers out, as long as nobody says anything else.

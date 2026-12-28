@@ -1,0 +1,91 @@
+// SPDX-FileCopyrightText: 2026 Stone Harbor Entertainment
+// SPDX-License-Identifier: Apache-2.0
+// =============================================================================
+// layer.mjs: what lies over the page for a while
+// =============================================================================
+// The history, the downloads and the settings aren't pages. They belong to the window, so
+// they lie over whatever is open there, and it is still there when they go. They go with
+// Escape, with the arrow back, with their cross, or when somebody turns to a page.
+// =============================================================================
+export class Layer {
+    constructor(frame, title, ...tools) {
+        const { pieces } = frame, cross = pieces.button("our-tool", "Close", () => frame.hide(), pieces.glyph("cross", 17));
+        cross.tabIndex = 0;
+        Object.assign(this, { frame, title });
+        this.body = pieces.make("div.our-body");
+        this.element = pieces.make("main.our-layer", { "aria-label": title, tabindex: -1 }, pieces.make("header.our-top", {}, pieces.make("h1.our-big", {}, title), ...tools, cross), this.body);
+    }
+    // For those that have something to do then.
+    open() {}
+    shut() {}
+    draw() {}
+    // Where the keys go when it opens.
+    get first() {
+        return this.element;
+    }
+}
+
+export class Layers {
+    constructor(frame, kinds) {
+        const { window: { gBrowser } } = frame, { LOCATION_CHANGE_SAME_DOCUMENT, LOCATION_CHANGE_RELOAD } = Ci.nsIWebProgressListener;
+        Object.assign(this, { frame, kinds, made: {}, front: null });
+        frame.window.addEventListener("keydown", event => {
+            if (event.key !== "Escape" || !this.front || event.defaultPrevented || event.target.closest("#urlbar"))
+                return;
+            event.preventDefault();
+            this.hide();
+        });
+        gBrowser.tabContainer.addEventListener("TabSelect", () => this.hide(false));
+        // Nobody can see the page below, so it doesn't get the keys either. Firefox gives them to it a moment
+        // after somebody turned to it.
+        gBrowser.tabpanels.addEventListener("focus", () => this.front?.first.focus(), true);
+        gBrowser.addProgressListener({
+            onLocationChange: (progress, request, address, flags) => progress.isTopLevel && request && !(flags & (LOCATION_CHANGE_SAME_DOCUMENT | LOCATION_CHANGE_RELOAD)) && this.hide(false),
+            QueryInterface: ChromeUtils.generateQI(["nsIWebProgressListener", "nsISupportsWeakReference"]),
+        });
+    }
+    show(name) {
+        try {
+            const layer = this.made[name] ??= new this.kinds[name](this.frame);
+            if (this.front !== layer) {
+                this.hide(false);
+                this.front = layer;
+                this.frame.document.getElementById("tabbrowser-tabbox").append(layer.element);
+                layer.open();
+                this.frame.draw();
+            }
+            layer.first.focus({ preventScroll: true });
+            return this.front;
+        } catch (error) {
+            this.fail(error);
+            return null;
+        }
+    }
+    // The window goes on without it.
+    fail(error) {
+        console.error("MiracleOS:", error);
+        this.hide();
+        this.frame.say("That didn't open");
+    }
+    // `isBack` says that somebody wants to go on with the page below.
+    hide(isBack = true) {
+        const { front, frame: { window: { gBrowser, gURLBar }, shown } } = this;
+        if (!front)
+            return;
+        this.front = null;
+        front.element.remove();
+        front.shut();
+        this.frame.draw();
+        if (isBack)
+            (shown.isStart ? gURLBar : gBrowser.selectedBrowser).focus();
+    }
+    draw() {
+        const { front, frame: { document } } = this;
+        document.documentElement.toggleAttribute("our-layered", front !== null);
+        try {
+            front?.draw();
+        } catch (error) {
+            this.fail(error);
+        }
+    }
+}

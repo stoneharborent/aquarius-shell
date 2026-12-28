@@ -9,16 +9,17 @@
 //
 // A private window has its own pages, and the favorites. It knows nothing of projects.
 // =============================================================================
-import { addressOf, isAsleep, isEmpty, tabsIn, titleOf } from "./pages.mjs";
+import { addressOf, closedIn, isAsleep, isEmpty, tabsIn, titleOf } from "./pages.mjs";
 import { part } from "./parts.mjs";
 import { openProject } from "./projects.mjs";
-import { DEFAULT_GROUP, plainAddress, sessionOf } from "./records.mjs";
+import { DEFAULT_GROUP, isWeb, plainAddress, sessionOf } from "./records.mjs";
 import { NEWS, Sync } from "./sync.mjs";
 
 const { PlacesUtils } = part("resource://gre/modules/PlacesUtils.sys.mjs");
 const { PrivateBrowsingUtils } = part("resource://gre/modules/PrivateBrowsingUtils.sys.mjs");
 
 const NO_NAME = "My project";           // the desktop calls it that too
+const UNSAFE = ["not-secure", "secure-cert-user-overridden"];
 const EVENTS = ["TabOpen", "TabClose", "TabSelect", "TabMove", "TabShow", "TabHide", "TabAttrModified"];
 const tellAll = () => Services.obs.notifyObservers(null, NEWS);
 
@@ -28,6 +29,16 @@ function hostOf(address) {
         return Services.io.newURI(address).displayHost.replace(/^www\./, "");
     } catch {
         return "";
+    }
+}
+
+// The part of a host that somebody owns, and what stands before it.
+function halves(uri, host) {
+    try {
+        const own = Services.eTLD.getBaseDomain(uri), shown = Services.io.newURI(`https://${own}`).displayHost;
+        return host.endsWith(shown) ? { before: host.slice(0, -shown.length), name: shown } : { before: "", name: host };
+    } catch {
+        return { before: "", name: host };          // a number, or a computer in the house
     }
 }
 
@@ -64,7 +75,7 @@ export class Shown {
             tell();
         });
         EVENTS.forEach(name => window.gBrowser.tabContainer.addEventListener(name, soon));
-        window.gBrowser.addTabsProgressListener({ onLocationChange: soon });
+        window.gBrowser.addTabsProgressListener({ onLocationChange: soon, onSecurityChange: soon });
         Services.obs.addObserver(soon, NEWS);
         window.addEventListener("unload", () => Services.obs.removeObserver(soon, NEWS), { once: true });
     }
@@ -112,21 +123,50 @@ export class Shown {
         const { gBrowser } = this.window, tab = gBrowser.selectedTab;
         return !this.isWaking(tab) && !tab.hasAttribute("busy") && this.window.isBlankPageURL(tab.linkedBrowser.currentURI.spec);
     }
-    // What is open elsewhere, with how many pages that is.
+    // The page in front is on its way.
+    get loads() {
+        return this.window.gBrowser.selectedTab.hasAttribute("busy");
+    }
+    // The other projects, with how many pages are open there. A group that is no project on this
+    // computer was made on the phone.
     get others() {
         const pages = this.isPrivate ? null : Sync.here?.pages;
         if (!pages)
             return [];
         const count = Object.groupBy(sessionOf(pages.book).tabs, ({ group }) => group);
-        return pages.groups().filter(({ id }) => id !== pages.groupIn(this.window) && count[id]).map(group => ({ id: group.id, name: nameOf(group, pages), count: count[group.id].length }));
+        return pages.groups().filter(({ id }) => id !== pages.groupIn(this.window)).map(group => ({
+            id: group.id, name: nameOf(group, pages), count: count[group.id]?.length ?? 0, isProject: Boolean(pages.projects.projectOf(group.id)),
+        }));
     }
     get favorites() {
         return Sync.here ? sessionOf(Sync.here.book).favorites.map(one => ({ ...one, host: hostOf(one.url), picture: pictureOf(one.url) })) : [];
+    }
+    // What was closed here a moment ago, the last one first.
+    get closed() {
+        return closedIn(this.window).map(one => ({ ...one, host: hostOf(one.url) }));
     }
     // The favorite that is the page in front, if it is one.
     get favorite() {
         const { address } = this.placeOf(this.window.gBrowser.selectedTab), plain = plainAddress(address);
         return address === "" ? null : this.favorites.find(({ url }) => plainAddress(url) === plain) ?? null;
+    }
+
+    // Where somebody is, for the line at the top: { kind, before, name, isSafe }. What counts in an address
+    // is its end, before the first slash. "paypal.com.example.org" belongs to example.org.
+    get address() {
+        const { gBrowser, gIdentityHandler } = this.window, tab = gBrowser.selectedTab, { currentURI: uri } = tab.linkedBrowser;
+        if (uri.schemeIs("file"))
+            return { kind: "file", before: "", name: decodeURIComponent(uri.filePath).replace(/\/$/, "").split("/").at(-1) || "/", isSafe: true };
+        const host = isWeb(uri.spec) ? hostOf(uri.spec) : "";
+        if (host === "")
+            return { kind: "own", before: "", name: tab.label, isSafe: true };
+        const state = gIdentityHandler.getConnectionSecurityInformation();
+        return { kind: "web", ...halves(uri, host), isSafe: !UNSAFE.includes(state), isBroken: state.endsWith("-error-page") };
+    }
+
+    // What is known of any address.
+    site(url) {
+        return { host: hostOf(url), picture: pictureOf(url) };
     }
 
     // --- what somebody does with it ----------------------------------------------------------------
@@ -140,17 +180,41 @@ export class Shown {
         gBrowser.selectedTab = empty;
         gURLBar.select();
     }
-    // The page in front becomes a favorite, or it isn't one any more.
-    async star() {
-        const { favorites } = Sync.here, tab = this.window.gBrowser.selectedTab, url = addressOf(tab);
-        if (this.favorite)
-            await favorites.remove(this.favorite);
-        else if (url !== "")
-            await favorites.add({ title: titleOf(tab) || hostOf(url), url });
+    // Brings back one that was closed, with its way back.
+    reopen(one = this.closed[0]) {
+        if (one)
+            this.window.SessionStore.undoCloseById(one.id, true, this.window);
     }
-    // To another project.
+    // To a site: `where` is what a click means to Firefox, and `isBehind` whether a new page waits behind the
+    // one in front. A plain click goes to the page that is open already, or takes the place of an empty one
+    // in front, and never that of another page.
+    go(url, where = "current", isBehind = false) {
+        const open = where === "current" && this.pages.find(({ tab }) => plainAddress(this.placeOf(tab).address) === plainAddress(url));
+        if (open)
+            this.window.gBrowser.selectedTab = open.tab;
+        else if (where === "current")
+            this.window.openWebLinkIn(url, this.isStart ? "current" : "tab", {});
+        else
+            this.window.openWebLinkIn(url, where, { inBackground: isBehind });
+    }
+    // The page in front becomes a favorite, or it isn't one any more.
+    star() {
+        return this.favorite ? this.unstar(this.favorite) : this.keep(this.window.gBrowser.selectedTab);
+    }
+    async keep(tab) {
+        const { address, title } = this.placeOf(tab);
+        if (address !== "")
+            await Sync.here.favorites.add({ title: title || hostOf(address), url: address });
+    }
+    unstar(favorite) {
+        return Sync.here.favorites.remove(favorite);
+    }
+    // To another project, alone or with a page in the hand.
     visit(group) {
         return Sync.here.pages.visit(this.window, group);
+    }
+    give(tab, group) {
+        Sync.here.pages.give(tab, group);
     }
     // In front of another page, or behind the last one.
     move(tab, next = null) {

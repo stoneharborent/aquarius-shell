@@ -56,6 +56,12 @@ export function titleOf(tab) {
     const { currentURI, documentURI, contentTitle } = tab.linkedBrowser;
     return documentURI?.scheme === currentURI?.scheme && contentTitle || "";
 }
+// What was closed in this window a moment ago, the last one first, and only in the project it shows.
+export function closedIn(window) {
+    const { SessionStore } = window, group = SessionStore.getCustomWindowValue(window, GROUP);
+    return SessionStore.getClosedTabDataForWindow(window).filter(({ state }) => (state.extData?.[GROUP] ?? "") === group)
+        .map(({ closedId, title, state }) => ({ id: closedId, title, url: state.entries[(state.index || state.entries.length) - 1]?.url ?? "" }));
+}
 // Somebody went on in it, and that isn't written down yet.
 const isFurther = tab => addressOf(tab) !== "" && addressOf(tab) !== read(tab, SHOWN);
 // It wasn't opened to be empty. The first page of a window can still be on its way.
@@ -288,6 +294,14 @@ export class Pages {
         const first = window.OpenBrowserWindow();
         this.project.set(first, key);
         this.meant.set(first, group);
+    }
+    // Somebody puts a page into another group. It sleeps there, and is the first one they see when they come.
+    give(tab, group) {
+        write(tab, GROUP, group);
+        write(tab, SEEN, new Date().toISOString());
+        this.fill(windowOf(tab));
+        this.sleep(tab);
+        this.changed();
     }
     // A link doesn't have to leave an empty page behind.
     hasRoom(window) {

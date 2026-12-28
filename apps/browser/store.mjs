@@ -58,6 +58,10 @@ export class Store {
         return this.find("url = :url", { url: plainAddress(url) });
     }
 
+    visitsSince(since) {
+        return this.find("url IS NOT NULL AND changed >= :since", { since: +since });
+    }
+
     // The history from the last page back. `last` is where to go on, and every one of the words has to be
     // in the name or in the address.
     history(words, last, most) {

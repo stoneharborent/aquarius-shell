@@ -23,8 +23,9 @@ const names = Services.dirsvc.get("GreD", Ci.nsIFile);
 names.normalize();
 Components.manager.QueryInterface(Ci.nsIComponentRegistrar).autoRegister(names);
 
-// Bitwarden's way to the box.
+// Bitwarden's way to the box, and our window around the pages.
 const { look } = ours("passwords");
+ours("window/window").start();
 
 // A link from another app opens in the project somebody is in. Firefox takes the window that was
 // used last, and that one can be in another project, where nobody sees it. If an empty page is in

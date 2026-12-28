@@ -18,35 +18,27 @@
 // never written here. Who wants to go to another one asks the desktop. Other desktops have no
 // projects, and then there are only groups.
 // =============================================================================
+import { readNow } from "./disk.mjs";
 import { part } from "./parts.mjs";
 import { DEFAULT_GROUP, joinGroups, noteGroups, sessionOf } from "./records.mjs";
 
-const { FileUtils } = part("resource://gre/modules/FileUtils.sys.mjs");
-const { NetUtil } = part("resource://gre/modules/NetUtil.sys.mjs");
 const { Subprocess } = part("resource://gre/modules/Subprocess.sys.mjs");
 const { setTimeout } = part("resource://gre/modules/Timer.sys.mjs");
 
 const { env, dirsvc } = Services;
 const isMiracle = env.get("XDG_CURRENT_DESKTOP").split(":").includes("MiracleOS");
-const file = new FileUtils.File(PathUtils.join(env.get("XDG_CONFIG_HOME") || PathUtils.join(dirsvc.get("Home", Ci.nsIFile).path, ".config"), "miracleos", "desktop.json"));
+const file = PathUtils.join(env.get("XDG_CONFIG_HOME") || PathUtils.join(dirsvc.get("Home", Ci.nsIFile).path, ".config"), "miracleos", "desktop.json");
 const plain = name => name.trim().toLowerCase();
 const now = () => new Date().toISOString();
 
 // { key, shown, names }: the project that is open now, all that a screen shows, and what each of
-// them is called. A window can't wait for this one, and it is a small file.
+// them is called. Null, if nobody has made a project yet.
 export function openProject() {
-    if (!isMiracle)
+    const { project, projects, screens } = isMiracle && readNow(file) || {};
+    if (!projects || !(project in projects))
         return null;
-    try {
-        const stream = Cc["@mozilla.org/network/file-input-stream;1"].createInstance(Ci.nsIFileInputStream);
-        stream.init(file, -1, 0, 0);
-        const { project, projects, screens } = JSON.parse(NetUtil.readInputStreamToString(stream, stream.available(), { charset: "UTF-8" }));
-        const names = Object.fromEntries(Object.entries(projects).map(([key, { name }]) => [key, name || ""]));
-        return project in names ? { key: project, shown: [project, ...Object.values(screens ?? {})], names } : null;
-    } catch {
-        // Nobody has made a project yet.
-        return null;
-    }
+    const names = Object.fromEntries(Object.entries(projects).map(([key, { name }]) => [key, name || ""]));
+    return { key: project, shown: [project, ...Object.values(screens ?? {})], names };
 }
 
 export class Projects {
