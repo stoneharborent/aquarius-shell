@@ -19,11 +19,13 @@ Item {
     required property var view
 
     readonly property int across: 1
-    // How far from the right each column ends. In a narrow window the length goes
-    // first, then the size.
-    readonly property bool some: root.width > 420
-    readonly property bool all: root.width > 520
-    readonly property var columns: ({ "new": 14, size: root.some ? 116 : 0, length: root.all ? 200 : 0, name: root.all ? 260 : root.some ? 196 : 104 })
+    // How far from the right each column ends, 0 for one that isn't there. With no
+    // room for all of them, clips show how long they are and other files how big.
+    readonly property bool plays: root.view.files.some(file => file.kind === "video" || file.kind === "audio")
+    readonly property var columns: root.width <= 420 ? { "new": root.plays ? 0 : 14, size: 0, length: root.plays ? 14 : 0, name: 104 }
+        : !root.plays ? { "new": 14, size: 116, length: 0, name: 196 }
+        : root.width <= 520 ? { "new": 14, size: 0, length: 116, name: 184 }
+        : { "new": 14, size: 116, length: 200, name: 262 }
 
     function page(): int { return Math.max(1, Math.floor(list.height / 50)); }
     function reveal(at: int): void { list.positionViewAtIndex(at, ListView.Contain); }
@@ -93,6 +95,7 @@ Item {
         boundsBehavior: Flickable.StopAtBounds
         acceptedButtons: Qt.NoButton
         keyNavigationEnabled: false
+        currentIndex: -1                        // a "current" file would take the keys from a name
         model: ScriptModel { values: root.view.files; objectProp: "path" }
         delegate: Line {
             required property var modelData

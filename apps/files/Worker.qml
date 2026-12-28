@@ -65,18 +65,24 @@ Singleton {
         void root.told;
         return root.facts[path] || root.nothing;
     }
-    function want(file: var): void {
-        const known = root.facts[file.path];
+    // Says whether it still has to be found out. Then it can be forgotten again, by
+    // everything that asked for it: the same file can be seen in two places.
+    function want(file: var): bool {
+        const known = root.facts[file.path], before = root.wishes.get(file.path);
         if (file.folder || known && known.changed === file.changed)
-            return;
-        root.wishes.set(file.path, { path: file.path, real: file.real, changed: file.changed });
+            return false;
+        root.wishes.set(file.path, { file: file, many: before ? before.many + 1 : 1 });
         wish.restart();
+        return true;
     }
     function forget(path: string): void {
-        if (root.wishes.delete(path))
-            wish.restart();
+        const one = root.wishes.get(path);
+        if (!one || --one.many > 0)
+            return;
+        root.wishes.delete(path);
+        wish.restart();
     }
-    Timer { id: wish; interval: 60; onTriggered: root.tell({ about: [...root.wishes.values()] }) }
+    Timer { id: wish; interval: 60; onTriggered: root.tell({ about: [...root.wishes.values()].map(one => ({ path: one.file.path, real: one.file.real, changed: one.file.changed })) }) }
     Timer { id: news; interval: 50; onTriggered: root.told++ }
 
     // --- jobs ------------------------------------------------------------------------------
@@ -119,6 +125,8 @@ Singleton {
             root.can = said.can;
             root.awake = true;
             root.began();
+            if (root.wishes.size > 0)
+                wish.restart();
         } else if (said.inside !== undefined) {
             root.counted(said.inside, said.rows, said.wrong || "");
         } else if (said.facts !== undefined) {

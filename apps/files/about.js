@@ -74,14 +74,17 @@ async function lengthOf(path, changed) {
 }
 
 // --- a picture of what is in it ------------------------------------------------------------
+// The picture itself will do if nothing makes a small one of it.
+const PLAIN = /^image\/(png|jpeg|webp|gif|bmp|svg\+xml)$/;
 async function pictureOf(path, type, changed) {
+    const plain = PLAIN.test(type) ? path : "";
     if (!maker)
-        return places.kindOfType(type) === "image" ? path : "";
+        return plain;
     const uri = GLib.filename_to_uri(path, null), ready = maker.lookup(uri, changed);
     if (ready)
         return ready;
     if (!maker.can_thumbnail(uri, type, changed))
-        return "";
+        return plain;
     const made = await later(maker, "generate_thumbnail_async", uri, type, null);
     await later(maker, "save_thumbnail_async", made, uri, changed, null);
     return maker.lookup(uri, changed) ?? "";

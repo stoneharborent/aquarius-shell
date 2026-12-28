@@ -29,12 +29,12 @@ Item {
     property string asked: ""
     onWhichChanged: root.ask()
     Component.onCompleted: root.ask()
-    Component.onDestruction: Worker.forget(root.asked)
+    Component.onDestruction: if (root.asked !== "") Worker.forget(root.asked)
     function ask(): void {
-        if (root.asked !== "" && root.asked !== root.file.path)
-            Worker.forget(root.asked);
-        root.asked = root.file.path;
-        Worker.want(root.file);
+        const before = root.asked;
+        root.asked = Worker.want(root.file) ? root.file.path : "";
+        if (before !== "")
+            Worker.forget(before);
     }
 
     Rounded {

@@ -26,18 +26,22 @@ FocusScope {
     property Item before: null
 
     function show(rows: var, x: real, y: real, under: Item): void {
-        // Two lines next to each other, or one at an end, is one too many.
-        const list = rows.filter((row, at) => row !== undefined && (row || at > 0 && rows[at - 1]));
-        while (list.length > 0 && !list[list.length - 1])
-            list.pop();
         if (!root.open)
             root.before = root.Window.activeFocusItem;
         root.startX = x;
         root.startY = y;
         root.under = under || null;
-        root.rows = list;
+        root.rows = root.tidy(rows);
         first.at = -1;
         root.forceActiveFocus();
+    }
+    // Rows that aren't there drop out, and a line next to another line or at an end
+    // is one too many.
+    function tidy(rows: var): var {
+        const there = rows.filter(row => row !== undefined), list = there.filter((row, at) => row || there[at - 1]);
+        if (list.length > 0 && !list[list.length - 1])
+            list.pop();
+        return list;
     }
     function hide(): void {
         if (!root.open)
@@ -101,7 +105,7 @@ FocusScope {
     AppMenuPane {
         id: second
         readonly property var parentRow: first.rows[first.at]
-        rows: parentRow && parentRow.more && !parentRow.off ? parentRow.more : []
+        rows: parentRow && parentRow.more && !parentRow.off ? root.tidy(typeof parentRow.more === "function" ? parentRow.more() : parentRow.more) : []
         visible: rows.length > 0
         room: root.height - 16
         x: first.x + first.width + 6 + width <= root.width - 8 ? first.x + first.width + 6 : Math.max(8, first.x - width - 6)

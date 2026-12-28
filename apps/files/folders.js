@@ -320,10 +320,12 @@ for (const what of ["mount-added", "mount-removed", "mount-changed", "volume-add
 // computer where nobody threw anything away yet.
 for (const part of ["files", "info"])
     GLib.mkdir_with_parents(`${GLib.get_user_data_dir()}/Trash/${part}`, 0o700);
-let bin = null;
+// Exported so that it is kept. Something that no function uses is cleared away after
+// a while, and then nobody would hear about the Trash any more.
+export let binWatch = null;
 try {
-    bin = fileOf(BIN).monitor_directory(Gio.FileMonitorFlags.NONE, null);
-    bin.connect("changed", placesSoon);
+    binWatch = fileOf(BIN).monitor_directory(Gio.FileMonitorFlags.NONE, null);
+    binWatch.connect("changed", placesSoon);
 } catch {
     // Then its number is told when something else changes.
 }

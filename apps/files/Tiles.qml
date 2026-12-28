@@ -37,8 +37,10 @@ Item {
     }
     GridView {
         id: grid
-        x: 19
-        width: root.across * root.cell
+        // A bit wider than the tiles, or the ring round the first ones is cut off.
+        x: 13
+        leftMargin: 6
+        width: root.across * root.cell + 6
         height: root.height
         clip: true
         topMargin: 20
@@ -50,6 +52,7 @@ Item {
         // Pulling with the mouse is for files. Two fingers and the wheel still move it.
         acceptedButtons: Qt.NoButton
         keyNavigationEnabled: false
+        currentIndex: -1                        // a "current" file would take the keys from a name
         model: ScriptModel { values: root.view.files; objectProp: "path" }
         delegate: Tile {
             required property var modelData

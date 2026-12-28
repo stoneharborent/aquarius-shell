@@ -26,7 +26,9 @@ Item {
     property var sum: ({})
     property var uses: ({})
     property int tag: 0
-    readonly property string which: root.none ? root.view.folder : root.files.map(file => file.path + file.changed).join("\n")
+    // Only a folder with others in it holds more than what is seen.
+    readonly property bool deep: root.none && root.view.projectFolder !== "" && Plan.isInside(root.view.folder, root.view.projectFolder) && root.view.all.some(file => file.folder)
+    readonly property string which: root.none ? root.view.folder + (root.deep ? root.view.all.length : "") : root.files.map(file => file.path + file.changed).join("\n")
     onWhichChanged: later.restart()
     Component.onCompleted: later.restart()
     Timer {
@@ -39,7 +41,7 @@ Item {
             // Counting all of a home folder or a drive would take minutes.
             if (!root.none && root.files.some(file => file.folder))
                 Worker.tell({ sum: root.view.real(root.files), tag: root.tag });
-            else if (root.none && root.view.projectFolder !== "" && Plan.isInside(root.view.folder, root.view.projectFolder))
+            else if (root.deep)
                 Worker.tell({ sum: [root.view.folder], tag: root.tag });
             if (root.film)
                 Worker.tell({ used: root.one.path, in: root.view.projectFolder });
@@ -67,9 +69,9 @@ Item {
         if (scene.scene !== "" || scene.take !== "")
             return scene.scene !== "" ? qsTr("Scene %1").arg(scene.scene) : qsTr("Take %1").arg(scene.take);
         if (root.none)
-            return root.view.bin ? "" : Words.together(root.view.files);
+            return root.view.bin || root.view.searching ? "" : Words.together(root.view.files);
         if (root.one && root.one.folder)
-            return root.all.files !== undefined ? Words.many(root.all.files, "files") : "";
+            return root.all.files === undefined ? "" : root.all.files === 0 ? qsTr("Empty") : Words.many(root.all.files, "files");
         return root.one && !["video", "image", "audio"].includes(root.one.kind) ? root.known.type || "" : "";
     }
     readonly property var rows: {
@@ -88,7 +90,7 @@ Item {
             return out;
         }
         add(qsTr("Picture"), Plan.pictureText(known.width || 0, known.height || 0, known.rate || 0));
-        add(qsTr("Size"), one.folder ? (root.all.size !== undefined ? Plan.sizeText(root.all.size) : "") : Plan.sizeText(one.size));
+        add(qsTr("Size"), one.folder ? (root.all.files > 0 ? Plan.sizeText(root.all.size) : "") : Plan.sizeText(one.size));
         if (known.shot > 0)
             add(root.film || one.kind === "image" ? qsTr("Shot") : qsTr("Made"), Words.day(known.shot / 1000, false));
         else
@@ -119,7 +121,8 @@ Item {
                 height: 128
                 Repeater {
                     model: root.one ? [root.one] : root.files.slice(0, 3).reverse()
-                    FilePicture {
+                    Rectangle {
+                        id: sheet
                         required property var modelData
                         required property int index
                         readonly property int behind: root.one ? 0 : Math.min(3, root.files.length) - 1 - index
@@ -127,11 +130,15 @@ Item {
                         y: root.one ? 0 : (2 - behind) * 9
                         width: root.one ? 204 : 186
                         height: root.one ? 128 : 110
-                        radius: 12
-                        glyph: 40
-                        badge: false
-                        file: modelData
-                        Rectangle { visible: !root.one; anchors.fill: parent; radius: 12; color: "transparent"; border { width: 2; color: Look.ground } }
+                        radius: 14
+                        color: root.one ? "transparent" : Look.ground
+                        FilePicture {
+                            anchors { fill: parent; margins: root.one ? 0 : 2 }
+                            radius: 12
+                            glyph: 40
+                            badge: false
+                            file: sheet.modelData
+                        }
                     }
                 }
                 Rectangle {
@@ -224,7 +231,7 @@ Item {
                 id: two
                 visible: !root.none
                 spacing: 10
-                readonly property bool plays: root.one !== null && !root.one.folder
+                readonly property bool plays: root.one !== null && !root.one.folder && !root.view.bin
                 PushButton {
                     visible: two.plays
                     width: (column.width - 10) / 2

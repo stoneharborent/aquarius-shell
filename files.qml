@@ -25,6 +25,9 @@ import "miracle"
 ShellRoot {
     id: root
 
+    // Nothing starts over by itself here: something may be being copied.
+    settings.watchFiles: false
+
     // Every window: { id, start, choose }.
     property var windows: []
     property int count: 0
@@ -84,11 +87,11 @@ ShellRoot {
 
         function open(where: string): void { root.openAt(where, false); }
         // Its folder, with this one chosen in it.
-        function show(where: string): void { root.openAt(where, true); }
+        function reveal(where: string): void { root.openAt(where, true); }
         // What the front window believes right now, for the checks and for bug reports.
         function status(): string {
             const view = root.frontWindow ? root.frontWindow.view : null;
-            return JSON.stringify(!view ? { windows: 0, jobs: Worker.jobs.length } : {
+            return JSON.stringify(!view ? { windows: 0, jobs: Worker.jobs.map(job => [job.kind, job.state]), asks: Ask.open ? Ask.about.title : "" } : {
                 windows: root.windows.length,
                 title: view.title,
                 folder: view.folder,

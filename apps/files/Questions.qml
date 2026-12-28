@@ -70,7 +70,7 @@ Scope {
                 return;
             const count = Words.many(job.number, "things");
             if (job.kind === "trash")
-                view.say(job.number === 1 ? qsTr("“%1” is in the Trash.").arg(job.name || Plan.nameOf(job.at === 1 ? job.first || "" : "")) : qsTr("%1 are in the Trash.").arg(count), qsTr("Undo"), () => view.undo());
+                view.say(job.number === 1 ? qsTr("“%1” is in the Trash.").arg(job.name) : qsTr("%1 are in the Trash.").arg(count), qsTr("Undo"), () => view.undo());
             else if ((job.kind === "copy" || job.kind === "move") && job.seconds > 4)
                 view.say(job.kind === "copy" ? qsTr("%1 copied to %2.").arg(count).arg(where) : qsTr("%1 moved to %2.").arg(count).arg(where), "", null);
         }

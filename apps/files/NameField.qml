@@ -21,7 +21,7 @@ Rectangle {
 
     TextInput {
         id: field
-        // Letting go of the field counts as an answer too, but only once.
+        // Letting go of the field is an answer too, but it only answers once.
         property bool over: false
         function end(name: string): void {
             if (over)
@@ -51,7 +51,7 @@ Rectangle {
             if (event.accepted)
                 field.end(event.key === Qt.Key_Escape ? root.file.name : field.text);
         }
-        onActiveFocusChanged: if (!activeFocus && !over) root.view.renameTo(root.file, field.text) || (root.view.renaming = "")
+        onActiveFocusChanged: if (!activeFocus && !over && !root.view.renameTo(root.file, field.text)) root.view.renaming = ""
     }
     MouseArea { anchors.fill: parent; z: -1; cursorShape: Qt.IBeamCursor }
 }

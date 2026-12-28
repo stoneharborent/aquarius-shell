@@ -8,6 +8,8 @@
 // =============================================================================
 import QtQuick
 
+import Quickshell
+
 import "../../miracle"
 import "plan.js" as Plan
 
@@ -45,6 +47,8 @@ Item {
         menu: () => root.rowsForDrive(drive)
     }))
 
+    function keyOf(row: var): string { return row.drive ? row.drive.id : row.path || row.name; }
+
     function rowsFor(path: string, pinned: bool): var {
         return [{ text: qsTr("Open"), does: () => root.view.go(path) }, { text: qsTr("Open in a new window"), does: () => root.view.another(path) },
             pinned ? null : undefined, pinned ? { text: qsTr("Take it off the list"), does: () => Memory.pin(path, false) } : undefined];
@@ -75,17 +79,20 @@ Item {
             id: column
             width: parent.width
 
+            // A row stays the same one while its number changes, or it would forget that
+            // the mouse is on it, or that something is being let go on it.
             Repeater {
-                model: [[root.view.projectName, root.projectRows, root.view.projectFolder], [qsTr("This computer"), root.computerRows, ""], [qsTr("Plugged in"), root.driveRows, ""]]
+                model: 3
                 Column {
                     id: group
-                    required property var modelData
-                    visible: group.modelData[1].length > 0
+                    required property int index
+                    readonly property var rows: [root.projectRows, root.computerRows, root.driveRows][group.index]
+                    visible: group.rows.length > 0
                     width: column.width
 
                     Item {
                         id: head
-                        readonly property string folder: group.modelData[2]
+                        readonly property string folder: group.index === 0 ? root.view.projectFolder : ""
                         readonly property bool on: head.folder !== "" && root.view.folder === head.folder
                         width: parent.width
                         height: 42
@@ -99,7 +106,7 @@ Item {
                             width: parent.width - 48
                             elide: Text.ElideRight
                             textFormat: Text.PlainText
-                            text: group.modelData[0]
+                            text: [root.view.projectName, qsTr("This computer"), qsTr("Plugged in")][group.index]
                             color: head.on || above.hovered && head.folder !== "" ? Look.ink : Look.quiet
                             font { family: Look.words; pixelSize: Look.small; weight: head.on ? Font.DemiBold : Font.Normal }
                         }
@@ -107,12 +114,13 @@ Item {
                         Tap { enabled: head.folder !== ""; onTapped: root.view.go(head.folder) }
                     }
                     Repeater {
-                        model: group.modelData[1]
+                        model: ScriptModel { values: group.rows.map(root.keyOf) }
                         Item {
-                            required property var modelData
+                            id: one
+                            required property string modelData
                             width: group.width
                             height: 38
-                            PlaceRow { x: 12; view: root.view; place: parent.modelData }
+                            PlaceRow { x: 12; view: root.view; place: group.rows.find(row => root.keyOf(row) === one.modelData) || { glyph: "folder", name: "" } }
                         }
                     }
                 }
@@ -125,7 +133,7 @@ Item {
         anchors { left: parent.left; leftMargin: 12; bottom: parent.bottom; bottomMargin: 12 }
         spacing: 8
         Repeater {
-            model: Worker.shown.slice(0, 3)
+            model: ScriptModel { values: Worker.shown.slice(0, 3); objectProp: "id" }
             JobCard { required property var modelData; job: modelData }
         }
     }

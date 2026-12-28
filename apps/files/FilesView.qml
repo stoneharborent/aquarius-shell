@@ -251,8 +251,9 @@ FocusScope {
                 root.say(Words.wrongName("taken", name), "", null);
         }
         function onEnded(job: var): void {
-            // What was put here is chosen, so it can be seen between the others.
-            if (job.made && job.to === root.folder && root.window.front)
+            // What was put here, or came back, is chosen: so it can be seen between the
+            // others.
+            if (job.made && root.window.front)
                 root.waitFor(job.made.filter(path => Plan.parentOf(path) === root.folder));
         }
     }
@@ -363,7 +364,7 @@ FocusScope {
         if (root.picked.length === 0)
             return;
         Memory.copy(root.picked.map(file => file.path), cut);
-        root.say(cut ? qsTr("Paste it where %1 should go.").arg(Words.called(root.picked)) : qsTr("%1 copied.").arg(Words.called(root.picked)), "", null);
+        root.say(cut ? qsTr("Paste it where %1 should go.").arg(Words.called(root.picked)) : qsTr("%1 can be pasted now.").arg(Words.called(root.picked)), "", null);
     }
     function paste(): void {
         const files = Memory.pasted();
@@ -444,8 +445,14 @@ FocusScope {
         if (root.picked.length > 0)
             Worker.tell({ bring: root.picked.map(file => file.path) });
     }
-    function undo(): void { if (Worker.past.undo) Worker.tell({ back: "undo" }); }
-    function redo(): void { if (Worker.past.redo) Worker.tell({ back: "redo" }); }
+    function undo(): void { root.goBack("undo"); }
+    function redo(): void { root.goBack("redo"); }
+    function goBack(way: string): void {
+        if (!Worker.past[way] || Worker.busy)
+            return;
+        root.say("", "", null);
+        Worker.tell({ back: way });
+    }
 
     // --- a folder for the project ---------------------------------------------------------------------
     readonly property string projectHome: {
@@ -478,11 +485,9 @@ FocusScope {
     }
     readonly property var offer: root.first && root.apps.apps === root.first.path ? root.apps : { all: [], more: [], first: null, usual: "", type: "" }
 
-    function appRows(): var {
-        const row = app => ({ text: app.name, does: () => root.openWith(app.id) });
-        const always = root.offer.all.concat(root.offer.more).filter(app => app.id !== root.offer.usual);
-        return [...root.offer.all.map(row), null, ...root.offer.more.slice(0, 14).map(row), null,
-            { text: qsTr("Always with"), more: always.slice(0, 18).map(app => ({ text: app.name, does: () => Worker.tell({ always: root.offer.type, app: app.id }) })), off: always.length === 0 }];
+    function appRows(does: var): var {
+        const row = app => ({ text: app.name, on: app.id === root.offer.usual, does: () => does(app) });
+        return [...root.offer.all.map(row), null, ...root.offer.more.slice(0, 16).map(row)];
     }
     function orderRows(): var {
         const row = (by, text) => ({ text: text, on: root.look.by === by, does: () => root.change({ by: by, turned: false }) });
@@ -501,12 +506,14 @@ FocusScope {
             return [{ text: qsTr("Bring back"), does: () => root.bring() }, null, { text: qsTr("Delete for good"), hint: "Cmd Backspace", does: () => root.erase() }];
         return [
             { text: qsTr("Open"), hint: "Return", does: () => root.open(files) },
-            one && one.folder ? { text: qsTr("Open in a new window"), does: () => root.another(one.path) } : files.some(file => file.folder) ? undefined : { text: qsTr("Open with"), more: root.appRows() },
+            one && one.folder ? { text: qsTr("Open in a new window"), does: () => root.another(one.path) } : undefined,
+            files.some(file => file.folder) ? undefined : { text: qsTr("Open with"), more: () => root.appRows(app => root.openWith(app.id)) },
+            one && !one.folder ? { text: qsTr("Always open with"), more: () => root.appRows(app => Worker.tell({ always: root.offer.type, app: app.id })) } : undefined,
             { text: qsTr("Quick look"), hint: "Space", off: !one, does: () => root.peek() },
             null,
             { text: qsTr("Copy"), hint: "Cmd C", does: () => root.copy(false) },
             { text: qsTr("Cut"), hint: "Cmd X", does: () => root.copy(true) },
-            { text: qsTr("One more of it"), hint: "Cmd D", does: () => root.twin() },
+            { text: qsTr("Duplicate"), hint: "Cmd D", does: () => root.twin() },
             root.otherDrives.length > 0 ? { text: qsTr("Copy to"), more: root.driveRows(files) } : undefined,
             null,
             { text: qsTr("Rename"), hint: "F2", off: !one, does: () => root.rename() },
@@ -550,7 +557,7 @@ FocusScope {
             { text: qsTr("New folder"), hint: "Shift Cmd N", off: !root.writes, does: () => root.newFolder() },
             { text: qsTr("Find"), hint: "Cmd F", does: () => root.searching = true },
             null, ...root.undoRows(), null,
-            { text: some ? Words.called(root.picked) : qsTr("What is chosen"), off: !some, more: some ? root.pickedRows().filter((row, at, all) => row !== undefined && (row || all[at - 1])) : [] },
+            { text: some ? Words.called(root.picked) : qsTr("What is chosen"), off: !some, more: some ? root.pickedRows() : [] },
             { text: qsTr("Paste"), hint: "Cmd V", off: Memory.pasted().length === 0 || !root.writes, does: () => root.paste() },
             { text: qsTr("Choose all"), hint: "Cmd A", off: root.files.length === 0, does: () => root.chosen = root.paths },
             null,

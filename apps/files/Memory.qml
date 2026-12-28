@@ -45,7 +45,8 @@ Singleton {
         const views = Object.assign({}, root.saved.views), now = Object.assign(root.viewOf(folder), changed);
         delete views[folder];               // so that the last ones used stay
         views[folder] = now;
-        root.set("views", Object.fromEntries(Object.entries(views).slice(-300)));
+        Object.keys(views).slice(0, -300).forEach(old => delete views[old]);
+        root.set("views", views);
     }
     function pin(folder: string, on: bool): void {
         root.set("pins", root.pins.filter(one => one !== folder).concat(on ? [folder] : []));

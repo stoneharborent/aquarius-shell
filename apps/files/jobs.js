@@ -44,7 +44,8 @@ class Stopped extends Error {}
 class Over extends Error {}             // it makes no sense to go on
 
 function begin(kind, files, to = "") {
-    const job = { id: ++count, kind, to, files, state: "waiting", all: 0, done: 0, number: files.length, at: 0, name: "", began: 0, told: 0,
+    const job = { id: ++count, kind, to, files, state: "waiting", all: 0, done: 0, number: files.length, at: 0,
+        name: files.length > 0 ? GLib.path_get_basename(files[0]) : "", began: 0, told: 0,
         stop: new Gio.Cancellable(), wrong: [], steps: [], rule: {}, leaving: [], gone: new Set() };
     jobs.set(job.id, job);
     return job;
