@@ -19,6 +19,7 @@ Sheet {
     Menu {
         id: menu
         bare: true
+        snug: true
         width: parent.width
         rows: [
             { text: qsTr("Restart"), does: () => Ask.restart(root.screen) },

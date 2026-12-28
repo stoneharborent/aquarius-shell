@@ -20,6 +20,8 @@ FocusScope {
     property int wide: 226
     // Inside a panel, that has a pane of glass already.
     property bool bare: false
+    // Only as wide as its longest line. For short lists of words, without hints.
+    property bool snug: false
 
     // The way down: the texts of the rows that were opened.
     property var path: []
@@ -61,7 +63,10 @@ FocusScope {
             root.at = to;
     }
 
-    implicitWidth: root.wide
+    FontMetrics { id: letters; font { family: Look.words; pixelSize: Look.text; weight: Font.Medium } }
+    // 8 beside the rows and 12 inside them, on both sides.
+    implicitWidth: !root.snug ? root.wide
+        : 40 + Math.ceil(Math.max(0, ...root.list.map(row => row ? letters.advanceWidth(row.text) : 0)))
     implicitHeight: column.height + 16
 
     Accessible.role: Accessible.PopupMenu
@@ -139,7 +144,7 @@ FocusScope {
                 }
                 Text {
                     x: line.modelData && (line.modelData.back || line.modelData.on !== undefined) ? 34 : 12
-                    width: parent.width - x - 40
+                    width: parent.width - x - (root.snug ? 11 : 40)
                     anchors.verticalCenter: parent.verticalCenter
                     elide: Text.ElideRight
                     text: line.modelData ? line.modelData.text : ""
