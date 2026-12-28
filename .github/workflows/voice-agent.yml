@@ -49,7 +49,7 @@ jobs:
       - name: Get the newest desktop
         if: endsWith(github.ref_name, '-next')
         run: |
-          git fetch -q --depth=1 origin feat/mac-miracle-look
+          git fetch -q --depth=1 origin feat/mac-waiting-window
           git worktree add -q --detach /tmp/desktop FETCH_HEAD
           git -C /tmp/desktop log -1 --format='The desktop is %h: %s'
           echo DESKTOP=/tmp/desktop >> "${GITHUB_ENV}"
