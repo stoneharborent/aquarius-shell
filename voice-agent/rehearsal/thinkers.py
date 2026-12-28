@@ -376,7 +376,9 @@ def for_own(headers, body):
 
 
 def for_chat(body):
-    parts = [p for m in body["messages"] if m["role"] == "user" for p in m["content"]]
+    parts = []
+    for said in (m["content"] for m in body["messages"] if m["role"] == "user"):
+        parts += [{"type": "text", "text": said}] if isinstance(said, str) else said
     pictures = [base64.b64decode(p["image_url"]["url"].partition("base64,")[2]) for p in parts if p["type"] == "image_url"]
     return [p["text"] for p in parts if p["type"] == "text"], pictures
 

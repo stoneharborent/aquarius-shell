@@ -22,7 +22,8 @@ begin() {
 
     root install -m 755 /tools/ears.sh /usr/libexec/aquarius/vane-dictate
     root sh -c 'mkdir -p /dev/accel && : > /dev/accel/accel0'
-    me systemctl --user set-environment MIRACLE_PRETEND=http://127.0.0.1:8090
+    pretend="MIRACLE_PRETEND=http://127.0.0.1:8090"
+    me systemctl --user set-environment "${pretend}"
     start_page
     (me python3 /tools/thinkers.py 8090 --keep /tmp/said --never sevenfiveone > "${out}/thinkers.log" 2>&1 &)
     log_in || return 1
@@ -61,7 +62,7 @@ terminal() {    # terminal COMMAND: in a new window, and what it says goes into 
     me gtk-launch org.gnome.Ptyxis; sleep 5
     # Behind whatever is in use, because nobody has clicked on it.
     me python3 -I /tools/front.py org.gnome.Ptyxis
-    types "$1 | tee /tmp/terminal.log"
+    types "$1 | tee -i /tmp/terminal.log"    # -i: Control-C is only for the command
 }
 sees() {    # sees WORDS [SECONDS]: until Terminal says that, after what was seen before
     local at
@@ -120,7 +121,7 @@ by() {      # by WHO: the last question went there
 remove_it() {
     local one
     say "and off again"
-    me "${agent}" remove --yes
+    me env "${pretend}" "${agent}" remove --yes
     is_gone "${home}/miracle-agent" "the folder is gone"
     is_gone "/run/user/${id}/miracle-agent" "and what it wrote while it ran"
     for one in claude chatgpt openai google other; do

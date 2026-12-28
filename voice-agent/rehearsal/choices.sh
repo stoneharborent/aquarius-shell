@@ -76,7 +76,7 @@ is_gone "${home}/.local/bin/claude" "nothing was fetched"
 talk "What is 24 times 18?"; expect "24 times 18 is 432."; by own
 
 say "miracle check"
-me env XDG_SESSION_DESKTOP=miracleos MIRACLE_PRETEND=http://127.0.0.1:8090 "${agent}" check || bad "check"
+me env XDG_SESSION_DESKTOP=miracleos "${pretend}" "${agent}" check || bad "check"
 me "${agent}" report > "${out}/report.txt"; grep " thinks (" "${out}/report.txt"
 if grep -E "is-pretend|is-wrong|access-[0-9]|refresh-[0-9]" "${out}/report.txt"; then bad "a secret is in the report"; else ok "no secret is in the report"; fi
 podman cp mac:/tmp/said "${out}/said" > /dev/null 2>&1

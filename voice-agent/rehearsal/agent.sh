@@ -128,7 +128,7 @@ say "how much memory it takes"
 me systemctl --user show miracle-agent-brain -p MemoryCurrent,MemoryPeak,CPUUsageNSec
 me systemctl --user status miracle-agent-brain --no-pager -n 0 | cut -c -150
 say "miracle check"
-me env XDG_SESSION_DESKTOP=miracleos MIRACLE_PRETEND=http://127.0.0.1:8090 "${agent}" check || bad "check"
+me env XDG_SESSION_DESKTOP=miracleos "${pretend}" "${agent}" check || bad "check"
 me "${agent}" report > "${out}/report.txt"; wc "${out}/report.txt"
 podman cp mac:/tmp/said "${out}/said" > /dev/null 2>&1
 
