@@ -1,0 +1,5 @@
+
+(gjs:4504): Gdk-WARNING **: 18:03:05.850: Vulkan: Loader Message: setup_loader_term_phys_devs:  Failed to detect any valid GPUs in the current config
+
+(gjs:4504): Gdk-WARNING **: 18:03:05.850: vkEnumeratePhysicalDevices(): Initialization of an object could not be completed for implementation-specific reasons. (VK_ERROR_INITIALIZATION_FAILED) (-3)
+nothing: Dismissed by user
