@@ -12,7 +12,9 @@
 // =============================================================================
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
+import { once } from "node:events";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { createServer } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -192,6 +194,21 @@ const starts = [start("https://a.example"), start("https://a.example")];
 stamp("two");
 starts.push(start("--private-window"), start());
 check("a new version of ours makes Firefox look again, and only once", starts, ["1 https://a.example", "keeps https://a.example", "1 --private-window", "keeps"]);
+
+// Whoever opens a link may wait until the launcher is over, and may read along. That is over once the
+// browser has a place of its own, and not when it is closed. Here systemd is two small scripts.
+const run = join(place, "run"), tools = join(place, "tools"), said = join(place, "said"), script = (path, text) => writeFileSync(path, `#!/bin/sh\n${text}\n`, { mode: 0o755 });
+[join(run, "systemd"), tools].forEach(folder => mkdirSync(folder, { recursive: true }));
+script(join(tools, "systemd-run"), `sleep 0.3; echo "in its place" > '${said}'; while [ "$1" != -- ]; do shift; done; shift; exec "$@"`);
+script(join(tools, "systemd-cat"), `shift; exec "$@" >> '${said}' 2>&1`);
+script(join(app, "firefox"), 'sleep 1; echo "closed: $*"');
+const systemd = createServer().listen(join(run, "systemd/private"));
+await once(systemd, "listening");
+const heard = execFileSync("sh", [here("session/gnome/miracleos-browser"), "https://a.example"], { env: { PATH: `${tools}:${process.env.PATH}`, HOME: place, MIRACLE_BROWSER: app, XDG_RUNTIME_DIR: run } }).toString();
+const atOnce = readFileSync(said, "utf8");
+await new Promise(over => setTimeout(over, 1500));
+check("whoever opens a link doesn't wait until the browser is closed", [heard, atOnce, readFileSync(said, "utf8")], ["", "in its place\n", "in its place\nclosed: https://a.example\n"]);
+systemd.close();
 rmSync(place, { recursive: true });
 
 console.log(`  ${done - failed} of ${done} checks on our own browser passed`);
