@@ -7,15 +7,19 @@
 // too, and GNOME's own program makes them, locked away from everything else.
 // Anything that reads a clip is a program of its own: a broken file that brings
 // it down doesn't take the window along.
+//
+// What is only in Miracle Drive has them too. Of a clip only the few parts are read that
+// it takes. They are put where they belong once the file is here, so they are made once.
 // =============================================================================
 import Gio from "gi://Gio";
 import GioUnix from "gi://GioUnix";
 import GLib from "gi://GLib";
 
 import { complain, later, run, say, wait } from "../talk.js";
-import { kindOf, places, plan } from "./folders.js";
+import * as Cloud from "./cloud.js";
+import { awayAt, kindOf, places, plan } from "./folders.js";
 
-let small = null, wide = null;
+let small = null, wide = null, Pixbuf = null;
 try {
     const { default: GnomeDesktop } = await import("gi://GnomeDesktop?version=4.0");
     // 512 points wide, because on the screen of a Mac every point is four. And 1024 for the
@@ -23,6 +27,7 @@ try {
     const { DesktopThumbnailFactory: Maker, DesktopThumbnailSize: Size } = GnomeDesktop;
     small = Maker.new(Size.XLARGE);
     wide = Maker.new(Size.XXLARGE);
+    ({ default: { Pixbuf } } = await import("gi://GdkPixbuf"));
 } catch {
     printerr("small pictures of videos can't be made here");
 }
@@ -37,8 +42,8 @@ const lives = path => GLib.file_test(path, GLib.FileTest.IS_REGULAR);
 // Next to a clip in a camera's own format lies a small one, and that one can be
 // shown on any computer.
 function smallOne(path) {
-    const folder = GLib.path_get_dirname(path);
-    return plan.smallOnes(GLib.path_get_basename(path)).map(name => `${folder}/${name}`).find(lives) ?? "";
+    const folder = GLib.path_get_dirname(path), all = plan.smallOnes(GLib.path_get_basename(path)).map(name => `${folder}/${name}`);
+    return all.find(lives) ?? all.find(awayAt) ?? "";
 }
 const isRaw = path => /\.(r3d|nev|braw|crm)$/i.test(path);
 
@@ -66,11 +71,15 @@ GLib.timeout_add_seconds(GLib.PRIORITY_LOW, 20, () => {
     keepLengths();
     return GLib.SOURCE_CONTINUE;
 });
-async function lengthOf(path, changed) {
+const LITTLE = ["-probesize", "500000"];  // what isn't here comes over the network, so not five million bytes
+async function lengthOf({ from: path, when: changed, id }) {
     const known = lengths.get(path);
     if (known?.[0] === changed)
         return known[1];
-    const seconds = Number((await run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", path], 15)).trim()) || 0;
+    const from = id ? [...LITTLE, await Cloud.link(id, "proxy")] : [path];
+    const text = await run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", ...from], 15), seconds = Number(text.trim()) || 0;
+    if (id && text === "")
+        throw new Error("Miracle Drive doesn't give it");
     lengths.delete(path);               // so that the last ones used stay
     lengths.set(path, [changed, Math.round(seconds)]);
     dirty = true;
@@ -80,8 +89,9 @@ async function lengthOf(path, changed) {
 // --- a picture of what is in it ------------------------------------------------------------
 // The picture itself will do if nothing makes a small one of it.
 const PLAIN = /^image\/(png|jpeg|webp|gif|bmp|svg\+xml)$/;
-async function pictureOf(path, type, changed, maker = small) {
-    const plain = PLAIN.test(type) ? path : "";
+async function pictureOf(by, maker = small) {
+    const { from: path, type, when: changed, id } = by;
+    const plain = PLAIN.test(type) && !id ? path : "";
     if (!maker)
         return plain;
     const uri = GLib.filename_to_uri(path, null), ready = maker.lookup(uri, changed);
@@ -89,54 +99,93 @@ async function pictureOf(path, type, changed, maker = small) {
         return ready;
     if (!maker.can_thumbnail(uri, type, changed))
         return plain;
-    const made = await later(maker, "generate_thumbnail_async", uri, type, null);
-    await later(maker, "save_thumbnail_async", made, uri, changed, null);
+    if (id) {
+        await fetchPicture(by, uri);
+    } else {
+        const made = await later(maker, "generate_thumbnail_async", uri, type, null);
+        await later(maker, "save_thumbnail_async", made, uri, changed, null);
+    }
     return maker.lookup(uri, changed) ?? "";
 }
-// What a file is shown by, and the time that belongs to it.
-function shownBy(own, real, changed) {
-    const from = isRaw(own) && smallOne(own) || own;
-    return [from, typeOf(from), from === own && !real ? changed : changedOf(from)];
+// The same for something that isn't here, in both sizes at once: of a clip one picture from a
+// third of it, and the nearest one that stands on its own. The others need all that comes
+// before them. Anything else has to come as a whole, so it can't be large.
+const MOST = 40 * 1024 * 1024;
+async function fetchPicture(by, uri) {
+    const { type, when: changed, id, size } = by;
+    const part = Gio.File.new_for_path(`${GLib.get_user_cache_dir()}/miracleos/${GLib.uuid_string_random()}`);
+    GLib.mkdir_with_parents(part.get_parent().get_path(), 0o700);
+    try {
+        let made = null;
+        if (type.startsWith("video/")) {
+            await run(["ffmpeg", "-v", "error", "-nostdin", ...LITTLE, "-noaccurate_seek", "-ss", String(await lengthOf(by) / 3), "-i", await Cloud.link(id, "proxy"),
+                "-map", "0:V:0", "-frames:v", "1", "-vf", "scale=1024:1024:force_original_aspect_ratio=decrease", "-c:v", "png", "-f", "image2pipe", "-y", part.get_path()], 60);
+            made = Pixbuf.new_from_file(part.get_path());
+        } else if (size <= MOST) {
+            await Cloud.fetch(id, part);
+            made = await later(wide, "generate_thumbnail_async", part.get_uri(), type, null);
+        }
+        if (!made)
+            return;
+        const most = Math.max(made.get_width(), made.get_height()), fit = Math.min(1, 512 / most);
+        await later(wide, "save_thumbnail_async", made, uri, changed, null);
+        await later(small, "save_thumbnail_async", made.scale_simple(Math.max(1, Math.round(made.get_width() * fit)), Math.max(1, Math.round(made.get_height() * fit)), 2), uri, changed, null);
+    } finally {
+        await later(part, "delete_async", GLib.PRIORITY_DEFAULT, null).catch(() => {});
+    }
+}
+// What a file is shown by: itself, or its small copy. That one can lie elsewhere than the clip.
+function shownBy({ path, real, changed, id, size }) {
+    const own = real ?? path, from = isRaw(own) && smallOne(own) || own, type = typeOf(from);
+    if (from === own)
+        return { from, type, when: real ? changedOf(own) : changed, id, size };
+    const far = lives(from) ? null : awayAt(from);
+    return { from, type, when: far?.changed ?? changedOf(from), id: far?.id, size: far?.size };
 }
 const typeOf = path => Gio.content_type_guess(path, null)[0];
 const changedOf = path => Gio.File.new_for_path(path).query_info("time::modified", Gio.FileQueryInfoFlags.NONE, null).get_modification_date_time().to_unix();
 
-// Only for what somebody can see. A new list takes the place of the old one.
-let wanted = [];
-let busy = 0;
+// Only for what somebody can see. A new list takes the place of the old one. What comes from
+// Miracle Drive has a line of its own, so nothing that is here has to wait for it.
+const lines = [{ files: [], busy: 0 }, { files: [], busy: 0 }];
 export function about(files) {
-    wanted = files;
-    while (busy < 2 && wanted.length > 0)
-        next();
+    for (const [at, line] of lines.entries()) {
+        line.files = files.filter(file => at === (file.id ? 1 : 0));
+        while (line.busy < 2 && line.files.length > 0)
+            next(line);
+    }
 }
-async function next() {
-    const { path, real, changed } = wanted.shift();
-    busy++;
-    let picture = "", seconds = 0;
+async function next(line) {
+    const file = line.files.shift(), { path, changed } = file;
+    line.busy++;
+    let picture = "", seconds = 0, again = false;
     try {
-        const [from, type, when] = shownBy(real ?? path, real, changed), kind = kindOf(from, type);
+        const by = shownBy(file), kind = kindOf(by.from, by.type);
         try {
-            picture = await pictureOf(from, type, when);
+            picture = await pictureOf(by);
         } catch {
-            // Then it keeps the drawing of its kind.
+            again = Boolean(by.id);     // else it keeps the drawing of its kind
         }
         if (kind === "video" || kind === "audio") {
             say({ about: path, changed, picture, seconds: 0 });
-            seconds = await lengthOf(from, when);
+            seconds = await lengthOf(by);
         }
     } catch (error) {
-        complain(error);                // it was thrown away in the meantime
+        if (file.id)
+            again = true;               // it can't be reached now
+        else
+            complain(error);            // it was thrown away in the meantime
     }
-    say({ about: path, changed, picture, seconds });
-    busy--;
-    if (wanted.length > 0)
-        next();
+    say({ about: path, changed, picture, seconds, ...again && { again } });
+    line.busy--;
+    if (line.files.length > 0)
+        next(line);
 }
 
 // A sharp one of the file that somebody looks at. Who walks past many of them gets the last.
 let looked = null, looking = false;
-export async function large(path, real, changed) {
-    looked = { path, real, changed };
+export async function large(file) {
+    looked = file;
     if (looking)
         return;
     looking = true;
@@ -144,8 +193,8 @@ export async function large(path, real, changed) {
         const one = looked;
         looked = null;
         try {
-            const [from, type, when] = shownBy(one.real ?? one.path, one.real, one.changed);
-            say({ large: one.path, changed: one.changed, picture: PLAIN.test(type) ? from : await pictureOf(from, type, when, wide) });
+            const by = shownBy(one);
+            say({ large: one.path, changed: one.changed, picture: PLAIN.test(by.type) && !by.id ? by.from : await pictureOf(by, wide) });
         } catch {
             // Then the small one stays.
         }
@@ -156,7 +205,7 @@ export async function large(path, real, changed) {
 // Somebody wants to unplug a drive: nothing on it is read any more.
 export async function letGo(folder) {
     const on = path => plan.isInside(path, folder);
-    wanted = wanted.filter(({ path, real }) => !on(real ?? path));
+    lines[0].files = lines[0].files.filter(({ path, real }) => !on(real ?? path));
     if (shown && on(Gio.File.new_for_uri(shown.uri).get_path() ?? ""))
         await unpeek();
 }
@@ -203,7 +252,9 @@ function photoFacts(path) {
     photo.open_path(path);
     return { camera: text("Exif.Image.Model"), shot: plan.moment(text("Exif.Photo.DateTimeOriginal")) };
 }
-export async function facts(path, real) {
+export async function facts({ path, real, id, changed }) {
+    if (id)
+        return farFacts(path, id, changed);
     const file = Gio.File.new_for_path(real ?? path);
     const info = await later(file, "query_info_async", "standard::content-type,standard::size,standard::symlink-target,time::modified,time::created", Gio.FileQueryInfoFlags.NONE, GLib.PRIORITY_DEFAULT, null);
     const own = file.get_path(), type = info.get_content_type() ?? "", kind = kindOf(GLib.path_get_basename(own), type);
@@ -224,6 +275,26 @@ export async function facts(path, real) {
         }
     }
     say(out);
+}
+// What can be told from afar. Which camera it was would take too many questions.
+async function farFacts(path, id, changed) {
+    const type = typeOf(path), kind = kindOf(path, type), out = { facts: path, type: Gio.content_type_get_description(type), changed };
+    try {
+        if (["video", "audio"].includes(kind))
+            Object.assign(out, await filmFacts(await Cloud.link(id)));
+    } catch {
+        // It can't be reached now.
+    }
+    say(out);
+}
+// Which device something came into Miracle Drive from. Only the server knows that.
+export async function added(path, id) {
+    try {
+        const { added } = await Cloud.ask("GET", id ? `/about?id=${id}` : `/about?path=${encodeURIComponent(path)}`);
+        say({ added: path, device: added.device ?? "", at: Math.floor(Date.parse(added.at) / 1000) });
+    } catch {
+        // Then nothing is said about it.
+    }
 }
 
 // --- opening -----------------------------------------------------------------------------------
@@ -352,9 +423,44 @@ async function watch() {
     }
 }
 
+// What is only in Miracle Drive: a clip or a sound plays from there, and anything else comes
+// into a file that is gone again later. "" if it is too large for that, or can't come now.
+const LOOKS = `${GLib.get_user_cache_dir()}/miracleos/looks`;
+async function addressOf({ path, id, version, size }) {
+    if (["video", "audio"].includes(kindOf(path, typeOf(path))))
+        return Cloud.link(id, "proxy");
+    if (size > MOST)
+        return "";
+    const folder = `${LOOKS}/${version}`, file = Gio.File.new_for_path(`${folder}/${GLib.path_get_basename(path)}`), part = Gio.File.new_for_path(`${folder}/${GLib.uuid_string_random()}`);
+    if (!file.query_exists(null)) {
+        GLib.mkdir_with_parents(folder, 0o700);
+        await Cloud.fetch(id, part);
+        await later(part, "move_async", file, Gio.FileCopyFlags.OVERWRITE, GLib.PRIORITY_DEFAULT, null, null);
+    }
+    return file.get_uri();
+}
+// What nobody has looked at since yesterday goes.
+export async function tidy() {
+    await run(["find", LOOKS, "-mindepth", "1", "-mtime", "+0", "-delete"], 30);
+}
+
 // `stays`: it is open already, and only shows another file.
-export async function peek(path, stays, tag) {
-    const uri = path.startsWith("/") ? GLib.filename_to_uri(path, null) : path;
+export async function peek({ path, stays, tag, ...far }) {
+    const mine = shown = { uri: "", tag };
+    let uri = "";
+    try {
+        uri = far.id ? await addressOf({ path, ...far }) : path.startsWith("/") ? GLib.filename_to_uri(path, null) : path;
+    } catch {
+        // It can't be reached now.
+    }
+    // Somebody has chosen another one while it came.
+    if (shown !== mine)
+        return;
+    if (uri === "") {
+        shown = null;
+        say({ unseen: path, why: far.size > MOST ? "large" : "far" });
+        return;
+    }
     const show = () => ask(LOOK, "ShowFile", new GLib.Variant(words, [uri, "", !stays, ""].slice(0, words.length - 2)), 20000, Gio.DBusCallFlags.NONE);
     shown = { uri, tag };
     try {
@@ -370,7 +476,7 @@ export async function peek(path, stays, tag) {
     } catch {
         shown = null;
         there = false;
-        open([path], "");               // without that program it is opened
+        open([far.id ? uri : path], ""); // without that program it is opened
     }
 }
 // Somebody goes on in our window, and it would only stand behind that.

@@ -46,15 +46,22 @@ import GObject from "gi://GObject";
 
 import { complain, hear, later, say, wait } from "../talk.js";
 import * as About from "./about.js";
+import * as Cloud from "./cloud.js";
 import * as Edits from "./edits.js";
 import * as Folders from "./folders.js";
 import * as Jobs from "./jobs.js";
+import * as Keep from "./keep.js";
 
-// How much is in all of these. Only the last question counts.
+// How much is in all of these, and `far` is what of that is only in Miracle Drive. Only the
+// last question counts.
 let summing = null;
-async function sum(paths, tag) {
+async function sum(paths, away, tag) {
     summing?.cancel();
     const stop = summing = new Gio.Cancellable(), LINKS = Gio.FileQueryInfoFlags.NOFOLLOW_SYMLINKS;
+    const far = { files: 0, bytes: 0 }, addFar = some => {
+        far.files += some?.files ?? 0;
+        far.bytes += some?.bytes ?? 0;
+    };
     let size = 0, files = 0, folders = 0;
     const add = async (file, info) => {
         if (info.get_file_type() !== Gio.FileType.DIRECTORY) {
@@ -73,9 +80,16 @@ async function sum(paths, tag) {
         }
     };
     try {
-        for (const file of paths.map(Folders.fileOf))
-            await add(file, await later(file, "query_info_async", "standard::name,standard::type,standard::size", LINKS, GLib.PRIORITY_LOW, stop));
-        say({ sum: tag, size, files, folders });
+        for (const file of paths.map(Folders.fileOf)) {
+            const info = await later(file, "query_info_async", "standard::name,standard::type,standard::size", LINKS, GLib.PRIORITY_LOW, stop);
+            await add(file, info);
+            if (info.get_file_type() === Gio.FileType.DIRECTORY)
+                addFar((await Cloud.folder(Folders.pathOf(file)))?.notHere);
+        }
+        for (const one of away)
+            addFar(one.folder ? one.holds ?? (await Cloud.folder(one.path))?.notHere : { files: 1, bytes: one.size });
+        if (!stop.is_cancelled())
+            say({ sum: tag, size: size + far.bytes, files: files + far.files, folders, far });
     } catch {
         // Somebody chose something else, or it is gone.
     }
@@ -188,22 +202,25 @@ function tool(which, files) {
 
 say({ can: { zip: Jobs.packs, ready: INGEST !== null } });
 Jobs.tidy();
+About.tidy().catch(complain);
 Folders.drives.connect("mount-added", () => Jobs.tidy());
 Folders.tellPlaces();
+Cloud.begin();
 await hear({
     look: folder => Folders.look(folder),
     leave: folder => Folders.leave(folder),
     inside: folder => Folders.inside(folder),
     outside: folder => Folders.outside(folder),
     about: files => About.about(files),
-    large: (path, all) => About.large(path, all.real, all.changed),
-    facts: (path, all) => About.facts(path, all.real),
-    sum: (paths, all) => sum(paths, all.tag),
+    large: (path, all) => About.large({ path, ...all }),
+    facts: (path, all) => About.facts({ path, ...all }),
+    added: (path, all) => About.added(path, all.id),
+    sum: (paths, all) => sum(paths, all.away ?? [], all.tag),
     used: (path, all) => Edits.used(path, all.in),
     apps: (path, all) => About.apps(path, all.real),
     open: (paths, all) => About.open(paths, all.app),
     always: (type, all) => About.always(type, all.app),
-    peek: (path, all) => About.peek(path, all.stays, all.tag),
+    peek: (path, all) => About.peek({ path, ...all }),
     unpeek: () => About.unpeek(),
     copy: (paths, all) => Jobs.transfer("copy", paths, all.to, all.twin),
     move: (paths, all) => Jobs.transfer("move", paths, all.to),
@@ -217,7 +234,8 @@ await hear({
     makeAll: (folder, all) => Jobs.makeAll(folder, all.names, all.tag),
     rename: (path, all) => Jobs.rename(path, all.name, all.tag),
     zip: (paths, all) => Jobs.pack(paths, all.in, all.name),
-    stop: job => Jobs.stop(job),
+    keep: (files, all) => all.here ? Keep.bring(files, all.opens) : Keep.letGo(files),
+    stop: job => typeof job === "number" ? Jobs.stop(job) : Keep.stop(job),
     answer: (job, all) => Jobs.answer(job, all.how, all.all),
     back: way => Jobs.goBack(way),
     find: (text, all) => Folders.find(text, all.in, all.hidden),

@@ -9,11 +9,16 @@
 // A file is { path, name, folder, kind, size, changed } and, only where it is so,
 // { hidden, link, writing, from (where it was before the Trash), real (its own path) }.
 // A path is a path, except in the Trash: there it is "trash:///name".
+//
+// In a folder of Miracle Drive there is also what isn't on this computer: { away: true,
+// id, version }, and for a folder { holds: { files, bytes } }. Its path is the one it will
+// have when it comes, so then it stays where it is, with the same date and picture.
 // =============================================================================
 import Gio from "gi://Gio";
 import GLib from "gi://GLib";
 
-import { complain, later, say, script } from "../talk.js";
+import { complain, later, say, script, wait } from "../talk.js";
+import * as Cloud from "./cloud.js";
 
 export const plan = script(import.meta.url.replace(/[^/]+$/, "plan.js"), ["signOf", "smallOnes", "plainKey", "freeName", "nameOnDrive", "opposite", "isInside", "parentOf", "nameOf",
     "rateOf", "nikonFacts", "redFacts", "moment", "projectOrder", "driveName", "cardIn", "wordFor", "shortName"]);
@@ -56,6 +61,12 @@ export function entry(file, info) {
     }
     return out;
 }
+// The same for something that is only in Miracle Drive.
+function awayEntry({ id, path, kind, files, sizeBytes, changedMs, versionId }) {
+    const name = GLib.path_get_basename(path), folder = kind === "folder";
+    return { path, name, folder, kind: folder ? "folder" : kindOf(name, Gio.content_type_guess(name, null)[0]), size: folder ? 0 : sizeBytes, changed: Math.floor((changedMs ?? 0) / 1000),
+        ...(name.startsWith(".") || name.endsWith("~")) && { hidden: true }, away: true, id, ...!folder ? { version: versionId } : files !== undefined && { holds: { files, bytes: sizeBytes } } };
+}
 // Everything in a folder, a few hundred at a time.
 export async function* children(folder, wish, stop, flags = Gio.FileQueryInfoFlags.NONE) {
     const all = await later(folder, "enumerate_children_async", wish, flags, GLib.PRIORITY_DEFAULT, stop);
@@ -72,7 +83,9 @@ export async function* children(folder, wish, stop, flags = Gio.FileQueryInfoFla
 }
 
 // --- a folder that somebody looks at -----------------------------------------------------
-const seen = new Map();                 // path: { count, stop, files: Map, changed: Set, writing: Set, wrong }
+// `files` is what lies on the disk, `away` what is only in Miracle Drive, `told` what the
+// window knows. Names that may be different now are in `changed` until somebody looks.
+const seen = new Map();                 // path: { count, stop, files, away, told, changed, writing, cloud, inside, here, wrong }
 
 export function look(path) {
     const now = seen.get(path);
@@ -84,8 +97,10 @@ export function look(path) {
             tell(path, now);
         return;
     }
-    const one = { count: 1, stop: new Gio.Cancellable(), files: new Map(), changed: new Set(), writing: new Set(), timer: 0, ready: false, wrong: "" };
+    const one = { count: 1, stop: new Gio.Cancellable(), files: new Map(), away: new Map(), told: new Map(), marks: "{}", changed: new Set(), writing: new Set(), timer: 0, inside: false, here: true,
+        ready: false, wrong: "" };
     seen.set(path, one);
+    one.cloud = Cloud.watch(path, found => heard(path, one, found));
     begin(path, one);
 }
 function begin(path, one) {
@@ -94,8 +109,13 @@ function begin(path, one) {
     try {
         one.watch = fileOf(path).monitor_directory(Gio.FileMonitorFlags.WATCH_MOVES, null);
         one.watch.connect("changed", (_watch, file, other, what) => {
-            if (file.equal(fileOf(path)))
-                return [Gio.FileMonitorEvent.DELETED, Gio.FileMonitorEvent.UNMOUNTED, Gio.FileMonitorEvent.MOVED_OUT].includes(what) && lost(path, one);
+            if (file.equal(fileOf(path))) {
+                if ([Gio.FileMonitorEvent.DELETED, Gio.FileMonitorEvent.UNMOUNTED, Gio.FileMonitorEvent.MOVED_OUT].includes(what))
+                    vanished(path, one).catch(complain);
+                else if (what === Gio.FileMonitorEvent.CREATED && !one.here)
+                    begin(path, one);
+                return;
+            }
             for (const each of [file, other])
                 if (each && each.has_parent(fileOf(path)) && !PART.test(each.get_basename()))
                     one.changed.add(each.get_basename());
@@ -109,6 +129,8 @@ function begin(path, one) {
     }
     read(path, one).catch(complain);
 }
+// What is only in Miracle Drive, in a folder that somebody looks at.
+export const awayAt = path => seen.get(GLib.path_get_dirname(path))?.away.get(GLib.path_get_basename(path));
 export function leave(path) {
     const one = seen.get(path);
     if (!one || --one.count > 0)
@@ -116,16 +138,80 @@ export function leave(path) {
     seen.delete(path);
     one.stop.cancel();
     one.watch?.cancel();
+    Cloud.unwatch(one.cloud);
     if (one.timer)
         GLib.source_remove(one.timer);
 }
 function lost(path, one, wrong = "gone") {
     one.files.clear();
+    one.told.clear();
     one.wrong = wrong;
     say({ list: path, files: [], wrong });
 }
+// The folder isn't on the disk any more. In Miracle Drive it may have left only this computer.
+async function vanished(path, one) {
+    one.files.clear();
+    if (await isAway(path, one))
+        tell(path, one);
+    else if (seen.get(path) === one)
+        lost(path, one);
+}
+async function isAway(path, one) {
+    await Promise.race([Cloud.again(one.cloud), wait(3000)]);
+    one.here = !one.inside;
+    return one.inside && seen.get(path) === one;
+}
 function tell(path, one, more = false) {
-    say({ list: path, files: [...one.files.values()], ...more && { more }, ...one.odd && { odd: one.odd } });
+    one.told = new Map([...one.away, ...one.files]);
+    say({ list: path, files: [...one.told.values()], ...!one.here && { away: true }, ...more && { more }, ...one.odd && { odd: one.odd } });
+    if (one.marks !== "{}")
+        say({ marks: path, of: JSON.parse(one.marks) });
+}
+// Tells what is different now, of these names.
+function update(path, one, names) {
+    const files = [], gone = [];
+    for (const name of names) {
+        const now = one.files.get(name) ?? one.away.get(name), before = one.told.get(name);
+        if (JSON.stringify(now) === JSON.stringify(before))
+            continue;
+        if (now) {
+            one.told.set(name, now);
+            files.push(now);
+        } else {
+            one.told.delete(name);
+            gone.push(before.path);
+        }
+    }
+    if (files.length + gone.length > 0)
+        say({ changed: path, files, gone });
+}
+// What Miracle Drive knows of it, each time that may be different. Null: it isn't in there.
+function heard(path, one, found) {
+    const before = one.away, marks = { ...found?.marks };
+    one.inside = found !== null;
+    one.away = new Map();
+    for (const each of found?.away ?? []) {
+        const file = awayEntry(each);
+        one.away.set(file.name, file);
+        if (each.mark.state !== "away")
+            marks[file.name] = each.mark;
+    }
+    const was = one.marks;
+    one.marks = JSON.stringify(marks);
+    if (found && (one.wrong || !one.here && found.isHere)) {
+        one.here = true;
+        begin(path, one);
+    } else if (one.ready) {
+        // What isn't away any more has come. It is on the disk, and only that isn't told yet.
+        for (const name of before.keys())
+            if (!one.away.has(name))
+                one.changed.add(name);
+        update(path, one, one.away.keys());
+        if (one.changed.size > 0)
+            soon(path, one, 0);
+        if (one.marks !== was)
+            say({ marks: path, of: marks });
+    }
 }
 async function read(path, one) {
     const folder = fileOf(path), found = new Map();
@@ -149,13 +235,20 @@ async function read(path, one) {
                 tell(path, one, true);
             }
         }
+        one.here = true;
+        // Or what isn't here would jump in a moment later.
+        await Cloud.settled(one.cloud);
     } catch (error) {
-        if (!isStopped(error))
-            lost(path, one, WHY.find(([kind]) => error.matches?.(Gio.IOErrorEnum, kind))?.[1] ?? error.message);
-        return;
+        if (isStopped(error))
+            return;
+        const wrong = WHY.find(([kind]) => error.matches?.(Gio.IOErrorEnum, kind))?.[1] ?? error.message;
+        if (wrong !== "gone" || !await isAway(path, one))
+            return seen.get(path) === one && lost(path, one, wrong);
     } finally {
         one.reading = false;
     }
+    if (seen.get(path) !== one)
+        return;
     one.files = found;
     one.ready = true;
     one.wrong = "";
@@ -181,26 +274,25 @@ async function refresh(path, one) {
     one.changed.clear();
     if (names.length > 300)
         return read(path, one);
-    const folder = fileOf(path), files = [], gone = [];
+    const folder = fileOf(path);
+    let isLess = false;
     for (const name of names) {
-        const file = folder.get_child(name), before = one.files.get(name);
+        const file = folder.get_child(name);
         try {
             const now = entry(file, await later(file, "query_info_async", LOOK, Gio.FileQueryInfoFlags.NONE, GLib.PRIORITY_DEFAULT, one.stop));
             if (one.writing.has(name))
                 now.writing = true;
-            if (JSON.stringify(now) === JSON.stringify(before))
-                continue;
             one.files.set(name, now);
-            files.push(now);
         } catch (error) {
             if (isStopped(error))
                 return;
-            if (one.files.delete(name))
-                gone.push(before.path);
+            isLess = one.files.delete(name) || isLess;
         }
     }
-    if (files.length + gone.length > 0)
-        say({ changed: path, files, gone });
+    // In Miracle Drive it may only have left this computer.
+    if (isLess && one.inside)
+        await Promise.race([Cloud.again(one.cloud), wait(1000)]);
+    update(path, one, names);
 }
 
 // --- the folders of a project, and how much is in each -----------------------------------
@@ -423,6 +515,15 @@ async function search(words, text, path, hidden, stop) {
             if (isStopped(error))
                 throw error;
             // A folder that is closed for us holds nothing for us either.
+        }
+    }
+    // What is only in Miracle Drive, and there it is known already.
+    const far = await Cloud.search(words, path, plan.isInside).catch(() => []);
+    for (const one of far.map(awayEntry)) {
+        const name = plan.plainKey(one.name), isHidden = `${one.path.slice(path.length)}/`.includes("/.");
+        if (sum < most && words.every(word => name.includes(word)) && (hidden || !isHidden && !one.hidden)) {
+            sum++;
+            found.push(one);
         }
     }
     if (!stop.is_cancelled())
