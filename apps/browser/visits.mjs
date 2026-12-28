@@ -9,9 +9,11 @@
 //
 // Pages in a private window never get here, because Firefox itself doesn't keep them.
 // =============================================================================
-import { PlacesUtils } from "resource://gre/modules/PlacesUtils.sys.mjs";
+import { part } from "./parts.mjs";
 import { changedAt, historyId, historyRecord, isWeb, merge, same, tombstone } from "./records.mjs";
 import { LET_IN } from "./settings.mjs";
+
+const { PlacesUtils } = part("resource://gre/modules/PlacesUtils.sys.mjs");
 
 const { history } = PlacesUtils, { LINK, EMBED, FRAMED_LINK, DOWNLOAD } = history.TRANSITIONS;
 const SEEN_BY_NOBODY = [EMBED, FRAMED_LINK, DOWNLOAD], DAY = 86400000;
@@ -100,7 +102,7 @@ export class Visits {
     async clear(since) {
         await this.queue(() => this.store.forgetHistory(new Date().toISOString(), since));
         this.changed();
-        const { Sanitizer } = ChromeUtils.importESModule("resource:///modules/Sanitizer.sys.mjs");
+        const { Sanitizer } = part("resource:///modules/Sanitizer.sys.mjs");
         await this.quietly(() => Sanitizer.sanitize(["browsingHistoryAndDownloads", "cookiesAndStorage", "cache", "formdata"], { range: since ? [since * 1000, Date.now() * 1000] : null }));
         if (!since)
             Services.perms.removePermissionsExceptDefaults(Services.perms.all.filter(({ type }) => type !== LET_IN));

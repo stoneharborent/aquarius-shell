@@ -10,15 +10,17 @@
 // Writing down and taking in never happen at the same time. The way to the box can take
 // long, and nothing waits for that.
 // =============================================================================
-import { PlacesUtils } from "resource://gre/modules/PlacesUtils.sys.mjs";
-import { clearTimeout, setInterval, setTimeout } from "resource://gre/modules/Timer.sys.mjs";
 import { Favorites } from "./favorites.mjs";
 import { Pages, windows } from "./pages.mjs";
+import { part } from "./parts.mjs";
 import { Projects } from "./projects.mjs";
 import { Book, Box, BoxError, noteSession, round } from "./records.mjs";
 import { Settings } from "./settings.mjs";
 import { Store } from "./store.mjs";
 import { Visits } from "./visits.mjs";
+
+const { PlacesUtils } = part("resource://gre/modules/PlacesUtils.sys.mjs");
+const { clearTimeout, setInterval, setTimeout } = part("resource://gre/modules/Timer.sys.mjs");
 
 // Every window hears of this when there is something new in the records.
 export const NEWS = "miracle-news";

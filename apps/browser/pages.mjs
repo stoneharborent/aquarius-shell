@@ -16,10 +16,12 @@
 //     page to and fro.
 //   - An empty page, a page of Firefox itself, or a file of this computer has no record.
 // =============================================================================
-import { BrowserWindowTracker } from "resource:///modules/BrowserWindowTracker.sys.mjs";
-import { setTimeout } from "resource://gre/modules/Timer.sys.mjs";
+import { part } from "./parts.mjs";
 import { openProject } from "./projects.mjs";
 import { DEFAULT_GROUP, isWeb, sessionOf, weave } from "./records.mjs";
+
+const { BrowserWindowTracker } = part("resource:///modules/BrowserWindowTracker.sys.mjs");
+const { setTimeout } = part("resource://gre/modules/Timer.sys.mjs");
 
 const ID = "miracle-id", GROUP = "miracle-group", SEEN = "miracle-seen", SHOWN = "miracle-shown";
 const HOUR = 3600000, SETTLED = 1000;

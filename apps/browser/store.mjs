@@ -10,8 +10,10 @@
 // time. Here a page can be written down while a round is on its way, and by its time it
 // would be too old for the next one, so it is marked instead.
 // =============================================================================
-import { Sqlite } from "resource://gre/modules/Sqlite.sys.mjs";
+import { part } from "./parts.mjs";
 import { changedAt, plainAddress } from "./records.mjs";
+
+const { Sqlite } = part("resource://gre/modules/Sqlite.sys.mjs");
 
 const TABLES = [
     "CREATE TABLE records (id TEXT PRIMARY KEY, type TEXT NOT NULL, changed INTEGER NOT NULL, url TEXT, record TEXT NOT NULL, waiting INTEGER) WITHOUT ROWID",

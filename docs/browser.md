@@ -164,11 +164,12 @@ and for reports about how you use it. All of that is off.
 | `apps/browser/projects.mjs` | Which project is open, and which group belongs to it. It only reads what the desktop writes down, and asks the desktop when somebody wants to go to another one. |
 | `apps/browser/shown.mjs` | What there is to show in a window: its pages, the other projects, the favorites. Not a word in it on how that looks. |
 | `apps/browser/store.mjs` | Keeps what it knows on this computer. |
+| `apps/browser/parts.mjs` | The way to the parts of Firefox that we use. Firefox moves some of its parts to other folders with every version, and this one finds them again by their names. |
 | `apps/browser/sync.mjs`, `account.mjs` | The way to the box, and who is signed in there. |
 
 **If our part breaks, the browser still opens.** It is a Firefox with our settings then, and
-the open pages are still there. A new version of Firefox can do that, because it moves its
-own parts around now and then. That is what the checks below are for.
+the open pages are still there. A new version of Firefox can do that, because its own parts
+change now and then. That is what the checks below are for.
 
 ---
 
@@ -205,7 +206,7 @@ If something goes wrong, look for lines with `MiracleOS:` in the log:
 | `node tests/browser-firefox-tests.mjs /usr/lib64/firefox/firefox` | The browser, a pretend box and a pretend phone: pages, groups, favorites, history and settings go to and fro | Linux with Firefox |
 | `node tests/browser-projects-tests.mjs /usr/lib64/firefox` | A day with projects: links from other apps, windows that close and come back, and what somebody does on the phone meanwhile | Linux with Firefox |
 | `node tests/browser-shown-tests.mjs /usr/lib64/firefox` | What a window gets to show, the way to another project, adding and removing favorites, and the history: searching it, and clearing it | Linux with Firefox |
-| `node tests/browser-app-tests.mjs /usr/lib64/firefox` | The whole browser: its name and its picture, its promises, who it talks to, and Bitwarden's way to the box | Linux with Firefox |
+| `node tests/browser-app-tests.mjs /usr/lib64/firefox` | The whole browser: its name and its picture, its promises, who it talks to, Bitwarden's way to the box, and whether this Firefox still has every part that we use | Linux with Firefox |
 
 None of them needs the internet, and none touches your own Firefox. One after the other they
 take about a minute and a half.

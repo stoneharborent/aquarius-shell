@@ -10,8 +10,10 @@
 // The records have long ids and Firefox has short ones. A favorite of another device gets
 // a short one made from its long one, and one that was made here the other way round.
 // =============================================================================
-import { PlacesUtils } from "resource://gre/modules/PlacesUtils.sys.mjs";
+import { part } from "./parts.mjs";
 import { idsOf, isWeb, nameId, sessionOf, weave } from "./records.mjs";
+
+const { PlacesUtils } = part("resource://gre/modules/PlacesUtils.sys.mjs");
 
 const { bookmarks } = PlacesUtils, FOLDER = bookmarks.toolbarGuid, source = bookmarks.SOURCES.SYNC;
 

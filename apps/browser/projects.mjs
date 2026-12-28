@@ -18,11 +18,13 @@
 // never written here. Who wants to go to another one asks the desktop. Other desktops have no
 // projects, and then there are only groups.
 // =============================================================================
-import { FileUtils } from "resource://gre/modules/FileUtils.sys.mjs";
-import { NetUtil } from "resource://gre/modules/NetUtil.sys.mjs";
-import { Subprocess } from "resource://gre/modules/Subprocess.sys.mjs";
-import { setTimeout } from "resource://gre/modules/Timer.sys.mjs";
+import { part } from "./parts.mjs";
 import { DEFAULT_GROUP, joinGroups, noteGroups, sessionOf } from "./records.mjs";
+
+const { FileUtils } = part("resource://gre/modules/FileUtils.sys.mjs");
+const { NetUtil } = part("resource://gre/modules/NetUtil.sys.mjs");
+const { Subprocess } = part("resource://gre/modules/Subprocess.sys.mjs");
+const { setTimeout } = part("resource://gre/modules/Timer.sys.mjs");
 
 const { env, dirsvc } = Services;
 const isMiracle = env.get("XDG_CURRENT_DESKTOP").split(":").includes("MiracleOS");

@@ -14,6 +14,7 @@
 // Which sites want their desktop version (`desktopHosts`) means nothing here. It stays in
 // the record as the phone wrote it.
 // =============================================================================
+import { part } from "./parts.mjs";
 import { SETTINGS, meaning, noteSettings } from "./records.mjs";
 
 export const LET_IN = "trackingprotection";      // a site where trackers are let in
@@ -26,7 +27,7 @@ const ENGINES = { ddg: "duckDuckGo", google: "google", bing: "bing", ecosia: "ec
 const { prefs, perms } = Services;
 const sites = Cc["@mozilla.org/content-pref/service;1"].getService(Ci.nsIContentPrefService2);
 // Firefox moves this one now and then. If it is gone, only the search engine stops to follow.
-const search = () => ChromeUtils.importESModule("moz-src:///toolkit/components/search/SearchService.sys.mjs").SearchService;
+const search = () => part("moz-src:///toolkit/components/search/SearchService.sys.mjs").SearchService;
 // The zoom of a file on this computer, or of Firefox's own pages, is nobody else's business.
 const isHost = text => URL.canParse(`https://${text}`) && new URL(`https://${text}`).hostname === text;
 const letIn = () => perms.getAllByTypes([LET_IN]).filter(({ capability, principal }) => capability === perms.ALLOW_ACTION && isHost(principal.host));

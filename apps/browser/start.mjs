@@ -6,16 +6,18 @@
 // miracle.cfg runs this very early, when there is no window yet and not even the folder
 // of the person. So most of it waits for the pages of the last time.
 // =============================================================================
-const { BrowserDOMWindow } = ChromeUtils.importESModule("resource:///modules/BrowserDOMWindow.sys.mjs");
-const { NativeManifests } = ChromeUtils.importESModule("resource://gre/modules/NativeManifests.sys.mjs");
-const { PrivateBrowsingUtils } = ChromeUtils.importESModule("resource://gre/modules/PrivateBrowsingUtils.sys.mjs");
+import { part } from "./parts.mjs";
+
+const { BrowserDOMWindow } = part("resource:///modules/BrowserDOMWindow.sys.mjs");
+const { NativeManifests } = part("resource://gre/modules/NativeManifests.sys.mjs");
+const { PrivateBrowsingUtils } = part("resource://gre/modules/PrivateBrowsingUtils.sys.mjs");
 const READY = "sessionstore-windows-restored", BITWARDEN = "{446900e4-71c2-419f-a6a7-df9c091e268b}";
 const ours = name => ChromeUtils.importESModule(`resource://miracle/${name}.mjs`);
 
 // Its own name, in every sentence, and its own picture.
 L10nRegistry.getInstance().registerSources([new L10nFileSource("9-miracle", "app", Services.locale.availableLocales, "resource://miracle/name/")]);
 const names = Services.dirsvc.get("GreD", Ci.nsIFile);
-["miracle", "name", "chrome.manifest"].forEach(part => names.append(part));
+["miracle", "name", "chrome.manifest"].forEach(step => names.append(step));
 // The picture is found from where the file really is, and "miracle" is a link to there.
 names.normalize();
 Components.manager.QueryInterface(Ci.nsIComponentRegistrar).autoRegister(names);

@@ -10,7 +10,7 @@
 //   node tests/browser-app-tests.mjs /usr/lib64/firefox
 // =============================================================================
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -103,6 +103,32 @@ try {
     }), [true, []]);
     check("what belongs to the person, and what it can get again", is.places, [data, join(home, ".cache/miracleos/browser")]);
     check("and our part runs", existsSync(join(data, "miracle.sqlite")), true);
+
+    // --- the parts of Firefox that we use --------------------------------------------------------------
+    const files = readdirSync(here("apps/browser")).filter(name => name.endsWith(".mjs")).map(name => readFileSync(here(`apps/browser/${name}`), "utf8")).join("\n");
+    const used = [...files.matchAll(/(?:const \{ ([^}]+) \} = )?\bpart\("([^"]+)"\)(?:\.(\w+))?/g)].map(([, names, address, name]) => [address, names?.split(", ") ?? [name]]);
+    check("nothing is taken from Firefox in another way", files.match(/^.*(?:from|importESModule\() ?"(?:resource:\/\/(?:gre)?\/|moz-src:).*$/gm), null);
+    const parts = await firefox.run(used => {
+        const { part } = ChromeUtils.importESModule("resource://miracle/parts.mjs"), found = {};
+        const from = address => {
+            try {
+                return part(address);
+            } catch (error) {
+                return { error: String(error) };
+            }
+        };
+        for (const [address, names] of used)
+            for (const name of names.filter(name => !(name in from(address))))
+                (found.missing ??= []).push(`${name} in ${address}`);
+        // As if it had moved, from each of the three places to another one.
+        const usual = used.map(([address]) => address), moved = address => `resource://gre/modules/moved/${address.split("/").pop()}`;
+        found.lost = usual.filter(address => from(moved(address)) !== from(address));
+        found.never = from("resource://gre/modules/NeverThere.sys.mjs").error;
+        return found;
+    }, used);
+    check("each part of Firefox that we use is there", [used.length > 11, parts.missing ?? []], [true, []]);
+    check("also when it has moved", parts.lost, []);
+    check("and one that is gone is missed by its name", /NeverThere/.test(parts.never), true);
 
     // --- the secure page first ---------------------------------------------------------------------------
     await go(`http://plain.example:${port}/secret`);

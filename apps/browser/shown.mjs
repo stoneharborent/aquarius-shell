@@ -9,12 +9,14 @@
 //
 // A private window has its own pages, and the favorites. It knows nothing of projects.
 // =============================================================================
-import { PlacesUtils } from "resource://gre/modules/PlacesUtils.sys.mjs";
-import { PrivateBrowsingUtils } from "resource://gre/modules/PrivateBrowsingUtils.sys.mjs";
 import { addressOf, isAsleep, isEmpty, tabsIn, titleOf } from "./pages.mjs";
+import { part } from "./parts.mjs";
 import { openProject } from "./projects.mjs";
 import { DEFAULT_GROUP, plainAddress, sessionOf } from "./records.mjs";
 import { NEWS, Sync } from "./sync.mjs";
+
+const { PlacesUtils } = part("resource://gre/modules/PlacesUtils.sys.mjs");
+const { PrivateBrowsingUtils } = part("resource://gre/modules/PrivateBrowsingUtils.sys.mjs");
 
 const NO_NAME = "My project";           // the desktop calls it that too
 const EVENTS = ["TabOpen", "TabClose", "TabSelect", "TabMove", "TabShow", "TabHide", "TabAttrModified"];
