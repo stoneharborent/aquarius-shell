@@ -4,6 +4,7 @@
 # =============================================================================
 #     installed.sh IMAGE OUTPUT_FOLDER            everything below
 #     installed.sh IMAGE OUTPUT_FOLDER unplugged  only what a screen can do to it
+#     installed.sh IMAGE OUTPUT_FOLDER sizes      only Smaller, Normal and Bigger
 #
 # The other checks start our desktop by hand. This one starts the whole operating
 # system in a container, with systemd, and logs somebody in twice: to MiracleOS,
@@ -59,7 +60,7 @@ mkdir -p /etc/systemd/user/org.gnome.Shell@.service.d /etc/environment.d
 cat > /etc/systemd/user/org.gnome.Shell@.service.d/pretend.conf <<'UNIT'
 [Service]
 ExecStart=
-ExecStart=/usr/bin/gnome-shell --mode=%i --headless --virtual-monitor 2408x1506,3212x2008
+ExecStart=/usr/bin/gnome-shell --mode=%i --headless --virtual-monitor 2408x1506,4816x3012,4012x2508,3612x2260,3212x2008,2768x1732,1928x1204
 TimeoutStartSec=120
 UNIT
 mkdir -p /etc/systemd/user/miracleos-desktop.service.d
@@ -160,6 +161,35 @@ if [ "${ONLY}" = unplugged ]; then
     [ "${failures}" -eq 0 ]; exit
 fi
 
+# The three sizes in Settings, the way somebody picks them: the engine asks whether to
+# keep it, and goes back after 20 seconds if nobody says yes. The screen offers the same
+# numbers of dots as a real MacBook Neo, also the one that its screen chip can't show.
+sizes() {
+    local size number=0
+    say "Smaller, Normal and Bigger"
+    pick() { echo "{\"size\": \"$1\"}" | me bash -c 'export MIRACLE_SIZES=all; { cat; sleep 2; } | gjs -m /usr/share/aquarius-shell/miracle/keeper.js' | grep -E '"wrong"' | cut -c1-300 | sed 's/^/  /'; }
+    dots() { me gdctl show | grep -oE '[0-9]{4}x[0-9]{4}' | head -n 1; }
+    for size in smaller:3212x2008 normal:2408x1506 bigger:1928x1204 normal:2408x1506 smaller:3212x2008; do
+        number=$((number + 1)); pick "${size%:*}"
+        same "${number}: ${size%:*}" "$(dots)" "${size#*:}"
+        if [ "${number}" -le 3 ]; then shot "size-${size%:*}"; fi
+        me python3 /harness/hands.py key Return; sleep 2
+    done
+    pick normal; sleep 21
+    same "it stays when somebody says yes, and goes back when nobody does" "$(dots)" 3212x2008
+    pick normal; me python3 /harness/hands.py key Return; sleep 2
+    same "without a fall" "$(falls)" 0
+}
+if [ "${ONLY}" = sizes ]; then
+    me gdctl set --logical-monitor --primary --monitor Meta-0 --scale 2; sleep 3
+    me bash -c 'mkdir -p ~/.config/miracleos && cat > ~/.config/miracleos/desktop.json <<< "{ \"project\": \"short-film\", \"projects\": { \"short-film\": { \"name\": \"Short film\", \"apps\": [\"org.gnome.Nautilus\"] } } }"'
+    sleep 5; sizes
+    root mac journalctl -b --no-pager > "${OUT}/journal-sizes.txt"
+    grep -iE 'gnome-shell.*(warn|error|fail)|JS ERROR|settings,' "${OUT}/journal-sizes.txt" | cut -c1-220 | sort | uniq -c | sort -rn | head -30
+    echo ""; echo "${failures} problem(s)"
+    [ "${failures}" -eq 0 ]; exit
+fi
+
 me gdctl set --logical-monitor --primary --monitor Meta-0 --scale 2
 sleep 20
 is "somebody new is asked" 's["first"]["at"] == "language" and s["first"]["keyboard"] != ""'
@@ -226,6 +256,7 @@ me systemctl --user set-environment QT_QUICK_BACKEND=software
 me systemctl --user restart miracleos-desktop.service; sleep 15
 is "the project is there" 's["project"] == "Short film" and s["first"] == {}'
 shot 2-desktop
+sizes
 
 say "The keys"
 press() { me python3 /harness/hands.py chord "$@"; sleep 2; }

@@ -38,15 +38,19 @@ same("a name in another language", plan.find("ecran", { screen: "Écran" }).map(
 // --- sizes -----------------------------------------------------------------------
 const mode = (width, height, scales, more) => ({ id: `${width}x${height}@60`, width, height, rate: 60, best: 2, scales, own: false, ...more });
 const neo = [mode(2408, 1506, [1, 2], { own: true }), mode(3212, 2008, [1, 2]), mode(1928, 1204, [1, 2]), mode(2768, 1732, [1, 2]), mode(1920, 1080, [1, 1.25, 1.5, 2])];
+// What a real one offers (December 27). It can't show the largest.
+const real = [[4816, 3012, [1, 2, 4]], [4012, 2508, [1, 2, 4]], [3612, 2260, [1, 2, 4]], [3212, 2008, [1, 2]], [2768, 1732, [1, 2]], [2408, 1506, [1, 2], { own: true }], [1928, 1204, [1, 2]]].map(one => mode(...one));
 const wide = three => Object.fromEntries(Object.entries(three).map(([name, one]) => [name, one && [one.mode, one.scale]]));
 same("the MacBook Neo has all three", wide(plan.sizes(neo, true)), { smaller: ["3212x2008@60", 2], normal: ["2408x1506@60", 2], bigger: ["1928x1204@60", 2] });
+same("and so does a real one", wide(plan.sizes(real, true)), wide(plan.sizes(neo, true)));
+same("the usual size is always the screen's own dots", plan.sizes([mode(3000, 1876, [2.5]), ...neo], true).normal.mode, "2408x1506@60");
 same("another Mac keeps its own dots", wide(plan.sizes(neo, false)), { smaller: null, normal: ["2408x1506@60", 2], bigger: null });
 const monitor = [mode(3840, 2160, [1, 1.25, 1.5, 1.6666, 2, 2.5, 3], { own: true, best: 2 }), mode(3840, 2160, [1, 2], { id: "slow", rate: 30 }), mode(1920, 1080, [1])];
 same("a monitor has what the engine offers", wide(plan.sizes(monitor, false)), { smaller: ["3840x2160@60", 1.5], normal: ["3840x2160@60", 2], bigger: ["3840x2160@60", 2.5] });
 same("a screen we know nothing about", plan.sizes([mode(800, 600, [1])], true), {});
 const three = plan.sizes(neo, true);
 same("which one it is", [1204, 1606, 964, 2408].map(width => plan.sizeNow(three, width)), ["normal", "smaller", "bigger", ""]);
-for (const list of [neo, monitor])
+for (const list of [neo, real, monitor])
     for (const more of [true, false])
         for (const [name, one] of Object.entries(plan.sizes(list, more)))
             if (one && (one.wide < 900 || !list.find(each => each.id === one.mode).scales.includes(one.scale)))

@@ -82,6 +82,9 @@ var KEYS = {
 //
 // `more`: this screen may also use other numbers of dots, which the hardware then
 // fits to the screen. On some Macs that freezes, so only where it is known to work.
+// The kernel offers up to twice the screen's own dots, but the MacBook Neo's screen
+// chip refuses every picture of 4816 by 3012, and the desktop stands still until the
+// engine goes back. A third more is what has been seen to work.
 function sizes(modes, more) {
     var own = modes.filter(function (mode) { return mode.own; })[0];
     if (!own)
@@ -89,15 +92,16 @@ function sizes(modes, more) {
     var all = modes.filter(function (mode) {
         // The same shape, or everything would be stretched.
         var same = Math.abs(mode.width / mode.height - own.width / own.height) < 0.01;
-        return same && Math.abs(mode.rate - own.rate) < 1 && (mode.own || more && mode.width > own.width * 0.6);
+        return same && Math.abs(mode.rate - own.rate) < 1 && (mode.own || more && mode.width > own.width * 0.6 && mode.width < own.width * 1.4);
     }).reduce(function (out, mode) {
-        return out.concat(mode.scales.map(function (scale) { return { mode: mode.id, scale: scale, wide: mode.width / scale }; }));
+        return out.concat(mode.scales.map(function (scale) { return { mode: mode.id, scale: scale, wide: mode.width / scale, own: mode.own }; }));
     }, []).filter(function (one) { return one.wide >= 900; });
     var usual = own.width / own.best;
     var pick = function (wish, least, most) {
         return all.filter(function (one) { return one.wide >= usual * least && one.wide <= usual * most; })
-            // Two that are as good: the one with more dots is sharper.
-            .sort(function (a, b) { return Math.abs(a.wide - usual * wish) - Math.abs(b.wide - usual * wish) || b.scale - a.scale; })[0] || null;
+            // Two that are as good: the screen's own dots, which nothing has to fit.
+            // Then the one with more dots, which is sharper.
+            .sort(function (a, b) { return Math.abs(a.wide - usual * wish) - Math.abs(b.wide - usual * wish) || b.own - a.own || b.scale - a.scale; })[0] || null;
     };
     return { smaller: pick(1.33, 1.12, 1.7), normal: pick(1, 0.98, 1.02), bigger: pick(0.8, 0.6, 0.92) };
 }

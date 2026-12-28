@@ -82,7 +82,8 @@ const bus = Gio.DBus.session;
 const displays = (method, args = null) => bus.call_sync(DISPLAYS, "/org/gnome/Mutter/DisplayConfig", DISPLAYS, method, args, null, Gio.DBusCallFlags.NONE, 10000, null);
 // Only on the MacBook Neo may a screen use other numbers of dots than its own.
 // On Macs with a separate layer for the pointer the engine freezes (Aurora 7358).
-const more = /apple,j700/.test(tryTo(() => read("/proc/device-tree/compatible")));
+// The checks have no MacBook, and say so.
+const more = GLib.getenv("MIRACLE_SIZES") === "all" || /apple,j700/.test(tryTo(() => read("/proc/device-tree/compatible")));
 function covers({ width, height }, scale, turn, dots) {
     const [wide, high] = (turn % 2 === 1 ? [height, width] : [width, height]).map(side => dots ? side : Math.round(side / scale));
     return { width: wide, height: high };
