@@ -51,7 +51,7 @@ jobs:
           mkdir -p results
           sudo bash harness/mac-engine/installed.sh localhost/miracleos-installed results sizes
       - name: No screen for a moment
-        if: startsWith(github.ref, 'refs/heads/try/') && !endsWith(github.ref, '-sizes')
+        if: startsWith(github.ref, 'refs/heads/try/') && !endsWith(github.ref, '-sizes') && !endsWith(github.ref, '-start')
         timeout-minutes: 12
         run: |
           mkdir -p results
@@ -63,7 +63,7 @@ jobs:
           mkdir -p results/start
           sudo bash harness/mac-engine/installed.sh localhost/miracleos-installed results/start start
       - name: Log in
-        if: ${{ !endsWith(github.ref, '-sizes') }}
+        if: ${{ !endsWith(github.ref, '-sizes') && !endsWith(github.ref, '-start') }}
         timeout-minutes: 20
         run: |
           mkdir -p results
