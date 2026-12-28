@@ -53,6 +53,16 @@ PanelWindow {
         Qt.callLater(root.hands);
         Qt.callLater(field.all);
     }
+    // The answer "no" goes back to the name. Without this the app would get the keys.
+    Connections {
+        target: Ask
+        function onOpenChanged(): void {
+            if (Ask.open || !FileAsk.open)
+                return;
+            root.fresh = true;
+            root.begin();
+        }
+    }
     Connections {
         target: FileAsk
         // The next app that was waiting for its turn.
