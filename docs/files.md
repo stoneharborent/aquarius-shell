@@ -159,8 +159,8 @@ That is why the window never stands still while something big is copied.
 | `apps/files/Details.qml` | The right side, and the end of the columns. |
 | `apps/files/Load.qml` | What hangs from the mouse while you drag, and where it would go. `Landing.qml` marks one such place. |
 | `apps/files/plan.js` | The rules without a picture: order, names, sizes, what fits where. |
-| `apps/files/worker.js` | The helper. Beside it: `jobs.js` copies and moves, `folders.js` reads folders and drives, `about.js` finds out what a clip says about itself, `edits.js` and `edits.py` look for the edits that use it. |
-| `apps/files/cloud.js`, `keep.js` | The helper's part for Miracle Drive. A service of its own (`aquarius-sync`) carries the files to and fro. `cloud.js` asks it what is only in your Drive and how far things are, and `keep.js` brings files here or lets them go. In the code it is called "cloud", because a drive is something you plug in. |
+| `apps/files/worker.js` | The helper. Beside it: `jobs.js` copies and moves, `folders.js` reads folders and drives, `about.js` finds out what a clip says about itself (its small picture comes from `apps/pictures.js`), `edits.js` and `edits.py` look for the edits that use it. |
+| `apps/files/cloud.js`, `keep.js` | The helper's part for Miracle Drive. A service of its own (`aquarius-sync`) carries the files to and fro, and `apps/cloud.js` is how a helper asks it. `cloud.js` finds out what is only in your Drive and how far things are, and `keep.js` brings files here or lets them go. In the code it is called "cloud", because a drive is something you plug in. |
 | `apps/files/CloudSign.qml` | The small sign at the end of a row: an arrow, or the ring. |
 | `apps/files/door.js` | Listens when another app says "show me this file". |
 | `session/gnome/miracleos-files` | The command that starts it. |

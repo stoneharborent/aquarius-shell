@@ -168,7 +168,9 @@ function send(status) {
     if (now() - going.began > 2)
         tell(going);
 }
-Cloud.listen(status => {
-    look();
-    send(status);
+Cloud.listen({
+    status: status => {
+        look();
+        send(status);
+    },
 });

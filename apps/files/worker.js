@@ -53,6 +53,7 @@ import Gio from "gi://Gio";
 import GLib from "gi://GLib";
 import GObject from "gi://GObject";
 
+import { keepLengths } from "../pictures.js";
 import { complain, hear, later, say, wait } from "../talk.js";
 import * as About from "./about.js";
 import * as Cloud from "./cloud.js";
@@ -253,5 +254,5 @@ await hear({
     tool: (which, all) => tool(which, all.files),
 }, async () => {
     Jobs.stopAll();
-    About.keepLengths();
+    keepLengths();
 });
