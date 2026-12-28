@@ -14,7 +14,7 @@ a person's click takes, which calling into our shell directly would not.
     hands.py type "some text"
     hands.py cmdtab             hold Alt, press Tab twice, let go
     hands.py chord Super space  hold all but the last, press that one, let go
-    hands.py key F2 then type "a name" then key Return
+    hands.py key F2 + type "a name" + key Return
                                 one after the other with the same hands, because a
                                 window notices when they are unplugged in between
 """
@@ -124,9 +124,9 @@ tap(KEYS["Shift"])
 do("NotifyPointerMotionRelative", "(dd)", 1.0, 1.0)
 time.sleep(0.7)
 words = sys.argv[1:]
-while "then" in words:
-    act(*words[:words.index("then")])
-    words = words[words.index("then") + 1:]
+while "+" in words:
+    act(*words[:words.index("+")])
+    words = words[words.index("+") + 1:]
     time.sleep(1)
 act(*words)
 # AQ_HOLD keeps the pretend mouse and keyboard plugged in for longer. Pulling them

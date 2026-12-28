@@ -60,6 +60,12 @@ function wordFor(files) {
         return words[0] || "files";
     return words.indexOf("folders") >= 0 ? "things" : "files";
 }
+// Whether one app can take all of these at once: a .mov and an .mp4 can go to Editor
+// together, a script and a PDF can't.
+function alike(files) {
+    function end(file) { return String(file.name).replace(/^.*\./, "").toLowerCase(); }
+    return /^(clips|photos|sounds)$/.test(wordFor(files)) || files.every(function (file) { return end(file) === end(files[0]); });
+}
 
 // --- how it is written ------------------------------------------------------------
 

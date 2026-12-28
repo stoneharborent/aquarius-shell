@@ -19,6 +19,8 @@ Item {
     readonly property var one: root.files.length === 1 ? root.files[0] : null
     readonly property bool none: root.files.length === 0
     readonly property bool film: root.one !== null && Plan.isClip(root.one)
+    // Otherwise every one of them opens in the app it always opens in.
+    readonly property bool together: !root.files.some(file => file.folder) && Plan.alike(root.files)
 
     // --- what the helper finds out about it ------------------------------------------------
     // A moment later, so that walking past with the arrow keys asks for nothing.
@@ -214,13 +216,13 @@ Item {
                     if (root.view.bin)
                         return qsTr("Bring back");
                     const first = root.view.offer.first;
-                    return root.one && root.one.folder || root.files.some(file => file.folder) || !first ? qsTr("Open") : qsTr("Open in %1").arg(first.name.replace(/^(Aquarius|Miracle) /, ""));
+                    return root.together && first ? qsTr("Open in %1").arg(first.name.replace(/^(Aquarius|Miracle) /, "")) : qsTr("Open");
                 }
                 onUse: {
                     const first = root.view.offer.first;
                     if (root.view.bin)
                         root.view.bring();
-                    else if (first && !root.files.some(file => file.folder))
+                    else if (root.together && first)
                         root.view.openWith(first.id);
                     else
                         root.view.open(root.files);

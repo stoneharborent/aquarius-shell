@@ -83,7 +83,7 @@ cmd c; at 99 226; sleep 1; cmd v; until_it 10 'f["names"]'
 there "copied with the keys" "Exports/Clouds, drift.mov"
 if cmp -s "${FILM}/Footage/Clouds, drift.mov" "${FILM}/Exports/Clouds, drift.mov"; then ok "and the copy is the same"; else bad "the copy is not the same"; fi
 cmd z; gone "Undo takes it back" "Exports/Clouds, drift.mov"
-at 99 112; sleep 1; at 613 125; AQ_HOLD=2 hands key F2 then type "First light" then key Return; sleep 2
+at 99 112; sleep 1; at 613 125; AQ_HOLD=2 hands key F2 + type "First light" + key Return; sleep 2
 there "renamed, and it keeps its ending" "Footage/First light.mov"
 cmd z; there "and back" "Footage/Dawn.mov"
 at 613 125; AQ_HOLD=2 hands key Delete; until_it 10 'f["bin"]'
@@ -113,6 +113,12 @@ shows "Command 2 is the list" 'f["list"]'
 cmd f; AQ_HOLD=2 hands type tower; sleep 1; settle; shot 20-files-find
 shows "Command F finds a name" 'f["names"] == ["Tower, close.mov", "Tower, wide.mov"]'
 AQ_HOLD=2 hands key Escape; sleep 1; cmd 1
+wide() { busctl --user --json=short call org.gnome.Shell /io/github/stoneharborent/Miracle/Pictures io.github.stoneharborent.Miracle.Pictures Windows \
+    | python3 -c 'import json,sys; print(*[w["width"] for w in json.loads(json.load(sys.stdin)["data"][0]) if "files" in w["app"]])'; }
+at 73 26; sleep 3; settle; shot 20-files-filled
+if [ "$(wide)" = 1204 ]; then ok "the square fills the screen with it"; else bad "it is $(wide) wide, not 1204"; fi
+press 73 74; sleep 2; settle
+if [ "$(wide)" = 930 ]; then ok "and makes it small again"; else bad "it is $(wide) wide, not 930"; fi
 
 say "With other apps"
 at 461 125; AQ_HOLD=2 hands key space; sleep 12; settle; shot 20-files-quick

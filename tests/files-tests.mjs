@@ -32,6 +32,7 @@ check("the folders of a project", ["Footage", "Sound", "Scripts", "Exports", "St
 check("a camera folder, but not a cameo", ["Cam A", "Camera B", "Cameo"].map(p.signOf), ["film", "film", "folder"]);
 check("a RED clip is a folder", [p.isClip(file("A001_C001.RDC", { folder: true })), p.isClip(file("A001.RDM", { folder: true }))], [true, false]);
 check("what they are together", [[file("a")], [file("a"), file("b", { kind: "image" })], [file("b", { kind: "image" })], [file("d", { folder: true })], []].map(p.wordFor), ["clips", "files", "photos", "folders", "files"]);
+check("which of them one app can open", [["a.mov", "b.MP4"], ["a.pdf", "b.PDF"], ["a.fountain", "b.pdf"], ["a.mov", "b.wav"]].map(names => p.alike(names.map(name => file(name, { kind: { mov: "video", MP4: "video", wav: "audio" }[name.slice(2)] || "text" })))), [true, true, false, false]);
 check("the small one next to a clip", p.smallOnes("DSC_0012.R3D").slice(0, 2), ["DSC_0012.MP4", "DSC_0012.mp4"]);
 check("a clip is not its own small one", p.smallOnes("DSC_0012.MOV").includes("DSC_0012.MOV"), false);
 check("an MP4 has none", p.smallOnes("DSC_0012.MP4"), []);
