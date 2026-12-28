@@ -425,7 +425,8 @@ if wait_for 120 running org.gnome.Shell@user.service; then ok "GNOME is running"
 sleep 25; shot 8-gnome
 if setting user get org.gnome.desktop.background picture-uri | grep -q file:; then ok "GNOME keeps its picture"; else bad "GNOME lost its picture"; fi
 if me pgrep -x quickshell > /dev/null; then bad "our desktop runs in GNOME"; else ok "our desktop stays out of it"; fi
-me gnome-extensions list --enabled > "${OUT}/extensions-gnome.txt"
+# On a slow machine it is still busy starting, and doesn't answer the first time.
+for _ in $(seq 6); do me gnome-extensions list --enabled > "${OUT}/extensions-gnome.txt" && break; sleep 10; done
 if grep -q dash-to-dock "${OUT}/extensions-gnome.txt"; then ok "GNOME has its dock"; else bad "GNOME lost its dock"; fi
 me gdbus call --session --dest org.freedesktop.Notifications --object-path /org/freedesktop/Notifications --method org.freedesktop.Notifications.GetServerInformation | sed 's/^/  /'
 case "$(owner org.freedesktop.Notifications)" in gjs*|gnome-shell*) ok "GNOME hears its notifications";; *) bad "nobody hears GNOME's notifications: $(owner org.freedesktop.Notifications)";; esac
