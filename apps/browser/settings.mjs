@@ -16,7 +16,8 @@
 // =============================================================================
 import { SETTINGS, meaning, noteSettings } from "./records.mjs";
 
-const BLOCKING = "browser.contentblocking.category", LET_IN = "trackingprotection", ZOOM = "browser.content.full-zoom";
+export const LET_IN = "trackingprotection";      // a site where trackers are let in
+const BLOCKING = "browser.contentblocking.category", ZOOM = "browser.content.full-zoom";
 // Pages are run without being turned into machine code first, which is where most break-ins
 // begin. It makes them slower. A page notices once its process is a new one.
 const FAST = ["ion", "baselinejit", "native_regexp", "wasm_optimizingjit"].map(name => `javascript.options.${name}`);

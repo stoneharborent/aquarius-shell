@@ -13,6 +13,7 @@ if [ -x "${firefox}/firefox" ]; then ok "$("${firefox}/firefox" --version 2> /de
 if node "${SHELL_DIR}/tests/browser-firefox-tests.mjs" "${firefox}/firefox"; then ok "pages, favorites, history and settings go to and fro"; else bad "something got lost on the way"; fi
 if node "${SHELL_DIR}/tests/browser-app-tests.mjs" "${firefox}"; then ok "it is our browser, and keeps its promises"; else bad "it breaks a promise"; fi
 if node "${SHELL_DIR}/tests/browser-projects-tests.mjs" "${firefox}"; then ok "it goes along with the projects"; else bad "it doesn't go along with the projects"; fi
+if node "${SHELL_DIR}/tests/browser-shown-tests.mjs" "${firefox}"; then ok "a window has everything to show"; else bad "a window shows something wrong"; fi
 
 # In the image it is installed. Here it is made from the same files.
 export MIRACLE_BROWSER=/tmp/our-browser
@@ -95,5 +96,18 @@ effort "the browser open" 10
 effort "the same, but the browser itself" 10 "${number}"
 for process in $(pgrep -f "${MIRACLE_BROWSER}/firefox"); do cat "/proc/${process}/smaps_rollup" 2> /dev/null; done \
     | awk '/^Pss:/ {all += $2} END {printf "  the browser with three small pages: %.0f MB\n", all / 1024}' | tee "${OUT}/memory-browser.txt"
-kill "${number}" "${site}" "${stays}"; sleep 3
+
+say "The browser asks for another project"
+to_project() { miracleos-desktop project "$1" miracleos-browser; sleep 4; settle; }
+to_project novel
+is "the whole desktop goes there" 's["project"] == "Novel" and s["hidden"] == 1 and apps["miracleos-browser"]["front"]'
+miracleos-files >> "${OUT}/files.log" 2>&1; sleep 4; settle
+is "somebody uses Files there" 'apps["miracleos-files"]["front"]'
+to_project short-film
+is "the way back" 's["project"] == "Short film" and s["hidden"] == 2 and apps["miracleos-browser"]["front"]'
+to_project novel
+is "and then the browser is in front, not Files" 's["project"] == "Novel" and s["hidden"] == 1 and apps["miracleos-browser"]["front"]'
+shot 21-browser-asked
+
+kill "${number}" "${site}" "${stays}"; pkill -f files.qml; sleep 3
 if grep -a "MiracleOS:" "${OUT}/browser.log"; then bad "our part of it complained"; else ok "our part of it had nothing to complain about"; fi

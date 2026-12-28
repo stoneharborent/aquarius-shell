@@ -43,12 +43,27 @@ export class Favorites {
         const { children = [] } = await PlacesUtils.promiseBookmarksTree(FOLDER);
         return children.filter(one => one.type === PlacesUtils.TYPE_X_MOZ_PLACE && isWeb(one.uri)).map(({ guid, title, uri }) => ({ guid, id: known.get(guid) ?? long(guid), title, url: uri }));
     }
+    // --- what somebody does with them -------------------------------------------------------------
+    async add({ title, url }) {
+        if (!(await this.here()).some(one => one.url === address(url)))
+            await bookmarks.insert({ parentGuid: FOLDER, title, url });
+    }
+    async remove({ url }) {
+        for (const { guid } of (await this.here()).filter(one => one.url === address(url)))
+            await bookmarks.remove(guid);
+    }
+
+    // --- the folder and the records ---------------------------------------------------------------
     async look() {
-        const here = await this.here(), gone = new Set([...this.gone].flatMap(guid => [long(guid), ...this.book.all("Favorite").map(({ id }) => id).filter(id => short(id) === guid)]));
+        const here = await this.here(), found = new Map(here.map(one => [one.id, one])), records = this.book.all("Favorite");
+        const gone = new Set([...this.gone].flatMap(guid => [long(guid), ...records.map(({ id }) => id).filter(id => short(id) === guid)]));
         this.gone.clear();
-        const shown = new Map(sessionOf(this.book).favorites.map(one => [one.id, one])), found = new Map(here.map(one => [one.id, one]));
-        // One that two devices added has two records and is only shown once. The other one stays
-        // as it is: if every device threw one away, both would be gone.
+        // One that two devices added has two records and is only shown once. The other one stays as it is:
+        // if every device threw one away, both would be gone. But when somebody throws away the one
+        // they see, the other one must not take its place.
+        const thrown = new Set(records.filter(({ id }) => gone.has(id)).map(({ fields }) => address(fields.url)));
+        records.filter(({ id, fields }) => !found.has(id) && thrown.has(address(fields.url))).forEach(({ id }) => gone.add(id));
+        const shown = new Map(sessionOf(this.book).favorites.map(one => [one.id, one]));
         return weave(idsOf(this.book, "Favorite").filter(id => !gone.has(id)), [here.map(({ id }) => id)]).map(id => {
             const { title, url } = this.book.records.get(id)?.fields ?? {}, one = found.get(id);
             return { id, title: one && one.title !== shown.get(id)?.title ? one.title : title, url: one && one.url !== address(url) ? one.url : url };

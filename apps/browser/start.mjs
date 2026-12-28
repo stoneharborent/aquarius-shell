@@ -48,8 +48,7 @@ BrowserDOMWindow.prototype.openURI = function (address, info, where, flags, ...r
 Services.obs.addObserver(async function begin() {
     Services.obs.removeObserver(begin, READY);
     try {
-        const { Sync } = ours("sync");
-        Sync.here = await Sync.start(PathUtils.join(PathUtils.profileDir, "miracle.sqlite"), ours("account").signedIn);
+        await ours("sync").Sync.start(PathUtils.join(PathUtils.profileDir, "miracle.sqlite"), ours("account").signedIn);
     } catch (error) {
         console.error("MiracleOS:", error);
     }

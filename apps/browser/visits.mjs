@@ -10,20 +10,35 @@
 // Pages in a private window never get here, because Firefox itself doesn't keep them.
 // =============================================================================
 import { PlacesUtils } from "resource://gre/modules/PlacesUtils.sys.mjs";
-import { historyId, historyRecord, isWeb, merge, same, tombstone } from "./records.mjs";
+import { changedAt, historyId, historyRecord, isWeb, merge, same, tombstone } from "./records.mjs";
+import { LET_IN } from "./settings.mjs";
 
 const { history } = PlacesUtils, { LINK, EMBED, FRAMED_LINK, DOWNLOAD } = history.TRANSITIONS;
-const SEEN_BY_NOBODY = [EMBED, FRAMED_LINK, DOWNLOAD];
+const SEEN_BY_NOBODY = [EMBED, FRAMED_LINK, DOWNLOAD], DAY = 86400000;
 const alive = record => record !== null && !record.deletedAt;
 
 export class Visits {
     // `queue` runs one thing after the other, and `changed` is told that the box can hear of it.
     constructor(store, queue, changed) {
-        Object.assign(this, { store, changed });
-        PlacesObservers.addListener(["page-visited", "page-title-changed", "page-removed", "history-cleared"], events => queue(async () => {
-            for (const event of events)
-                await this.hear(event);
-        }));
+        Object.assign(this, { store, queue, changed });
+        this.own = 0;
+        PlacesObservers.addListener(["page-visited", "page-title-changed", "page-removed", "history-cleared"], events => {
+            const news = events.filter(({ type }) => type !== "page-removed" || this.own === 0);
+            queue(async () => {
+                for (const event of news)
+                    await this.hear(event);
+            });
+        });
+    }
+    // Firefox also tells of what we throw away ourselves. But it only names the page, and by then the
+    // records already say which days are gone.
+    async quietly(work) {
+        this.own++;
+        try {
+            await work();
+        } finally {
+            this.own--;
+        }
     }
     async hear(event) {
         if (event.type === "history-cleared")
@@ -53,14 +68,45 @@ export class Visits {
         if (alive(record) && title && record.fields.title !== title)
             await this.store.put([{ ...record, fields: { ...record.fields, title } }], true);
     }
-    // Somebody deleted this page from the history, or only the last hour of everything.
+    // Somebody deleted this page in one of Firefox's own lists, or only the last hours of everything.
+    // Firefox forgets old days by itself. So if there are any left, only a young one can be deleted.
     async forgotten(url) {
         const page = await history.fetch(url, { includeVisits: true }), left = new Set((page?.visits ?? []).map(({ date }) => historyId(url, date)));
-        const gone = (await this.store.visitsTo(url)).filter(({ id }) => !left.has(id));
+        const from = left.size > 0 ? Date.now() - 2 * DAY : 0;
+        const gone = (await this.store.visitsTo(url)).filter(record => !left.has(record.id) && changedAt(record) >= from);
         await this.store.put(gone.map(({ id, type }) => tombstone(id, type, new Date().toISOString())), true);
     }
 
-    // What came from another device.
+    // --- what somebody does with it -----------------------------------------------------------------
+    // Where somebody was, the last page first: { id, title, url, at }. Every word of `text` has to be in the
+    // name or in the address. `last` is the one to go on after.
+    async read(text = "", last = null, most = 100) {
+        const found = await this.store.history(text.split(/\s+/).filter(word => word), last, most);
+        return found.map(record => ({ id: record.id, title: record.fields.title, url: record.fields.url, at: new Date(changedAt(record)) }));
+    }
+    // One page of one day. Firefox itself may have forgotten it already.
+    async drop(id) {
+        await this.queue(async () => {
+            const record = await this.store.get(id);
+            if (!alive(record))
+                return;
+            await this.store.put([tombstone(id, record.type, new Date().toISOString())], true);
+            await this.forget(record.fields);
+        });
+        this.changed();
+    }
+    // Everything since this moment, or all of it. What sites have stored in that time goes along, as on
+    // the phone, and with all of it also what they were allowed to do. Open pages and favorites stay.
+    async clear(since) {
+        await this.queue(() => this.store.forgetHistory(new Date().toISOString(), since));
+        this.changed();
+        const { Sanitizer } = ChromeUtils.importESModule("resource:///modules/Sanitizer.sys.mjs");
+        await this.quietly(() => Sanitizer.sanitize(["browsingHistoryAndDownloads", "cookiesAndStorage", "cache", "formdata"], { range: since ? [since * 1000, Date.now() * 1000] : null }));
+        if (!since)
+            Services.perms.removePermissionsExceptDefaults(Services.perms.all.filter(({ type }) => type !== LET_IN));
+    }
+
+    // --- what another device did ----------------------------------------------------------------------
     async take(records) {
         const pages = new Map(), changed = [];
         for (const there of records) {
@@ -85,6 +131,6 @@ export class Visits {
         from.setHours(0, 0, 0, 0);
         const until = new Date(from);
         until.setDate(until.getDate() + 1);
-        await history.removeVisitsByFilter({ url: page.url, beginDate: from, endDate: new Date(until - 1) });
+        await this.quietly(() => history.removeVisitsByFilter({ url: page.url, beginDate: from, endDate: new Date(until - 1) }));
     }
 }

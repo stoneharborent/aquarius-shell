@@ -27,22 +27,23 @@ const HOUR = 3600000, SETTLED = 1000;
 const windowOf = tab => tab.ownerDocument.defaultView;
 const read = (tab, name) => windowOf(tab).SessionStore.getCustomTabValue(tab, name);
 const write = (tab, name, value) => windowOf(tab).SessionStore.setCustomTabValue(tab, name, value);
-const isAsleep = tab => !tab.linkedPanel;
+export const isAsleep = tab => !tab.linkedPanel;
 // Nobody would miss it. Firefox itself can't say that of a page that sleeps, and it also calls one
 // empty that is just waking up.
-const isEmpty = tab => !read(tab, ID) && (isAsleep(tab) ? windowOf(tab).isBlankPageURL(tab.linkedBrowser.currentURI.spec) : tab.isEmpty);
+export const isEmpty = tab => !read(tab, ID) && (isAsleep(tab) ? windowOf(tab).isBlankPageURL(tab.linkedBrowser.currentURI.spec) : tab.isEmpty);
 
 // The one that was used last comes first. Private windows are never looked at.
 export function windows() {
     return BrowserWindowTracker.getOrderedWindows({ private: false }).filter(window => !window.closed && window.gBrowserInit?.delayedStartupFinished && window.toolbar.visible);
 }
-const tabsIn = window => [...window.gBrowser.tabs].filter(tab => !tab.closing);
+export const tabsIn = window => [...window.gBrowser.tabs].filter(tab => !tab.closing);
 
-function addressOf(tab) {
+export function addressOf(tab) {
     const address = tab.linkedBrowser.currentURI?.spec ?? "", plain = address.startsWith("about:reader?") ? new URLSearchParams(address.slice(13)).get("url") ?? "" : address;
     return isWeb(plain) ? plain : "";
 }
-function titleOf(tab) {
+export function titleOf(tab) {
+    // First, because Firefox wakes a page up when it is asked for more than its address.
     if (isAsleep(tab))
         return tab.label;
     // Not what stands there in place of a page, like "Problem loading page".
@@ -58,6 +59,7 @@ export class Pages {
         this.projects = projects;
         this.changed = changed;
         this.project = new WeakMap();   // the project each window is in
+        this.meant = new WeakMap();     // the group a new window is opened for
         this.closed = new Set();        // closed here, and not written down yet
         this.fresh = new WeakSet();     // their title counts. Later ones like "(3) Inbox" don't
     }
@@ -157,7 +159,7 @@ export class Pages {
         // Its first page still goes into the tab that is in front, whichever that is.
         await window.gBrowserInit.uriToLoadPromise;
         const tabs = tabsIn(window), before = windows().find(one => one !== window);
-        const had = [window.SessionStore.getCustomWindowValue(window, GROUP), ...tabs.map(tab => read(tab, GROUP))].find(group => this.isGroup(group));
+        const had = [this.meant.get(window), window.SessionStore.getCustomWindowValue(window, GROUP), ...tabs.map(tab => read(tab, GROUP))].find(group => this.isGroup(group));
         const group = had ?? this.projects.group() ?? (before ? this.groupIn(before) : DEFAULT_GROUP);
         tabs.filter(tab => !read(tab, GROUP)).forEach(tab => write(tab, GROUP, group));
         this.stay(window);
@@ -221,6 +223,20 @@ export class Pages {
         const project = openProject();
         return project ? windows().find(window => this.project.get(window) === project.key) ?? null : undefined;
     }
+    // To the pages of another group. The windows of its project are somewhere else, so the whole desktop
+    // goes there. A group without a project, like one from the phone, is shown right here.
+    async visit(window, group) {
+        const key = this.projects.projectOf(group), isThere = key && key !== this.project.get(window) && await this.projects.goTo(key), all = windows();
+        const right = all.find(one => this.groupIn(one) === group) ?? (isThere ? all.find(one => this.project.get(one) === key) : window);
+        if (right) {
+            this.turnTo(right, group);
+            right.focus();
+            return;
+        }
+        const first = window.OpenBrowserWindow();
+        this.project.set(first, key);
+        this.meant.set(first, group);
+    }
     // A link doesn't have to leave an empty page behind.
     hasRoom(window) {
         return isEmpty(window.gBrowser.selectedTab);
@@ -233,6 +249,10 @@ export class Pages {
     groupOf(tab) {
         const group = read(tab, GROUP);
         return this.isGroup(group) ? group : DEFAULT_GROUP;
+    }
+    // Every group there is, also those nobody else knows of yet.
+    groups() {
+        return [...sessionOf(this.book).groups, ...this.projects.waiting];
     }
     isGroup(id) {
         return this.projects.isThere(id) || this.projects.waiting.some(group => group.id === id);

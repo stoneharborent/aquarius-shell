@@ -59,6 +59,9 @@ A project on MiracleOS has its own windows. In the browser it has its own pages 
   has none, it gets one as soon as you open a page.
 - **A link from another app opens in the project you are in,** not in a window of another
   project, where you wouldn't see it. If the browser has no window there yet, it opens one.
+- **Go to another project in the browser, and the whole desktop goes there,** with the
+  browser in front. A group without a project, like one you made on the phone, is shown in
+  the same window.
 - **Closing a window closes no page.** Its pages go to sleep, and the sound in them stops.
   Open the browser in that project again and they are back, with the same one in front, the
   way back, and what you had started to type. To get rid of a page, close the page itself.
@@ -70,11 +73,31 @@ A project on MiracleOS has its own windows. In the browser it has its own pages 
 - **A project without a name** has the group that is called Tabs on the phone. It keeps that
   one, also when you give it a name later.
 
+A project that you never gave a name is called "My project" here, as it is on the desktop.
+
 When you start the browser, only the project you are in has a window. With two screens, open
 it once more on the other one.
 
 On a desktop without projects there are only groups. A new window goes on with the group of
 the window before.
+
+---
+
+## Where you have been
+
+Your history goes by day, like on the phone, and pages you saw there are in it too. A search
+looks for every word in the names and the addresses.
+
+You can throw away a single page, or everything of the last hour, of today, of today and
+yesterday, or all there is. **It is gone on the phone too.** What sites have stored in that
+time goes along with it, so you may have to sign in again here and there. Open pages and
+favorites stay.
+
+If you clear everything, sites also lose what you had allowed them, like the camera. What
+you had set for a site stays: its zoom, and whether trackers are let in.
+
+There is one difference. The phone loads the open pages again after that. Here they stay as
+they are, because you may be in the middle of writing something.
 
 ---
 
@@ -138,7 +161,8 @@ and for reports about how you use it. All of that is off.
 | `apps/browser/name/` | Its name, and the picture it has instead of Firefox's logo. Mozilla's rules say that a Firefox somebody changed must have neither the name nor the logo. |
 | `apps/browser/records.mjs` | The rules for two devices that changed the same thing. **The phone and the box follow the same ones, so nothing in here can be changed on this side alone.** |
 | `apps/browser/pages.mjs`, `favorites.mjs`, `visits.mjs`, `settings.mjs` | What stands between Firefox and those rules: the open pages, the favorites, the history, the settings. |
-| `apps/browser/projects.mjs` | Which project is open, and which group belongs to it. It only reads what the desktop writes down. |
+| `apps/browser/projects.mjs` | Which project is open, and which group belongs to it. It only reads what the desktop writes down, and asks the desktop when somebody wants to go to another one. |
+| `apps/browser/shown.mjs` | What there is to show in a window: its pages, the other projects, the favorites. Not a word in it on how that looks. |
 | `apps/browser/store.mjs` | Keeps what it knows on this computer. |
 | `apps/browser/sync.mjs`, `account.mjs` | The way to the box, and who is signed in there. |
 
@@ -180,10 +204,11 @@ If something goes wrong, look for lines with `MiracleOS:` in the log:
 | `node tests/browser-tests.mjs` | The rules in `records.mjs` | anywhere with Node |
 | `node tests/browser-firefox-tests.mjs /usr/lib64/firefox/firefox` | The browser, a pretend box and a pretend phone: pages, groups, favorites, history and settings go to and fro | Linux with Firefox |
 | `node tests/browser-projects-tests.mjs /usr/lib64/firefox` | A day with projects: links from other apps, windows that close and come back, and what somebody does on the phone meanwhile | Linux with Firefox |
+| `node tests/browser-shown-tests.mjs /usr/lib64/firefox` | What a window gets to show, the way to another project, adding and removing favorites, and the history: searching it, and clearing it | Linux with Firefox |
 | `node tests/browser-app-tests.mjs /usr/lib64/firefox` | The whole browser: its name and its picture, its promises, who it talks to, and Bitwarden's way to the box | Linux with Firefox |
 
-None of them needs the internet, and none touches your own Firefox. Together they take half a
-minute.
+None of them needs the internet, and none touches your own Firefox. One after the other they
+take about a minute and a half.
 
 **Not tried yet:** a real Mac, a real box, and the real Bitwarden. A small stand-in with
 Bitwarden's name was used instead.

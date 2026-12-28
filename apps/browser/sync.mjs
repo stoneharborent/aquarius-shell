@@ -20,6 +20,8 @@ import { Settings } from "./settings.mjs";
 import { Store } from "./store.mjs";
 import { Visits } from "./visits.mjs";
 
+// Every window hears of this when there is something new in the records.
+export const NEWS = "miracle-news";
 const AT_ONCE = 200, SOON = 2000, OFTEN = 60000;
 const now = () => new Date().toISOString();
 
@@ -43,6 +45,7 @@ function fetch(address, { method, headers, body }) {
 }
 
 export class Sync {
+    static here = null;                 // once it has started
     line = Promise.resolve();
     timers = {};
     state = "alone";                    // or "busy", "fine", "away", "signed out", "refused"
@@ -57,7 +60,7 @@ export class Sync {
         PlacesUtils.history.shutdownClient.jsclient.addBlocker("MiracleOS: write down the open pages", () => sync.end());
         await sync.store.prune(now());
         sync.book = new Book(await sync.store.session());
-        const projects = await Projects.start(sync.book, sync.store, records => sync.queue(() => sync.store.put(records, true)).then(changed));
+        const projects = await Projects.start(sync.book, sync.store, records => sync.queue(() => sync.keep(records, true)).then(changed));
         sync.pages = new Pages(sync.book, projects, changed);
         sync.favorites = new Favorites(sync.book, changed);
         sync.visits = new Visits(sync.store, work => sync.queue(work), changed);
@@ -75,6 +78,8 @@ export class Sync {
         await sync.queue(() => sync.show([...sync.book.records.values()]));
         setInterval(() => Services.focus.activeWindow && sync.now(), OFTEN);
         sync.now();
+        Sync.here = sync;
+        Services.obs.notifyObservers(null, NEWS);
         return sync;
     }
     watch(window) {
@@ -108,14 +113,19 @@ export class Sync {
     // --- what is in the browser, and what is in the records --------------------------------------
     async write() {
         const favorites = await this.favorites.look();
-        await this.store.put(noteSession(this.book, { ...this.pages.look(), favorites }, now()), true);
+        await this.keep(noteSession(this.book, { ...this.pages.look(), favorites }, now()), true);
         // Firefox gives no more answers about these when it ends. They are found at the next start.
         if (!this.ended)
             await this.settings.write(now());
     }
+    async keep(records, mine) {
+        await this.store.put(records, mine);
+        if (records.length > 0)
+            Services.obs.notifyObservers(null, NEWS);
+    }
     async take(records) {
         const changed = this.book.absorb(records.filter(record => record.type !== "History"));
-        await this.store.put(changed, false);
+        await this.keep(changed, false);
         await this.visits.take(records.filter(record => record.type === "History"));
         await this.show(changed);
     }

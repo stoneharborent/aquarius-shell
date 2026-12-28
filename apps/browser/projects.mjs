@@ -15,10 +15,13 @@
 //     called Tabs, and everything that belongs nowhere else is in it.
 //
 // The desktop writes down which project is open (miracle/Desk.qml), and that file is
-// never written here. Other desktops have no projects, and then there are only groups.
+// never written here. Who wants to go to another one asks the desktop. Other desktops have no
+// projects, and then there are only groups.
 // =============================================================================
 import { FileUtils } from "resource://gre/modules/FileUtils.sys.mjs";
 import { NetUtil } from "resource://gre/modules/NetUtil.sys.mjs";
+import { Subprocess } from "resource://gre/modules/Subprocess.sys.mjs";
+import { setTimeout } from "resource://gre/modules/Timer.sys.mjs";
 import { DEFAULT_GROUP, joinGroups, noteGroups, sessionOf } from "./records.mjs";
 
 const { env, dirsvc } = Services;
@@ -67,6 +70,11 @@ export class Projects {
             .sort((one, other) => age(one) - age(other) || (one < other ? -1 : 1));
     }
 
+    // The group that is already there for a project with this name.
+    waitsFor(name) {
+        return name === "" ? DEFAULT_GROUP : this.named(name)[0];
+    }
+
     // The group of the project that is open now, or nothing where there are no projects.
     group() {
         const project = openProject();
@@ -74,10 +82,32 @@ export class Projects {
             return undefined;
         if (!this.groups[project.key]) {
             const name = project.names[project.key];
-            this.groups[project.key] = { id: name === "" ? DEFAULT_GROUP : this.named(name)[0] ?? Services.uuid.generateUUID().toString().slice(1, -1), name };
+            this.groups[project.key] = { id: this.waitsFor(name) ?? Services.uuid.generateUUID().toString().slice(1, -1), name };
             this.store.keep("projects", this.groups);
         }
         return this.groups[project.key].id;
+    }
+    // The project that has this group, or that gets it as soon as somebody opens the browser there.
+    projectOf(group) {
+        return Object.entries(openProject()?.names ?? {}).find(([key, name]) => (this.groups[key]?.id ?? this.waitsFor(name)) === group)?.[0];
+    }
+    // Asks the desktop to go to this project, with the browser in front there. Says whether it did.
+    async goTo(key) {
+        try {
+            const command = await Subprocess.pathSearch("miracleos-desktop"), asked = await Subprocess.call({ command, arguments: ["project", key, "miracleos-browser"] });
+            if ((await asked.wait()).exitCode !== 0)
+                return false;
+        } catch (error) {
+            console.error("MiracleOS:", error);
+            return false;
+        }
+        // It writes that down a moment later.
+        for (let tries = 0; tries < 40; tries++) {
+            if (openProject()?.shown.includes(key))
+                return true;
+            await new Promise(over => setTimeout(over, 50));
+        }
+        return false;
     }
     // Says whether something happened to the projects since the last time. One that got another name
     // takes its group along, unless somebody has given that a name of its own. The group of one that

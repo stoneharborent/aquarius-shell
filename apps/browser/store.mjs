@@ -17,6 +17,7 @@ const TABLES = [
     "CREATE TABLE records (id TEXT PRIMARY KEY, type TEXT NOT NULL, changed INTEGER NOT NULL, url TEXT, record TEXT NOT NULL, waiting INTEGER) WITHOUT ROWID",
     "CREATE INDEX waiting ON records (waiting) WHERE waiting IS NOT NULL",
     "CREATE INDEX addresses ON records (url) WHERE url IS NOT NULL",
+    "CREATE INDEX days ON records (changed) WHERE url IS NOT NULL",
     "CREATE TABLE kept (name TEXT PRIMARY KEY, value TEXT NOT NULL) WITHOUT ROWID",
 ];
 const recordOf = row => JSON.parse(row.getResultByName("record"));
@@ -55,6 +56,14 @@ export class Store {
         return this.find("url = :url", { url: plainAddress(url) });
     }
 
+    // The history from the last page back. `last` is where to go on, and every one of the words has to be
+    // in the name or in the address.
+    history(words, last, most) {
+        const has = words.map((_, at) => ` AND ifnull(json_extract(record, '$.fields.title'), '') || ' ' || url LIKE :word${at} ESCAPE '/'`).join("");
+        return this.find(`url IS NOT NULL AND (changed, id) < (:changed, :id)${has} ORDER BY changed DESC, id DESC LIMIT :most`,
+            { changed: last ? +last.at : Number.MAX_SAFE_INTEGER, id: last?.id ?? "", most, ...Object.fromEntries(words.map((word, at) => [`word${at}`, `%${word.replace(/[%_/]/g, "/$&")}%`])) });
+    }
+
     // `mine` says that it changed here, so the box has to hear of it.
     async put(records, mine) {
         if (records.length === 0)
@@ -73,12 +82,12 @@ export class Store {
             sent: () => this.file.executeCached("UPDATE records SET waiting = NULL WHERE waiting <= :turn", { turn }),
         };
     }
-    // All of the history at once.
-    async forgetHistory(now) {
+    // The history from this moment on, or all of it.
+    async forgetHistory(now, since = new Date(0)) {
         const waiting = ++this.turn;
         await this.file.execute(`UPDATE records SET url = NULL, waiting = :waiting, changed = :changed,
             record = json_object('id', id, 'type', type, 'fields', json('{}'), 'stamps', json('{}'), 'deletedAt', :now)
-            WHERE url IS NOT NULL`, { waiting, changed: Date.parse(now), now });
+            WHERE url IS NOT NULL AND changed >= :since`, { waiting, changed: Date.parse(now), now, since: +since });
     }
     // The box does the same with its own (§3).
     async prune(now) {
