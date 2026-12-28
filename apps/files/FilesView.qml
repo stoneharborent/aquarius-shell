@@ -705,7 +705,7 @@ FocusScope {
             anchors { fill: parent; topMargin: crumbs.visible ? 44 : 0; bottomMargin: 44 }
             sourceComponent: root.look.list ? lines : tiles
             // Who goes from one to the other still sees what is chosen.
-            onLoaded: Qt.callLater(root.revealAll)
+            onLoaded: root.revealAll()
             // Something that comes from elsewhere can be let go anywhere here.
             Landing { id: anywhere; view: root; wide: true; folder: root.writes || root.bin ? root.folder : "" }
         }

@@ -41,9 +41,12 @@ Item {
         anchors.fill: parent
         radius: root.radius
         Rectangle { anchors.fill: parent; color: root.lit ? Look.lit : Look.field }
+        // While the picture is only being read there is nothing to see yet, and not the
+        // sign: else every row that comes into view blinks.
+        Timer { id: reads; interval: 200; running: picture.status === Image.Loading }
         Glyph {
             anchors.centerIn: parent
-            visible: !picture.visible
+            visible: !picture.visible && !reads.running
             size: root.glyph
             line: 1.4
             name: Plan.glyphOf(root.file)
