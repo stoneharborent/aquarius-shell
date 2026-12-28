@@ -5,6 +5,7 @@
 #     installed.sh IMAGE OUTPUT_FOLDER            everything below
 #     installed.sh IMAGE OUTPUT_FOLDER unplugged  only what a screen can do to it
 #     installed.sh IMAGE OUTPUT_FOLDER sizes      only Smaller, Normal and Bigger
+#     installed.sh IMAGE OUTPUT_FOLDER start      only the first moments, in slow motion
 #
 # The other checks start our desktop by hand. This one starts the whole operating
 # system in a container, with systemd, and logs somebody in twice: to MiracleOS,
@@ -89,6 +90,11 @@ SH
 # Whoever sits at a computer may do small things without a password. Nobody sits here.
 printf 'polkit.addRule(function(action, subject) { if (subject.user == "tester") return polkit.Result.YES; });\n' > /etc/polkit-1/rules.d/00-pretend.rules
 if [ "${ONLY}" = unplugged ]; then sed -i 's/ --virtual-monitor .*//' /etc/systemd/user/org.gnome.Shell@.service.d/pretend.conf; fi
+# Without a graphics card GNOME moves nothing, unless it is told to.
+if [ "${ONLY}" = start ]; then
+    sed -i 's/ --virtual-monitor .*/ --force-animations --virtual-monitor 1204x752/' /etc/systemd/user/org.gnome.Shell@.service.d/pretend.conf
+    echo GNOME_SHELL_SLOWDOWN_FACTOR=8 >> /etc/environment.d/90-pretend.conf
+fi
 systemctl daemon-reload
 # GNOME only locks when there is a login screen. Without a graphics card this one
 # never shows anything.
@@ -97,6 +103,48 @@ systemctl start "user@$(id -u tester).service"
 IN
 
 # -----------------------------------------------------------------------------
+# From the login screen to the desktop. Until our desktop is there, every picture has to
+# be one plain color, from edge to edge, that gets darker: no old wallpaper, no box.
+if [ "${ONLY}" = start ]; then
+    say "The first moments"
+    root -d mac systemctl start pretend-login@miracleos
+    me timeout 60 bash -c 'mkdir -p /tmp/first; n=0
+        until [ -S "$XDG_RUNTIME_DIR/$WAYLAND_DISPLAY" ]; do sleep 0.05; done
+        for _ in $(seq 150); do n=$((n + 1)); grim -t ppm -s 0.25 "/tmp/first/$(printf %03d "${n}").ppm" 2> /dev/null; done'
+    podman cp mac:/tmp/first "${OUT}/first"
+    if python3 - "${OUT}/first" <<'PY'
+import pathlib, sys
+seen, before = [], []
+for file in sorted(pathlib.Path(sys.argv[1]).glob("*.ppm")):
+    data = file.read_bytes()
+    if not data:
+        continue
+    _, size, _, dots = data.split(b"\n", 3)
+    wide, high = map(int, size.split())
+    # The middle, a corner, and between the two.
+    now = tuple(tuple(dots[3 * (y * high // 100 * wide + x * wide // 100):][:3]) for x, y in ((50, 50), (2, 97), (20, 30)))
+    if not seen or seen[-1][1] != now:
+        seen.append((file.stem, now))
+for number, now in seen[:60]:
+    print("   ", number, *now)
+plain = [i for i, (_, now) in enumerate(seen) if max(abs(a - b) for one in now for a, b in zip(one, now[0])) <= 2]
+black = [i for i in plain if max(seen[i][1][0]) <= 2]
+if not black:
+    sys.exit("it never was black")
+if len(black) and black[0] < 2:
+    sys.exit("nothing of the fading was seen")
+odd = [seen[i][0] for i in range(black[0]) if i not in plain]
+if odd:
+    sys.exit(f"not one plain color: {odd}")
+PY
+    then ok "it fades to black from edge to edge, and then the desktop is there"; else bad "something else shows before the desktop"; fi
+    if command -v ffmpeg > /dev/null; then ffmpeg -v error -y -i "${OUT}/first/%03d.ppm" -vf tile=10x15 -frames:v 1 "${OUT}/first.png" || true; fi
+    root mac journalctl -b --no-pager > "${OUT}/journal-start.txt"
+    grep -E 'aquarius-engine|JS ERROR' "${OUT}/journal-start.txt" | head -20
+    echo ""; echo "${failures} problem(s)"
+    [ "${failures}" -eq 0 ]; exit
+fi
+
 say "What somebody had set in GNOME before"
 setting user set org.gnome.desktop.interface cursor-size 33
 setting user set org.gnome.desktop.peripherals.keyboard repeat false

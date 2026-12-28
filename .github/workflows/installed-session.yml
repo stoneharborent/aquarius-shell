@@ -56,6 +56,12 @@ jobs:
         run: |
           mkdir -p results
           sudo bash harness/mac-engine/installed.sh localhost/miracleos-installed results unplugged
+      - name: The first moments
+        if: ${{ !endsWith(github.ref, '-sizes') }}
+        timeout-minutes: 8
+        run: |
+          mkdir -p results/start
+          sudo bash harness/mac-engine/installed.sh localhost/miracleos-installed results/start start
       - name: Log in
         if: ${{ !endsWith(github.ref, '-sizes') }}
         timeout-minutes: 20
