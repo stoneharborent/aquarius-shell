@@ -89,3 +89,15 @@ at 460 -40; sleep 1       # the bar, so that the pointer is out of the way
 press 23 74; sleep 2
 is "it closes" 's["settings"] == {} and "miracleos-settings" not in apps'
 if pgrep -f miracle/keeper.js > /dev/null; then bad "its helper is still running"; else ok "and its helper is gone"; fi
+
+say "Miracle Drive's page"
+node "${SHELL_DIR}/harness/mac-engine/pretend-drive.mjs" "${HOME}/Miracle Drive" > "${OUT}/pretend-drive.log" 2>&1 & drive=$!
+sleep 2; page drive; shot 18-drive
+is "it says what stays here, and what doesn't fit" 's["settings"]["drive"] == {"state": "", "on": ["Drops", "Films", "Story worlds"], "full": ["Exports"]}'
+at 875 371; at 875 425; sleep 1; settle; shot 18-drive-films
+is "what doesn't fit stays off, and Films goes" 's["settings"]["drive"]["on"] == ["Drops", "Story worlds"]'
+if grep -q "POST /keep" "${OUT}/pretend-drive.log"; then bad "Drive was told too early"; else ok "nothing happens yet"; fi
+at 23 31; sleep 2       # it isn't filling the screen now
+if grep -q '^POST /keep .*"keep":false' "${OUT}/pretend-drive.log"; then ok "whoever closes Settings has decided"; else bad "Drive wasn't told: $(cat "${OUT}/pretend-drive.log")"; fi
+if pgrep -f miracle/drive.js > /dev/null; then bad "its helper is still running"; else ok "and its helper is gone"; fi
+kill "${drive}"

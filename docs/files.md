@@ -97,6 +97,12 @@ an arrow up says that it isn't in your Drive yet.
 | Stop what is coming | Click the × on the card below. What has come already stays. |
 | Copy something out of your Drive | Drag it to another place. It is a copy, and the first one stays in your Drive. To really take it out, use Ctrl+X and Ctrl+V. |
 
+**What stays on this computer** you choose in Settings, on the page "Miracle Drive". The bar at
+the top is your disk. Switch a folder on, and you see at once how much of the disk it takes.
+What doesn't fit can't be switched on, and a part of the disk always stays free. Nothing
+happens until you leave the switches alone for a moment, so you can try things out. Further
+down you can sign out, or move your whole Drive to another disk.
+
 What it promises:
 
 - **Nothing leaves your Drive before all of it has arrived** in the other place. If something in
@@ -162,6 +168,7 @@ That is why the window never stands still while something big is copied.
 | `apps/files/worker.js` | The helper. Beside it: `jobs.js` copies and moves, `folders.js` reads folders and drives, `about.js` finds out what a clip says about itself (its small picture comes from `apps/pictures.js`), `edits.js` and `edits.py` look for the edits that use it. |
 | `apps/files/cloud.js`, `keep.js` | The helper's part for Miracle Drive. A service of its own (`aquarius-sync`) carries the files to and fro, and `apps/cloud.js` is how a helper asks it. `cloud.js` finds out what is only in your Drive and how far things are, and `keep.js` brings files here or lets them go. In the code it is called "cloud", because a drive is something you plug in. |
 | `apps/files/CloudSign.qml` | The small sign at the end of a row: an arrow, or the ring. |
+| `miracle/SetDrive.qml`, `DriveRoom.qml` | The page "Miracle Drive" in Settings, and the bar and the switches on it. `Drive.qml` starts its helper, `drive.js`, and `drive-plan.js` works out what fits. |
 | `apps/files/door.js` | Listens when another app says "show me this file". |
 | `session/gnome/miracleos-files` | The command that starts it. |
 
@@ -192,6 +199,8 @@ If something goes wrong, `qs log -p files.qml` shows what it said last.
 | `node tests/files-tests.mjs` | The rules in `plan.js` | anywhere with Node |
 | `node tests/files-worker-tests.mjs /dev/shm` | The helper, with real files: copies that are stopped, cards that are pulled out, names that are taken | Linux with `gjs` |
 | `node tests/files-cloud-tests.mjs`, and the same with `-jobs`, `-safe` and `-keep` before `-tests` | The helper with a Miracle Drive that is pretended (`tests/pretend-cloud.mjs`): what is shown, copying and moving what isn't here, what happens when it breaks off, and bringing files here or letting them go | Linux with `gjs` |
+| `node tests/drive-plan-tests.mjs` | What the bar in Settings shows, and what fits | anywhere with Node |
+| `node tests/drive-helper-tests.mjs` | The switches in Settings, with the same pretended Miracle Drive | Linux with `gjs` |
 | `harness/mac-engine/check.sh miracle-apps` | The whole app on the Mac version's own window manager, with a real mouse and real keys. It takes pictures. | in the container, see `harness/mac-engine/README.md` |
 | `harness/mac-engine/installed.sh` | The app on an installed MiracleOS: "Show in folder", two windows, and that GNOME keeps its own | on GitHub, "Installed session" |
 

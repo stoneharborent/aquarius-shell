@@ -1816,8 +1816,13 @@ if command -v node > /dev/null 2>&1; then
                 fail "something of Miracle Drive would get lost, or look wrong (listed above)."
             fi
         done
+        if node tests/drive-helper-tests.mjs; then
+            pass "a switch on Miracle Drive's page does what it says, and not before it is meant"
+        else
+            fail "Settings would bring or let go the wrong folders (listed above)."
+        fi
     else
-        echo "  SKIP gjs or gvfs is not installed; what Files does with real files isn't tried."
+        echo "  SKIP gjs or gvfs is not installed; what Files and Settings do with real files isn't tried."
     fi
 
     if node tests/first-plan-tests.mjs; then
@@ -1836,6 +1841,12 @@ if command -v node > /dev/null 2>&1; then
         pass "Settings finds what is asked for, and only offers sizes that exist"
     else
         fail "Settings would offer something wrong (listed above)."
+    fi
+
+    if node tests/drive-plan-tests.mjs; then
+        pass "the bar on Miracle Drive's page adds up, and nothing is let in that doesn't fit"
+    else
+        fail "Miracle Drive's page would show or allow something wrong (listed above)."
     fi
 
     if node tests/notices-js-tests.mjs; then
@@ -2243,7 +2254,8 @@ echo "=== 28. every enum namespace is one the shipped build actually has ==="
 # Quickshell build.
 aq_ns_ours="Theme FocusState Overlays SettingsLauncher SystemAppearance Fuzzy
 Calc Progress GreeterState LockState AppIdentity KeyProfile MountTable
-Ask SwitcherKeys SwitcherTrace Look Sun SunMath AccentMath DeskFile Desk ProjectApps Panels Projects Notices NoticeText Levels Shots FileAsk RecordPlan First Plan Notch Settings Start StandardPaths"
+Ask SwitcherKeys SwitcherTrace Look Sun SunMath AccentMath DeskFile Desk ProjectApps Panels Projects Notices NoticeText Levels Shots FileAsk RecordPlan First Plan Notch Settings Start StandardPaths
+Drive Names Sizes"
 
 # Names Qt itself provides — globals, value types and attached types.
 aq_ns_qt="GraphicsInfo Binding Qt Math JSON Date Object Array Locale Accessible Component Keys Easing
@@ -5159,7 +5171,7 @@ for name in set(re.findall(r': "([a-z]+)"', pictures)):
     if not (folder / f'art/icons/{name}.png').is_file():
         bad.append(f'ProjectApps.qml wants the icon {name}.png.')
 
-look = set(re.findall(r'property \w+ (\w+)', texts[folder / 'Look.qml']))
+look = set(re.findall(r'(?:property \w+|function) (\w+)', texts[folder / 'Look.qml']))
 for path, text in texts.items():
     for name in set(re.findall(r'\bLook\.(\w+)', text)) - look:
         bad.append(f'{path} uses Look.{name}, which does not exist.')

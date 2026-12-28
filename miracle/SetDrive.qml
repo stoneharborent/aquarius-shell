@@ -41,7 +41,7 @@ SettingPage {
         Lines { text: qsTr("Miracle Drive keeps your folders the same on all of your devices.") }
     }
     Column {
-        readonly property string name: (root.now.lost || "").replace(/.*\//, "")
+        readonly property string name: (root.now.lost || "").split("/").pop()
         visible: root.now.state === "away"
         width: parent.width
         bottomPadding: 20
