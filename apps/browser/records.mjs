@@ -161,14 +161,27 @@ export function sessionOf(book) {
 }
 
 // --- settings ----------------------------------------------------------------------------------
-// Settings nobody ever changed here have a time long ago. So a new computer takes what the
-// others have, and doesn't put its own defaults over it.
-export function noteSettings(book, fields, now) {
-    if (!book.records.has(SETTINGS)) {
-        book.records.set(SETTINGS, { id: SETTINGS, type: "Setting", fields, stamps: Object.fromEntries(Object.keys(fields).map(name => [name, NEVER])), deletedAt: null });
-        return [];
-    }
-    return book.note("Setting", { [SETTINGS]: { ...book.records.get(SETTINGS).fields, ...fields } }, now);
+// The same setting can be written in two ways, like a list in another order. Only what it means
+// counts as a change, and otherwise the words that are there already stay.
+export function meaning(name, text) {
+    if (!/Hosts$|^pageZoom$/.test(name))
+        return text;
+    let value = null;
+    try {
+        value = JSON.parse(text);
+    } catch { }
+    if (name !== "pageZoom")
+        return JSON.stringify([...new Set((Array.isArray(value) ? value : []).map(host => String(host).toLowerCase()))].sort());
+    // From half to three times the size, and a site without a zoom isn't in it.
+    const zooms = Object.entries(value ?? {}).map(([host, zoom]) => [host.toLowerCase(), Math.round(Math.min(3, Math.max(.5, Number(zoom) || 1)) * 100) / 100]);
+    return JSON.stringify(Object.fromEntries(zooms.filter(([, zoom]) => zoom !== 1).sort()));
+}
+// `changed` are those somebody changed here. The record only has what was changed somewhere, so
+// a new computer takes what the others have and doesn't put its own defaults over it.
+export function noteSettings(book, changed, now) {
+    const old = book.records.get(SETTINGS)?.fields ?? {};
+    const other = Object.entries(changed).filter(([name, text]) => !(name in old) || meaning(name, text) !== meaning(name, old[name]));
+    return other.length > 0 ? book.note("Setting", { [SETTINGS]: { ...old, ...Object.fromEntries(other) } }, now) : [];
 }
 
 // --- history (§2.1) -------------------------------------------------------------------------------

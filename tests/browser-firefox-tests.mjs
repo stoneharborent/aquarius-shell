@@ -73,6 +73,19 @@ const go = (address, fresh = false) => firefox.run(async (address, fresh) => {
 
 const turnTo = group => firefox.run(group => ChromeUtils.importESModule("resource://miracle/sync.mjs").Sync.here.pages.turnTo(window, group), group);
 
+// The settings a phone knows too, as Firefox has them.
+const settings = () => firefox.run(async () => {
+    const { SearchService } = ChromeUtils.importESModule("moz-src:///toolkit/components/search/SearchService.sys.mjs");
+    const zooms = {}, sites = Cc["@mozilla.org/content-pref/service;1"].getService(Ci.nsIContentPrefService2);
+    await new Promise(done => sites.getByName("browser.content.full-zoom", null, { handleResult: ({ domain, value }) => zooms[domain] = value, handleCompletion: done }));
+    return [(await SearchService.getDefault()).name, Services.prefs.getStringPref("browser.contentblocking.category"), Services.perms.getAllByTypes(["trackingprotection"]).map(({ principal }) => principal.origin).sort(), zooms, !Services.prefs.getBoolPref("javascript.options.ion")];
+});
+const setting = name => phone.book.records.get(r.SETTINGS).fields[name];
+const search = name => firefox.run(async name => {
+    const { SearchService } = ChromeUtils.importESModule("moz-src:///toolkit/components/search/SearchService.sys.mjs");
+    await SearchService.setDefault(SearchService.getEngineByName(name), SearchService.CHANGE_REASON.USER);
+}, name);
+
 const FILM = "11111111-1111-4111-8111-111111111111", TABS = r.DEFAULT_GROUP;
 try {
     // --- a new computer -------------------------------------------------------------------------
@@ -86,10 +99,12 @@ try {
         session.favorites.push({ id: "b0000000-0000-4000-8000-000000000001", title: "Docs", url: on("docs") }, { id: "b0000000-0000-4000-8000-000000000002", title: "Mail", url: on("mail") });
     });
     phone.book.absorb([r.historyRecord({ url: on("yesterday"), title: "Yesterday", visitedAt: new Date(Date.now() - 86400000), visitCount: 3 })]);
+    r.noteSettings(phone.book, { searchEngine: "ecosia", blocksTrackers: "true", enhancedSecurity: "false", trackerAllowedHosts: '["shop.example"]', desktopHosts: '["wide.example"]', pageZoom: '{"127.0.0.1":1.5}' }, phone.now());
     await phone.sync();
     const before = box.seq;
     await begin();
     check("alone it is quiet", await state(), "alone");
+    check("it asks DuckDuckGo and keeps trackers out", await settings(), ["DuckDuckGo", "strict", [], {}, false]);
     await firefox.run(server => ChromeUtils.importESModule("resource://miracle/sync.mjs").Sync.here.use({ server, token: "good" }), server);
     await meet();
     check("a new computer brings nothing of its own", [await state(), box.seq - before], ["fine", 0]);
@@ -101,6 +116,7 @@ try {
     check("its favorites too, in their order", await favorites(), ["Docs", "Mail"]);
     const visits = address => firefox.run(async address => (await PlacesUtils.history.fetch(address, { includeVisits: true }))?.visits.length ?? 0, address);
     check("and where it was yesterday", await visits(on("yesterday")), 1);
+    check("and its settings", await settings(), ["Ecosia", "strict", ["https://shop.example"], { "127.0.0.1": 1.5 }, false]);
     await turnTo(FILM);
     check("another group in the same window", await strip(), ["Locations"]);
 
@@ -241,6 +257,38 @@ try {
     await firefox.run(() => PlacesUtils.history.clear());
     await meet();
     check("everything at once", phone.book.all("History"), []);
+
+    // --- settings --------------------------------------------------------------------------------------------------------------
+    await go(on("shop"));
+    const size = () => firefox.run(() => ZoomManager.getZoomForBrowser(gBrowser.selectedBrowser));
+    check("the phone's zoom is on the page", await size(), 1.5);
+    await search("Bing");
+    await firefox.run(async () => {
+        // The switch in the shield beside the address.
+        ContentBlockingAllowList.add(gBrowser.selectedBrowser);
+        await FullZoom.reduce();
+        await FullZoom.reduce();
+    });
+    await meet();
+    const reduced = await size();
+    check("search, a site that may track, and a zoom from here", [setting("searchEngine"), setting("trackerAllowedHosts"), setting("pageZoom"), setting("desktopHosts")], ["bing", '["127.0.0.1","shop.example"]', JSON.stringify({ "127.0.0.1": reduced }), '["wide.example"]']);
+    r.noteSettings(phone.book, { blocksTrackers: "false", enhancedSecurity: "true", trackerAllowedHosts: '["other.example","not a site","a.example/path"]', pageZoom: '{"wide.example":2}' }, phone.now());
+    await phone.sync();
+    await meet();
+    check("and from there", [await settings(), await size()], [["Bing", "standard", ["https://other.example"], { "wide.example": 2 }, true], 1]);
+    await search("Wikipedia (en)");
+    await meet();
+    r.noteSettings(phone.book, { enhancedSecurity: "false", blocksTrackers: "true" }, phone.now());
+    await phone.sync();
+    await meet();
+    check("a search engine the phone doesn't have stays here", [(await settings())[0], setting("searchEngine")], ["Wikipedia (en)", "bing"]);
+    r.noteSettings(phone.book, { searchEngine: "one from next year" }, phone.now());
+    await phone.sync();
+    await search("Google");
+    await search("Wikipedia (en)");
+    await meet();
+    await meet();
+    check("and one that isn't known here stays there", [(await settings())[0], setting("searchEngine")], ["Wikipedia (en)", "one from next year"]);
 
     // --- it ends, and starts again ----------------------------------------------------------------------------------------------
     await go(on("last"), true);

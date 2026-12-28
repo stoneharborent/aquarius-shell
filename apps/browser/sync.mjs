@@ -15,6 +15,7 @@ import { clearTimeout, setInterval, setTimeout } from "resource://gre/modules/Ti
 import { Favorites } from "./favorites.mjs";
 import { Pages, windows } from "./pages.mjs";
 import { Book, Box, BoxError, noteSession, round } from "./records.mjs";
+import { Settings } from "./settings.mjs";
 import { Store } from "./store.mjs";
 import { Visits } from "./visits.mjs";
 
@@ -43,6 +44,7 @@ export class Sync {
         sync.pages = new Pages(sync.book, changed);
         sync.favorites = new Favorites(sync.book, changed);
         sync.visits = new Visits(sync.store, work => sync.queue(work), changed);
+        sync.settings = await Settings.start(sync.book, sync.store, changed);
         const watch = window => sync.watch(window);
         windows().forEach(watch);
         Services.obs.addObserver(watch, "browser-delayed-startup-finished");
@@ -87,6 +89,9 @@ export class Sync {
     async write() {
         const favorites = await this.favorites.look();
         await this.store.put(noteSession(this.book, { ...this.pages.look(), favorites }, now()), true);
+        // Firefox gives no more answers about these when it ends. They are found at the next start.
+        if (!this.ended)
+            await this.settings.write(now());
     }
     async take(records) {
         const changed = this.book.absorb(records.filter(record => record.type !== "History"));
@@ -99,6 +104,8 @@ export class Sync {
             await this.favorites.show();
         if (changed.some(record => record.type === "Tab" || record.type === "TabGroup"))
             await this.pages.show(changed);
+        if (changed.some(record => record.type === "Setting"))
+            await this.settings.show();
     }
 
     // --- the box ------------------------------------------------------------------------------------

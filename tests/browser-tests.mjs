@@ -93,13 +93,19 @@ const quiet = pretend.asked;
 await phone.sync(at(13));
 check("nothing new is one question", pretend.asked - quiet, 1);
 
-// Settings: whoever never changed one takes the others' values.
-r.noteSettings(phone.book, { searchEngine: "bing", blocksTrackers: "true" }, at(20));
-r.noteSettings(phone.book, { searchEngine: "bing", blocksTrackers: "false" }, at(21));
+// Settings: the phone sends all of them, also those nobody ever changed, with a time long ago.
+const setting = (device, name) => device.book.records.get(r.SETTINGS).fields[name], long = "0001-01-01T00:00:00Z";
+phone.book.absorb([{ id: r.SETTINGS, type: "Setting", fields: { searchEngine: "duckDuckGo", blocksTrackers: "true", desktopHosts: "[]", pageZoom: '{"b.example":2,"a.example":1.5}' }, stamps: { searchEngine: long, blocksTrackers: long, desktopHosts: long, pageZoom: at(20) }, deletedAt: null }]);
 await phone.sync(at(22));
-r.noteSettings(linux.book, { searchEngine: "duckDuckGo", blocksTrackers: "true" }, at(100));
-await linux.sync(at(101));
-check("a new computer keeps the others' settings", linux.book.records.get(r.SETTINGS).fields.blocksTrackers, "false");
+r.noteSettings(linux.book, { searchEngine: "bing" }, at(21));
+await linux.sync(at(23));
+await phone.sync(at(24));
+check("settings somebody changed go to the others, and the rest stays", ["searchEngine", "blocksTrackers", "desktopHosts", "pageZoom"].flatMap(name => [setting(linux, name), setting(phone, name)]),
+    ["bing", "bing", "true", "true", "[]", "[]", '{"b.example":2,"a.example":1.5}', '{"b.example":2,"a.example":1.5}']);
+check("the same in other words is no change", r.noteSettings(linux.book, { pageZoom: '{"a.example":1.5,"b.example":2.0,"c.example":1}', searchEngine: "bing" }, at(25)), []);
+check("but a zoom is", r.noteSettings(linux.book, { pageZoom: '{"a.example":1.5}' }, at(25)).map(({ fields, stamps }) => [fields.pageZoom, stamps.pageZoom, stamps.searchEngine]), [['{"a.example":1.5}', at(25), at(21)]]);
+check("what a setting means", [r.meaning("pageZoom", '{"B.example":9,"a.example":0.1,"c.example":1.001,"d.example":"no"}'), r.meaning("trackerAllowedHosts", '["b.example","A.example","a.example"]'), r.meaning("pageZoom", "what?"), r.meaning("desktopHosts", "null"), r.meaning("searchEngine", "google")],
+    ['{"a.example":0.5,"b.example":3}', '["a.example","b.example"]', "{}", "[]", "google"]);
 
 // Many at once, in pages of 500.
 const many = { ...open, tabs: Array.from({ length: 1203 }, (_, n) => ({ id: `many${n}`, group: r.DEFAULT_GROUP, url: `https://a.example/${n}`, title: String(n) })) };
