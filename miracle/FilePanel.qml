@@ -622,7 +622,7 @@ PanelWindow {
                         Image {
                             anchors.fill: parent
                             fillMode: Image.PreserveAspectCrop
-                            source: { const fact = FileAsk.facts[half.modelData.path]; return fact && fact.picture ? "file://" + fact.picture.split("/").map(encodeURIComponent).join("/") : ""; }
+                            source: FileAsk.pictureOf(half.modelData.path)
                         }
                     }
                 }

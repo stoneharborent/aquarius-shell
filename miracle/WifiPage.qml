@@ -117,7 +117,7 @@ RadioPage {
         return "more";
     }
     function settings(): void {
-        Quickshell.execDetached(["gnome-control-center", "wifi"]);
+        Start.command(["gnome-control-center", "wifi"], "app-org.gnome.Settings", "");
         Panels.close();
     }
 

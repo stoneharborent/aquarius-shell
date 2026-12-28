@@ -42,8 +42,14 @@ Singleton {
     property bool listed: false         // it has been looked at
     readonly property bool inside: !root.more && !root.likely.some(one => one.folder === root.folder)
 
-    // { path: { picture, seconds } }
+    // { path: { picture, changed, seconds } }
     property var facts: ({})
+    // A film that was exported again has the same address. Qt only looks again if the
+    // address says that it is another version.
+    function pictureOf(path: string): string {
+        const fact = root.facts[path];
+        return fact && fact.picture ? "file://" + fact.picture.split("/").map(encodeURIComponent).join("/") + "?" + fact.changed : "";
+    }
     property var chosen: []
     readonly property var pictures: root.files.filter(file => root.chosen.includes(file.path))
     property var choices: []
@@ -118,6 +124,7 @@ Singleton {
         root.away = false;
         root.folder = ask.places[0].folder;
         root.files = [];
+        root.facts = ({});
         root.listed = false;
         root.chosen = [];
         root.choices = ask.choices;
@@ -148,7 +155,7 @@ Singleton {
             root.wrong = told.wrong || "";
             root.chosen = root.chosen.filter(path => told.files.some(file => file.path === path));
         } else if (told.about) {
-            root.facts = Object.assign({}, root.facts, { [told.about]: { picture: told.picture, seconds: told.seconds } });
+            root.facts = Object.assign({}, root.facts, { [told.about]: { picture: told.picture, changed: told.changed, seconds: told.seconds } });
         } else if (told.there) {
             root.look(told.there);
         } else if (told.taken) {

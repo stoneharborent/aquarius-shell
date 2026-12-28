@@ -78,7 +78,7 @@ PanelWindow {
                 { text: (entry.keywords || []).join(" "), weight: 0.5 }
             ].filter(field => field.text !== ""), typed), {
                 key: "app " + app.key, title: app.name, about: entry.genericName || entry.comment || qsTr("App"), picture: app.picture,
-                does: () => entry.execute()
+                does: () => Start.app(entry)
             });
         }
         for (const project of Projects.all) {
@@ -181,7 +181,7 @@ PanelWindow {
                     return {
                         key: "file " + file.path, title: name, about: parts.length > 0 ? parts.join(" / ") : qsTr("Home folder"),
                         right: Qt.formatDate(new Date(file.time * 1000), "MMM d"), picture: "", glyph: file.folder ? "folder" : "page",
-                        does: () => Quickshell.execDetached(["xdg-open", file.path])
+                        does: () => Start.command(["xdg-open", file.path], "miracleos-open", "")
                     };
                 });
             }

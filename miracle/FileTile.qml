@@ -41,7 +41,7 @@ Item {
         Image {
             id: picture
             anchors.fill: parent
-            source: root.fact.picture ? "file://" + root.fact.picture.split("/").map(encodeURIComponent).join("/") : ""
+            source: FileAsk.pictureOf(root.file.path)
             sourceSize.width: 320
             asynchronous: true
             fillMode: Image.PreserveAspectCrop

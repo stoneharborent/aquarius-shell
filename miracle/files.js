@@ -12,7 +12,7 @@
 //          filters: [name], filter, places: [place], all: [place], name, end, folder, choices}}
 //         {"gone": id}                              the app no longer wants it
 //         {"list": folder, "name", "up": folder or "", "files": [{path, name, folder, kind, changed}]}
-//         {"about": path, "picture": file, "seconds": number}
+//         {"about": path, "picture": file, "changed": time, "seconds": number}
 //         {"there": folder}                         a new folder is made
 //         {"taken": path}                           there is a file with that name
 //   hears {"project": key}
@@ -248,7 +248,7 @@ function about(paths) {
 function told(path) {
     const found = known.get(path);
     if (found && found.changed === changed(path)) {
-        say({ about: path, picture: found.picture, seconds: found.seconds });
+        say({ about: path, picture: found.picture, changed: found.changed, seconds: found.seconds });
         return true;
     }
     return false;
@@ -271,11 +271,11 @@ async function next() {
     } catch {
         // Then it keeps the sign of its kind.
     }
-    say({ about: path, picture: found.picture, seconds: 0 });
+    say({ about: path, picture: found.picture, changed: found.changed, seconds: 0 });
     if (["video", "audio"].includes(places.kindOfType(type)))
         found.seconds = await length(path);
     if (found.seconds > 0)
-        say({ about: path, picture: found.picture, seconds: found.seconds });
+        say({ about: path, picture: found.picture, changed: found.changed, seconds: found.seconds });
     known.set(path, found);
     busy--;
     next();

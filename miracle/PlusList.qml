@@ -58,7 +58,7 @@ Sheet {
         if (!app)
             return;
         Panels.close();
-        app.entry.execute();
+        Start.app(app.entry);
     }
 
     // Down from the four on top is the same column below, whatever is missing.

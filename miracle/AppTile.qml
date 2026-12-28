@@ -28,7 +28,7 @@ Item {
         const windows = root.app.windows;
         if (windows.length === 0) {
             if (root.app.entry)
-                root.app.entry.execute();
+                Start.app(root.app.entry);
             return;
         }
         const at = windows.findIndex(w => w.activated);

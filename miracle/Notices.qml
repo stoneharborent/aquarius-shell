@@ -125,7 +125,7 @@ Singleton {
         if (window)
             window.activate();
         else if (item.entry && !wish)
-            item.entry.execute();
+            Start.app(item.entry);
         if (wish) {
             late.expect(item.key, window ? null : item.entry);
             // This puts it away as well.
@@ -165,7 +165,7 @@ Singleton {
                 late.stop();
             } else if (late.turns === 12) {
                 if (late.entry && root.windowsOf(late.key).length === 0)
-                    late.entry.execute();
+                    Start.app(late.entry);
                 late.stop();
             }
         }

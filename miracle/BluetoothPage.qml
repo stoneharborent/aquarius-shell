@@ -169,7 +169,7 @@ RadioPage {
                         if (device.connected) {
                             device.forget();
                         } else {
-                            Quickshell.execDetached(["gnome-control-center", "bluetooth"]);
+                            Start.command(["gnome-control-center", "bluetooth"], "app-org.gnome.Settings", "");
                             Panels.close();
                         }
                     }

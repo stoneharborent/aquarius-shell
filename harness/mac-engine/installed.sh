@@ -366,7 +366,10 @@ me pkill -f files.qml; sleep 2
 # The second one in the bar. It stays open, because further down the desktop falls. What
 # an app from there belongs to also decides what goes with it when there is no memory left.
 me python3 /harness/hands.py click 253 24; sleep 8
-echo "  an app from the bar belongs to: $(lives gnome-control-center)"
+case "$(lives gnome-control-center)" in
+    app-*.scope) ok "an app from the bar doesn't belong to the desktop";;
+    *) bad "an app from the bar belongs to: $(lives gnome-control-center)";;
+esac
 
 say "Settings stay apart"
 same "it knows what was set in GNOME" "$(setting miracleos get org.gnome.desktop.interface cursor-size)" 33
