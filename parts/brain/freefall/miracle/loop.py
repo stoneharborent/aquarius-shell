@@ -35,16 +35,22 @@ TRIES = 3  # for one answer from Claude
 STUCK = 3  # turns in a row without anything done, or with the same thing done
 MOST_WAIT = 5000  # ms, for a `wait`
 PICTURE = 10.0  # seconds until a picture has to be there
+AGAIN = 3.0  # the same for one more, when the window has changed since the last
 LIST = 1.0
 MOMENT = 10.0  # the client gives a busy app five or so, and then says that it didn't answer
 CHECK = 6.0
 QUESTION = 60.0  # the client gives the person 55
 
-# After these keys it is clear where typed words go, whatever was there before.
-CLEAN_START = {
-    frozenset(k.split("+"))
-    for k in ("control+t", "control+n", "control+l", "control+k", "control+f", "control+s", "control+shift+n")
+# After these keys something comes up that wants a name. Until it is there,
+# typed words would end up in whatever is behind it.
+ASKS_A_NAME = {frozenset(k.split("+")) for k in ("control+s", "control+shift+s", "control+shift+n", "f2")}
+# After these it is clear where typed words go, whatever was there before.
+CLEAN_START = ASKS_A_NAME | {
+    frozenset(k.split("+")) for k in ("control+t", "control+n", "control+l", "control+k", "control+f")
 }
+# With Control, these leave the keyboard where it is. Any other can lead away.
+STAYS = frozenset("a b c i u v x y z left right up down home end delete forwarddelete return space".split())
+ANSWERS = frozenset({"return", "space", "escape"})  # they can close what is asking
 CALCULATOR = "org.gnome.Calculator"  # the one app that always starts empty, and Escape clears it
 # Refusals before anything happened, in words that help the model go on.
 NOTHING_DONE = {
@@ -75,12 +81,15 @@ class Turn:
     now: Now
     front: str  # the app its next line expects
     asks: tuple[str, ...]  # the question on the screen that it knows of
+    panel: bool  # and whether that is one of the desktop's own panels
     ran: list[str] = field(default_factory=list)
     lines: int = 0
     opened: str = ""  # what its last `open` brought to the front
     started: bool = False  # and whether that has just been started
     sure: bool = True  # it is clear where typed words go
     awaits: bool = False  # the last key brings something up on purpose
+    names: bool = False  # and that wants a name
+    answers: bool = False  # the last line can have closed what was asking
     stopped: bool = False  # the rest of the answer was left out
 
     @property
@@ -116,6 +125,7 @@ class Run:
         self.last: tuple = ()  # what the last turn did, and on which screen
         self.same = 0
         self.posted: tuple[int, float, float | None] | None = None  # the last thing done
+        self.twice = False  # the last look needed a second picture
         self.limit: asyncio.Timeout | None = None
 
     async def go(self) -> str:
@@ -142,8 +152,20 @@ class Run:
                 self.notes.append("the picture may be older than your last line")
         if frame is None:
             raise GaveUp("I can't see the screen, so I stopped.")
+        now = await self.moment()
+        old = now.changed_since
+        self.twice = old is not None
+        if old is not None:
+            # The client answers when nothing moves any more. A question that the
+            # picture still shows can be gone by then. Only one more look: a page
+            # with a clock in it is never the same twice.
+            if await s.ring.wait_for(lambda f: f.seq > old, AGAIN):
+                now = await self.moment()
+            else:
+                self.notes.append("the window has changed since this picture")
+        frame = s.ring.newest() or frame
         table = await s.elements.wait_for(frame.seq, frame.width, frame.height, LIST)
-        return frame, table, await self.moment()
+        return frame, table, now
 
     async def moment(self) -> Now:
         key = "now_" + uuid.uuid4().hex
@@ -171,7 +193,7 @@ class Run:
             most=TURNS,
         )
         self.notes = []
-        t = Turn(frame, table, now, now.app, now.asks)
+        t = Turn(frame, table, now, now.app, now.asks, now.panel)
         lines: asyncio.Queue = asyncio.Queue()
         reader = asyncio.create_task(self.read(text, () if blank else (frame,), t, lines))
         prose: list[str] = []
@@ -202,8 +224,9 @@ class Run:
         timing = self.planner.timing
         first = f"{timing.first_token_at - timing.request_start:.2f}" if timing.first_token_at else "none"
         verbs = " ".join(line.split()[0] for line in t.ran) or "nothing"
+        twice = "twice in " if self.twice else ""
         log(
-            f"turn {number}: looked {looked:.2f} s, first words after {first} s, "
+            f"turn {number}: looked {twice}{looked:.2f} s, first words after {first} s, "
             f"{timing.input_tokens} tokens in ({self.planner.kept} kept), {timing.output_tokens} out, did {verbs}"
         )
 
@@ -304,11 +327,22 @@ class Run:
                 t.sure = t.started and now.app == CALCULATOR
         if now.app != t.front:
             return f"{cmd.raw[:80]} didn't run: {now.where} has come to the front"
-        if now.asks and now.asks != t.asks:
+        if (now.asks and now.asks != t.asks) or (now.panel and not t.panel):
             if not t.awaits:
-                return f"{cmd.raw[:80]} didn't run: something has come up that asks {' / '.join(now.asks)}"
+                return f"{cmd.raw[:80]} didn't run: something has come up that asks {' / '.join(now.asks)}".rstrip()
             t.asks = now.asks
-        if t.sure or not types(cmd):
+        elif (t.asks and not now.asks) or (t.panel and not now.panel):
+            # A slow app may take the answer from the turn before only now, and
+            # what was meant for its question would hit the window behind.
+            if not t.answers and cmd.verb not in ELEMENT_VERBS:
+                return f"{cmd.raw[:80]} didn't run: what you saw asking is gone already. Look at what is there now"
+            t.asks, t.sure = (), False
+        t.panel = now.panel
+        if not types(cmd):
+            return None
+        if t.names and not takes_a_name(now):
+            return f"{cmd.raw[:80]} didn't run: nothing has come up yet that takes a name"
+        if t.sure:
             return None
         return (
             f"{cmd.raw[:80]} didn't run: you haven't seen what is in {now.where} yet. "
@@ -382,17 +416,27 @@ class Run:
         self.posted = (t.frame.seq, result.posted_t, result.posted_client_t)
         if cmd.verb == "wait":
             return
-        t.awaits = False
+        t.awaits = t.names = t.answers = False
         if cmd.verb == "open":
             t.opened = result.opened_app or cmd.args["text"]
             t.started = result.via == "launch"
             t.front, t.sure = "", False
+            t.asks, t.panel = (), False  # they stay with the app from before
         elif cmd.verb == "press":
             keys = frozenset(cmd.args["keys"])
+            t.names = keys in ASKS_A_NAME
+            t.answers = bool(keys & ANSWERS)
             if keys in CLEAN_START:
                 t.sure = t.awaits = True
             elif keys == {"escape"} and t.front == CALCULATOR:
                 t.sure = True
+            elif "option" in keys or ("control" in keys and not keys - rules.MODIFIERS <= STAYS):
+                t.sure = False
+        elif cmd.verb in ("el_press", "click", "double"):
+            t.answers = True
+            on = cmd.args["element"] if cmd.verb == "el_press" else at
+            if on and element_role(on) in rules.PRESSES and t.front != CALCULATOR:
+                t.sure = False  # who knows where a button leads
 
     def refused(self, cmd: Command, error: str, t: Turn) -> None:
         kind, _, more = error.partition(":")
@@ -404,6 +448,11 @@ class Run:
         if kind == "silent_app" and "two windows" in more:
             why = more.strip()
         self.leave(t, f"{cmd.raw[:80]} didn't run: {why}", anew=True)
+
+
+def takes_a_name(now: Now) -> bool:
+    """A question, or a field for one line."""
+    return bool(now.asks or now.panel or now.focus and now.focus.writes and not now.focus.lines)
 
 
 def types(cmd: Command) -> bool:
