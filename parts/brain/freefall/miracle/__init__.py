@@ -1,9 +1,9 @@
 """The brain of our own agent, inside Freefall's.
 
 Freefall keeps the connection, the pictures, the lists and the reading of
-command lines. What is asked of Claude, when the person is asked, and how one
-request goes from the words to the end is in this package. It takes over only
-for our own client on this desktop; for every other one nothing changes.
+command lines. What a model is asked, and which one, when the person is asked,
+and how one request goes from the words to the end is in this package. It takes
+over only for our own client on this desktop; for every other one nothing changes.
 """
 
 from __future__ import annotations
@@ -13,14 +13,14 @@ import os
 import time
 from collections import deque
 
-from ..config import split_spec
-
 REMEMBERS = 3
 # Seconds. "Now make it bigger" belongs to what was said a moment ago.
 FOR = 600.0
 
 # What was said and answered, for as long as this program runs. Never on disk.
 _earlier: deque[tuple[float, str, str]] = deque(maxlen=REMEMBERS)
+# Who plans, and who answers small questions (choice.py). serve.py sets them.
+thinkers: tuple | None = None
 # How many requests run now, and when somebody last wanted something.
 _busy = 0
 _last = time.monotonic()
@@ -28,28 +28,16 @@ _last = time.monotonic()
 
 def ours(session) -> bool:
     """Only our hands tell what has the keyboard and where an `open` led."""
-    return (
-        "target.follow" in session.capabilities
-        and not session.local
-        and split_spec(session.cfg.provider)[0] == "anthropic"
-    )
+    return thinkers is not None and "target.follow" in session.capabilities and not session.local
 
 
 async def start(session, text: str) -> dict:
     """Take a request on. The answer says which task it is; the work goes on."""
-    from .claude import Claude  # with the parts of the brain that only a task needs
-    from .loop import Run
-    from .words import shelf
+    from .loop import Run  # with the parts of the brain that only a task needs
 
     s = session
-    s.require_key(s.cfg.provider)
     s.validate_mode("drive")
-    model = split_spec(s.cfg.provider)[1]
-    key, base_url = s.cfg.api_key("anthropic"), s.cfg.base_url("anthropic")
-    thinks = os.environ.get("MIRACLE_THINKING", "on") != "off"
-    planner = Claude(model, key, base_url, effort=os.environ.get("MIRACLE_EFFORT") or "low", thinks=thinks)
-    checker = Claude(model, key, base_url, thinks=False)
-    run = Run(s, text, planner, checker, shelf(os.environ.get("MIRACLE_APPS")), earlier())
+    run = Run(s, text, *thinkers, on_the_shelf(), earlier())
     t = s.tasks.add(text, activate=True)
     s.user_tasks.add(t.id)
     s.stopped.discard(t.id)
@@ -57,6 +45,13 @@ async def start(session, text: str) -> dict:
     s.current = t.id
     s.job = asyncio.create_task(_work(s, t, run))
     return s.describe(t)
+
+
+def on_the_shelf():
+    """What can be opened on this computer right now."""
+    from .words import shelf
+
+    return shelf(os.environ.get("MIRACLE_APPS"))
 
 
 def awake() -> None:

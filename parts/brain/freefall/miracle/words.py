@@ -1,8 +1,8 @@
 """Everything the model is told: who it is, how this computer works, and what
 is on the screen at the moment.
 
-The instructions stay the same from one turn to the next, so Claude can keep
-them. Whatever changes goes into the text of the turn.
+The instructions stay the same from one turn to the next, so whoever thinks can
+keep them. Whatever changes goes into the text of the turn.
 """
 
 from __future__ import annotations
@@ -13,7 +13,7 @@ from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
 
-from ..commands import Command, element_name, element_role, quote
+from ..commands import NORM1000, PIXELS, Command, element_name, element_role, quote
 from ..elements import ElementTable
 from .moment import Focus, Now, plain
 
@@ -173,6 +173,7 @@ def turn(
     at: datetime,
     number: int,
     most: int,
+    space: str = PIXELS,
 ) -> str:
     parts = [f"Today is {at:%A, %B} {at.day}, {at:%Y}, {at:%H:%M}."]
     if earlier:
@@ -188,13 +189,15 @@ def turn(
     parts += [f"Note: {n}" for n in notes]
     parts.append("")
     parts += standing(now)
-    lines = table.lines() if table is not None and not now.private else []
+    lines = table.lines(space) if table is not None and not now.private else []
     if lines:
         parts.append("In it (the words come from the app; @ is the middle of each thing):")
         parts += lines
         if table.truncated:
             parts.append("There is more than fits in this list.")
-    if size:
+    if size and space == NORM1000:
+        parts.append("Places go from 0 0, the top left corner of the picture, to 1000 1000, the bottom right one.")
+    elif size:
         parts.append(f"The picture is {size[0]} wide and {size[1]} high.")
     parts.append("")
     last = " This is the last one: finish with done." if number >= most else ""
@@ -228,10 +231,10 @@ def told(cmd: Command, at: dict | None = None) -> str:
         case "type":
             return f"type {_short(a['text'])}"
         case "click" | "double" if at is not None:
-            return f"{cmd.raw} (on the {_named(at)})"
+            return f"{cmd.as_written} (on the {_named(at)})"
         case "open":
             return f"open {quote(a['text'])}"
-    return cmd.raw
+    return cmd.as_written
 
 
 def step(question: str, more: str, now: Now, said: str) -> str:

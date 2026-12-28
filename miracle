@@ -2,15 +2,15 @@
 """Say what you want, and Miracle presses the buttons for you.
 
     miracle             listen; again: do it; once more: stop
-    miracle check       is everything here, and does Claude answer?
-    miracle key         give it a key for Claude
+    miracle check       is everything here, and does an answer come?
+    miracle brain       choose who does the thinking: your Claude plan, a key...
     miracle report      copy what happened lately, for whoever helps you
     miracle remove      take all of it off this computer again
 
 Control-Command-M does the first one. Your voice stays on this Mac: the same
-program as for dictation writes down what you say. Claude gets those words, what
-the window in front shows, and the names of your apps. Nothing is sent before
-you press the key.
+program as for dictation writes down what you say. Whoever you chose for the
+thinking gets those words, what the window in front shows, and the names of your
+apps. Nothing is sent before you press the key.
 """
 import os
 import sys
