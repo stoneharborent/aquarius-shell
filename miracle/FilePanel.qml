@@ -35,10 +35,11 @@ PanelWindow {
     exclusiveZone: FileAsk.open ? root.wide + Look.gap : 0
     WlrLayershell.namespace: "miracle-files"
     WlrLayershell.layer: WlrLayer.Top
-    // It gets the keys when it opens. After that they go where you click.
+    // It gets the keys when it opens, and once it has had them for a moment they go where
+    // you click. Not after a fixed time: a slow start could take longer than that.
     property bool fresh: true
     WlrLayershell.keyboardFocus: !FileAsk.open ? WlrKeyboardFocus.None : root.fresh ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.OnDemand
-    Timer { interval: 700; running: FileAsk.open && !Ask.open; onTriggered: root.fresh = false }
+    Timer { interval: 700; running: root.fresh && FileAsk.open && !Ask.open && field.Window.active; onTriggered: root.fresh = false }
     BackgroundEffect.blurRegion: Region { item: FileAsk.open ? pane : null; radius: Look.sheetRadius }
 
     function hands(): void {
@@ -52,6 +53,31 @@ PanelWindow {
     function begin(): void {
         Qt.callLater(root.hands);
         Qt.callLater(field.all);
+    }
+    // While it asks "Replace it?" the keys stay in this window and are passed on. The
+    // engine wouldn't give them back: a window only gets them as it opens, or by a click.
+    Connections {
+        target: Ask
+        function onOpenChanged(): void {
+            if (!FileAsk.open)
+                return;
+            if (Ask.open)
+                answers.forceActiveFocus();
+            else
+                root.begin();
+        }
+    }
+    Item {
+        id: answers
+        Keys.onPressed: event => {
+            event.accepted = true;
+            if (event.isAutoRepeat)
+                return;
+            if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter)
+                Ask.answer(true);
+            else if (event.key === Qt.Key_Escape)
+                Ask.answer(false);
+        }
     }
     Connections {
         target: FileAsk
@@ -96,7 +122,8 @@ PanelWindow {
         opacity: Math.min(1, pane.arrived * 1.6)
         Behavior on height { NumberAnimation { duration: Look.fade * 1.5; easing.type: Easing.OutCubic } }
 
-        Keys.onEscapePressed: root.leave()
+        // Not when it is still held down from the question.
+        Keys.onEscapePressed: event => { if (!event.isAutoRepeat) root.leave(); }
         Keys.onReturnPressed: root.go()
         Keys.onEnterPressed: root.go()
 

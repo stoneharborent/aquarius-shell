@@ -27,7 +27,7 @@ PanelWindow {
     exclusionMode: ExclusionMode.Ignore
     WlrLayershell.namespace: "miracle-question"
     WlrLayershell.layer: WlrLayer.Overlay
-    WlrLayershell.keyboardFocus: Ask.open && root.here ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
+    WlrLayershell.keyboardFocus: Ask.open && root.here && Ask.about.keys !== false ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
 
     Rectangle {
         anchors.fill: parent

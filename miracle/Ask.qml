@@ -4,7 +4,8 @@
 // Ask: "are you sure?", before something that can't be taken back.
 // =============================================================================
 // Ask.sure(screen, { glyph, title, about, no, yes, does }) shows the question
-// (Question.qml) and calls does() only if the answer is yes. Passwords and
+// (Question.qml) and calls does() only if the answer is yes. With "keys: false" the
+// window that asks keeps the keyboard and passes the answer on. Passwords and
 // permissions are asked for by the engine, in the same clothes: see questions.js
 // in session/gnome.
 //

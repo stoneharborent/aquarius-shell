@@ -19,6 +19,23 @@ notify org.gnome.Nautilus "Footage copied" "38 clips from the card"; sleep 2; sh
 is "a new one shows itself in the bar" 's["inBar"] == "Footage copied"'
 sleep 7
 is "and leaves by itself" 's["inBar"] == "" and len(s["notices"]) == 1'
+# One that changes its words, and one that can't wait.
+said() {            # said ID TITLE HINTS: a new one with 0. Prints its number.
+    gdbus call --session --dest org.freedesktop.Notifications --object-path /org/freedesktop/Notifications \
+        --method org.freedesktop.Notifications.Notify Dictation "$1" "" "$2" "" "[]" "{$3}" 5000 | grep -o "[0-9]*,)$" | tr -d ",)"
+}
+one="$(said 0 "Listening" "")"; sleep 9
+is "one more has come and gone" 's["inBar"] == ""'
+said "${one}" "Writing it down" "" > /dev/null; sleep 2
+is "with new words it shows itself again" 's["inBar"] == "Writing it down"'
+said "${one}" "Halfway" "'value': <50>" > /dev/null; sleep 8
+said "${one}" "Nearly" "'value': <90>" > /dev/null; sleep 2
+is "but not at every step of something that takes a while" 's["inBar"] == ""'
+said "${one}" "The battery is empty" "'urgency': <byte 2>" > /dev/null; sleep 9
+is "an urgent one stays" 's["inBar"] == "The battery is empty"'
+gdbus call --session --dest org.freedesktop.Notifications --object-path /org/freedesktop/Notifications \
+    --method org.freedesktop.Notifications.CloseNotification "${one}" > /dev/null; sleep 2
+is "until it is taken back" 's["inBar"] == "" and len(s["notices"]) == 1'
 notify aquarius-editor "Export <b>finished</b>" "Scene 4, ready to share"; notify org.gnome.Software "An update is ready" "Installs when you restart"; sleep 8
 opens 4-notices press 1082 24
 is "the list is sorted by project" '[(n["project"], len(n["titles"])) for n in s["notices"]] == [("Short film", 2), ("", 1)]'

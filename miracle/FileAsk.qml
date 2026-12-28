@@ -161,6 +161,7 @@ Singleton {
                     about: qsTr("There is already a file with this name in %1. Its contents would be gone.").arg(root.folderName || qsTr("your own folder")),
                     yes: qsTr("Replace it"),
                     no: qsTr("Keep both apart"),
+                    keys: false,
                     does: () => root.tell({ save: root.ask.id, folder: root.folder, name: root.name, end: root.end, sure: true, choices: root.choices.map(one => [one.id, one.value]) })
                 });
         }

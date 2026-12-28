@@ -87,15 +87,23 @@ want save; AQ_HOLD=2 hands type "Draft 3"; press 1076 329; sleep 2; settle; shot
 is "a file is never replaced without asking" '"Draft 3.pdf" in s["asks"]'
 AQ_HOLD=2 hands key Escape; sleep 2
 is "no goes back to the name" 's["asks"] == "" and s["files"]["kind"] == "save"'
+AQ_HOLD=2 hands type "Draft 4"; sleep 1
+is "and typing gives it another one, without a click" 's["files"]["name"] == "Draft 4.pdf"'
 press 977 277; sleep 2; press 977 235; sleep 2; press 1140 178; sleep 1
 AQ_HOLD=2 hands type "Stills"; AQ_HOLD=2 hands key Return; sleep 2; settle; shot 15-save-folder
 is "a new folder somewhere else" 's["files"]["folder"].endswith("/Pictures/Stills")'
 press 1106 705; sleep 2; settle; shot 15-save-elsewhere
 is "becomes one of the three" 's["files"]["places"][2] == "Stills" and not s["files"]["away"]'
 press 1076 329; sleep 3
-says "and it is saved there" "files: ${HOME}/Pictures/Stills/Draft 3.pdf"
+says "and it is saved there" "files: ${HOME}/Pictures/Stills/Draft 4.pdf"
 want save
 is "next time in this project it is there at once" '"Stills" in s["files"]["places"]'
+AQ_HOLD=2 hands type "Draft 5"; AQ_HOLD=2 hands key Return; sleep 3
+want save; AQ_HOLD=2 hands type "Draft 5"; AQ_HOLD=2 hands key Return; sleep 2
+is "Return asks before it replaces" '"Draft 5.pdf" in s["asks"]'
+AQ_HOLD=2 hands key Return; sleep 3
+if grep -q "^files: .*/Draft 5.pdf$" /tmp/want.txt; then ok "and Return again replaces it"; else bad "after Return twice: $(cat /tmp/want.txt)"; fi
+want save
 kill "${app}"; sleep 2
 is "an app that is gone takes its question along" 's["files"] == {}'
 

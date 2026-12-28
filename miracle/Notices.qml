@@ -52,6 +52,20 @@ Singleton {
     function take(n: var): void {
         // One that isn't claimed is thrown away.
         n.tracked = true;
+        n.closed.connect(() => root.forget(n));
+        // An app may change its words later on, "Copying" into "Copied". That is news too,
+        // but not each step of something that is still going on.
+        const changed = () => {
+            const step = root.progressOf(n);
+            if (root.items.some(item => item.n === n) && (step < 0 || step >= 100))
+                root.put(n, true);
+        };
+        n.summaryChanged.connect(() => Qt.callLater(changed));
+        n.bodyChanged.connect(() => Qt.callLater(changed));
+        root.put(n, !n.lastGeneration);
+    }
+    // Into the list, and into the bar if it is news.
+    function put(n: var, news: bool): void {
         const id = n.desktopEntry || n.appName;
         const entry = AppIdentity.lookupPinned(id) || AppIdentity.lookup(id);
         const key = AppIdentity.keyFor(id, entry);
@@ -71,12 +85,13 @@ Singleton {
             })))
         };
         root.items = root.items.filter(other => other.id !== n.id).concat([item]);
-        n.closed.connect(() => root.forget(n));
         const hushed = root.quiet || Desk.hush.some(app => DeskFile.same(app, key));
-        if (n.lastGeneration || hushed && n.urgency !== NotificationUrgency.Critical)
+        if (!news || hushed && n.urgency !== NotificationUrgency.Critical)
             return;
         root.shown = item;
-        moment.restart();
+        // Its time starts now. An urgent one stays until somebody answers it.
+        if (moment.running)
+            moment.restart();
         root.arrived();
     }
     function forget(n: var): void {
