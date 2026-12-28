@@ -12,7 +12,7 @@ from test_miracle_claude_code import code  # noqa: F401
 from test_miracle_openai import page, ring  # noqa: F401
 
 from freefall.miracle import chatgpt, choose, claude_code, keyring
-from freefall.miracle.asking import UsedUp
+from freefall.miracle.asking import CHANGE, UsedUp
 from freefall.miracle.chat import Chat
 from freefall.miracle.chatgpt import ChatGPT, NotSignedIn
 from freefall.miracle.choice import BY_ID, WAYS, Choice, NotReady, read, save, thinkers
@@ -129,7 +129,7 @@ def talk(tmp_path, ring, monkeypatch):  # noqa: F811
     return t
 
 
-NO = {"ok": False, "why": "Claude didn't accept your key."}
+NO = {"ok": False, "why": f"Claude didn't accept your key. For a new one, in Terminal: {CHANGE}"}
 
 
 def test_it_fits_into_a_small_window(talk, ring, monkeypatch, capsys):  # noqa: F811
@@ -161,7 +161,8 @@ def test_a_key(talk, ring, capsys):  # noqa: F811
     assert talk.tries == [(Choice("claude", HAIKU), "sk-ant-1"), (Choice("claude", HAIKU), "sk-ant-2")]
     assert ring == {"claude": "sk-ant-2"} and read(talk.home) == Choice("claude", HAIKU)
     out = capsys.readouterr().out
-    assert out.count("That isn't a key for Claude. Try again.") == 2 and "Claude didn't accept your key." in out
+    assert out.count("That isn't a key for Claude. Try again.") == 2
+    assert "Claude didn't accept your key.\nTry again." in out, "this is the command that it would send them to"
     assert "platform.claude.com, under API keys" in out
 
     # Later somebody wants OpenAI, but a key for Claude is no key for it.
@@ -187,9 +188,10 @@ def test_nothing_changes_before_it_works(talk, ring, capsys):  # noqa: F811
 
 def test_a_plan_that_is_used_up_right_now_is_kept(talk, code, monkeypatch, capsys):  # noqa: F811
     monkeypatch.setattr(claude_code, "signed_in", lambda command, pretend="": "plan")
-    talk.ends = [{"ok": False, "why": "Your Claude plan is used up until 3:40 PM.", "later": True}]
+    why = f"Your Claude plan is used up until 3:40 PM. To use another one, in Terminal: {CHANGE}"
+    talk.ends = [{"ok": False, "why": why, "later": True}]
     assert talk("1") == 0
-    assert "Everything else is right, so I keep it." in capsys.readouterr().out
+    assert "used up until 3:40 PM.\nEverything else is right, so I keep it." in capsys.readouterr().out
     assert read(talk.home) == Choice("claude-plan", HAIKU, program=str(code)) and talk.ran == []
 
 
@@ -346,7 +348,7 @@ def test_the_end_of_all_keys(talk, ring, monkeypatch, capsys):  # noqa: F811
     ring.update(claude="sk-ant-1", chatgpt="{}", other="o")
     assert choose.forget(talk.home) == 0 and ring == {} and list(talk.home.iterdir()) == []
     out = capsys.readouterr().out
-    assert "Your key for Claude is gone from your keyring." in out and "delete it at platform.claude.com" in out
+    assert "Your key for Claude is gone from your keyring." in out and "delete it there too: platform.claude.com" in out
     assert "Your sign-in for ChatGPT is gone from your keyring.\nI couldn't tell ChatGPT" in out
     assert "OpenAI" not in out and "Claude Code stays" in out
     ring.update(chatgpt="{}")

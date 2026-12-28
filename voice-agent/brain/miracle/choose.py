@@ -11,6 +11,7 @@ import asyncio
 import ipaddress
 import json
 import os
+import re
 import shutil
 import subprocess
 import textwrap
@@ -24,7 +25,7 @@ from urllib.parse import urlsplit
 from ..providers._http import aclose_all
 from ..types import Frame
 from . import chatgpt, claude_code, keyring
-from .asking import Thinker, UsedUp
+from .asking import CHANGE, Thinker, UsedUp
 from .choice import FILE, WAYS, Choice, NotReady, Way, pretend, read, save, thinkers
 
 FETCH = "curl -fsSL https://claude.ai/install.sh | bash"  # Anthropic's own way
@@ -37,7 +38,8 @@ NEAR = (".local", ".lan", ".home.arpa", ".internal", ".ts.net")
 def say(text: str, indent: str = "") -> None:
     """In whole words, however narrow the window is."""
     wide = min(shutil.get_terminal_size().columns, 100)
-    print(textwrap.fill(text, wide, initial_indent=indent, subsequent_indent=indent, break_long_words=False))
+    whole = {"break_long_words": False, "break_on_hyphens": False}
+    print(textwrap.fill(text, wide, initial_indent=indent, subsequent_indent=indent, **whole))
 
 
 # ------------------------------------------------------------------ a try
@@ -75,7 +77,8 @@ def works(choice: Choice, folder: Path, key: str | None = None) -> bool:
     print("One moment…")
     answer = asyncio.run(attempt(choice, folder, key))
     if not answer["ok"]:
-        say(answer["why"])
+        # This is the command that it wants the person to use.
+        say(re.sub(rf" (?:[^.]*, i|I)n Terminal: {re.escape(CHANGE)}$", "", answer["why"]))
         if answer.get("later"):
             print("Everything else is right, so I keep it.")
         return bool(answer.get("later"))
@@ -280,7 +283,7 @@ def forget(home: Path) -> int:
                 say("I couldn't tell ChatGPT, so end it there too: Settings, Security and login.")
         elif way.page:
             print(f"Your key for {way.name} is gone from your keyring.")
-            say(f"If you don't need it any more, delete it at {way.page} too.")
+            say(f"If you don't need it any more, delete it there too: {way.page}.")
         else:
             print("Your key for another one is gone from your keyring.")
         keyring.drop(way.account)

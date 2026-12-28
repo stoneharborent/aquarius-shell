@@ -134,6 +134,8 @@ def start(home: Path, folder: Path) -> int:
 
 
 def main(args: list[str]) -> int:
+    # Line by line, also into a file: other programs write in between.
+    sys.stdout.reconfigure(line_buffering=True)
     *what, home, folder = args
     home, folder = Path(home), Path(folder)
     if not what:
