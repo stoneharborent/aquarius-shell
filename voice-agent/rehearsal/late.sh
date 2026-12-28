@@ -25,14 +25,16 @@ status
 me systemd-run --user --quiet --collect --scope --slice=app.slice gio open "http://127.0.0.1:8000/page.html" &
 sleep 15
 me rpm -q firefox
+say "another window in front of it, as Terminal is during the setup"
+me gtk-launch org.gnome.Calculator; sleep 5
+me python3 -I /tools/poke.py key Control 1 > /dev/null 2>&1 || true
 say "now somebody listens"
 me gsettings set org.gnome.desktop.interface toolkit-accessibility true
 sleep 2
 status
-try same-page 'open "web"' 'wait 3000' 'see' 'now'
+try first-request 'open "Calculator"' 'wait 2000' 'see' 'now'
 status
-try new-page 'open "http://127.0.0.1:8000/page.html?second"' 'wait 3000' 'see' 'press ctrl+n' 'wait 3000' 'see'
-say "and after a new start"
-me pkill -f firefox; sleep 4
-try fresh 'open "http://127.0.0.1:8000/page.html?third"' 'wait 3000' 'see'
+try new-page 'open "http://127.0.0.1:8000/page.html?second"' 'see' 'now'
+try calculator-again 'open "Calculator"' 'see'
+try same-window 'open "web"' 'see' 'now'
 exit 0
