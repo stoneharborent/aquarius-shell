@@ -113,6 +113,8 @@ def write(see):
 def save(see):
     if see.turn == 1:
         return 'press ctrl+s\ntype "shoot list"\npress return'
+    if see.asks.startswith("Save"):  # the lines before didn't get that far
+        return 'press ctrl+a\ntype "shoot list"\npress return'
     if see.asks:
         # The computer asks the person before this one.
         return f"press #{see.find('Replace', 'button').n}"
@@ -250,7 +252,8 @@ class Claude(BaseHTTPRequestHandler):
         elif keep:
             (keep / f"{number:03}.answer").write_text(words)
         size = (len(json.dumps(body["system"])) + len(text)) // 4 + (1161 if picture else 0)
-        print(f"{number:03} turn {See(text).turn} {size} tokens: {words!r}", flush=True)
+        see = See(text)
+        print(f"{number:03} turn {see.turn} {size} tokens: {words!r}", *(f"     note: {n}" for n in see.notes), sep="\n", flush=True)
         self.stream(words + "\n", size)
 
     def by_hand(self, keep, number):

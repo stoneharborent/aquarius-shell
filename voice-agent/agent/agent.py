@@ -73,25 +73,44 @@ def write(file, text):
 
 
 class Key:
-    """The later presses. A key that is held down repeats itself, first after
-    half a second, so only a press after a pause counts."""
+    """The later presses. A key that is held down repeats itself: first after half
+    a second, then thirty times a second. So a press counts only after a pause.
+    And if the pause was short, nothing may follow it: when the computer is busy,
+    the first repetition comes late."""
 
-    PAUSE = 0.7
+    PAUSE, SURE, FOLLOWS = 0.7, 1.5, 0.2
 
     def __init__(self):
         self.pressed = asyncio.Event()
         self.last = time.monotonic()
-        asyncio.get_running_loop().add_signal_handler(signal.SIGUSR1, self.again)
+        self.loop = asyncio.get_running_loop()
+        self.perhaps = None
+        self.loop.add_signal_handler(signal.SIGUSR1, self.again)
 
     def again(self):
         before, self.last = self.last, time.monotonic()
-        if self.last - before > self.PAUSE:
+        self.forget()
+        if self.last - before > self.SURE:
             self.pressed.set()
+        elif self.last - before > self.PAUSE:
+            self.perhaps = self.loop.call_later(self.FOLLOWS, self.pressed.set)
 
-    async def quiet(self):
-        """Until it is let go. Otherwise it would start the next request."""
-        while (left := self.last + self.PAUSE - time.monotonic()) > 0:
-            await asyncio.sleep(left)
+    def forget(self):
+        if self.perhaps:
+            self.perhaps.cancel()
+            self.perhaps = None
+
+    async def once_more(self):
+        """After the end: is the key pressed for another request? One that is
+        still held down from the last time is not."""
+        self.forget()
+        self.pressed.clear()
+        while (left := self.last + self.SURE - time.monotonic()) > 0:
+            with contextlib.suppress(TimeoutError):
+                await asyncio.wait_for(self.pressed.wait(), left)
+                self.pressed.clear()
+                return True
+        return False
 
 
 class Note:
@@ -390,9 +409,18 @@ async def last_word(note, end, answer):
 
 
 async def talk(words=""):
+    """One request, and more of them as long as the key is pressed again."""
+    key = Key()
+    while True:
+        code = await request(key, words)
+        if not await key.once_more():
+            return code
+        words = ""
+
+
+async def request(key, words):
     """From the first press to the answer."""
-    key, note = Key(), Note()
-    hands, listening = None, False
+    note, hands, listening = Note(), None, False
     try:
         if not words:
             # Recording already: dictation's key was first, and this one says
@@ -432,7 +460,6 @@ async def talk(words=""):
             hands.cancel()
             with contextlib.suppress(asyncio.CancelledError, Trouble):
                 await (await hands).close()
-        await key.quiet()
 
 
 # ------------------------------------------------------------------ the rest
@@ -561,11 +588,11 @@ def remove(sure):
         print(f"I couldn't put your settings back, so I stop here: {last_line(err)}")
         return 1
     print(out.strip())
-    # One that is at work stops at its next press.
-    for _ in range(50):
+    # One that is at work stops at the next press, and leaves when no other follows.
+    for _ in range(30):
         if press.first():
             break
-        time.sleep(0.8)
+        time.sleep(Key.SURE + 0.3)
 
     async def clear():
         await run("systemctl", "--user", "stop", BRAIN)

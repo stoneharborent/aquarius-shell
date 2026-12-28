@@ -12,6 +12,7 @@ import os
 import pathlib
 import pty
 import shutil
+import signal
 import socket
 import stat
 import subprocess
@@ -183,6 +184,12 @@ class TalkKey(unittest.TestCase):
         time.sleep(0.8)
         return p
 
+    def hold(self, p):
+        """What a key does that stays down for another half a second."""
+        for _ in range(16):
+            os.kill(p.pid, signal.SIGUSR1)
+            time.sleep(0.03)
+
     def notes(self):
         """(number it replaces, urgency, title, text) of each."""
         found = []
@@ -232,23 +239,49 @@ class TalkKey(unittest.TestCase):
         self.ends(first)
         self.assertEqual(self.get("heard"), "Sort it by date")
 
-    def test_the_key_stops_the_work(self):
+    def test_a_key_held_down_on_a_busy_computer(self):
+        first = self.listen()
+        time.sleep(0.2)
+        self.hold(first)
+        time.sleep(0.4)
+        self.assertEqual(self.get("phase"), "recording")
+        time.sleep(0.5)
+        self.do()
+        self.ends(first)
+        self.assertEqual(self.get("heard"), "Sort it by date")
+
+    def stopped(self):
+        """At work, and then the stop key."""
         self.put("events", json.dumps([*DONE[:1], 30]))
         first = self.listen()
         self.do()
         self.until(lambda: "Working in Files" in self.get("notes"))
-        time.sleep(0.8)
-        start = time.monotonic()
+        time.sleep(1.6)
         self.do()
-        # Held a little long: it may not start the next request.
-        for _ in range(8):
-            self.do()
-            time.sleep(0.05)
-        self.ends(first)
-        self.assertLess(time.monotonic() - start, 3)
+        self.until(lambda: "Stopped" in self.get("notes"), within=0.5)
         self.assertEqual(self.notes()[-1], (41, "normal", "Stopped", "What is done so far stays."))
+        return first
+
+    def test_the_key_stops_the_work(self):
+        first = self.stopped()
+        # Held a little long: it may not start the next request.
+        time.sleep(0.8)
+        self.hold(first)
+        self.ends(first)
         self.assertEqual(self.get("phase"), "idle")
         self.assertEqual(self.get("calls").count("listener start"), 1)
+
+    def test_a_press_soon_after_the_stop_is_the_next_request(self):
+        first = self.stopped()
+        self.put("events", json.dumps(DONE))
+        time.sleep(0.8)
+        self.do()
+        self.until(lambda: self.get("phase") == "recording")
+        time.sleep(1)
+        self.do()
+        self.ends(first)
+        self.assertEqual(self.get("calls").count("listener start"), 2)
+        self.assertEqual(self.notes()[-1][2], "It is sorted by date.")
 
     def test_hands_that_do_not_stop_are_stopped(self):
         self.put("deaf")

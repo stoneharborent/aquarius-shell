@@ -36,7 +36,7 @@ STUCK = 3  # turns in a row without anything done, or with the same thing done
 MOST_WAIT = 5000  # ms, for a `wait`
 PICTURE = 10.0  # seconds until a picture has to be there
 LIST = 1.0
-MOMENT = 3.0
+MOMENT = 10.0  # the client gives a busy app five or so, and then says that it didn't answer
 CHECK = 6.0
 QUESTION = 60.0  # the client gives the person 55
 

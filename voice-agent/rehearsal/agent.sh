@@ -149,6 +149,7 @@ is_gone "${home}/Shoot Day 3" "after a yes it isn't"
 talk "Turn the volume down to half"; expect "The volume is at half."
 talk "Make the accent color orange"; expect "There is no orange, so I took Coral"
 me grep -o '"accent[^,]*' "${home}/.config/miracleos/desktop.json" || bad "no accent color was saved"
+answer Return    # only because the pretend page is on no website
 talk "Look up the newest Nikon ZR firmware"; expect "The newest firmware for the Nikon ZR is 9.87."
 
 say '"Count sheep until I stop you", and the stop key'
@@ -174,7 +175,7 @@ me "${home}/miracle-agent/miracle" report > "${out}/report.txt"; wc "${out}/repo
 podman cp mac:/tmp/said "${out}/said" > /dev/null 2>&1
 remove_it
 
-root journalctl -b --no-pager > "${out}/journal.txt"
+root journalctl -b --no-pager -o short-precise > "${out}/journal.txt"
 echo ""
 echo "${failures} problem(s)"
 [ "${failures}" = 0 ]
