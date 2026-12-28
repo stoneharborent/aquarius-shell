@@ -58,8 +58,9 @@ Singleton {
 
     // --- jobs ------------------------------------------------------------------------------
     function job(one: var): string {
-        return ({ copy: qsTr("Copying %1"), move: qsTr("Moving %1"), trash: qsTr("Throwing away %1"), "delete": qsTr("Deleting %1"),
-            restore: qsTr("Bringing back %1"), zip: qsTr("Zipping %1"), undo: qsTr("Undoing it"), redo: qsTr("Doing it again") })[one.kind].arg(root.many(one.number, one.word));
+        const text = ({ copy: qsTr("Copying %1"), move: qsTr("Moving %1"), trash: qsTr("Throwing away %1"), "delete": qsTr("Deleting %1"),
+            restore: qsTr("Bringing back %1"), zip: qsTr("Zipping %1") })[one.kind];
+        return text ? text.arg(root.many(one.number, one.word)) : one.kind === "undo" ? qsTr("Undoing it") : qsTr("Doing it again");
     }
     function left(one: var): string {
         if (one.state === "waiting")

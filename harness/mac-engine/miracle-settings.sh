@@ -9,7 +9,6 @@
 # =============================================================================
 say "Settings"
 gsettings set org.gnome.mutter center-new-windows true
-export PATH="${SHELL_DIR}/session/gnome:${PATH}" MIRACLE_SHELL="${SHELL_DIR}" MIRACLE_QS="${QS}"
 touch /tmp/first.please /tmp/radios.please
 for _ in $(seq 20); do [ -e /tmp/first.ready ] && break; sleep 1; done
 start_at 2026-12-26T18:40; settle

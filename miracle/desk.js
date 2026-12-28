@@ -11,17 +11,26 @@
 // =============================================================================
 .pragma library
 
-var FIRST_APPS = ["org.gnome.Nautilus", "org.mozilla.firefox"];
+var FIRST_APPS = ["miracleos-files", "org.mozilla.firefox"];
+
+// Where we have an app of our own now. A project that was saved with GNOME's gets
+// ours, and GNOME's stays out of the lists of apps.
+var OURS = { "org.gnome.nautilus": "miracleos-files" };
 
 function isObject(thing) {
     return !!thing && typeof thing === "object" && !Array.isArray(thing);
 }
 
 // "org.gnome.Nautilus.desktop" and "org.gnome.nautilus" are the same app.
+function plain(id) {
+    return String(id).toLowerCase().replace(/\.desktop$/, "");
+}
 function same(one, other) {
-    return [one, other].map(function (id) {
-        return String(id).toLowerCase().replace(/\.desktop$/, "");
-    }).every(function (id, _, both) { return id === both[0]; });
+    return plain(one) === plain(other);
+}
+// The app of ours that is there instead of this one, or "".
+function ours(id) {
+    return Object.prototype.hasOwnProperty.call(OURS, plain(id)) ? OURS[plain(id)] : "";
 }
 
 function openProject(saved) {
@@ -30,8 +39,13 @@ function openProject(saved) {
 }
 
 function appsOf(project) {
-    return project && Array.isArray(project.apps)
-        ? project.apps.filter(function (id) { return typeof id === "string"; }) : FIRST_APPS.slice();
+    if (!project || !Array.isArray(project.apps))
+        return FIRST_APPS.slice();
+    return project.apps.filter(function (id) { return typeof id === "string"; }).map(function (id) {
+        return ours(id) || id;
+    }).filter(function (id, at, all) {
+        return all.findIndex(function (one) { return same(one, id); }) === at;
+    });
 }
 
 // Puts an app in a project, in front of the app `before`, or at the end. An app

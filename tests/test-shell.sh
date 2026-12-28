@@ -1793,6 +1793,24 @@ if command -v node > /dev/null 2>&1; then
         fail "opening or saving a file would go wrong (listed above)."
     fi
 
+    if node tests/files-tests.mjs; then
+        pass "Files knows its way: order, choosing, names, and what a clip says"
+    else
+        fail "Files would show or do something wrong (listed above)."
+    fi
+
+    # The part of Files that copies and throws away, with real files. It needs what
+    # GNOME has, so on a Mac it can't run. harness/mac-engine/miracle-apps.sh always does.
+    if command -v gjs > /dev/null 2>&1 && command -v dbus-run-session > /dev/null 2>&1 && [ -d /dev/shm ]; then
+        if node tests/files-worker-tests.mjs /dev/shm; then
+            pass "no file gets lost while it is copied, moved, thrown away or brought back"
+        else
+            fail "Files would lose or spoil something (listed above)."
+        fi
+    else
+        echo "  SKIP gjs is not installed; what Files does with real files isn't tried."
+    fi
+
     if node tests/first-plan-tests.mjs; then
         pass "the first start understands what people type"
     else
@@ -1843,7 +1861,7 @@ for aq_js in components/search/fuzzy.js components/search/calc.js \
              components/notifications/progress.js \
              components/switcher/switcher-keys.js \
              miracle/sun.js miracle/accent.js miracle/desk.js miracle/notices.js \
-             miracle/first-plan.js miracle/notch.js; do
+             miracle/first-plan.js miracle/notch.js apps/files/plan.js; do
     if ! grep -q '^\.pragma library' "${aq_js}"; then
         fail "${aq_js} is missing its '.pragma library' line." \
              "Without it QML gives every importer its own copy, and the" \
@@ -2042,7 +2060,7 @@ while IFS= read -r aq_qml; do
     done < <(sed -E 's,//.*,,' "${aq_qml}" \
                 | grep -oE '^[[:space:]]*id:[[:space:]]*[A-Za-z_][A-Za-z0-9_]*' \
                 | sed -E 's,.*id:[[:space:]]*,,')
-done < <(find components shell.qml theme services miracle miracle.qml -name '*.qml' 2> /dev/null)
+done < <(find components shell.qml theme services miracle miracle.qml apps files.qml -name '*.qml' 2> /dev/null)
 
 if [ "${aq_ids_ok}" -eq 1 ]; then
     pass "no id collides with a built-in property name"
@@ -5085,7 +5103,7 @@ fi
 
 # ------------------------------------------------------------------------------
 echo ""
-echo "=== 45. the new desktop (miracle/) holds together ==="
+echo "=== 45. the new desktop (miracle/) and its apps (apps/) hold together ==="
 # ------------------------------------------------------------------------------
 # A picture that is missing, or a drawing whose name is misspelt, is not an
 # error in QML. It is just not there.
@@ -5097,7 +5115,8 @@ import sys
 
 bad = []
 folder = pathlib.Path('miracle')
-texts = {p: re.sub(r'//[^\n]*', '', p.read_text(encoding='utf-8')) for p in sorted(folder.glob('*.qml'))}
+apps = pathlib.Path('apps')
+texts = {p: re.sub(r'//[^\n]*', '', p.read_text(encoding='utf-8')) for p in sorted([*folder.glob('*.qml'), *apps.rglob('*.qml'), pathlib.Path('files.qml')])}
 
 for path, text in texts.items():
     if path.name != 'Look.qml' and re.search(r'"#[0-9A-Fa-f]{3,8}"', text):
@@ -5106,16 +5125,23 @@ for path, text in texts.items():
         if not (folder / name).is_file():
             bad.append(f'{path} shows {name}, which is not there.')
 
-listed = set(re.findall(r'^(?:singleton )?(\w+) 1\.0', (folder / 'qmldir').read_text(), re.M))
 for path in texts:
-    if path.stem not in listed:
-        bad.append(f'miracle/qmldir does not name {path.stem}.')
+    register = path.parent / 'qmldir'
+    if register.is_file() and not re.search(rf'^(?:singleton )?{path.stem} 1\.0 {path.name}$', register.read_text(), re.M):
+        bad.append(f'{register} does not name {path.stem}.')
+
+# These belong to the desktop, and would do its work a second time in an app.
+desktops = 'Projects ProjectApps Panels Notices Shots FileAsk FileTile FilePanel Settings'.split()
+for path, text in texts.items():
+    if folder not in path.parents:
+        for name in set(re.findall(r'\b([A-Z]\w+)(?=\.| \{)', text)) & set(desktops):
+            bad.append(f'{path} uses {name}, which only the desktop itself may. See apps/AppWindow.qml.')
 
 drawn = set(re.findall(r'^\s*"([a-z-]+)": "M', texts[folder / 'Glyph.qml'], re.M))
 for path, text in texts.items():
-    if path.name.startswith(('Bar', 'Status')):
-        for line in re.findall(r'\bname: ([^;\n}]+)', text):
-            for name in re.findall(r'"([a-z-]+)"', line):
+    if path.name.startswith(('Bar', 'Status')) or apps in path.parents:
+        for line in re.findall(r'\b(?:name|glyph): ([^;,\n}]+)', text):
+            for name in re.findall(r'(?<![!=]= )"([a-z-]+)"', line):
                 if name not in drawn:
                     bad.append(f'{path} wants the drawing "{name}". Glyph.qml has {sorted(drawn)}.')
 

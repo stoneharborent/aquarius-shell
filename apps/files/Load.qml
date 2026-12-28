@@ -27,7 +27,7 @@ Item {
         stack.grabToImage(result => {
             source.Drag.imageSource = result.url;
             source.Drag.active = true;
-        }, Qt.size(stack.width * Screen.devicePixelRatio, stack.height * Screen.devicePixelRatio));
+        });
     }
 
     // The paths of what hangs from the mouse. Only what is really a file.

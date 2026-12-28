@@ -6,8 +6,8 @@
 // Kept in ~/.local/state/miracleos/files.json:
 //
 //   {
-//     "views": { "/home/me/Footage": { "list": true, "by": "new", "turned": false } },
-//     "pins": ["/home/me/Fonts"],            folders put in the column on the left
+//     "views": { "/run/media/me/T7/Footage": { "list": true, "by": "new", "turned": false } },
+//     "pins": ["/run/media/me/T7/Fonts"],     folders put in the column on the left
 //     "hidden": false, "details": true
 //   }
 //

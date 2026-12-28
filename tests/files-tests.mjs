@@ -95,7 +95,7 @@ check("a hidden file", p.freeName(".profile", false, taken([".profile"])), ".pro
 check("what is chosen while renaming", [p.wordsOf("Tower.mov", false), p.wordsOf("Day.One", true), p.wordsOf(".profile", false)], [5, 7, 8]);
 check("names that can't be", [p.wrongName(" ", false), p.wrongName("a/b", false), p.wrongName("é".repeat(128), false), p.wrongName("a", true), p.wrongName("Day 1", false)], ["empty", "sign", "long", "taken", ""]);
 
-check("a name for a drive", [p.nameOnDrive("Scene 4: take 3?"), p.nameOnDrive("the end..."), p.nameOnDrive("Tower.mov")], ["Scene 4- take 3-", "the end", "Tower.mov"]);
+check("a name for a drive", [p.nameOnDrive("Scene 4: take 3?"), p.nameOnDrive("the end..."), p.nameOnDrive("Pilot 1/2"), p.nameOnDrive("Tower.mov")], ["Scene 4- take 3-", "the end", "Pilot 1-2", "Tower.mov"]);
 check("the folders of a project, in order", p.projectOrder(["Exports", "Day 2", "Scripts", "Day 10", "Sound", "Footage"].map(name => ({ name }))).map(one => one.name), ["Footage", "Sound", "Scripts", "Day 2", "Day 10", "Exports"]);
 check("cards from a camera", [["A001_1223AB.RDM", "x"], ["DCIM", "NIKON001"], ["dcim"], ["PRIVATE"], ["Movies"]].map(p.cardIn), ["RED", "Nikon", "Camera", "Camera", ""]);
 check("what a drive is called", [p.driveName("64 GB Volume", "Camera"), p.driveName("NIKON ZR  ", "Nikon"), p.driveName("NO NAME", "Nikon"), p.driveName("2.0 TB Volume", ""), p.driveName("Backup drive", "")], ["", "NIKON ZR", "", "", "Backup drive"]);

@@ -299,7 +299,7 @@ function wrongName(name, taken) {
 
 // Most drives and cards can't have all the signs in a name that we can.
 function nameOnDrive(name) {
-    return String(name).replace(/[:?"<>|*\\]/g, "-").replace(/[. ]+$/, "") || "-";
+    return String(name).replace(/[:?"<>|*\\\/]/g, "-").replace(/[. ]+$/, "") || "-";
 }
 // The folders of a project in the order the work goes, and then all the others.
 function projectOrder(rows) {

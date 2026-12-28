@@ -19,9 +19,9 @@
 #              on screen, and GNOME is the hidden engine. Stage 1 of the plan.
 #
 #   miracle-desk, miracle-panels, miracle-computer, miracle-record, miracle-files,
-#   miracle-first, miracle-settings, miracle-screens
+#   miracle-first, miracle-settings, miracle-screens, miracle-apps
 #              The new MiracleOS desktop (miracle.qml) in place of the old one,
-#              also with GNOME drawing nothing. Eight passes, because there is a
+#              also with GNOME drawing nothing. Nine passes, because there is a
 #              lot to try: each has its own file, and miracle.sh is what they share.
 #
 # WHAT IT SHOWS
@@ -36,7 +36,7 @@
 set -uo pipefail
 
 OUT="${1:?which folder should the results go in?}"
-PASS="${2:-gnome aquarius miracle-desk miracle-panels miracle-computer miracle-record miracle-files miracle-first miracle-settings miracle-screens}"
+PASS="${2:-gnome aquarius miracle-desk miracle-panels miracle-computer miracle-record miracle-files miracle-first miracle-settings miracle-screens miracle-apps}"
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SHELL_DIR="$(cd "${HERE}/../.." && pwd)"
 SIZE="${AQ_TRIAL_SCREEN:-2408x1506}"   # the MacBook Neo's screen
@@ -209,13 +209,14 @@ opens() {
 # How hard the engine and our desktop work while nothing happens, in percent of
 # one processor core. Both have to rest, or a Mac's battery pays for it.
 ticks() { awk '{print $14 + $15}' "/proc/$1/stat"; }
-effort() {          # effort "what is on the screen" SECONDS
-    local a=0 b
-    [ -n "${shell}" ] && a="$(ticks "${shell}")"; b="$(ticks "${engine}")"
+effort() {          # effort "what is on the screen" SECONDS [the number of an app of ours, instead of our desktop]
+    local ours="${3:-${shell}}" name="our desktop" a=0 b
+    [ -n "${3:-}" ] && name="our app"
+    [ -n "${ours}" ] && a="$(ticks "${ours}")"; b="$(ticks "${engine}")"
     sleep "$2"
-    [ -n "${shell}" ] && a=$(( ($(ticks "${shell}") - a) / $2 )); b=$(( ($(ticks "${engine}") - b) / $2 ))
-    echo "  at rest, $1: our desktop ${a}%, the engine ${b}%" | tee -a "${OUT}/effort.txt"
-    if [ "${a}" -gt 3 ]; then bad "our desktop keeps working while nothing happens"; fi
+    [ -n "${ours}" ] && a=$(( ($(ticks "${ours}") - a) / $2 )); b=$(( ($(ticks "${engine}") - b) / $2 ))
+    echo "  at rest, $1: ${name} ${a}%, the engine ${b}%" | tee -a "${OUT}/effort.txt"
+    if [ "${a}" -gt 3 ]; then bad "${name} keeps working while nothing happens"; fi
     # Once a minute the clock changes, and painting that takes seconds here.
     if [ "${b}" -gt 20 ]; then bad "the engine keeps working while nothing happens"; fi
 }

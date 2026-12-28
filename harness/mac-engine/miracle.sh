@@ -6,17 +6,21 @@
 # Read in by check.sh, which has already started the engine and has the helpers
 # used here (say, ok, bad, shot, opens, settle, hands).
 #
-# The steps are in seven files, so that seven machines can each do one:
+# The steps are in nine files, so that nine machines can each do one:
 # miracle-desk.sh, miracle-panels.sh, miracle-computer.sh, miracle-record.sh,
-# miracle-files.sh, miracle-first.sh, miracle-settings.sh and miracle-screens.sh.
+# miracle-files.sh, miracle-first.sh, miracle-settings.sh, miracle-screens.sh and
+# miracle-apps.sh.
 #
 # The clock is stopped at a chosen moment for most of it, so that the pictures
 # show an evening and a morning whatever the time is. Only at rest does it run.
 # =============================================================================
 say "The new desktop"
 export QT_QPA_PLATFORM=wayland QT_QUICK_BACKEND=software
+# Settings and Files are in the lists of apps too. Their commands are these.
+export PATH="${SHELL_DIR}/session/gnome:${PATH}" MIRACLE_SHELL="${SHELL_DIR}" MIRACLE_QS="${QS}"
 
-# A project to show. Our own apps are not in the Mac image yet, so for their
+# A project to show. It names GNOME's Files, as everybody's did before there was one
+# of our own. Our own apps are not in the Mac image yet, so for their
 # icons there are stand-ins that open nothing.
 apps_folder="${HOME}/.local/share/applications"
 mkdir -p "${apps_folder}" "${HOME}/.config/miracleos"

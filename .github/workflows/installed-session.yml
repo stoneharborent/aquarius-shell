@@ -74,18 +74,21 @@ jobs:
         with:
           name: installed-session
           path: results/
-      # Also as a branch, so that they can be looked at in the browser.
+      # Also as a branch, so that they can be looked at in the browser. What is built on
+      # top of the desktop's own branch has one of its own.
       - name: Put the pictures where they can be seen
         if: always()
         run: |
           set -euo pipefail
+          branch=installed-session-results
+          case "${GITHUB_REF_NAME}" in feat/mac-miracle-look | try/*) ;; *) branch="${branch}-${GITHUB_REF_NAME##*/}";; esac
           sudo chown -R "$(id -u)" results; cd results
-          git init -q -b installed-session-results
+          git init -q -b "${branch}"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
           git commit -q -m "Installed session: run ${GITHUB_RUN_ID}, commit ${GITHUB_SHA}"
-          git push -q --force "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" installed-session-results
+          git push -q --force "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "${branch}"
         env:
           GH_TOKEN: ${{ github.token }}
     # Only for that last step.

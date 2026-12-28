@@ -100,7 +100,7 @@ Singleton {
     ]
     readonly property var writer: ["miracle-writer", "aquarius-writer"]
     readonly property var editor: ["miracle-editor", "aquarius-editor"]
-    readonly property var files: ["org.gnome.Nautilus"]
+    readonly property var files: ["miracleos-files"]
     readonly property var web: ["org.mozilla.firefox", "firefox"]
     readonly property var recorder: ["com.obsproject.Studio"]
     readonly property var notes: ["org.gnome.TextEditor"]

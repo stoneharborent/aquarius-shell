@@ -467,7 +467,7 @@ FocusScope {
     function giveNew(): void {
         root.gives = true;
         root.tag = Worker.tag();
-        const name = Plan.nameOnDrive(root.projectName.replace(/\//g, "-"));
+        const name = Plan.nameOnDrive(root.projectName);
         Worker.tell({ makeAll: root.projectHome + "/" + name, names: [qsTr("Footage"), qsTr("Sound"), qsTr("Scripts"), qsTr("Exports")], tag: root.tag });
     }
     function give(folder: string): void {
@@ -741,7 +741,9 @@ FocusScope {
     }
 
     Rectangle { visible: root.wide; x: root.width - 238; width: 1; height: parent.height; color: Look.line }
+    readonly property var told: beside.item ? beside.item.rows : []
     Loader {
+        id: beside
         active: root.wide
         x: root.width - 220
         width: 204

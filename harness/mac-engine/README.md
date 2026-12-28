@@ -15,12 +15,13 @@ This folder checks that claim by running it.
 | `radios.py` | A pretend Wi-Fi and Bluetooth, for the pages in the quick controls |
 | `ask.js` | Asks for a password or a permission, the way an app would |
 | `want.js` | A small app that wants to open or save a file, and takes what is dropped on it |
+| `installed.sh` | Starts the whole system with our desktop installed, and logs in. The workflow "Installed session" runs it |
 | `start.sh` | What a person runs on a real Mac: starts the trial, ends it, removes it |
 | `quickshell-pin.env` | Which Quickshell is compiled for the trial |
 
-The check runs in nine passes. First with our bar and dock on top of GNOME as it is, then
+The check runs in eleven passes. First with our bar and dock on top of GNOME as it is, then
 with GNOME told to draw nothing (`session/gnome/`), so only our desktop shows.
-The other seven do the same with the new MiracleOS desktop (`miracle.qml`), each
+The other nine do the same with the new MiracleOS desktop (`miracle.qml`), each
 on a machine of its own to save time. `miracle.sh` is what they share.
 `miracle-desk.sh` tries the bar, the list behind the plus, the wall of projects
 and doing nothing. `miracle-panels.sh` tries notifications, quick controls, search,
@@ -28,11 +29,12 @@ sunset and day. `miracle-computer.sh` tries passwords, permissions, Wi-Fi and
 Bluetooth, `miracle-record.sh` pictures and videos of the screen,
 `miracle-files.sh` opening and saving a file from an app (`want.js`),
 `miracle-first.sh` the first start and the notch of a MacBook,
-`miracle-settings.sh` Settings, and `miracle-screens.sh` two screens with a
-project on each.
+`miracle-settings.sh` Settings, `miracle-screens.sh` two screens with a
+project on each, and `miracle-apps.sh` our own apps, which so far is Files.
 
 GitHub runs it on every push to a `feat/mac-…` branch. The newest pictures and
-logs are in the `mac-engine-results` branch. When everything passes, the run's
+logs are in the `mac-engine-results` branch, or for a branch on top of the
+desktop's own in one that ends in its name. When everything passes, the run's
 page has `aquarius-mac-trial` under **Artifacts**: the folder to try on a Mac.
 
 It shows whether the pieces attach, open and can be used. It cannot show Apple's

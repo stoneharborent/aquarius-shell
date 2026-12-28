@@ -73,10 +73,11 @@ RUN bash /var/tmp/shell/session/miracleos/install.sh /var/tmp/shell \
 # a Mac will, out of the folder and nothing else.
 FROM ${BASE} AS trial
 COPY --from=bundle /var/tmp/bundle /opt/aquarius-trial
-# These are only for the check: taking pictures, and pretending to be a person.
+# These are only for the check: taking pictures, pretending to be a person, and
+# nodejs for looking after what Files did.
 # The Mac image only speaks English. The first start and Settings offer every
 # language, so the real image needs glibc-all-langpacks too (aquarius-os).
 RUN dnf install -y --setopt=install_weak_deps=False grim wayland-utils python3-gobject \
-        dbus-daemon procps-ng python3 util-linux glibc-all-langpacks \
+        dbus-daemon procps-ng python3 util-linux glibc-all-langpacks nodejs \
     && printf 'auth include login\n' > /etc/pam.d/aquarius-lock \
     && useradd --create-home tester

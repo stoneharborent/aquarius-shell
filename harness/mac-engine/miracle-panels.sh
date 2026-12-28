@@ -132,7 +132,7 @@ AQ_HOLD=2 hands key Escape; AQ_HOLD=2 hands key Escape; sleep 2
 opens 7-day-files press 339 24
 gnome-text-editor > /dev/null 2>&1 & sleep 6; settle
 shot 8-day-apps
-pkill -x gnome-text-edit; pkill -x nautilus; sleep 2
+pkill -x gnome-text-edit; pkill -f files.qml; sleep 2
 
 say "Changing the project's file while it runs"
 sed -i 's/"Short film"/"Camera review"/; s/"project"/"look": "dark", "project"/' "${HOME}/.config/miracleos/desktop.json"

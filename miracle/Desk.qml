@@ -19,8 +19,9 @@
 //     "projects": {
 //       "short-film": {
 //         "name": "Short film",
-//         "apps": ["aquarius-editor", "firefox", "org.gnome.Nautilus"],
-//         "wall": "edge"                     "edge", "clouds" or "silk"
+//         "apps": ["aquarius-editor", "firefox", "miracleos-files"],
+//         "wall": "edge",                    "edge", "clouds" or "silk"
+//         "folder": "/run/media/me/T7/Film"   where its files are, see apps/files
 //       }
 //     }
 //   }

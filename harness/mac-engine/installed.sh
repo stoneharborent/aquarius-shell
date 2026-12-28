@@ -337,6 +337,35 @@ me python3 /harness/hands.py key Escape; sleep 2
 is "and it can be put away" 's["files"] == {}'
 me pkill -f want.js
 
+say "Files"
+ask() { me systemd-run --user --quiet --pipe --wait --collect "$@"; }        # as another app would
+show_in_folder() { ask busctl --user call org.freedesktop.FileManager1 /org/freedesktop/FileManager1 org.freedesktop.FileManager1 ShowItems ass 1 "file://${home}/Videos/Reel/Tower.mov" ""; sleep 8; }
+folders_open() { ask gio mime inode/directory | sed -n '1s/.*: //p'; }
+files() {            # files "what" 'python about f'
+    local now; now="$(me qs --no-color -p /usr/share/aquarius-shell/files.qml ipc call files status 2>&1 | tail -n 1)"
+    if python3 -c 'import json, sys; f = json.loads(sys.argv[1]); sys.exit(not eval(sys.argv[2]))' "${now}" "$2" 2> /dev/null
+    then ok "$1"; else bad "$1. Files says: ${now:0:600}"; fi
+}
+lives() { root mac cat "/proc/$(me pgrep -f "$1" | head -n 1)/cgroup" | sed 's|.*/||'; }
+me bash -c 'mkdir -p ~/Videos/Reel && touch ~/Videos/Reel/Hands.mov ~/Videos/Reel/Tower.mov'
+same "folders open in our own" "$(folders_open)" miracleos-files.desktop
+ask xdg-open "${home}/Videos"; sleep 8
+files "another app opens one" 'f["windows"] == 1 and f["names"] == ["Reel"]'
+show_in_folder
+files "another app shows a file in its folder" 'f["windows"] == 2 and f["chosen"] == ["Tower.mov"]'
+is "both stand in the bar" 'any(app["id"] == "miracleos-files" and app["windows"] == 2 for app in s["apps"])'
+shot 4-files
+case "$(lives 'quickshell .*files.qml')" in
+    app-miracleos*files*.scope) ok "it doesn't end together with the app that asked for it";;
+    *) bad "it ends together with whoever asked for it: $(lives 'quickshell .*files.qml')";;
+esac
+me pkill -f files.qml; sleep 2
+# The second one in the bar. What an app from there belongs to decides what goes with it
+# when there is no memory left.
+me python3 /harness/hands.py click 253 24; sleep 8
+echo "  an app from the bar belongs to: $(lives gnome-control-center)"
+me pkill -f gnome-control-center
+
 say "Settings stay apart"
 same "it knows what was set in GNOME" "$(setting miracleos get org.gnome.desktop.interface cursor-size)" 33
 setting miracleos set org.gnome.desktop.interface text-scaling-factor 1.25
@@ -395,6 +424,10 @@ me gnome-extensions list --enabled > "${OUT}/extensions-gnome.txt"
 if grep -q dash-to-dock "${OUT}/extensions-gnome.txt"; then ok "GNOME has its dock"; else bad "GNOME lost its dock"; fi
 me gdbus call --session --dest org.freedesktop.Notifications --object-path /org/freedesktop/Notifications --method org.freedesktop.Notifications.GetServerInformation | sed 's/^/  /'
 case "$(owner org.freedesktop.Notifications)" in gjs*|gnome-shell*) ok "GNOME hears its notifications";; *) bad "nobody hears GNOME's notifications: $(owner org.freedesktop.Notifications)";; esac
+same "GNOME opens folders in its own Files" "$(folders_open)" org.gnome.Nautilus.desktop
+show_in_folder
+same "and shows files there" "$(owner org.freedesktop.FileManager1)" nautilus
+if me pgrep -f files.qml > /dev/null; then bad "our Files runs in GNOME"; else ok "ours stays out of it"; fi
 
 root mac journalctl -b --no-pager > "${OUT}/journal.txt"
 say "What was complained about"

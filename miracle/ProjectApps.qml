@@ -32,6 +32,7 @@ Singleton {
         "aquarius-writer": "writer",
         "firefox": "web",
         "org.mozilla.firefox": "web",
+        "miracleos-files": "files",
         "org.gnome.nautilus": "files",
         "miracleos-settings": "settings",
         "org.gnome.settings": "settings",
@@ -120,7 +121,7 @@ Singleton {
         return DesktopEntries.applications.values
             .filter(entry => entry && !entry.noDisplay && entry.name)
             .map(entry => root.choice(entry))
-            .filter(app => !seen.has(app.key) && seen.add(app.key))
+            .filter(app => !DeskFile.ours(app.key) && !seen.has(app.key) && seen.add(app.key))
             .sort((a, b) => a.name.localeCompare(b.name));
     }
     function isOwn(key: string): bool {

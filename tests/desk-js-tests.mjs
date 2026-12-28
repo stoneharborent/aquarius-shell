@@ -27,29 +27,32 @@ function check(what, found, expected) {
 
 const saved = {
     accent: "#B48CFF", later: { a: [1] }, project: "film",
-    projects: { film: { name: "Film", apps: ["editor", "writer", "org.gnome.Nautilus"], wall: "silk" }, novel: { name: "Novel", apps: [] } }
+    projects: { film: { name: "Film", apps: ["editor", "writer", "org.gnome.Loupe"], wall: "silk" }, novel: { name: "Novel", apps: [] } }
 };
 const before = JSON.stringify(saved);
 const apps = (...how) => desk.keepApp(saved, ...how).projects.film.apps;
 
-check("at the end", apps("clock", ""), ["editor", "writer", "org.gnome.Nautilus", "clock"]);
-check("in front of another", apps("clock", "writer"), ["editor", "clock", "writer", "org.gnome.Nautilus"]);
-check("in front of one written differently", apps("clock", "org.gnome.nautilus"), ["editor", "writer", "clock", "org.gnome.Nautilus"]);
-check("in front of one that isn't there", apps("clock", "gone"), ["editor", "writer", "org.gnome.Nautilus", "clock"]);
-check("an app that is there moves", apps("org.gnome.Nautilus.desktop", "editor"), ["org.gnome.Nautilus.desktop", "editor", "writer"]);
-check("in front of itself: nothing changes", apps("writer", "writer"), ["editor", "writer", "org.gnome.Nautilus"]);
+check("at the end", apps("clock", ""), ["editor", "writer", "org.gnome.Loupe", "clock"]);
+check("in front of another", apps("clock", "writer"), ["editor", "clock", "writer", "org.gnome.Loupe"]);
+check("in front of one written differently", apps("clock", "org.gnome.loupe"), ["editor", "writer", "clock", "org.gnome.Loupe"]);
+check("in front of one that isn't there", apps("clock", "gone"), ["editor", "writer", "org.gnome.Loupe", "clock"]);
+check("an app that is there moves", apps("org.gnome.Loupe.desktop", "editor"), ["org.gnome.Loupe.desktop", "editor", "writer"]);
+check("in front of itself: nothing changes", apps("writer", "writer"), ["editor", "writer", "org.gnome.Loupe"]);
 const changed = desk.keepApp(saved, "clock", "");
 changed.projects.film.apps.pop();
 check("all the rest survives", JSON.stringify(changed), before);
 check("and the original is untouched", JSON.stringify(saved), before);
 
-const start = { project: "my-project", projects: { "my-project": { apps: ["org.gnome.Nautilus", "org.mozilla.firefox", "clock"] } } };
+const start = { project: "my-project", projects: { "my-project": { apps: ["miracleos-files", "org.mozilla.firefox", "clock"] } } };
 for (const nothing of [{}, null, undefined, [], "text"])
     check(`from ${JSON.stringify(nothing)}`, desk.keepApp(nothing, "clock", "").projects, start.projects);
 check("a project that is gone: the next one", desk.keepApp({ project: "gone", projects: { film: {} } }, "clock", "").project, "film");
 check("a name that is taken", desk.keepApp({ projects: { "my-project": { away: true } } }, "clock", "").project, "my-project-2");
 check("a project called like a part of JavaScript", desk.openProject({ project: "constructor", projects: {} }), null);
 check("apps that aren't names are left out", desk.appsOf({ apps: ["a", 1, null, "b"] }), ["a", "b"]);
+check("ours in the place of GNOME's", desk.appsOf({ apps: ["a", "org.gnome.Nautilus.desktop", "b"] }), ["a", "miracleos-files", "b"]);
+check("and never twice", desk.appsOf({ apps: ["miracleos-files", "a", "org.gnome.Nautilus"] }), ["miracleos-files", "a"]);
+check("every other app stays what it is", ["org.gnome.Loupe", "constructor", ""].map(desk.ours), ["", "", ""]);
 check("a project without apps on purpose", desk.appsOf({ apps: [] }), []);
 
 check("used now comes first", desk.usedNow(["a", "b", "c"], "c"), ["c", "a", "b"]);

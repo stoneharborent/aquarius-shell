@@ -41,7 +41,8 @@ jobs:
               {"name": "The new MiracleOS desktop, opening and saving files (Mac image)", "key": "miracle-files", "passes": "miracle-files"},
               {"name": "The new MiracleOS desktop, the first start and the notch (Mac image)", "key": "miracle-first", "passes": "miracle-first"},
               {"name": "The new MiracleOS desktop, Settings (Mac image)", "key": "miracle-settings", "passes": "miracle-settings"},
-              {"name": "The new MiracleOS desktop, a project on each of two screens (Mac image)", "key": "miracle-screens", "passes": "miracle-screens"}
+              {"name": "The new MiracleOS desktop, a project on each of two screens (Mac image)", "key": "miracle-screens", "passes": "miracle-screens"},
+              {"name": "The new MiracleOS desktop, our own apps (Mac image)", "key": "miracle-apps", "passes": "miracle-apps"}
             ]
         run: |
           python3 - >> "${GITHUB_OUTPUT}" <<'PY'
@@ -103,8 +104,9 @@ jobs:
         run: |
           mkdir -p results && chmod 777 results
           # The small pictures of clips are made in a sandbox of their own, and
-          # a sandbox inside a container needs these two.
-          podman run --rm --init --user root \
+          # a sandbox inside a container needs these two. /dev/shm is the second
+          # drive that Files copies to.
+          podman run --rm --init --user root --shm-size=6g \
             --security-opt seccomp=unconfined --security-opt unmask=ALL \
             -v "${PWD}:/shell:ro" -v "${PWD}/results:/results" \
             -v "${PWD}/pack/out:/trial:ro" \
@@ -129,7 +131,9 @@ jobs:
 
   # The same pictures and logs as a branch, so they can be looked at in the
   # browser, and by Claude, without downloading a zip. One commit, replaced each
-  # time, with nothing else in it.
+  # time, with nothing else in it. The desktop's own branch has the plain name, and
+  # what is built on top of it doesn't write over that:
+  # mac-engine-results-mac-miracle-apps.
   show:
     name: Put the pictures where they can be seen
     needs: trial
@@ -149,12 +153,14 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
+          branch=mac-engine-results
+          if [ "${GITHUB_REF_NAME}" != feat/mac-miracle-look ]; then branch="${branch}-${GITHUB_REF_NAME##*/}"; fi
           cd results
-          git init -q -b mac-engine-results
+          git init -q -b "${branch}"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
           git commit -q -m "Mac engine: run ${GITHUB_RUN_ID}, commit ${GITHUB_SHA}"
           git push -q --force \
             "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" \
-            mac-engine-results
+            "${branch}"

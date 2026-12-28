@@ -25,16 +25,16 @@ say "Opening an app from the bar"
 picture /tmp/clear.ppm
 opens 3-evening-files press 339 24
 sleep 4
-is "Files opened and is in front" 'apps["org.gnome.nautilus"]["windows"] == 1 and apps["org.gnome.nautilus"]["front"]'
+is "Files opened and is in front" 'apps["miracleos-files"]["windows"] == 1 and apps["miracleos-files"]["front"]'
 gnome-text-editor > /dev/null 2>&1 & gnome-calculator > /dev/null 2>&1 &
 sleep 8; settle
-is "apps outside the project come after it" '[a["id"] for a in s["apps"]][3] == "org.gnome.nautilus" and len(s["apps"]) == 6'
-is "Files is not in front any more" 'not apps["org.gnome.nautilus"]["front"]'
+is "apps outside the project come after it" '[a["id"] for a in s["apps"]][3] == "miracleos-files" and len(s["apps"]) == 6'
+is "Files is not in front any more" 'not apps["miracleos-files"]["front"]'
 press 339 24; sleep 3
-is "clicking its icon brings it back" 'apps["org.gnome.nautilus"]["front"]'
+is "clicking its icon brings it back" 'apps["miracleos-files"]["front"]'
 shot 4-evening-apps
 effort "three apps open" 10
-pkill -x gnome-calculato; pkill -x gnome-text-edit; pkill -x nautilus; sleep 3; settle
+pkill -x gnome-calculato; pkill -x gnome-text-edit; pkill -f files.qml; sleep 3; settle
 is "closed apps leave the bar again" 'len(s["apps"]) == 4 and not any(a["windows"] for a in s["apps"])'
 picture /tmp/again.ppm
 if same /tmp/clear.ppm /tmp/again.ppm; then ok "the time scale is back on the empty desktop"
@@ -71,7 +71,7 @@ is "the file put back by hand is followed" 'len(s["apps"]) == 4'
 
 say "The wall of projects"
 press 339 24; sleep 5; settle      # one window, so there is something to hide
-is "Files is open in this project" 's["projects"][0]["windows"] == 1 and apps["org.gnome.nautilus"]["windows"] == 1'
+is "Files is open in this project" 's["projects"][0]["windows"] == 1 and apps["miracleos-files"]["windows"] == 1'
 opens 4-wall press 100 24
 is "a click on the project's name opens the wall" 's["panel"] == "wall"'
 # Quickshell only takes pictures if the engine can share memory with a graphics
@@ -88,7 +88,7 @@ is "it began with its own wallpaper and apps" 's["projects"][1]["wall"] == "clou
 is "the other project keeps its window" 's["projects"][0]["windows"] == 1 and s["hidden"] == 1'
 press 80 24; sleep 3; settle; shot 4-wall-two
 press 230 220; sleep 4; settle; shot 4-wall-back
-is "going back brings the window back" 's["panel"] == "" and s["project"] == "Short film" and s["hidden"] == 0 and apps["org.gnome.nautilus"]["windows"] == 1'
+is "going back brings the window back" 's["panel"] == "" and s["project"] == "Short film" and s["hidden"] == 0 and apps["miracleos-files"]["windows"] == 1'
 press 100 24; sleep 3; press 362 150; sleep 1; settle; shot 4-wall-menu
 press 376 431; sleep 1; settle; shot 12-delete
 is "deleting a project asks first" 's["asks"].startswith("Delete") and len(s["projects"]) == 2'
@@ -107,7 +107,7 @@ then ok "and all of it is saved"; else bad "it is not saved: $(cat "${desk_file}
 press 100 24; sleep 3; press 362 150; sleep 1; press 376 431; sleep 1; settle; AQ_HOLD=2 hands key Return; sleep 2
 is "Return deletes it" 's["asks"] == "" and "first cut" not in [p["name"] for p in s["projects"]]'
 AQ_HOLD=2 hands key Escape; sleep 2
-pkill -x nautilus; sleep 2
+pkill -f files.qml; sleep 2
 cp /tmp/desktop.json "${desk_file}"; sleep 3
 
 say "Doing nothing, with the real clock"

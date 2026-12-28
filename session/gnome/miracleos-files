@@ -11,14 +11,19 @@ qs="${MIRACLE_QS:-qs}"
 
 ask() { "${qs}" -p "${files}" ipc call files "$@" > /dev/null 2>&1; }
 
+# systemd ends whatever an app has started together with the app. Files may be in the
+# middle of a copy then, so it gets a place of its own. "$@" is what puts it there.
+begin() { "$@" "${qs}" --daemonize --no-color -p "${files}" 9>&-; }
+
 # One program has all the windows. The lock is for two clicks right after each other.
 window() {
     exec 9> "${XDG_RUNTIME_DIR:-/tmp}/miracleos-files.lock"
     flock -w 10 9
     if ! ask "$1" "$2"; then
         [ "$1" = reveal ] && export MIRACLE_CHOOSE=yes
-        MIRACLE_OPEN="$2" "${qs}" --daemonize --no-color -p "${files}" 9>&-
-        unset MIRACLE_CHOOSE
+        export MIRACLE_OPEN="$2"
+        begin systemd-run --user --scope --quiet --collect --slice=app.slice --unit="app-miracleos\\x2dfiles-$$.scope" 2> /dev/null || begin env
+        unset MIRACLE_CHOOSE MIRACLE_OPEN
         turn=0
         until ask status || [ "$((turn += 1))" -gt 100 ]; do sleep 0.1; done
     fi

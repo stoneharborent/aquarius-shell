@@ -1,0 +1,136 @@
+# Files, our own file manager
+
+*The first app that belongs to MiracleOS itself. Royce asked for our own apps on
+December 27, 2026 and picked the drawing: places on the left, the project first.*
+
+On MiracleOS, the Files icon on the bar opens this app. So does "Show in folder" in
+other apps, and so does any app that wants to show a folder. GNOME keeps its own file
+manager, and nothing about it changes.
+
+---
+
+## What it does
+
+**On the left are the places.** First comes the project you are working in, with the
+folders inside it and how many files are in each. Then this computer: Home, Documents,
+Downloads, what you pinned there, and the Trash. Then what is plugged in: drives and
+camera cards, with how much room is left. Hover over one and click the eject sign before
+you pull it out.
+
+**In the middle is the folder.** Clips show a picture and how long they are. At the top
+you choose between the grid and the list, and the order.
+
+**On the right is the clip you chose:** its picture, how long it is, its size in pixels,
+the frame rate, the camera, and which of your edits use it. Ctrl+I hides that part and
+brings it back. (On a Mac keyboard, Cmd does what Ctrl does here.)
+
+| You want to | Do this |
+|---|---|
+| Open something | Double click it, or press Return |
+| Look at it quickly | Press Space |
+| Find something in this folder | Ctrl+F, and type |
+| Choose several | Drag a frame around them, or hold Ctrl or Shift and click |
+| Copy, cut, paste | Ctrl+C, Ctrl+X, Ctrl+V, or drag it to where it should go |
+| Put a copy beside it | Ctrl+D |
+| Give it another name | F2 |
+| Throw it away | Delete. It goes to the Trash. |
+| Take back what you just did | Ctrl+Z, and Ctrl+Shift+Z to do it again after all |
+| Make a new folder | Ctrl+Shift+N |
+| Open another window | Ctrl+N |
+| See hidden files | Ctrl+H |
+
+Everything else is in the menu: click the name of the folder at the top of the window, or
+click a file with the right button.
+
+### A project gets a folder
+
+A project knows its own folder. If it doesn't have one yet, the left side says "Give it a
+folder". Files then makes a new one with Footage, Sound, Scripts and Exports in it, or uses
+the folder you are looking at.
+
+If that folder is on a drive that isn't plugged in, the left side says which drive to plug
+in, and everything comes back by itself when you do.
+
+### What it promises about your files
+
+- **It asks before it copies, not halfway.** If a file with the same name is there already,
+  you decide first: keep both, replace, or leave it out.
+- **A copy only gets its real name when it is complete.** Until then it has a name that
+  shows it isn't done. If the card is pulled out halfway, no half clip looks like a whole
+  one.
+- **Moving to another drive deletes the first one last,** after the copy is there and has
+  the right size.
+- **The computer doesn't go to sleep** during a big copy, and you can close the window: the
+  copying goes on, and a notification tells you when it's done.
+
+---
+
+## How it is made
+
+There are two parts, and they talk to each other.
+
+1. **The window** (`files.qml` and `apps/`) draws everything and listens to the mouse and
+   the keys. It never touches a file itself.
+2. **The helper** (`apps/files/worker.js`) does everything with files. It is a small
+   program of its own that uses the same parts of the system as GNOME's file manager, so
+   the Trash, drives, cameras and phones work the same way. The window writes one line to
+   it for each thing it wants, and it answers in lines.
+
+That is why the window never stands still while something big is copied.
+
+| File | What is in it |
+|---|---|
+| `files.qml` | Where the app starts, and its windows. Must be in the top folder, because Quickshell only finds files below the one it starts with. |
+| `apps/AppWindow.qml`, `AppFrame.qml`, `AppMenu.qml`, … | What every app of ours will need: the window, the title bar with the tools in it, the menus. The next apps start from these. |
+| `apps/files/FilesView.qml` | What one window shows and can do, with all menus and keys. |
+| `apps/files/Places.qml` | The left side. |
+| `apps/files/Tiles.qml`, `Lines.qml` | The grid and the list. |
+| `apps/files/Details.qml` | The right side. |
+| `apps/files/plan.js` | The rules without a picture: order, names, sizes, what fits where. |
+| `apps/files/worker.js` | The helper. Beside it: `jobs.js` copies and moves, `folders.js` reads folders and drives, `about.js` finds out what a clip says about itself, `edits.js` and `edits.py` look for the edits that use it. |
+| `apps/files/door.js` | Listens when another app says "show me this file". |
+| `session/gnome/miracleos-files` | The command that starts it. |
+
+**The app is a program of its own.** If it ever crashes, the desktop stays, and the other
+way round. So the files in `apps/` may use the look of the desktop (`Look`, `Glyph`, the
+buttons), but not the parts that run it. A check in `tests/test-shell.sh` watches over that.
+
+---
+
+## Trying it
+
+On a computer with MiracleOS, open a terminal:
+
+```
+miracleos-files                 # your home folder, or the project's
+miracleos-files ~/Downloads     # a certain folder
+miracleos-files --show FILE     # the folder with that file chosen
+```
+
+Without MiracleOS, you can start it from this folder: `qs -p files.qml`.
+
+If something goes wrong, `qs log -p files.qml` shows what it said last.
+
+### The checks
+
+| Check | What it tries | Where it runs |
+|---|---|---|
+| `node tests/files-tests.mjs` | The rules in `plan.js` | anywhere with Node |
+| `node tests/files-worker-tests.mjs /dev/shm` | The helper, with real files: copies that are stopped, cards that are pulled out, names that are taken | Linux with `gjs` |
+| `harness/mac-engine/check.sh miracle-apps` | The whole app on the Mac version's own window manager, with a real mouse and real keys. It takes pictures. | in the container, see `harness/mac-engine/README.md` |
+| `harness/mac-engine/installed.sh` | The app on an installed MiracleOS: "Show in folder", two windows, and that GNOME keeps its own | on GitHub, "Installed session" |
+
+---
+
+## What nobody has tried yet
+
+- **A real camera.** What Files says about the camera, the frame rate and the pieces of a
+  clip was tried with clips made for the test, never with a real clip from the Nikon ZR or
+  a RED.
+- **A real Mac.** So far it only ran without a graphics chip, on a screen that isn't there.
+
+## Ideas for later
+
+- Move the mouse over a clip to skim through it.
+- Play a clip inside the window.
+- Give many files new names at once.

@@ -7,9 +7,9 @@
 // because Quickshell only loads what lies under its first file.
 //
 //   qs -p files.qml                                  a window
-//   qs -p files.qml ipc call files open /home/me     one more, in the running one
+//   qs -p files.qml ipc call files open FOLDER       one more, in the running one
 //
-// session/miracleos/miracleos-files does the right one of the two. Files goes away
+// session/gnome/miracleos-files does the right one of the two. Files goes away
 // with its last window, once everything has been copied.
 // =============================================================================
 //@ pragma AppId miracleos-files
@@ -20,6 +20,7 @@ import Quickshell
 import Quickshell.Io
 
 import "apps/files"
+import "apps/files/plan.js" as Plan
 import "miracle"
 
 ShellRoot {
@@ -47,7 +48,7 @@ ShellRoot {
     function openAt(where: string, choose: bool): void {
         const path = where.startsWith("file://") ? decodeURIComponent(where.slice(7)) : where;
         if (choose && path !== "")
-            root.open(path.replace(/\/[^/]+\/*$/, "") || "/", path);
+            root.open(Plan.parentOf(path), path);
         else
             root.open(path, "");
     }
@@ -102,6 +103,7 @@ ShellRoot {
                 order: view.look.by,
                 names: view.files.slice(0, 60).map(file => file.name),
                 chosen: view.picked.map(file => file.name),
+                details: view.told,
                 far: Math.round(view.here().far),
                 pictures: view.files.filter(file => Worker.fact(file.path).picture !== "").length,
                 lengths: view.files.map(file => Worker.fact(file.path).seconds).filter(seconds => seconds > 0),

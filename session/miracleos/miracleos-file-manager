@@ -1,0 +1,7 @@
+#!/bin/sh
+# SPDX-FileCopyrightText: 2026 Stone Harbor Entertainment
+# SPDX-License-Identifier: Apache-2.0
+# "Show in folder" in other apps. On our desktop that opens our own Files. What this
+# is called with is GNOME's way, for GNOME.
+if [ "${DCONF_PROFILE:-}" = miracleos ]; then exec /usr/bin/gjs -m /usr/share/aquarius-shell/apps/files/door.js; fi
+exec "$@"

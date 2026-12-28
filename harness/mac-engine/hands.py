@@ -6,6 +6,7 @@ exactly as if a real mouse had moved. So a click made here tests the same path
 a person's click takes, which calling into our shell directly would not.
 
     hands.py click X Y          left click, in the desktop's own points
+    hands.py doubleclick X Y
     hands.py rightclick X Y
     hands.py move X Y
     hands.py drag X Y X2 Y2     press, go there in steps, let go
@@ -21,8 +22,8 @@ import time
 from gi.repository import Gio, GLib
 
 KEYS = {"Escape": 0xff1b, "Return": 0xff0d, "Tab": 0xff09, "Alt": 0xffe9, "Super": 0xffeb,
-        "Shift": 0xffe1, "Left": 0xff51, "Up": 0xff52, "Right": 0xff53, "Down": 0xff54,
-        "space": 0x20, "Print": 0xff61}
+        "Shift": 0xffe1, "Control": 0xffe3, "Left": 0xff51, "Up": 0xff52, "Right": 0xff53,
+        "Down": 0xff54, "space": 0x20, "Print": 0xff61, "Delete": 0xffff, "F2": 0xffbf}
 NAME = "org.gnome.Mutter.RemoteDesktop"
 bus = Gio.bus_get_sync(Gio.BusType.SESSION)
 
@@ -70,6 +71,10 @@ def tap(symbol):
     key(symbol, False)
 
 
+def named(name):        # "Return", or a letter
+    return KEYS[name] if name in KEYS else ord(name)
+
+
 do("Start")
 # GNOME makes the pretend keyboard and mouse at their first touch, and that
 # first touch gets lost. So spend it on something that does nothing.
@@ -78,10 +83,12 @@ tap(KEYS["Shift"])
 do("NotifyPointerMotionRelative", "(dd)", 1.0, 1.0)
 time.sleep(0.7)
 what, rest = sys.argv[1], sys.argv[2:]
-if what in ("click", "rightclick", "move"):
+if what in ("click", "doubleclick", "rightclick", "move"):
     move(*rest[:2])
     if what != "move":
-        click(0x110 if what == "click" else 0x111)
+        click(0x111 if what == "rightclick" else 0x110)
+    if what == "doubleclick":
+        click(0x110)
 elif what == "drag":
     x, y, x2, y2 = (float(n) for n in rest)
     move(x, y)
@@ -106,7 +113,7 @@ elif what == "cmdtab":
 elif what == "chord":
     for held in rest[:-1]:
         key(KEYS[held], True)
-    tap(KEYS[rest[-1]])
+    tap(named(rest[-1]))
     for held in reversed(rest[:-1]):
         key(KEYS[held], False)
 else:
