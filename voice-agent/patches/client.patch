@@ -1,0 +1,612 @@
+diff --git a/clients/Cargo.lock b/clients/Cargo.lock
+index a631ee5..ef577a4 100644
+--- a/clients/Cargo.lock
++++ b/clients/Cargo.lock
+@@ -2,6 +2,18 @@
+ # It is not intended for manual editing.
+ version = 4
+ 
++[[package]]
++name = "adler2"
++version = "2.0.1"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "320119579fcad9c21884f5c4861d16174d0e06250625266f50fe6898340abefa"
++
++[[package]]
++name = "adler32furious"
++version = "0.1.2"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "5a7de6b57eacbfc41e2b56113b8ddc1e884ec7f65c10f8613d90923444f195bc"
++
+ [[package]]
+ name = "aho-corasick"
+ version = "1.1.5"
+@@ -352,6 +364,15 @@ dependencies = [
+  "libc",
+ ]
+ 
++[[package]]
++name = "crc32fast"
++version = "1.5.6"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "fd9ae8fcb3ea71b0b26338b4ffb13006bb175de8fd07921089a906ce7e5e6945"
++dependencies = [
++ "cfg-if",
++]
++
+ [[package]]
+ name = "crossbeam-utils"
+ version = "0.8.23"
+@@ -384,6 +405,12 @@ dependencies = [
+  "crypto-common",
+ ]
+ 
++[[package]]
++name = "downcast-rs"
++version = "1.2.1"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "75b325c5dbd37f80359721ad39aca5a29fb04c89279657cffdda8736d0c0b9d2"
++
+ [[package]]
+ name = "either"
+ version = "1.19.0"
+@@ -470,12 +497,33 @@ version = "2.5.0"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "da7c62ceae207dd37ea5b845da6a0696c799f85e97da1ab5b7910be3c1c80223"
+ 
++[[package]]
++name = "fdeflate"
++version = "0.3.7"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "1e6853b52649d4ac5c0bd02320cddc5ba956bdb407c4b75a2c6b75bf51500f8c"
++dependencies = [
++ "simd-adler32",
++]
++
+ [[package]]
+ name = "find-msvc-tools"
+ version = "0.1.16"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "3e44f110d1777dc6559a51e7d45083945ded4f1bf3305494350f693b6d20b9c8"
+ 
++[[package]]
++name = "flate2"
++version = "1.2.0"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "975a0ab832310b6b56696e262b2e54af2f39ef6bdf51a5b82a2f559d5e3986c7"
++dependencies = [
++ "crc32fast",
++ "miniz_oxide 0.9.1",
++ "sirocco",
++ "zlib-rs",
++]
++
+ [[package]]
+ name = "freefall-client-core"
+ version = "0.3.1"
+@@ -512,11 +560,16 @@ dependencies = [
+ name = "freefall-linux"
+ version = "0.3.1"
+ dependencies = [
++ "async-io",
+  "freefall-client-core",
++ "futures-util",
+  "jpeg-encoder",
+  "pipewire",
++ "png",
+  "serde",
+  "serde_json",
++ "wayland-client",
++ "wayland-protocols-wlr",
+  "x11rb",
+  "zbus",
+ ]
+@@ -783,6 +836,26 @@ version = "0.2.1"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "68354c5c6bd36d73ff3feceb05efa59b6acb7626617f4962be322a825e61f79a"
+ 
++[[package]]
++name = "miniz_oxide"
++version = "0.8.9"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "1fa76a2c86f704bdb222d66965fb3d63269ce38518b83cb0575fca855ebb6316"
++dependencies = [
++ "adler2",
++ "simd-adler32",
++]
++
++[[package]]
++name = "miniz_oxide"
++version = "0.9.1"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "b63fbc4a50860e98e7b2aa7804ded1db5cbc3aff9193adaff57a6931bf7c4b4c"
++dependencies = [
++ "adler2",
++ "simd-adler32",
++]
++
+ [[package]]
+ name = "nix"
+ version = "0.30.1"
+@@ -887,6 +960,19 @@ version = "0.3.34"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "f6b464fbc74e149a392436b17d523f769e057cb6877f6a5c4618bc6f11800548"
+ 
++[[package]]
++name = "png"
++version = "0.18.1"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "60769b8b31b2a9f263dae2776c37b1b28ae246943cf719eb6946a1db05128a61"
++dependencies = [
++ "bitflags",
++ "crc32fast",
++ "fdeflate",
++ "flate2",
++ "miniz_oxide 0.8.9",
++]
++
+ [[package]]
+ name = "polling"
+ version = "3.11.0"
+@@ -919,6 +1005,15 @@ dependencies = [
+  "unicode-ident",
+ ]
+ 
++[[package]]
++name = "quick-xml"
++version = "0.41.0"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "e660451e55124f798a69a5af3f49ccfbefbd41910eefd25caf2393e1f3473ec1"
++dependencies = [
++ "memchr",
++]
++
+ [[package]]
+ name = "quote"
+ version = "1.0.47"
+@@ -1101,6 +1196,22 @@ dependencies = [
+  "libc",
+ ]
+ 
++[[package]]
++name = "simd-adler32"
++version = "0.3.10"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "3a219298ac11a56ea9a6d2120044824d6f01aeb034955e7af7bc16858527deea"
++
++[[package]]
++name = "sirocco"
++version = "0.4.3"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "fe0bb60b4d32f2b470fe03345e9595395ea33f6ae1e41d2b2d83a8d7efe03fab"
++dependencies = [
++ "adler32furious",
++ "crc32fast",
++]
++
+ [[package]]
+ name = "slab"
+ version = "0.4.12"
+@@ -1381,6 +1492,76 @@ dependencies = [
+  "unicode-ident",
+ ]
+ 
++[[package]]
++name = "wayland-backend"
++version = "0.3.17"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "38a91b4eaddff87b1cd1074985e3713da4af2c49742d1b356b2c01670a67a078"
++dependencies = [
++ "cc",
++ "downcast-rs",
++ "rustix",
++ "smallvec",
++ "wayland-sys",
++]
++
++[[package]]
++name = "wayland-client"
++version = "0.31.15"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "e3c36a0f861ad76d0901f2800b46321410d9f73f2ea88aac0650d86c32688073"
++dependencies = [
++ "bitflags",
++ "rustix",
++ "wayland-backend",
++ "wayland-scanner",
++]
++
++[[package]]
++name = "wayland-protocols"
++version = "0.32.12"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "563a85523cade2429938e790815fd7319062103b9f4a2dc806e9b53b95982d8f"
++dependencies = [
++ "bitflags",
++ "wayland-backend",
++ "wayland-client",
++ "wayland-scanner",
++]
++
++[[package]]
++name = "wayland-protocols-wlr"
++version = "0.3.12"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "eb04e52f7836d7c7976c78ca0250d61e33873c34156a2a1fc9474828ec268234"
++dependencies = [
++ "bitflags",
++ "wayland-backend",
++ "wayland-client",
++ "wayland-protocols",
++ "wayland-scanner",
++]
++
++[[package]]
++name = "wayland-scanner"
++version = "0.31.11"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "338e30461b3a2b67d70eb30a6d89f8e0c93a833e07d2ae89085cd070c4a00ac0"
++dependencies = [
++ "proc-macro2",
++ "quick-xml",
++ "quote",
++]
++
++[[package]]
++name = "wayland-sys"
++version = "0.31.11"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "d8eab23fefc9e41f8e841df4a9c707e8a8c4ed26e944ef69297184de2785e3be"
++dependencies = [
++ "pkg-config",
++]
++
+ [[package]]
+ name = "windows"
+ version = "0.62.2"
+@@ -1596,6 +1777,12 @@ dependencies = [
+  "zvariant",
+ ]
+ 
++[[package]]
++name = "zlib-rs"
++version = "0.6.10"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "7e4ed0bf7436019eef56a2c8f4a7a7b420b63852ef94040b93a82877682feb14"
++
+ [[package]]
+ name = "zmij"
+ version = "1.0.23"
+diff --git a/clients/core/src/privacy.rs b/clients/core/src/privacy.rs
+index f6fde01..45a41ce 100644
+--- a/clients/core/src/privacy.rs
++++ b/clients/core/src/privacy.rs
+@@ -402,6 +402,9 @@ pub struct AxNode {
+     /// `dialog` of every element under it, as on macOS: the gate reads an OK
+     /// button under "Delete Report 12? This cannot be undone." as a delete.
+     pub dialog: bool,
++    /// The open menu, popover or dialog it sits in: listed first, because it
++    /// lies on top of everything else.
++    pub layer: Option<String>,
+     /// Out of view (UI Automation: scrolled or collapsed away), kept only so
+     /// the brain's gate still reads its names (`gate_table`): never a row of
+     /// the element table, though what is under it may be.
+@@ -561,7 +564,7 @@ fn rows<'a>(
+     for r in roots {
+         walk(r, binding, frame, listed, None, &mut found);
+     }
+-    found.sort_by_key(|(g, n, _)| (*g, n.rect[1], n.rect[0]));
++    found.sort_by_key(|(g, n, _)| (*g == 2, n.layer.is_none(), *g, n.rect[1], n.rect[0]));
+     found
+ }
+ 
+@@ -594,6 +597,7 @@ fn number(found: Found) -> Vec<AxElement> {
+                     value: n.value.clone(),
+                     enabled: (!n.enabled).then_some(false),
+                     dialog,
++                    layer: n.layer.clone(),
+                     x: n.rect[0],
+                     y: n.rect[1],
+                     w: n.rect[2],
+diff --git a/clients/core/src/session.rs b/clients/core/src/session.rs
+index 84066af..f06987e 100644
+--- a/clients/core/src/session.rs
++++ b/clients/core/src/session.rs
+@@ -91,6 +91,40 @@ fn another_freefall(error: String) -> String {
+ /// Drains the user's input since the last call (the OS monitor).
+ pub type UserMonitor = Box<dyn FnMut() -> Vec<UserEvent>>;
+ 
++/// Puts the brain's question in front of the person (`Client::set_asker`).
++/// While it is open the session keeps reading the socket and listening for a
++/// stop, so nothing here may block.
++pub trait Asker {
++    /// Show the question. An error counts as a no.
++    fn ask(&mut self, question: &str) -> Result<(), String>;
++    /// The answer, once there is one.
++    fn answer(&mut self) -> Option<bool>;
++    /// Take the question off the screen without an answer.
++    fn cancel(&mut self);
++}
++
++/// How long a question waits for its answer. The brain gives up after 60 s;
++/// ours is over first, so a late yes never meets a closed question.
++pub const ASK_TIMEOUT: Duration = Duration::from_secs(55);
++
++/// What an `open "Name"` brought to the front (`Client::set_opener`).
++#[derive(Debug, Clone, PartialEq)]
++pub struct Opened {
++    /// app, folder or url (the brain's OPEN_KINDS).
++    pub kind: &'static str,
++    pub via: &'static str,
++    /// The app in front now. The session goes on in it.
++    pub display: u32,
++    pub binding: TargetBinding,
++    pub name: String,
++}
++
++/// This client can go on in another app: `client.state` then names the new one.
++pub const TARGET_FOLLOW: &str = "target.follow";
++
++/// Opens an app, a folder or a link and says what is in front afterwards.
++pub type Opener = Box<dyn FnMut(&str) -> Result<Opened, String>>;
++
+ /// A key name as the planner reads it: Return or Space, under any alias.
+ fn submit_key(key: &str) -> Option<&'static str> {
+     match key {
+@@ -202,6 +236,11 @@ pub struct Client<T: Transport> {
+     /// brain messages and before every command, so takeover and Esc twice
+     /// fire while a batch runs.
+     monitor: Option<UserMonitor>,
++    /// Asks the person before anything risky. Without one, `cfg.confirm` answers.
++    asker: Option<Box<dyn Asker>>,
++    opener: Option<Opener>,
++    /// The client only works while its target is in front, and says so.
++    target_in_front: bool,
+     /// The last pixel click this client posted, with the frame it was in:
+     /// a password field under it has focus for the `type` after it.
+     clicked: Option<((i64, i64), Mapping)>,
+@@ -263,6 +302,9 @@ impl<T: Transport> Client<T> {
+             finished: Vec::new(),
+             stopped: false,
+             monitor: None,
++            asker: None,
++            opener: None,
++            target_in_front: false,
+             clicked: None,
+             secure_focus: false,
+             log: Vec::new(),
+@@ -340,6 +382,9 @@ impl<T: Transport> Client<T> {
+         if target_app.is_some() {
+             capabilities.push(CAPABILITIES[1].to_string()); // element tables need a bound target
+         }
++        if self.opener.is_some() {
++            capabilities.push(TARGET_FOLLOW.to_string());
++        }
+         // The brain uses the first display until the frame metadata arrives.
+         let mut displays = self.b.capture.displays();
+         if self.cfg.platform.as_deref() == Some("windows")
+@@ -593,7 +638,14 @@ impl<T: Transport> Client<T> {
+                 self.run_queue()?;
+             }
+             BrainEvent::ConfirmRequest(r) => {
+-                let approved = self.cfg.confirm == ConfirmPolicy::Approve && !self.stopped;
++                let approved = match self.asker.take() {
++                    Some(mut asker) => {
++                        let yes = self.ask_person(asker.as_mut(), &r.summary);
++                        self.asker = Some(asker);
++                        yes? && !self.stopped
++                    }
++                    None => self.cfg.confirm == ConfirmPolicy::Approve && !self.stopped,
++                };
+                 // The summary is the line asked about: a typed value prints as its length.
+                 self.log
+                     .push(without_typed_text(&format!("confirm {:?}: {}", approved, r.summary)));
+@@ -866,6 +918,72 @@ impl<T: Transport> Client<T> {
+         self.monitor = Some(monitor);
+     }
+ 
++    /// Questions go to the person instead of to `cfg.confirm`.
++    pub fn set_asker(&mut self, asker: Box<dyn Asker>) {
++        self.asker = Some(asker);
++    }
++
++    /// `open "Name"` works, and the session follows to what it opened.
++    pub fn set_opener(&mut self, opener: Opener) {
++        self.opener = Some(opener);
++    }
++
++    /// Every `client.state` names the target as the app in front. Only for a
++    /// client that checks this before it acts.
++    pub fn set_target_in_front(&mut self) {
++        self.target_in_front = true;
++    }
++
++    /// Wait for the person's answer. The socket is read meanwhile (the brain
++    /// closes a silent one) and nothing read is acted on. A stop, a timeout,
++    /// a lost brain and a question that can't be shown are all a no.
++    fn ask_person(&mut self, asker: &mut dyn Asker, question: &str) -> Result<bool, String> {
++        if self.stopped {
++            return Ok(false);
++        }
++        if let Err(e) = asker.ask(question) {
++            self.log.push(format!("the question could not be shown: {e}"));
++            return Ok(false);
++        }
++        let deadline = Instant::now() + ASK_TIMEOUT;
++        loop {
++            if let Some(yes) = asker.answer() {
++                return Ok(yes);
++            }
++            let lost = matches!(self.unread.back(), Some(Ok(Incoming::Closed)) | Some(Err(_)));
++            if self.poll_user()? == Decision::KillAll || lost || Instant::now() >= deadline {
++                asker.cancel();
++                return Ok(false);
++            }
++            self.keep_alive(Duration::from_millis(40));
++            if self.unread.len() >= KEEP_UNREAD {
++                std::thread::sleep(Duration::from_millis(40));
++            }
++        }
++    }
++
++    /// Go on in another app: the one an `open` brought up, or the one a press
++    /// of the agent's own led to. Pictures, tables and focus of the app before
++    /// are forgotten, so nothing planned on them can run in the new one.
++    pub fn retarget(&mut self, display: u32, binding: TargetBinding, name: &str) -> Result<(), String> {
++        self.cfg.scope = CaptureScope::Private {
++            display,
++            binding,
++            name: name.to_string(),
++        };
++        self.guard = FrameGuard::new(&self.cfg.scope);
++        self.frames.clear();
++        self.tables.clear();
++        self.last_table = None;
++        self.clicked = None;
++        self.secure_focus = false;
++        self.reported_focus = None;
++        self.focus_settled = true;
++        self.frames_held = None;
++        let held = self.b.input.held();
++        self.send_state(held, Point { x: 0.0, y: 0.0 }, Some(binding))
++    }
++
+     /// Feed everything the user did since the last poll to the session.
+     /// Returns the strongest decision (KillAll over Interrupt over Ignore).
+     pub fn poll_user(&mut self) -> Result<Decision, String> {
+@@ -887,7 +1005,19 @@ impl<T: Transport> Client<T> {
+     /// `open "name"`: no input events. A session with a target app opens only
+     /// that app (`Notepad` is `notepad.exe`). Dry-run plans it; the clients
+     /// have no launcher yet, so acting says so instead of acknowledging it.
+-    fn open(&self, name: &str) -> Result<Value, String> {
++    ///
++    /// With an opener (`set_opener`) it opens any app, folder or link, and the
++    /// session goes on in the app that is in front afterwards.
++    fn open(&mut self, name: &str) -> Result<Value, String> {
++        if self.cfg.mode == Mode::Drive
++            && let Some(mut opener) = self.opener.take()
++        {
++            let opened = opener(name);
++            self.opener = Some(opener);
++            let o = opened?;
++            self.retarget(o.display, o.binding, &o.name)?;
++            return Ok(json!({ "via": o.via, "open": o.kind, "opened_app": o.name, "retargeted": true }));
++        }
+         let app = |s: &str| s.trim().to_lowercase().trim_end_matches(".exe").to_string();
+         if let CaptureScope::Private { name: target, .. } = &self.cfg.scope
+             && app(name) != app(target)
+@@ -1046,6 +1176,7 @@ impl<T: Transport> Client<T> {
+         pointer: Point,
+         frontmost: Option<TargetBinding>,
+     ) -> Result<(), String> {
++        let frontmost = frontmost.or(if self.target_in_front { self.binding() } else { None });
+         let state = ClientState {
+             held,
+             frontmost_app: privacy::frontmost_for_wire(frontmost, &self.cfg.scope),
+diff --git a/clients/linux/Cargo.toml b/clients/linux/Cargo.toml
+index 9869650..37d144b 100644
+--- a/clients/linux/Cargo.toml
++++ b/clients/linux/Cargo.toml
+@@ -30,6 +30,14 @@ x11rb = { version = "=0.13.2", default-features = false, features = ["composite"
+ zbus = { version = "=5.13.2", default-features = false, features = ["blocking-api", "async-io"] }
+ pipewire = { version = "=0.9.2", optional = true }
+ serde.workspace = true
++serde_json.workspace = true
++# MiracleOS (`miracle`): GNOME hands over pictures as PNG files, and tells which
++# window has the keyboard over the foreign-toplevel protocol.
++png = "=0.18.1"
++wayland-client = "=0.31.15"
++wayland-protocols-wlr = { version = "=0.3.12", features = ["client"] }
++futures-util = { version = "=0.3.34", default-features = false, features = ["std"] }
++async-io = "=2.6.0"
+ 
+ [dev-dependencies]
+ serde_json.workspace = true
+diff --git a/clients/linux/src/atspi.rs b/clients/linux/src/atspi.rs
+index aeaf4be..901f4e5 100644
+--- a/clients/linux/src/atspi.rs
++++ b/clients/linux/src/atspi.rs
+@@ -115,6 +115,7 @@ pub fn to_ax(a: &Accessible, app: TargetBinding) -> AxNode {
+         owner: Some(app),
+         rect: a.rect,
+         dialog: !secure && (a.dialog || is_dialog_name(&a.role_name)),
++        layer: None,
+         offscreen: false,
+         first_read: false,
+         children: if secure {
+@@ -307,6 +308,23 @@ impl Walk<'_> {
+             .unwrap_or([0, 0, 0, 0]);
+         let role_name = if secure {
+             "password text".to_string()
++        } else if role(&info.role_name).0 == "group" {
++            // GTK 4 says "text box", "checkbox", "tab", "switch" where older toolkits
++            // say "text", "check box", "page tab". The number is the same everywhere.
++            match info.role {
++                61 | 79 => "text",
++                7 => "check box",
++                37 => "page tab",
++                35 | 8 | 45 => "menu item",
++                44 => "radio button",
++                62 | 130 | 43 => "toggle button",
++                11 => "combo box",
++                32 | 90 => "list item",
++                51 | 52 => "slider",
++                88 => "link",
++                _ => info.role_name.as_str(),
++            }
++            .to_string()
+         } else {
+             info.role_name.clone()
+         };
+diff --git a/clients/linux/src/atspi_dbus.rs b/clients/linux/src/atspi_dbus.rs
+index c8a1bd4..3b2a43d 100644
+--- a/clients/linux/src/atspi_dbus.rs
++++ b/clients/linux/src/atspi_dbus.rs
+@@ -134,7 +134,7 @@ impl Source for DbusSource {
+         let (b, p) = (o.bus.as_str(), o.path.as_str());
+         let interfaces: Vec<String> = self.call(b, p, ACCESSIBLE, "GetInterfaces", &())?;
+         let extents = if interfaces.iter().any(|i| i == COMPONENT) {
+-            self.call::<_, (i32, i32, i32, i32)>(b, p, COMPONENT, "GetExtents", &(COORD_SCREEN,))
++            self.call::<_, (i32, i32, i32, i32)>(b, p, COMPONENT, "GetExtents", &(if std::env::var_os("WAYLAND_DISPLAY").is_some() { 1u32 } else { COORD_SCREEN },))
+                 .ok()
+                 .map(|(x, y, w, h)| [x, y, w, h])
+         } else {
+diff --git a/clients/linux/src/lib.rs b/clients/linux/src/lib.rs
+index 0a61cb0..4d59257 100644
+--- a/clients/linux/src/lib.rs
++++ b/clients/linux/src/lib.rs
+@@ -52,6 +52,8 @@ pub mod atspi_dbus;
+ #[cfg(target_os = "linux")]
+ pub mod gpu;
+ #[cfg(target_os = "linux")]
++pub mod miracle;
++#[cfg(target_os = "linux")]
+ pub mod portal_dbus;
+ #[cfg(all(target_os = "linux", feature = "pipewire"))]
+ pub mod pw;
+@@ -229,6 +231,10 @@ pub fn main() -> i32 {
+     if args.first().map(String::as_str) == Some("stop") {
+         return stop_command(&args[1..], stopfile::default_path(), &mut |line| println!("{line}"));
+     }
++    #[cfg(target_os = "linux")]
++    if args.first().map(String::as_str) == Some("miracle") {
++        return miracle::main(&args[1..]);
++    }
+     let (args, max_width) = match take_max_width(args) {
+         Ok(split) => split,
+         Err(e) => {
+diff --git a/clients/protocol/src/lib.rs b/clients/protocol/src/lib.rs
+index e245dcc..9ea199b 100644
+--- a/clients/protocol/src/lib.rs
++++ b/clients/protocol/src/lib.rs
+@@ -329,6 +329,10 @@ pub struct AxElement {
+     /// safety gate; omitted outside a dialog.
+     #[serde(default, skip_serializing_if = "Option::is_none")]
+     pub dialog: Option<String>,
++    /// The open menu, popover or dialog it sits in (menu, popover, sheet,
++    /// dialog); omitted for everything in the window itself.
++    #[serde(default, skip_serializing_if = "Option::is_none")]
++    pub layer: Option<String>,
+     pub x: i64,
+     pub y: i64,
+     pub w: i64,

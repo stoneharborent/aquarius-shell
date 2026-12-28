@@ -1,0 +1,5 @@
+# Which Freefall ours is made from. The brain and the base of the hands are theirs
+# (MIT, see LICENSE.freefall); everything we changed is in patches/ and client/.
+FREEFALL_COMMIT=9c899c0
+# The tree of files in it, as git counts them: says that not one byte differs.
+FREEFALL_TREE=5f848330a9fd79fd7901be8fdc162c86c894335a

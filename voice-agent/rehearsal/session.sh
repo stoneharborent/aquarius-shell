@@ -1,0 +1,84 @@
+# shellcheck shell=bash
+# =============================================================================
+# session.sh: the real MiracleOS image, started in a container and logged in
+# =============================================================================
+# Source it, then call `start IMAGE FOLDER...`. Each FOLDER is there inside as
+# /its-last-part. Afterwards `me CMD` runs something as the person in the
+# session, `root CMD` as the system. harness/mac-engine/installed.sh does the
+# same for the desktop itself and says why each line is there.
+# =============================================================================
+failures=0
+say() { echo ""; echo "== $*"; }
+ok()  { echo "  OK    $*"; }
+bad() { echo "  FAIL  $*"; failures=$((failures + 1)); }
+root() { podman exec -i mac "$@"; }
+me() {
+    podman exec -i --user tester -w "${home}" -e HOME="${home}" -e LANG=en_US.UTF-8 -e WAYLAND_DISPLAY=wayland-0 \
+        -e XDG_RUNTIME_DIR="/run/user/${id}" -e DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/${id}/bus" \
+        -e DCONF_PROFILE=miracleos mac "$@"
+}
+wait_for() { local n="$1"; shift; for _ in $(seq "${n}"); do "$@" > /dev/null 2>&1 && return 0; sleep 1; done; return 1; }
+
+start() {
+    local image="$1" folder; shift
+    local folders=(); for folder in "$@"; do folders+=(-v "$(realpath "${folder}"):/$(basename "${folder}")"); done
+    podman rm -f mac > /dev/null 2>&1
+    podman run -d --name mac --privileged --systemd=always "${folders[@]}" "${image}" /sbin/init > /dev/null || return 1
+    trap 'podman rm -f mac > /dev/null 2>&1' EXIT
+    for _ in $(seq 60); do
+        case "$(root systemctl is-system-running 2> /dev/null)" in running|degraded) break;; esac; sleep 2
+    done
+    root bash -s <<'IN'
+id tester > /dev/null 2>&1 || useradd --create-home tester
+mkdir -p /etc/systemd/user/org.gnome.Shell@.service.d /etc/environment.d
+cat > /etc/systemd/user/org.gnome.Shell@.service.d/pretend.conf <<'UNIT'
+[Service]
+ExecStart=
+ExecStart=/usr/bin/gnome-shell --mode=%i --headless --virtual-monitor 2408x1506
+TimeoutStartSec=120
+UNIT
+cat > /etc/environment.d/90-pretend.conf <<'ENV'
+LIBGL_ALWAYS_SOFTWARE=1
+GSK_RENDERER=cairo
+QT_WAYLAND_FRAME_CALLBACK_TIMEOUT=0
+ENV
+cat > /etc/systemd/system/pretend-login@.service <<'UNIT'
+[Service]
+User=tester
+PAMName=login
+WorkingDirectory=~
+Environment=XDG_SESSION_TYPE=wayland XDG_SESSION_CLASS=user XDG_SESSION_DESKTOP=%i DESKTOP_SESSION=%i
+ExecStart=/usr/bin/bash /etc/pretend-login %i
+UNIT
+cat > /etc/pretend-login <<'SH'
+file=/usr/share/wayland-sessions/$1.desktop
+names="$(sed -n 's/^DesktopNames=//p' "${file}")"
+XDG_CURRENT_DESKTOP="$(echo "${names%;}" | tr ';' ':')"
+export XDG_CURRENT_DESKTOP
+exec bash -lc "exec $(sed -n 's/^Exec=//p' "${file}" | head -1)"
+SH
+printf 'polkit.addRule(function(action, subject) { if (subject.user == "tester") return polkit.Result.YES; });\n' > /etc/polkit-1/rules.d/00-pretend.rules
+systemctl daemon-reload
+systemctl start --no-block gdm
+systemctl start "user@$(id -u tester).service"
+IN
+    id="$(root id -u tester)"
+    home="$(root getent passwd tester | cut -d: -f6)"
+    # Nobody touches anything for minutes here, and it would lock.
+    me gsettings set org.gnome.desktop.session idle-delay 0
+    # The questions of the first start were answered.
+    me mkdir -p "${home}/.config/miracleos"
+    me tee "${home}/.config/miracleos/desktop.json" > /dev/null \
+        <<< '{"project":"short-film","projects":{"short-film":{"name":"Short film","apps":["org.gnome.Nautilus"]}}}'
+}
+
+log_in() {
+    root systemctl start pretend-login@miracleos
+    if ! wait_for 120 me systemctl --user --quiet is-active miracleos-desktop.service; then
+        bad "the desktop never started"; root journalctl -b --no-pager | tail -120; return 1
+    fi
+    sleep 20
+    me gdctl set --logical-monitor --primary --monitor Meta-0 --scale 2
+    sleep 5
+    ok "logged in to MiracleOS"
+}
