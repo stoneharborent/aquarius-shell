@@ -35,10 +35,11 @@ PanelWindow {
     exclusiveZone: FileAsk.open ? root.wide + Look.gap : 0
     WlrLayershell.namespace: "miracle-files"
     WlrLayershell.layer: WlrLayer.Top
-    // It gets the keys when it opens. After that they go where you click.
+    // It gets the keys when it opens, and once it has had them for a moment they go where
+    // you click. Not after a fixed time: a slow start could take longer than that.
     property bool fresh: true
     WlrLayershell.keyboardFocus: !FileAsk.open ? WlrKeyboardFocus.None : root.fresh ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.OnDemand
-    Timer { interval: 700; running: FileAsk.open && !Ask.open; onTriggered: root.fresh = false }
+    Timer { interval: 700; running: root.fresh && FileAsk.open && !Ask.open && field.Window.active; onTriggered: root.fresh = false }
     BackgroundEffect.blurRegion: Region { item: FileAsk.open ? pane : null; radius: Look.sheetRadius }
 
     function hands(): void {
@@ -54,13 +55,16 @@ PanelWindow {
         Qt.callLater(field.all);
     }
     // The answer "no" goes back to the name. Without this the app would get the keys.
+    property bool asked: false
     Connections {
         target: Ask
         function onOpenChanged(): void {
-            if (Ask.open || !FileAsk.open)
-                return;
-            root.fresh = true;
-            root.begin();
+            if (Ask.open) {
+                root.asked = FileAsk.open && field.Window.active;
+            } else if (root.asked && FileAsk.open) {
+                root.fresh = true;
+                root.begin();
+            }
         }
     }
     Connections {
