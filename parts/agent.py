@@ -517,7 +517,11 @@ async def check():
 def choose():
     """Who does the thinking. The brain asks that itself."""
     RUN.mkdir(mode=0o700, exist_ok=True)
-    with subprocess.Popen([*BRAINS, "--choose", HERE, RUN]) as questions:
+    # The hands bring the page to the front where one signs in.
+    with contextlib.suppress(Trouble):
+        asyncio.run(list_apps())
+    env = {**os.environ, "MIRACLE_HANDS": str(PARTS / "hands"), "MIRACLE_APPS": str(RUN / "apps.json")}
+    with subprocess.Popen([*BRAINS, "--choose", HERE, RUN], env=env) as questions:
         # Control-C is for the questions, and they say so.
         signal.signal(signal.SIGINT, signal.SIG_IGN)
         code = questions.wait()
@@ -567,7 +571,7 @@ def setup():
     if asyncio.run(check()):
         print("\nSomething is missing. Copy these lines into our chat, and we find out what.")
         return 1
-    print("\nReady. Press Control-Command-M, say what you want, and press the same keys again.")
+    print("\nReady. Press Control-Command-M, say what you want, press the same keys again.")
     return 0
 
 
