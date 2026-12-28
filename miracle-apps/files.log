@@ -1,0 +1,177 @@
+  INFO: Launching config: "/shell/files.qml"
+  INFO: Shell ID: "3c2dc2a314082af9887d6f318560534b" Path ID "3c2dc2a314082af9887d6f318560534b"
+  INFO: Saving logs to "/tmp/aq-run.kRt2Vy/quickshell/by-id/jf1p47rqt/log.qslog"
+  INFO: Configuration Loaded
+  WARN qt.qpa.services: Failed to register with host portal QDBusError("org.freedesktop.portal.Error.Failed", "Could not register app ID: Connection already associated with an application ID")
+  INFO qml: PULL starts 93107
+  INFO qml: PULL aim 93110 447 124 over nothing opened null carried 1 landings 18
+  INFO qml: PULL aim 93110 447 124 over nothing opened null carried 1 landings 18
+  INFO qml: PULL aim 93770 434 124 over nothing opened null carried 1 landings 18
+  INFO qml: PULL aim 93859 422 124 over nothing opened null carried 1 landings 18
+  INFO qml: PULL aim 93949 409 124 over nothing opened null carried 1 landings 18
+  INFO qml: PULL aim 94040 396 124 over nothing opened null carried 1 landings 18
+  INFO qml: PULL aim 94130 384 124 over nothing opened null carried 1 landings 18
+  INFO qml: PULL aim 94221 371 124 over /var/home/tester/Videos/Short film/Footage/Day 2 opened null carried 1 landings 18
+  INFO qml: PULL aim 94312 358 124 over /var/home/tester/Videos/Short film/Footage/Day 2 opened null carried 1 landings 18
+  INFO qml: PULL aim 94402 346 124 over /var/home/tester/Videos/Short film/Footage/Day 2 opened null carried 1 landings 18
+  INFO qml: PULL aim 94492 333 124 over /var/home/tester/Videos/Short film/Footage/Day 2 opened null carried 1 landings 18
+  INFO qml: PULL aim 94583 320 124 over /var/home/tester/Videos/Short film/Footage/Day 2 opened null carried 1 landings 18
+  INFO qml: PULL aim 94673 308 124 over /var/home/tester/Videos/Short film/Footage/Day 2 opened null carried 1 landings 18
+  INFO qml: PULL aim 94998 309 124 over /var/home/tester/Videos/Short film/Footage/Day 2 opened null carried 1 landings 18
+  INFO qml: PULL opens 95121 /var/home/tester/Videos/Short film/Footage/Day 2
+  INFO qml: PULL dropped 95654 /var/home/tester/Videos/Short film/Footage/Day 2 2
+  INFO qml: PULL finished 95654 2
+  INFO qml: PULL aim 95654 309 124 over nothing opened null carried 0 landings 11
+  WARN qml: worker.js: PULL the helper hears of a drop 95654
+  WARN qml: worker.js: PULL the engine says 95657 {"app":"miracleos-files","held":false,"control":false}
+  WARN: Ignoring sourceSize request for image url that came from grabToImage. Use the targetSize parameter of the grabToImage() function instead.
+  INFO qml: PULL starts 104816
+  INFO qml: PULL aim 104818 447 124 over nothing opened null carried 1 landings 18
+  INFO qml: PULL aim 104818 447 124 over nothing opened null carried 1 landings 18
+  INFO qml: PULL aim 105478 434 124 over nothing opened null carried 1 landings 18
+  INFO qml: PULL aim 105568 422 124 over nothing opened null carried 1 landings 18
+  INFO qml: PULL aim 105658 409 124 over nothing opened null carried 1 landings 18
+  INFO qml: PULL aim 105749 396 124 over nothing opened null carried 1 landings 18
+  INFO qml: PULL aim 105840 384 124 over nothing opened null carried 1 landings 18
+  INFO qml: PULL aim 105930 371 124 over /var/home/tester/Videos/Short film/Footage/Day 2 opened null carried 1 landings 18
+  INFO qml: PULL aim 106022 358 124 over /var/home/tester/Videos/Short film/Footage/Day 2 opened null carried 1 landings 18
+  INFO qml: PULL aim 106111 346 124 over /var/home/tester/Videos/Short film/Footage/Day 2 opened null carried 1 landings 18
+  INFO qml: PULL aim 106201 333 124 over /var/home/tester/Videos/Short film/Footage/Day 2 opened null carried 1 landings 18
+  INFO qml: PULL aim 106292 320 124 over /var/home/tester/Videos/Short film/Footage/Day 2 opened null carried 1 landings 18
+  INFO qml: PULL aim 106382 308 124 over /var/home/tester/Videos/Short film/Footage/Day 2 opened null carried 1 landings 18
+  INFO qml: PULL opens 106831 /var/home/tester/Videos/Short film/Footage/Day 2
+  INFO qml: PULL aim 110507 309 124 over /var/home/tester/Videos/Short film/Footage/Day 2 wide opened QPointF(308, 124) carried 1 landings 11
+  INFO qml: PULL dropped 111162 /var/home/tester/Videos/Short film/Footage/Day 2 2
+  INFO qml: PULL finished 111162 2
+  INFO qml: PULL aim 111162 309 124 over nothing opened null carried 0 landings 11
+  WARN qml: worker.js: PULL the helper hears of a drop 111162
+  WARN qml: worker.js: PULL the engine says 111163 {"app":"miracleos-files","held":false,"control":false}
+  WARN: Ignoring sourceSize request for image url that came from grabToImage. Use the targetSize parameter of the grabToImage() function instead.
+  INFO qml: PULL starts 120325
+  INFO qml: PULL aim 120327 447 124 over nothing opened null carried 1 landings 18
+  INFO qml: PULL aim 120327 447 124 over nothing opened null carried 1 landings 18
+  INFO qml: PULL aim 121109 434 124 over nothing opened null carried 1 landings 18
+  INFO qml: PULL aim 121130 422 124 over nothing opened null carried 1 landings 18
+  INFO qml: PULL aim 121220 409 124 over nothing opened null carried 1 landings 18
+  INFO qml: PULL aim 121311 396 124 over nothing opened null carried 1 landings 18
+  INFO qml: PULL aim 121402 384 124 over nothing opened null carried 1 landings 18
+  INFO qml: PULL aim 121492 371 124 over /var/home/tester/Videos/Short film/Footage/Day 2 opened null carried 1 landings 18
+  INFO qml: PULL aim 121583 358 124 over /var/home/tester/Videos/Short film/Footage/Day 2 opened null carried 1 landings 18
+  INFO qml: PULL aim 121673 346 124 over /var/home/tester/Videos/Short film/Footage/Day 2 opened null carried 1 landings 18
+  INFO qml: PULL aim 121763 333 124 over /var/home/tester/Videos/Short film/Footage/Day 2 opened null carried 1 landings 18
+  INFO qml: PULL aim 121854 320 124 over /var/home/tester/Videos/Short film/Footage/Day 2 opened null carried 1 landings 18
+  INFO qml: PULL aim 121944 308 124 over /var/home/tester/Videos/Short film/Footage/Day 2 opened null carried 1 landings 18
+  INFO qml: PULL opens 122393 /var/home/tester/Videos/Short film/Footage/Day 2
+  INFO qml: PULL aim 126068 309 124 over /var/home/tester/Videos/Short film/Footage/Day 2 wide opened QPointF(308, 124) carried 1 landings 11
+  INFO qml: PULL dropped 126724 /var/home/tester/Videos/Short film/Footage/Day 2 2
+  INFO qml: PULL finished 126724 2
+  INFO qml: PULL aim 126724 309 124 over nothing opened null carried 0 landings 11
+  WARN qml: worker.js: PULL the helper hears of a drop 126725
+  WARN qml: worker.js: PULL the engine says 126728 {"app":"miracleos-files","held":false,"control":false}
+  WARN: Ignoring sourceSize request for image url that came from grabToImage. Use the targetSize parameter of the grabToImage() function instead.
+  INFO qml: PULL starts 135886
+  INFO qml: PULL aim 135888 429 132 over nothing opened null carried 1 landings 18
+  INFO qml: PULL aim 135888 429 132 over nothing opened null carried 1 landings 18
+  INFO qml: PULL aim 136551 399 140 over nothing opened null carried 1 landings 18
+  INFO qml: PULL aim 136641 369 149 over /var/home/tester/Videos/Short film/Footage/Day 2 opened null carried 1 landings 18
+  INFO qml: PULL aim 136732 339 157 over /var/home/tester/Videos/Short film/Footage/Day 2 opened null carried 1 landings 18
+  INFO qml: PULL aim 136821 309 166 over /var/home/tester/Videos/Short film/Footage/Day 2 opened null carried 1 landings 18
+  INFO qml: PULL aim 136912 279 174 over /var/home/tester/Videos/Short film/Footage/Day 2 opened null carried 1 landings 18
+  INFO qml: PULL aim 137002 248 182 over /var/home/tester/Videos/Short film/Footage/Day 2 opened null carried 1 landings 18
+  INFO qml: PULL aim 137092 218 191 over nothing opened null carried 1 landings 18
+  INFO qml: PULL aim 137183 188 199 over /var/home/tester/Videos/Short film/Scripts opened null carried 1 landings 18
+  INFO qml: PULL aim 137274 158 208 over /var/home/tester/Videos/Short film/Exports opened null carried 1 landings 18
+  INFO qml: PULL aim 137364 128 216 over /var/home/tester/Videos/Short film/Exports opened null carried 1 landings 18
+  INFO qml: PULL aim 137454 98 225 over /var/home/tester/Videos/Short film/Exports opened null carried 1 landings 18
+  INFO qml: PULL opens 138175 /var/home/tester/Videos/Short film/Exports
+  INFO qml: PULL aim 141575 99 225 over /var/home/tester/Videos/Short film/Exports opened QPointF(98, 225) carried 1 landings 10
+  INFO qml: PULL dropped 142230 /var/home/tester/Videos/Short film/Exports 2
+  INFO qml: PULL finished 142231 2
+  INFO qml: PULL aim 142231 99 225 over nothing opened null carried 0 landings 10
+  WARN qml: worker.js: PULL the helper hears of a drop 142231
+  WARN qml: worker.js: PULL the engine says 142232 {"app":"miracleos-files","held":false,"control":false}
+  WARN: Ignoring sourceSize request for image url that came from grabToImage. Use the targetSize parameter of the grabToImage() function instead.
+  INFO qml: PULL starts 151396
+  INFO qml: PULL aim 151399 447 124 over nothing opened null carried 1 landings 18
+  INFO qml: PULL aim 151399 447 124 over nothing opened null carried 1 landings 18
+  INFO qml: PULL aim 152181 434 124 over nothing opened null carried 1 landings 18
+  INFO qml: PULL aim 152202 422 124 over nothing opened null carried 1 landings 18
+  INFO qml: PULL aim 152292 409 124 over nothing opened null carried 1 landings 18
+  INFO qml: PULL aim 152382 396 124 over nothing opened null carried 1 landings 18
+  INFO qml: PULL aim 152473 384 124 over nothing opened null carried 1 landings 18
+  INFO qml: PULL aim 152563 371 124 over /var/home/tester/Videos/Short film/Footage/Day 2 opened null carried 1 landings 18
+  INFO qml: PULL aim 152654 358 124 over /var/home/tester/Videos/Short film/Footage/Day 2 opened null carried 1 landings 18
+  INFO qml: PULL aim 152744 346 124 over /var/home/tester/Videos/Short film/Footage/Day 2 opened null carried 1 landings 18
+  INFO qml: PULL aim 152835 333 124 over /var/home/tester/Videos/Short film/Footage/Day 2 opened null carried 1 landings 18
+  INFO qml: PULL aim 152925 320 124 over /var/home/tester/Videos/Short film/Footage/Day 2 opened null carried 1 landings 18
+  INFO qml: PULL aim 153016 308 124 over /var/home/tester/Videos/Short film/Footage/Day 2 opened null carried 1 landings 18
+  INFO qml: PULL opens 153464 /var/home/tester/Videos/Short film/Footage/Day 2
+  INFO qml: PULL aim 155140 309 124 over /var/home/tester/Videos/Short film/Footage/Day 2 wide opened QPointF(308, 124) carried 1 landings 11
+  INFO qml: PULL dropped 155795 /var/home/tester/Videos/Short film/Footage/Day 2 2
+  INFO qml: PULL finished 155795 2
+  INFO qml: PULL aim 155795 309 124 over nothing opened null carried 0 landings 11
+  WARN qml: worker.js: PULL the helper hears of a drop 155795
+  WARN qml: worker.js: PULL the engine says 155796 {"app":"miracleos-files","held":false,"control":false}
+  WARN: Ignoring sourceSize request for image url that came from grabToImage. Use the targetSize parameter of the grabToImage() function instead.
+  INFO qml: PULL starts 164958
+  INFO qml: PULL aim 164960 429 132 over nothing opened null carried 1 landings 18
+  INFO qml: PULL aim 164960 429 132 over nothing opened null carried 1 landings 18
+  INFO qml: PULL aim 165625 399 140 over nothing opened null carried 1 landings 18
+  INFO qml: PULL aim 165715 369 149 over /var/home/tester/Videos/Short film/Footage/Day 2 opened null carried 1 landings 18
+  INFO qml: PULL aim 165805 339 157 over /var/home/tester/Videos/Short film/Footage/Day 2 opened null carried 1 landings 18
+  INFO qml: PULL aim 165895 309 166 over /var/home/tester/Videos/Short film/Footage/Day 2 opened null carried 1 landings 18
+  INFO qml: PULL aim 165986 279 174 over /var/home/tester/Videos/Short film/Footage/Day 2 opened null carried 1 landings 18
+  INFO qml: PULL aim 166132 248 182 over /var/home/tester/Videos/Short film/Footage/Day 2 opened null carried 1 landings 18
+  INFO qml: PULL aim 166221 218 191 over nothing opened null carried 1 landings 18
+  INFO qml: PULL aim 166311 188 199 over /var/home/tester/Videos/Short film/Scripts opened null carried 1 landings 18
+  INFO qml: PULL aim 166402 158 208 over /var/home/tester/Videos/Short film/Exports opened null carried 1 landings 18
+  INFO qml: PULL aim 166492 128 216 over /var/home/tester/Videos/Short film/Exports opened null carried 1 landings 18
+  INFO qml: PULL aim 166583 98 225 over /var/home/tester/Videos/Short film/Exports opened null carried 1 landings 18
+  INFO qml: PULL aim 166902 99 225 over /var/home/tester/Videos/Short film/Exports opened null carried 1 landings 18
+  INFO qml: PULL opens 167304 /var/home/tester/Videos/Short film/Exports
+  INFO qml: PULL dropped 167558 /var/home/tester/Videos/Short film/Exports 2
+  INFO qml: PULL finished 167558 2
+  INFO qml: PULL aim 167558 99 225 over nothing opened null carried 0 landings 10
+  WARN qml: worker.js: PULL the helper hears of a drop 167558
+  WARN qml: worker.js: PULL the engine says 167561 {"app":"miracleos-files","held":false,"control":false}
+  WARN: Ignoring sourceSize request for image url that came from grabToImage. Use the targetSize parameter of the grabToImage() function instead.
+  INFO qml: PULL starts 177348
+  INFO qml: PULL aim 177350 429 132 over nothing opened null carried 1 landings 18
+  INFO qml: PULL aim 177350 429 132 over nothing opened null carried 1 landings 18
+  INFO qml: PULL aim 178015 399 140 over nothing opened null carried 1 landings 18
+  INFO qml: PULL aim 178105 369 149 over /var/home/tester/Videos/Short film/Footage/Day 2 opened null carried 1 landings 18
+  INFO qml: PULL aim 178195 339 157 over /var/home/tester/Videos/Short film/Footage/Day 2 opened null carried 1 landings 18
+  INFO qml: PULL aim 178285 309 166 over /var/home/tester/Videos/Short film/Footage/Day 2 opened null carried 1 landings 18
+  INFO qml: PULL aim 178376 279 174 over /var/home/tester/Videos/Short film/Footage/Day 2 opened null carried 1 landings 18
+  INFO qml: PULL aim 178521 248 182 over /var/home/tester/Videos/Short film/Footage/Day 2 opened null carried 1 landings 18
+  INFO qml: PULL aim 178611 218 191 over nothing opened null carried 1 landings 18
+  INFO qml: PULL aim 178701 188 199 over /var/home/tester/Videos/Short film/Scripts opened null carried 1 landings 18
+  INFO qml: PULL aim 178792 158 208 over /var/home/tester/Videos/Short film/Exports opened null carried 1 landings 18
+  INFO qml: PULL aim 178882 128 216 over /var/home/tester/Videos/Short film/Exports opened null carried 1 landings 18
+  INFO qml: PULL aim 178972 98 225 over /var/home/tester/Videos/Short film/Exports opened null carried 1 landings 18
+  INFO qml: PULL opens 179693 /var/home/tester/Videos/Short film/Exports
+  INFO qml: PULL aim 181093 99 225 over /var/home/tester/Videos/Short film/Exports opened QPointF(98, 225) carried 1 landings 10
+  INFO qml: PULL dropped 181749 /var/home/tester/Videos/Short film/Exports 2
+  INFO qml: PULL finished 181749 2
+  INFO qml: PULL aim 181750 99 225 over nothing opened null carried 0 landings 10
+  WARN qml: worker.js: PULL the helper hears of a drop 181750
+  WARN qml: worker.js: PULL the engine says 181750 {"app":"miracleos-files","held":false,"control":false}
+  WARN: Ignoring sourceSize request for image url that came from grabToImage. Use the targetSize parameter of the grabToImage() function instead.
+  INFO qml: PULL starts 191540
+  INFO qml: PULL aim 191542 429 148 over nothing opened null carried 1 landings 18
+  INFO qml: PULL aim 191542 429 148 over nothing opened null carried 1 landings 18
+  INFO qml: PULL aim 192209 399 173 over nothing opened null carried 1 landings 18
+  INFO qml: PULL aim 192298 369 197 over /var/home/tester/Videos/Short film/Footage/Day 2 opened null carried 1 landings 18
+  INFO qml: PULL aim 192390 339 222 over nothing opened null carried 1 landings 18
+  INFO qml: PULL aim 192480 309 246 over nothing opened null carried 1 landings 18
+  INFO qml: PULL aim 192570 279 271 over nothing opened null carried 1 landings 18
+  INFO qml: PULL aim 192660 248 295 over nothing opened null carried 1 landings 18
+  INFO qml: PULL aim 192750 218 320 over nothing opened null carried 1 landings 18
+  INFO qml: PULL aim 192841 188 344 over /var/home/tester/Documents opened null carried 1 landings 18
+  INFO qml: PULL aim 192932 158 369 over /var/home/tester/Downloads opened null carried 1 landings 18
+  INFO qml: PULL aim 193021 128 393 over /var/home/tester/Downloads opened null carried 1 landings 18
+  INFO qml: PULL aim 193112 98 418 over trash:/// opened null carried 1 landings 18
+  INFO qml: PULL aim 195236 99 418 over trash:/// opened null carried 1 landings 18
+  INFO qml: PULL dropped 195894 trash:/// 2
+  INFO qml: PULL finished 195894 2
+  INFO qml: PULL aim 195894 99 418 over nothing opened null carried 0 landings 18

@@ -1,0 +1,2 @@
+  Files, quickshell: 67 MB
+  Files, gjs: 38 MB

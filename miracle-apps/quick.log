@@ -1,0 +1,9 @@
+03:43:25.401 Monitoring signals from all objects owned by org.gnome.NautilusPreviewer
+03:43:25.568 The name org.gnome.NautilusPreviewer is owned by :1.85
+03:43:35.599 The name org.gnome.NautilusPreviewer does not have an owner
+03:43:41.834 The name org.gnome.NautilusPreviewer is owned by :1.91
+03:43:41.904 /org/gnome/NautilusPreviewer: org.freedesktop.DBus.Properties.PropertiesChanged ('org.gnome.NautilusPreviewer2', {'ParentHandle': <''>, 'Visible': <true>}, @as [])
+03:43:46.001 /org/gnome/NautilusPreviewer: org.gnome.NautilusPreviewer2.SelectionEvent (uint32 5,)
+03:44:06.179 /org/gnome/NautilusPreviewer: org.gnome.NautilusPreviewer2.SelectionEvent (uint32 5,)
+03:44:26.450 /org/gnome/NautilusPreviewer: org.gnome.NautilusPreviewer2.SelectionEvent (uint32 5,)
+03:44:47.576 /org/gnome/NautilusPreviewer: org.freedesktop.DBus.Properties.PropertiesChanged ('org.gnome.NautilusPreviewer2', {'Visible': <false>}, @as [])
