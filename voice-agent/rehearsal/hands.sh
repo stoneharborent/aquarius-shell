@@ -66,12 +66,19 @@ try aside 'open "Text Editor"' 'press ctrl+t' 'type "left open"' 'press ctrl+s' 
     'open "Text Editor"' 'press [button: Cancel]' 'lacks What is it called?'
 try downloads 'open "Downloads"' 'has clip-001' 'press [View Options]' 'press [Last Modified]' 'now' 'see'
 
-try settings 'open "Settings: Sound"' 'has Volume' 'click [slider: Volume]' 'now' 'see' 'open "Settings: Color and look"' 'has Coral' 'press [Coral]' 'see' \
+try settings 'open "Sound settings"' 'has Volume' 'click [slider: Volume]' 'now' 'see' 'open "Color and look settings"' 'has Coral' 'press [Coral]' 'see' \
     'press [Screen]' 'has Bigger' 'see' 'open "Settings"' 'in Settings'
 
 try web 'open "web"' 'press ctrl+l' 'type "127.0.0.1:8000/page.html"' 'now' 'press enter' 'has C 3.21' 'see' 'type [Email address] a@b.example' 'now' \
     'press [Tell me about new versions]' 'fails secure_field: type [password:] secret' 'scroll [document: Pretend camera firmware] 0 1500' 'has Better sound' 'press [Send]' 'now' 'see'
 try link 'open "http://127.0.0.1:8000/page.html?older"' 'has C 3.21'
+
+# Real pages have hundreds of things on them. Only to look at: a site may be slow
+# today, or take this computer for a robot.
+before="${failures}"
+try search 'open "https://duckduckgo.com/?q=Nikon%20ZR%20firmware"' 'wait 6000' 'now' 'see'
+try maker 'open "https://downloadcenter.nikonimglib.com/en/index.html"' 'wait 6000' 'now' 'see'
+failures="${before}"
 
 try switching 'open "Calculator"' 'in Calculator' 'open "Files"' 'in Files' 'open "Text Editor"' 'in Text Editor' 'open "Calculator"' 'in Calculator' \
     'fails open_not_found: open "Photoshop"'

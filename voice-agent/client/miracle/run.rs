@@ -20,7 +20,7 @@ use serde::Deserialize;
 use serde_json::{Value, json};
 
 use super::apps::Apps;
-use super::ask::Question;
+use super::ask::{self, Question};
 use super::script::Script;
 use super::stop;
 use super::world::{Moved, Shared, World, backends};
@@ -38,6 +38,7 @@ pub struct Setup {
     pub apps: PathBuf,
     pub ask: PathBuf,
     /// The brain has a limit of its own. This one is for a brain that hangs.
+    /// The time a question is open doesn't count.
     pub most: Duration,
     /// Only for `try`: a folder for every picture.
     pub keep: Option<PathBuf>,
@@ -212,7 +213,7 @@ fn attend<T: Transport>(c: &mut Client<T>, world: &Shared, most: Duration, told:
     let mut acted = None;
     let mut trouble = None;
     loop {
-        if start.elapsed() > most {
+        if start.elapsed() > most + ask::waited() {
             return Ok(End::Failed("this took too long".into()));
         }
         c.poll_user()?;
@@ -240,6 +241,9 @@ fn attend<T: Transport>(c: &mut Client<T>, world: &Shared, most: Duration, told:
         if last != acted {
             acted = last;
             soon = last.map(|t| AFTER.map(|d| t + d).to_vec()).unwrap_or_default();
+            // The brain takes the first picture that is newer than the act. One
+            // from right after it would still show the time before.
+            steady = steady.max(soon.first().copied().unwrap_or(steady));
         }
         if Instant::now() < next {
             continue;

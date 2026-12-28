@@ -972,3 +972,36 @@ index e245dcc..c9e82e1 100644
  }
  
  #[derive(Serialize, Deserialize, Debug, Clone, PartialEq)]
+diff --git a/protocol/freefall-protocol.v1.json b/protocol/freefall-protocol.v1.json
+index 9269953..9a8468e 100644
+--- a/protocol/freefall-protocol.v1.json
++++ b/protocol/freefall-protocol.v1.json
+@@ -23,7 +23,7 @@
+   },
+   "x-modes": ["dry-run", "background", "drive", "guide"],
+   "x-default-mode": "dry-run",
+-  "x-capabilities": ["ax.query", "ax.elements", "live", "voice.out", "draw", "draw.visible", "routines", "say.stream", "drive.ask", "target.switch", "activity.log"],
++  "x-capabilities": ["ax.query", "ax.elements", "live", "voice.out", "draw", "draw.visible", "routines", "say.stream", "drive.ask", "target.switch", "target.follow", "activity.log"],
+   "x-client-errors": ["stale_target", "no_frame_mapping", "no_target_app", "off_target_window", "off_target_element", "file_window_unreachable", "covered_by_window", "element_disabled", "background_focus", "bad_command", "draw_limit", "draw_secure_field", "draw_paused", "secure_field"],
+   "x-observed-via": ["ax-press", "ax-focus", "ax-insert", "ax-value", "ax-confirm", "pid-events", "hid-events", "dry-run", "noop", "overlay"],
+   "x-draw": {
+@@ -367,7 +367,8 @@
+         "elements": {"type": "array", "items": {"$ref": "#/$defs/AXElement"}},
+         "windows": {"type": "array", "description": "The app's normal-layer windows.", "items": {"$ref": "#/$defs/Rect"}},
+         "covers": {"type": "array", "description": "Every window that can put something in front of the app: its windows on every layer (alerts, sheets, panels) and system permission, password and save prompts; not the menu bar, the clock, the Dock, notifications or the client's own windows. The replan check skips a change outside them only when this is sent.", "items": {"$ref": "#/$defs/Rect"}},
+-        "frame": {"$ref": "#/$defs/Size"}
++        "frame": {"$ref": "#/$defs/Size"},
++        "now": {"type": "object", "description": "What a key would meet at this moment: the app in front, whether it is private, whether a panel of the desktop has the keyboard, what has the keyboard, what is chosen, and the words of an open question. Names are app text."}
+       },
+       "examples": [{"query_id": "ax_1", "app": "FixtureApp", "elements": [{"role": "button", "title": "Search", "x": 700, "y": 130, "w": 68, "h": 28}], "frame": [1280, 800]}]
+     },
+@@ -616,7 +617,8 @@
+       "properties": {
+         "query_id": {"type": "string"},
+         "app": {"type": ["string", "null"]},
+-        "windows_only": {"type": "boolean", "description": "True: answer with windows, covers and frame only, no element walk."}
++        "windows_only": {"type": "boolean", "description": "True: answer with windows, covers and frame only, no element walk."},
++        "now": {"type": "boolean", "description": "True: answer with now only, no element walk. Only for a client with the capability target.follow."}
+       },
+       "examples": [{"query_id": "ax_1"}, {"query_id": "ax_2", "windows_only": true}]
+     }

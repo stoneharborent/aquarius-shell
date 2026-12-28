@@ -175,7 +175,7 @@ mod tests {
               {"id":"org.gnome.TextEditor","name":"Text Editor","classes":["org.gnome.TextEditor"],"run":["start","text"]},
               {"id":"org.mozilla.firefox","name":"Firefox","classes":["org.mozilla.firefox"],"run":["start","web"],"also":["Web","browser"]},
               {"id":"miracleos-settings","name":"Settings","classes":["miracleos-settings"],"run":["settings"]},
-              {"id":"miracleos-settings","name":"Settings: Sound","classes":["miracleos-settings"],"run":["settings","sound"],"also":["Sound settings","volume"],"page":true},
+              {"id":"miracleos-settings","name":"Sound settings","classes":["miracleos-settings"],"run":["settings","sound"],"also":["Sound","volume"],"page":true},
               {"id":"com.steam.Steam","name":"Steam","run":["start","steam"]},
               {"id":"com.steam.Link","name":"Steam Link","run":["start","link"]}],
              "folders":{"classes":["org.gnome.Nautilus"],"run":["gio","open"]},

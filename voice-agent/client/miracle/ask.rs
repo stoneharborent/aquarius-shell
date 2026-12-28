@@ -14,17 +14,54 @@ use freefall_client_core::session::Asker;
 /// Return says yes. One that was meant for the app a moment earlier must not.
 const TOO_SOON: Duration = Duration::from_millis(400);
 
-/// When the last question left the screen.
-static LEFT: Mutex<Option<Instant>> = Mutex::new(None);
+/// The questions so far, for everyone who has to know about them.
+struct Times {
+    /// Since when one is on the screen.
+    open: Option<Instant>,
+    /// When the last one left it.
+    left: Option<Instant>,
+    /// How long all the ones before were there.
+    all: Duration,
+}
 
-/// How long ago that was. An app may not know yet that it has the keyboard back.
+static TIMES: Mutex<Times> = Mutex::new(Times { open: None, left: None, all: Duration::ZERO });
+
+impl Times {
+    fn comes(&mut self, now: Instant) {
+        self.open = Some(now);
+    }
+
+    fn leaves(&mut self, now: Instant) {
+        self.all = self.waited(now);
+        self.open = None;
+        self.left = Some(now);
+    }
+
+    fn waited(&self, now: Instant) -> Duration {
+        self.all + self.open.map_or(Duration::ZERO, |since| now.saturating_duration_since(since))
+    }
+}
+
+/// How long ago the last question left the screen. An app may not know yet
+/// that it has the keyboard back.
 pub fn over() -> Option<Duration> {
-    LEFT.lock().ok()?.map(|t| t.elapsed())
+    TIMES.lock().ok()?.left.map(|t| t.elapsed())
+}
+
+/// How long the person has been asked for, all questions together.
+pub fn waited() -> Duration {
+    TIMES.lock().map(|t| t.waited(Instant::now())).unwrap_or_default()
+}
+
+fn comes() {
+    if let Ok(mut t) = TIMES.lock() {
+        t.comes(Instant::now());
+    }
 }
 
 fn leaves() {
-    if let Ok(mut left) = LEFT.lock() {
-        *left = Some(Instant::now());
+    if let Ok(mut t) = TIMES.lock() {
+        t.leaves(Instant::now());
     }
 }
 
@@ -55,6 +92,7 @@ impl Question {
             .spawn()
             .map_err(|e| format!("{}: {e}", self.program[0]))?;
         self.open = Some((child, Instant::now()));
+        comes();
         Ok(())
     }
 }
@@ -123,6 +161,7 @@ mod tests {
         let mut q = asked("sleep 0.5; [ \"$1\" = 'Delete it?' ] && [ \"$2\" = 'From Files' ]");
         q.ask("Delete it?\nFrom Files").unwrap();
         assert!(wait(&mut q));
+        assert!(over().is_some());
         q.ask("Something else?").unwrap();
         assert!(!wait(&mut q));
         let mut gone = Question::new(PathBuf::new());
@@ -140,6 +179,20 @@ mod tests {
         assert!(wait(&mut q));
         assert_eq!(std::fs::read_to_string(&mark).unwrap(), "x\nx\n");
         let _ = std::fs::remove_file(&mark);
+    }
+
+    #[test]
+    fn the_time_of_all_questions_is_added_up() {
+        let start = Instant::now();
+        let at = |s| start + Duration::from_secs(s);
+        let mut t = Times { open: None, left: None, all: Duration::ZERO };
+        assert_eq!(t.waited(at(5)), Duration::ZERO);
+        t.comes(at(5));
+        assert_eq!(t.waited(at(9)), Duration::from_secs(4));
+        t.leaves(at(10));
+        assert_eq!((t.waited(at(60)), t.left), (Duration::from_secs(5), Some(at(10))));
+        t.comes(at(70));
+        assert_eq!(t.waited(at(72)), Duration::from_secs(7));
     }
 
     #[test]

@@ -75,8 +75,8 @@ def everything():
     ]
     if SETTINGS in shown and shutil.which("miracleos-desktop"):
         apps += [
-            {"id": SETTINGS, "name": f"Settings: {name}", "classes": [SETTINGS], "page": True,
-             "run": ["miracleos-desktop", "settings", page], "also": [f"{name} settings", *words]}
+            {"id": SETTINGS, "name": f"{name} settings", "classes": [SETTINGS], "page": True,
+             "run": ["miracleos-desktop", "settings", page], "also": [name, *words]}
             for page, (name, words) in PAGES.items()
         ]
     ways = {}

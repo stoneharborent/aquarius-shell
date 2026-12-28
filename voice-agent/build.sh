@@ -6,7 +6,10 @@
 #
 # Fetches Freefall at the version in freefall.pin, checks every byte of it, puts
 # our changes on top, and builds the part that sees and presses. SOURCE_FOLDER
-# holds the changed source afterwards; the brain (Python) is in it too.
+# holds the changed source afterwards; the brain (Python) is in it too, with
+# its tests:
+#
+#     cd SOURCE_FOLDER && PYTHONPATH=src:tests python3 -m pytest tests/test_miracle_*.py
 # =============================================================================
 set -euo pipefail
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -29,5 +32,7 @@ for patch in "${here}"/patches/*.patch; do
     [ ! -s "${patch}" ] || git -C "${source}" apply --index "${patch}"
 done
 cp -r "${here}/client/miracle" "${source}/clients/linux/src/miracle"
+cp -r "${here}/brain/miracle" "${source}/src/freefall/miracle"
+cp "${here}"/brain/tests/*.py "${source}/tests/"
 cd "${source}/clients"
 cargo build --release --locked -p freefall-linux "$@"

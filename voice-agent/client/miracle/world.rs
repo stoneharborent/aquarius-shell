@@ -34,8 +34,9 @@ use crate::proc::ProcProbe;
 /// What the agent calls the screen when no window is open.
 pub const DESKTOP: &str = "Desktop";
 
-/// Apps that keep secrets. The agent never looks at them, whatever anyone says.
-const SECRETS: [&str; 10] = [
+/// Apps the agent never looks at and never touches, whatever anyone says: they
+/// keep secrets, or a line typed there can do anything to the computer.
+const PRIVATE: [&str; 21] = [
     "bitwarden",
     "1password",
     "onepassword",
@@ -46,11 +47,22 @@ const SECRETS: [&str; 10] = [
     "world.secrets",
     "dashlane",
     "lastpass",
+    "ptyxis",
+    "terminal",
+    "gnome.console",
+    "konsole",
+    "kitty",
+    "alacritty",
+    "wezterm",
+    "ghostty",
+    "xterm",
+    "tilix",
+    "footclient",
 ];
 
-pub fn keeps_secrets(app: &str) -> bool {
+pub fn is_private(app: &str) -> bool {
     let app = app.to_lowercase();
-    SECRETS.iter().any(|s| app.contains(s))
+    app == "foot" || PRIVATE.iter().any(|s| app.contains(s))
 }
 
 /// How long an app may take to tell what is in its window. Most need a few
@@ -86,6 +98,26 @@ pub struct Target {
     pub binding: TargetBinding,
     /// Which screen, counted from 1.
     pub display: u32,
+    /// The agent leaves this app alone.
+    pub private: bool,
+}
+
+impl Target {
+    /// No window is open.
+    fn desktop(me: TargetBinding) -> Target {
+        Target {
+            app: String::new(),
+            name: DESKTOP.into(),
+            binding: me,
+            display: 1,
+            private: false,
+        }
+    }
+
+    /// Nothing of it may be shown, or there is nothing to show.
+    fn is_unseen(&self) -> bool {
+        self.private || self.app.is_empty()
+    }
 }
 
 /// What is in front now.
@@ -263,12 +295,7 @@ impl World {
             desk,
             screens,
             names,
-            target: Target {
-                app: String::new(),
-                name: DESKTOP.into(),
-                binding: me,
-                display: 1,
-            },
+            target: Target::desktop(me),
             look: Look::default(),
             acted: None,
             stir: None,
@@ -341,19 +368,13 @@ impl World {
         self.tells = None;
         self.stir = None;
         let Some(win) = win else {
-            self.target = Target {
-                app: String::new(),
-                name: DESKTOP.into(),
-                binding: self.me,
-                display: 1,
-            };
+            self.target = Target::desktop(self.me);
             self.look = Look::default();
             return Ok(self.target.clone());
         };
-        if keeps_secrets(&win.app) {
-            return Err(format!("private_app: {} keeps your passwords", self.name_of(&win.app)));
-        }
+        let private = is_private(&win.app);
         let binding = match self.bind(win) {
+            _ if private => self.me,
             Some(b) => b,
             None => {
                 // It may have been late too often while it was starting.
@@ -368,6 +389,7 @@ impl World {
             name: self.name_of(&win.app),
             binding,
             display: on.unwrap_or(0) as u32 + 1,
+            private,
         };
         self.look = Look::default();
         Ok(self.target.clone())
@@ -388,6 +410,10 @@ impl World {
         self.aim(front.window.as_ref())
     }
 
+    fn leaves_alone(&self, name: &str) -> String {
+        format!("private_app: I never look into {name} or work in it")
+    }
+
     /// Whether the agent's app is still the one in front.
     pub fn follow(&mut self) -> Result<Moved, String> {
         let windows = self.desk.windows()?;
@@ -403,7 +429,7 @@ impl World {
             }
             // The same app, but another process of it, or one that has only
             // just begun to tell about its windows.
-            Some(w) if front.has_keys => match self.bind(w) {
+            Some(w) if front.has_keys && !self.target.private => match self.bind(w) {
                 Some(b) if b != self.target.binding => self.aim(Some(w)).map(Moved::To),
                 _ => Ok(Moved::No),
             },
@@ -417,8 +443,8 @@ impl World {
     pub fn open(&mut self, said: &str, apps: &Apps) -> Result<Opened, String> {
         let home = std::env::var("HOME").unwrap_or_default();
         let wanted = apps.find(said, Path::new(&home))?;
-        if let Some(c) = wanted.classes.iter().find(|c| keeps_secrets(c)) {
-            return Err(format!("private_app: {} keeps your passwords", self.name_of(c)));
+        if let Some(c) = wanted.classes.iter().find(|c| is_private(c)) {
+            return Err(self.leaves_alone(&self.name_of(c)));
         }
         let before: Vec<(u64, String)> = self.desk.windows()?.into_iter().map(|w| (w.id, w.title)).collect();
         let there = wanted.any_window && self.bring(|app| wanted.is(app))?;
@@ -487,7 +513,7 @@ impl World {
     /// Look at the window now: where it is, what lies over it, what is in it.
     fn look(&mut self) -> Result<(), String> {
         self.look = Look::default();
-        if self.target.app.is_empty() {
+        if self.target.is_unseen() {
             self.look.fresh = true;
             return Ok(());
         }
@@ -543,7 +569,7 @@ impl World {
     /// A picture of what the plan allows, black everywhere else.
     fn picture(&mut self, plan: &CapturePlan) -> Result<Canvas, String> {
         let [x, y, w, h] = plan.region;
-        if self.target.app.is_empty() {
+        if self.target.is_unseen() {
             // Plain, not black: black reads as "the screen is off".
             let mut c = Canvas::black((w / 2.0).max(1.0) as u32, (h / 2.0).max(1.0) as u32);
             c.rgb.fill(0x60);
@@ -595,6 +621,9 @@ impl World {
     /// The agent's app has to be in front. After a question it takes a moment
     /// until it is again, and so does a panel until it tells about itself.
     fn in_front(&mut self) -> Result<Vec<Win>, String> {
+        if self.target.private {
+            return Err(self.leaves_alone(&self.target.name));
+        }
         let start = Instant::now();
         loop {
             let windows = self.desk.windows()?;
@@ -703,6 +732,7 @@ impl World {
         json!({
             "app": self.target.app,
             "name": self.target.name,
+            "private": self.target.private,
             "panel": shown.taken,
             "focus": on.map(|i| json!({
                 "role": i.role,
@@ -991,7 +1021,7 @@ impl Capture for Eyes {
     fn windows(&self) -> Vec<WindowInfo> {
         let world = self.0.borrow();
         let owner = world.target.binding;
-        let places = if world.target.app.is_empty() {
+        let places = if world.target.is_unseen() {
             world.screens.iter().take(1).map(|s| s.rect).collect()
         } else {
             world.look.places()
@@ -1095,6 +1125,16 @@ mod tests {
         let words = |text: &str| [PlannedEvent::Unicode { text: text.into() }];
         assert_eq!(brings(&words("two SD cards")), None);
         assert_eq!(brings(&words("24*18\n")), Some(false));
+    }
+
+    #[test]
+    fn apps_the_agent_leaves_alone() {
+        for app in ["com.bitwarden.desktop", "org.gnome.World.Secrets", "org.gnome.Ptyxis", "org.gnome.Terminal", "foot"] {
+            assert!(is_private(app), "{app}");
+        }
+        for app in ["org.gnome.TextEditor", "org.mozilla.firefox", "com.footballmanager", "miracleos-settings", ""] {
+            assert!(!is_private(app), "{app}");
+        }
     }
 
     #[test]
