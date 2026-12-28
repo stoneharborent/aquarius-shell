@@ -127,11 +127,14 @@ for file in sorted(pathlib.Path(sys.argv[1]).glob("*.ppm")):
         seen.append((file.stem, now))
 for number, now in seen[:60]:
     print("   ", number, *now)
+# The very first ones are empty: the engine hasn't drawn anything yet.
+while seen and max(map(max, seen[0][1])) == 0:
+    seen.pop(0)
 plain = [i for i, (_, now) in enumerate(seen) if max(abs(a - b) for one in now for a, b in zip(one, now[0])) <= 2]
 black = [i for i in plain if max(seen[i][1][0]) <= 2]
 if not black:
     sys.exit("it never was black")
-if len(black) and black[0] < 2:
+if black[0] < 2:
     sys.exit("nothing of the fading was seen")
 odd = [seen[i][0] for i in range(black[0]) if i not in plain]
 if odd:
