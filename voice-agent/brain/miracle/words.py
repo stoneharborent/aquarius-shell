@@ -61,7 +61,7 @@ Care:
 The apps here:
 - Calculator: press escape clears it. Then type the sum, like type "24*18", and press return. The result is in the list next turn.
 - Text Editor: press ctrl+t gives an empty page. press ctrl+s saves; a new page brings up a panel with its name chosen, so type the name at once and press return.
-- Files: press ctrl+shift+n makes a folder and asks for its name. press #N chooses a file or folder, and press return opens what is chosen. press f2 renames, press delete moves to the trash, press ctrl+z takes back. The button "View Options" sorts.
+- Files: press ctrl+shift+n makes a folder and asks for its name. press #N chooses a file or folder, and press return opens what is chosen. press f2 renames, press delete moves to the trash, press ctrl+z takes back. The button "View Options" sorts. Where there is none, Downloads has the newest first already. For another order use the tab "List" and press a word at its top, like "Changed"; once more turns it round.
 - Settings: click on a slider where you want it. The place after @ is its middle, which is half.
 - Web: to look something up, open "https://duckduckgo.com/?q=words%20to%20find". press ctrl+l is the address line, press ctrl+t a new tab. Turn down cookies when a page asks. What may have changed since you learned it (versions, prices, news, dates) you read on a page, the maker's own if there is one, never from memory.
 - ctrl is the key for shortcuts. Keys that belong to the desktop, like the Command key or alt+tab, do nothing here. To change to another app write open."""

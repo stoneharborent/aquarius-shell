@@ -143,6 +143,11 @@ pub enum Moved {
 
 /// The app on the accessibility bus that draws our desktop.
 const DESKTOP_PROCESS: &str = "quickshell";
+/// How the names of our own apps begin.
+const OURS: &str = "miracleos-";
+/// The one of them that is a window of the desktop itself, so that the
+/// wallpaper is a window of the same process.
+const SETTINGS: &str = "miracleos-settings";
 
 /// What a key would meet: the window in front, the panels over it, and whether
 /// the thing that had the keyboard still has it.
@@ -274,16 +279,23 @@ fn teller<'a>(apps: &'a [App], pid: u32, win: &Win) -> Option<(&'a App, usize, P
 /// that opens and saves files stands at the right, and a question about it
 /// covers the screen. The wallpaper does too, so what comes back for that
 /// size is only a maybe.
-fn panels<'a>(apps: &'a [App], windows: &[Win], screen: Rect) -> Vec<&'a Node> {
+///
+/// Our Files is a program of its own and asks in the same way: `asks` is the
+/// process whose windows of that size are questions.
+fn panels<'a>(apps: &'a [App], windows: &[Win], screen: Rect, asks: Option<u32>) -> Vec<&'a Node> {
     let untitled = |n: &&Node| !windows.iter().any(|w| !w.title.is_empty() && w.title == n.name);
     let size = |n: &Node| n.rect.map_or((0.0, 0.0), |r| (f64::from(r[2]), f64::from(r[3])));
-    let own = || apps.iter().filter(|a| a.name == DESKTOP_PROCESS).flat_map(|a| &a.windows).filter(untitled);
+    let ours = || apps.iter().filter(|a| a.name == DESKTOP_PROCESS);
+    let own = || ours().flat_map(|a| &a.windows).filter(untitled);
     let stands = |n: &&Node| {
         let (w, h) = size(n);
         (300.0..=0.5 * screen[2]).contains(&w) && h >= 0.7 * screen[3] && h < screen[3]
     };
     let covers = |n: &&Node| size(n) == (screen[2], screen[3]);
-    let Some(files) = own().rfind(stands) else { return Vec::new() };
+    let Some(files) = own().rfind(stands) else {
+        let its = ours().filter(|a| Some(a.pid) == asks).flat_map(|a| &a.windows);
+        return its.filter(untitled).filter(covers).collect();
+    };
     std::iter::once(files).chain(own().filter(covers)).collect()
 }
 
@@ -412,16 +424,15 @@ impl World {
     /// Work in what is in front now.
     pub fn aim_front(&mut self) -> Result<Target, String> {
         let front = self.front()?;
-        if let Some(w) = &front.window
-            && !front.has_keys
-        {
+        let target = self.aim(front.window.as_ref())?;
+        if front.window.is_some() && !front.has_keys {
             // Nothing has the keyboard: a click on the wallpaper is enough.
             let windows = self.desk.windows()?;
             if !self.saving(&windows) {
-                self.bring(|app| app == w.app)?;
+                self.bring(|app| app == target.app)?;
             }
         }
-        self.aim(front.window.as_ref())
+        Ok(target)
     }
 
     fn leaves_alone(&self, name: &str) -> String {
@@ -551,6 +562,15 @@ impl World {
         Ok(())
     }
 
+    fn is_ours(&self) -> bool {
+        self.target.app.starts_with(OURS)
+    }
+
+    /// The process of the agent's app, if it asks its own questions.
+    fn asks(&self) -> Option<u32> {
+        (self.is_ours() && self.target.app != SETTINGS).then_some(self.target.binding.pid)
+    }
+
     fn screen(&self) -> Rect {
         let nth = (self.target.display as usize).saturating_sub(1);
         self.screens.get(nth).or(self.screens.first()).map_or([0.0; 4], |s| s.rect)
@@ -562,7 +582,7 @@ impl World {
             .ok_or("silent_app: this app doesn't tell what is in its window")?;
         let screen = self.screen();
         let mut wanted = vec![(app.windows[nth].obj.clone(), place)];
-        for p in panels(&apps, windows, screen) {
+        for p in panels(&apps, windows, screen, self.asks()) {
             wanted.push((p.obj.clone(), elements::panel_place(p.rect.unwrap_or_default(), screen)));
         }
         if wanted.len() == 1 && elements::twins(&app.windows, window) {
@@ -626,10 +646,11 @@ impl World {
         }
     }
 
-    /// The panel that opens and saves files is up now.
+    /// The panel that opens and saves files is up now, or a question of the
+    /// agent's app.
     fn saving(&mut self, windows: &[Win]) -> bool {
-        let screen = self.screen();
-        self.access.apps().is_ok_and(|apps| !panels(&apps, windows, screen).is_empty())
+        let (screen, asks) = (self.screen(), self.asks());
+        self.access.apps().is_ok_and(|apps| !panels(&apps, windows, screen, asks).is_empty())
     }
 
     /// The agent's app has to be in front. After a question it takes a moment
@@ -663,7 +684,7 @@ impl World {
         let on = self.look.focused().and_then(|i| self.look.raw.nodes.get(i.node)).map(|n| n.obj.clone());
         Ok(Stand {
             window: front.window.filter(|_| front.has_keys).map(|w| (w.id, w.title)),
-            panels: panels(&apps, &windows, screen).into_iter().map(|n| (n.obj.clone(), n.rect)).collect(),
+            panels: panels(&apps, &windows, screen, self.asks()).into_iter().map(|n| (n.obj.clone(), n.rect)).collect(),
             kept: on.map(|o| self.access.look(&o).is_some_and(|n| n.is(state::FOCUSED))),
         })
     }
@@ -839,8 +860,11 @@ impl World {
         let done = match action {
             AxAction::Focus => self.focus(&node, item.rect),
             // An app may open a menu only for a real click: the engine wants
-            // to know which one it belongs to.
-            AxAction::Press if opens_a_menu(&node) => self.click_middle(item.rect).map(|()| "hid-events"),
+            // to know which one it belongs to. In a menu of ours the list
+            // behind a line opens only under the mouse.
+            AxAction::Press if opens_a_menu(&node) || self.is_ours() && node.role == role::MENU_ITEM => {
+                self.click_middle(item.rect).map(|()| "hid-events")
+            }
             AxAction::Press => match self.access.press(&node.obj) {
                 Ok(true) => Ok("ax-press"),
                 // Rows and check boxes of GTK 4 have no such thing.
@@ -1156,6 +1180,44 @@ mod tests {
         let words = |text: &str| [PlannedEvent::Unicode { text: text.into() }];
         assert_eq!(brings(&words("two SD cards")), None);
         assert_eq!(brings(&words("24*18\n")), Some(false));
+    }
+
+    #[test]
+    fn whose_question_it_is() {
+        let window = |name: &str, width, height| Node {
+            name: name.into(),
+            rect: Some([0, 0, width, height]),
+            ..Default::default()
+        };
+        let app = |pid, windows| App {
+            bus: format!(":1.{pid}"),
+            pid,
+            name: DESKTOP_PROCESS.into(),
+            windows,
+        };
+        let (screen, files, desktop) = ([0.0, 0.0, 1204.0, 753.0], 9, 7);
+        let win = Win {
+            title: "Trash".into(),
+            app: "miracleos-files".into(),
+            width: 930.0,
+            height: 685.0,
+            ..Default::default()
+        };
+        let found = |apps: &[App], asks| {
+            let all = panels(apps, std::slice::from_ref(&win), screen, asks);
+            all.into_iter().map(|n| n.name.clone()).collect::<Vec<_>>()
+        };
+        let wallpaper = || window("wallpaper", 1204, 753);
+        let mut apps = [
+            app(desktop, vec![wallpaper(), window("bar", 1204, 48)]),
+            app(files, vec![window("Trash", 930, 685), window("for good?", 1204, 753)]),
+        ];
+        assert_eq!(found(&apps, Some(files)), ["for good?"]);
+        assert!(found(&apps, None).is_empty(), "another app is in front, or Settings");
+        apps[1].windows.pop();
+        assert!(found(&apps, Some(files)).is_empty(), "its own window is no question");
+        apps[0].windows.push(window("save", 453, 705));
+        assert_eq!(found(&apps, Some(files)), ["save", "wallpaper"], "any app can bring up the save panel");
     }
 
     #[test]

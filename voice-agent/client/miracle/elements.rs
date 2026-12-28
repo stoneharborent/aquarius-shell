@@ -256,7 +256,11 @@ impl Walk<'_> {
             if let Some(c) = at.control.take() {
                 self.found[c].opened = Some(self.found.len());
             }
-            self.popups.push(rect);
+            // One that an app of ours draws into its window covers all of it, to
+            // catch the clicks beside the list.
+            if !same_place(rect, self.place.window) {
+                self.popups.push(rect);
+            }
         }
         // A small alert in a window only tells something ("moved to the trash").
         let asks = match n.role {
@@ -268,6 +272,9 @@ impl Walk<'_> {
             at.dialog = Some(self.dialogs.len());
             at.layer = Some("dialog");
             self.dialogs.push((tidy(&n.name), rect));
+            if self.place.panel {
+                self.found.push(self.about_it(i, n, rect, at));
+            }
         }
         if matches!(n.role, role::SCROLL_PANE | role::VIEWPORT) && there {
             at.clip = overlap(at.clip, grown(rect, 6.0)).unwrap_or([0.0; 4]);
@@ -311,6 +318,31 @@ impl Walk<'_> {
         at.parent = n.role;
         for &k in &raw.nodes[i].kids {
             self.node(k, at);
+        }
+    }
+
+    /// Our questions tell the smaller line under their title as a description,
+    /// and not as a text of its own.
+    fn about_it(&self, node: usize, n: &Node, rect: Rect, at: Inside) -> Found {
+        Found {
+            item: Item {
+                role: "text",
+                name: tidy(&n.about),
+                about: String::new(),
+                value: None,
+                enabled: true,
+                focused: false,
+                secure: false,
+                layer: at.layer,
+                dialog: at.dialog,
+                rect,
+                seen: true,
+                node,
+            },
+            up: None,
+            kids: Vec::new(),
+            gone: false,
+            opened: None,
         }
     }
 
@@ -746,6 +778,25 @@ mod tests {
     }
 
     #[test]
+    fn a_menu_drawn_into_the_window_is_on_top_too() {
+        let menu = seen(include_str!("seen/our-files-menu.json"));
+        has(&menu, "menuitem \"New folder\" in menu");
+        has(&menu, "menuitem \"Order\" in menu");
+        has(&menu, "row \"clip-003.txt\" = \"selected\" [");
+        assert!(menu.popups.is_empty(), "it doesn't stick out of the window");
+    }
+
+    #[test]
+    fn our_own_files_asks_for_a_name_where_the_name_is() {
+        let s: Seen = serde_json::from_str(include_str!("seen/our-files-name.json")).unwrap();
+        let place = place(s.raw.nodes[0].rect.unwrap(), &s.window);
+        let files = shown(&s.raw, &[(s.raw.roots[0], place)], true);
+        has(&files, "field \"New name\" = \"New folder\" focused [");
+        has(&files, "tab \"Home\" = \"selected\"");
+        assert_eq!(chosen(&s.raw, &files), ["New folder"], "a place on the left only says where one is");
+    }
+
+    #[test]
     fn whether_a_window_still_looks_the_same() {
         let before = seen(include_str!("seen/files-new-folder.json"));
         let mut now = before.clone();
@@ -910,7 +961,7 @@ mod tests {
             kids: kids.to_vec(),
             ..Default::default()
         };
-        let raw = Raw {
+        let mut raw = Raw {
             nodes: vec![
                 node(role::FRAME, "Notes", [0, 0, 700, 520], &[1]),
                 node(role::BUTTON, "New", [10, 10, 60, 30], &[]),
@@ -948,6 +999,10 @@ mod tests {
         let s = shown(&raw, &[(0, notes), (2, saving), (5, whole), (7, whole)], false);
         assert_eq!(lines(&s), ["button \"Replace\" in dialog of 1 [640, 430, 128, 40]"]);
         assert_eq!((s.panels.len(), s.asking), (2, 2));
+        raw.nodes[8].about = "It is from yesterday.".into();
+        let s = shown(&raw, &[(0, notes), (7, whole)], false);
+        assert_eq!(lines(&s)[0], "text \"It is from yesterday.\" in dialog of 0 [372, 260, 460, 230]");
+        assert_eq!((lines(&s).len(), s.panels.len(), s.taken, s.asking), (2, 1, true, 1));
 
         // Another app's panel stands beside this window, and both can be used.
         let s = shown(&raw, &[(0, notes), (2, saving), (5, whole)], true);

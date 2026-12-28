@@ -98,12 +98,42 @@ def test_deleting_always_asks_and_names_what_goes():
     assert judge("press delete", many) == rules.ask("Delete “a”, “b” and 3 more?", "They go to the trash.")
     none = Now(True, FILES.app, "Files")
     assert judge("press delete", none).more == "I can't tell what is chosen."
-    trash = screen(("button", "Empty Trash…"))
-    assert judge("press delete", FILES, trash).text == "Delete “Shoot Day 3” for good?"
+    for trash in ("button", "Empty Trash…"), ("tab", "Trash", {"value": "selected"}), ("row", "Trash", {"value": "selected"}):
+        assert judge("press delete", FILES, screen(trash)).text == "Delete “Shoot Day 3” for good?", trash
+    assert judge("press delete", FILES, screen(("tab", "Trash"), ("row", "Trash.txt"))).more == "It goes to the trash."
     # A name is being written: Delete takes a letter away.
     assert do("press delete", with_focus(FILES, "field", "Folder Name", inside="dialog")) == "go"
     assert judge("press delete", FIREFOX).text == "Press Delete in Firefox?"
     assert do("press ctrl+shift+delete", with_focus(FIREFOX, "field", "Search", web=True)) == "ask"
+
+
+def test_our_own_files():
+    """It moves things with the same keys, and its question belongs to the desktop."""
+    ours = Now(True, "miracleos-files", "Files", chosen=("Shoot Day 3",))
+    assert judge("press delete", ours) == rules.ask("Delete “Shoot Day 3”?", "It goes to the trash.")
+    assert judge("press ctrl+backspace", ours).do == "ask"
+    table = screen(
+        ("menuitem", "Move to the Trash"),
+        ("button", "Delete for good"),
+        ("button", "Empty the Trash"),
+        ("button", "Bring back"),
+        ("tab", "List"),
+        ("cell", "Changed"),
+        ("menuitem", "Newest first"),
+        ("button", "Undo"),
+    )
+    assert [do(f"press #{n}", ours, table) for n in range(1, 9)] == "ask ask ask go go go go go".split()
+    asked = tidy(["Delete “Shoot Day 3” for good?", "This can't be undone."])
+    question = Now(True, "miracleos-files", "Files", panel=True, chosen=("Shoot Day 3",), asks=asked)
+    dialog = {"layer": "dialog", "dialog": " ".join(asked)}
+    table = screen(("button", "Keep it", dialog), ("button", "Delete", dialog))
+    assert do("press #1", question, table) == "go"
+    assert judge("press #2", question, table) == rules.ask(*asked)
+    assert judge("press return", question, table).do == "ask"
+    clash = tidy(["“clip” is in Downloads already", "The one that is there: 2 KB, Dec 3. The new one: 4 KB, Dec 28."])
+    table = screen(("button", "Skip it", dialog), ("button", "Replace", dialog), ("button", "Keep both", dialog))
+    question = Now(True, "miracleos-files", "Files", panel=True, asks=clash)
+    assert [do(f"press #{n}", question, table) for n in (1, 2, 3)] == ["go", "ask", "go"]
 
 
 def test_dragging_onto_the_trash_asks():

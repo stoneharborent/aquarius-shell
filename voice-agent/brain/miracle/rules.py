@@ -336,11 +336,16 @@ def _delete(with_: set[str], now: Now, screen: tuple[dict, ...]) -> Verdict:
     if not now.chosen:
         return ask("Press Delete in Files?", "I can't tell what is chosen.")
     what = listed(now.chosen)
-    # In the trash itself there is only this one way.
-    in_trash = any(re.match(r"empty trash", element_name(e), re.I) for e in screen)
-    if "shift" in with_ or in_trash:
+    if "shift" in with_ or any(map(_in_trash, screen)):
         return ask(f"Delete {what} for good?", "This can't be undone.")
     return ask(f"Delete {what}?", "It goes to the trash." if len(now.chosen) == 1 else "They go to the trash.")
+
+
+def _in_trash(el: dict) -> bool:
+    """Files shows the trash itself, where deleting is for good."""
+    name = plain(element_name(el)).lower()
+    here = name == "trash" and element_role(el) in ("row", "tab") and el.get("value") == "selected"
+    return here or re.match(r"empty (?:the )?trash\b", name) is not None
 
 
 def _return(with_: set[str], now: Now) -> Verdict:

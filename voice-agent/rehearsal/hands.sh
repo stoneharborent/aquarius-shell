@@ -57,14 +57,32 @@ try text-again 'press ctrl+t' 'type "naïve café – “quoted”"' 'has naïve
     'press [Save]' 'has Replace' 'now' 'press escape' 'lacks Replace' 'now' 'press [Save]' 'has Replace' 'press return' 'lacks What is it called?' 'see'
 me find "${home}" -name 'shoot list*' -not -path '*/.*' 2> /dev/null | sort -u | while read -r f; do echo "  ${f}: $(me cat "${f}")"; done
 
-answer Return Escape
-try files 'open "Files"' 'press ctrl+shift+n' 'has Folder Name' 'type "Shoot Day 3"' 'press [Create]' 'has Shoot Day 3. Folder' \
-    'click [Shoot Day 3. Folder]' 'has “Shoot Day 3” selected' 'now' 'ask Move the folder “Shoot Day 3” to the trash?' 'press delete' \
-    'lacks Shoot Day 3. Folder' 'now' 'press ctrl+z' 'has Shoot Day 3. Folder' 'fails no: ask And everything else too?'
+# GNOME's Files, or our own one where the desktop has it.
+if grep -q '"miracleos-files"' "${out}/apps.json"; then
+    answer Return Escape
+    try files 'open "Home"' 'press ctrl+shift+n' 'type "Shoot Day 3"' 'press return' 'has row:Shoot Day 3' 'click [row:Shoot Day 3]' 'now' \
+        'ask Move the folder “Shoot Day 3” to the trash?' 'press delete' 'lacks row:Shoot Day 3' 'now' 'press ctrl+z' 'has row:Shoot Day 3' \
+        'fails no: ask And everything else too?'
+    is_there "${home}/Shoot Day 3" "the folder is back"
+    # This question is one of Files itself, and it covers the screen.
+    try for-good 'press [row:Shoot Day 3]' 'press shift+delete' 'has for good?' 'now' 'see' 'press [Keep it]' 'lacks for good?' 'now' \
+        'press shift+delete' 'now' 'press escape' 'lacks for good?' 'press shift+delete' 'has for good?' 'press [button:Delete]' 'lacks row:Shoot Day 3' 'see'
+    if grep -q '"asks":\["Delete “Shoot Day 3” for good?","This can.t be undone."\]' "${out}/for-good.log"; then ok "its question is seen"; else bad "its question isn't seen"; fi
+    if me test -e "${home}/Shoot Day 3"; then bad "the folder is still there"; else ok "the folder is gone"; fi
+    try downloads 'open "Downloads"' 'has clip-001' 'press [List]' 'see' 'press [Changed]' 'see' 'press [button:Downloads]' 'has menuitem:Order' 'press [Order]' \
+        'has Newest first' 'see' 'press [Newest first]' 'lacks Newest first' 'see'
+    in_files="has tab:List"
+else
+    answer Return Escape
+    try files 'open "Files"' 'press ctrl+shift+n' 'has Folder Name' 'type "Shoot Day 3"' 'press [Create]' 'has Shoot Day 3. Folder' \
+        'click [Shoot Day 3. Folder]' 'has “Shoot Day 3” selected' 'now' 'ask Move the folder “Shoot Day 3” to the trash?' 'press delete' \
+        'lacks Shoot Day 3. Folder' 'now' 'press ctrl+z' 'has Shoot Day 3. Folder' 'fails no: ask And everything else too?'
+    try downloads 'open "Downloads"' 'has clip-001' 'press [View Options]' 'press [Last Modified]' 'now' 'see'
+    in_files="has View Options"
+fi
 # A panel that nobody has answered stands beside the other apps.
-try aside 'open "Text Editor"' 'press ctrl+t' 'type "left open"' 'press ctrl+s' 'has What is it called?' 'open "Files"' 'has View Options' 'now' \
+try aside 'open "Text Editor"' 'press ctrl+t' 'type "left open"' 'press ctrl+s' 'has What is it called?' 'open "Files"' "${in_files}" 'now' \
     'open "Text Editor"' 'press [button: Cancel]' 'lacks What is it called?'
-try downloads 'open "Downloads"' 'has clip-001' 'press [View Options]' 'press [Last Modified]' 'now' 'see'
 
 try settings 'open "Sound settings"' 'has Volume' 'click [slider: Volume]' 'now' 'see' 'open "Color and look settings"' 'has Coral' 'press [Coral]' 'see' \
     'press [Screen]' 'has Bigger' 'see' 'open "Settings"' 'in Settings'

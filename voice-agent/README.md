@@ -69,7 +69,9 @@ image. The results, with every picture, land on the branch `voice-agent-results`
 | `try/voice-agent-look` | `look.sh`: what the image holds |
 
 With `-2` at the end (`try/voice-agent-agent-2`) the same one runs beside the
-first, and its results have a folder of their own.
+first, and its results have a folder of their own. With `-next` at the end it runs
+with the newest desktop of `feat/mac-miracle-look` in the place of the one in the
+image: that is how to find out early what a new app of ours changes for the agent.
 
 The pretend Claude knows the ten sentences by heart. So a rehearsal proves that
 everything around Claude works. Whether Claude makes good choices, only a test

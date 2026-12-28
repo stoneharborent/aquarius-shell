@@ -1,7 +1,8 @@
 # Notes for whoever goes on with this
 
 What we found out while building the first test, December 28, 2026. GNOME Shell and Mutter 51, GTK 4, Quickshell 0.3.2,
-Firefox, Python 3.15, in the image `aquarius-os-mac:miracle-testing` (desktop `bd5e325`) and on a test desktop.
+Firefox, Python 3.15, in the image `aquarius-os-mac:miracle-testing` (desktop `bd5e325`) and on a test desktop, which also had
+the newer desktop `484ee19`.
 
 ## Mouse and keyboard
 
@@ -35,6 +36,21 @@ Firefox, Python 3.15, in the image `aquarius-os-mac:miracle-testing` (desktop `b
   save panel that had just closed. `changed_since` in their answer tells, and `look` in `loop.py` then takes one more.
 - Which window has the keyboard: `zwlr_foreign_toplevel_manager_v1`. It also brings a window to the front.
 - The save panel is a layer window of the desktop, not a window of the app.
+
+## Our own Files
+
+Learned from `miracleos-files` as it is in `484ee19`. Every other app of ours will be much the same.
+
+- It is a process of its own, but on the accessibility bus it is called "quickshell" like the desktop. The app id of its window
+  tells them apart (`miracleos-…`). Settings has one too and still belongs to the desktop.
+- Its questions are layer windows of its own process that cover the screen, with the role of an alert. The desktop's save panel is
+  one of the desktop's. So `panels` in `world.rs` looks for a question in the process of the app in front.
+- Files and folders are rows with "selected", places on the left are tabs. The files as a whole never have the focus.
+- A line of its menu with a second list ignores a press through the accessibility service. A real click opens it.
+- A new folder is there at once and gets its name in place. GNOME's asks for the name first.
+- Nothing says by which heading the list is sorted. Downloads and the Trash begin with the newest first.
+- Opening a folder always opens one more window.
+- GNOME's Files stays installed beside it. `apps.py` leaves out GNOME's where ours is shown, or "Files" would mean two apps.
 
 ## Apps
 

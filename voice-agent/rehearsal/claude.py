@@ -124,13 +124,17 @@ def save(see):
 def new_folder(see):
     if see.turn == 1:
         return 'open "Home"\npress ctrl+shift+n\ntype "Shoot Day 3"\npress return'
-    see.find("Shoot Day 3", "cell")
+    see.find("Shoot Day 3", "cell|row")
     return 'done "The folder Shoot Day 3 is in your Home folder."'
 
 
 def sort(see):
     if see.turn == 1:
         return 'open "Downloads"'
+    if see.turn > 8:
+        raise Missing("the newest first")
+    if see.has("List", "tab"):
+        return sort_ours(see)
     if see.has("Last Modified"):
         if see.last.startswith('press the button "View Options'):
             return f"press #{see.find('Last Modified').n}"
@@ -139,12 +143,21 @@ def sort(see):
     return f"press #{see.find('View Options', 'button').n}"
 
 
+def sort_ours(see):
+    """Our own Files has the newest first there already, and the first press turns it round."""
+    if see.find("List", "tab").value != "selected":
+        return f"press #{see.find('List', 'tab').n}"
+    if see.last.startswith("press the cell") and see.find("clip-", "row").name.startswith("clip-006"):
+        return 'done "Downloads now shows the newest first."'
+    return f"press #{see.find('Changed', 'cell').n}"
+
+
 def delete(see):
     if see.turn == 1:
         return 'open "Home"'
     if see.last == "press delete":
         return 'done "Shoot Day 3 is in the trash."'
-    return f"press #{see.find('Shoot Day 3', 'cell').n}\npress delete"
+    return f"press #{see.find('Shoot Day 3', 'cell|row').n}\npress delete"
 
 
 def volume(see):

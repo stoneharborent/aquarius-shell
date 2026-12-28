@@ -11,6 +11,9 @@
 # a graphics chip the computer paints every dot by itself, and with the Neo's
 # four for each point a panel over a window takes seconds. For the real ones set
 # screen=2408x1506 scale=2 first.
+#
+# With desktop=FOLDER, a copy of this repository, that desktop takes the place of
+# the one in the image, in the way in which the image gets it.
 # =============================================================================
 failures=0
 say() { echo ""; echo "== $*"; }
@@ -27,6 +30,7 @@ wait_for() { local n="$1"; shift; for _ in $(seq "${n}"); do "$@" > /dev/null 2>
 start() {
     local image="$1" folder; shift
     local folders=(); for folder in "$@"; do folders+=(-v "$(realpath "${folder}"):/$(basename "${folder}")"); done
+    if [ -n "${desktop:-}" ]; then folders+=(-v "$(realpath "${desktop}"):/desktop:ro"); fi
     podman rm -f mac > /dev/null 2>&1
     # A desktop with some apps has more threads than podman allows by itself.
     podman run -d --name mac --privileged --pids-limit=-1 --systemd=always "${folders[@]}" "${image}" /sbin/init > /dev/null || return 1
@@ -34,6 +38,7 @@ start() {
     for _ in $(seq 60); do
         case "$(root systemctl is-system-running 2> /dev/null)" in running|degraded) break;; esac; sleep 2
     done
+    if [ -n "${desktop:-}" ]; then root bash /desktop/session/miracleos/install.sh /desktop || return 1; fi
     # shellcheck disable=SC2154  # whoever sources this may set it
     root env screen="${screen:-1204x753}" bash -s <<'IN'
 id tester > /dev/null 2>&1 || useradd --create-home tester
