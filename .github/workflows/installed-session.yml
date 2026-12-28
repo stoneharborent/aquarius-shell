@@ -37,10 +37,15 @@ jobs:
           set -euo pipefail
           # shellcheck source=harness/mac-engine/quickshell-pin.env
           . ./harness/mac-engine/quickshell-pin.env
-          sudo podman build -f harness/mac-engine/Containerfile --target installed \
-            --build-arg "QUICKSHELL_VERSION=${QUICKSHELL_VERSION}" \
-            --build-arg "QUICKSHELL_COMMIT=${QUICKSHELL_COMMIT}" \
-            -t localhost/miracleos-installed .
+          # Now and then GitHub turns away who asks for the image.
+          for try in 1 2 3; do
+            sudo podman build -f harness/mac-engine/Containerfile --target installed \
+              --build-arg "QUICKSHELL_VERSION=${QUICKSHELL_VERSION}" \
+              --build-arg "QUICKSHELL_COMMIT=${QUICKSHELL_COMMIT}" \
+              -t localhost/miracleos-installed . && break
+            if [ "${try}" = 3 ]; then exit 1; fi
+            sleep 30
+          done
       # Only on the try branches, because it can't pass yet: the engine falls over its
       # own pretend screen. That screen's timing is gone (update_frame_clock_deadline_evasion)
       # when it wants to paint once more. A real screen keeps its place on the graphics chip.

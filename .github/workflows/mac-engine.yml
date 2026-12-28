@@ -81,10 +81,15 @@ jobs:
           set -euo pipefail
           # shellcheck source=harness/mac-engine/quickshell-pin.env
           . ./harness/mac-engine/quickshell-pin.env
-          podman build -f harness/mac-engine/Containerfile \
-            --build-arg "QUICKSHELL_VERSION=${QUICKSHELL_VERSION}" \
-            --build-arg "QUICKSHELL_COMMIT=${QUICKSHELL_COMMIT}" \
-            -t localhost/aquarius-mac-trial .
+          # Ten parts ask for the image at once, and now and then GitHub turns one away.
+          for try in 1 2 3; do
+            podman build -f harness/mac-engine/Containerfile \
+              --build-arg "QUICKSHELL_VERSION=${QUICKSHELL_VERSION}" \
+              --build-arg "QUICKSHELL_COMMIT=${QUICKSHELL_COMMIT}" \
+              -t localhost/aquarius-mac-trial . && break
+            if [ "${try}" = 3 ]; then exit 1; fi
+            sleep 30
+          done
 
       # What a person downloads to try it on a real Mac.
       - name: Pack the folder for a Mac
