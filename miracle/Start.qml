@@ -23,9 +23,11 @@ Singleton {
 exec systemd-run --user --scope --quiet --collect --expand-environment=no --slice=app.slice --unit="$place" -- "$@"'
 
     function app(entry: var): void {
-        // The permissions window finds the app's name in here, so it has to be exact.
-        const id = entry.id.replace(/[^A-Za-z0-9_.]/g, sign => "\\x" + sign.charCodeAt(0).toString(16).padStart(2, "0"));
-        root.command(entry.command, "app-" + id, entry.workingDirectory);
+        root.command(entry.command, root.placeOf(entry.id), entry.workingDirectory);
+    }
+    // The permissions window finds the app's name in here, so it has to be exact.
+    function placeOf(id: string): string {
+        return "app-" + id.replace(/[^A-Za-z0-9_.]/g, sign => "\\x" + sign.charCodeAt(0).toString(16).padStart(2, "0"));
     }
     // A program that has no icon of its own.
     function command(words: var, place: string, folder: string): void {

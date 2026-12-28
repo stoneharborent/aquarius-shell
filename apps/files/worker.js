@@ -33,6 +33,7 @@
 //         {"made": path, tag} {"renamed": [from, to], tag} {"taken": name, tag}
 //         {"found": text, in, files, done}
 //         {"mounted": drive, folder} {"unplug": drive} {"wrong": what, why, drive}
+//         {"start": [word], app}                    a program, please, in a place of its own
 //
 // When the window goes away, a job that is running stops at once. The window
 // stays alive in the background until all of them are done.
@@ -180,7 +181,7 @@ async function drop(paths, to, twin) {
 const INGEST = GLib.find_program_in_path("aq-ingest");
 function tool(which, files) {
     if (INGEST)
-        Gio.Subprocess.new([INGEST, ...which === "card" ? ["offload", "--notify"] : ["--notify"], ...files], Gio.SubprocessFlags.STDOUT_SILENCE | Gio.SubprocessFlags.STDERR_SILENCE);
+        say({ start: [INGEST, ...which === "card" ? ["offload", "--notify"] : ["--notify"], ...files], app: "aq-ingest" });
 }
 
 say({ can: { zip: Jobs.packs, ready: INGEST !== null } });

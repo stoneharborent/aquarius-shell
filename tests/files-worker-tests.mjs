@@ -194,6 +194,17 @@ const wide = join(film, "Footage/Tower, wide.mov");
 check("a quick look, and what it wants", await look('<arg type="s"/>', { peek: wide, tag: 5 }), [["Tower,%20wide.mov", true], [["right", 5], ["trash", 5]]]);
 check("the same with an older one", await look("", { peek: wide, stays: true, tag: 6 }), [["Tower,%20wide.mov", false], [["right", 6], ["trash", 6]]]);
 
+// --- opening ---------------------------------------------------------------------------------------
+// It asks for a program and doesn't start one itself: they would all go down together.
+async function opening(id, line) {
+    const entry = put(join(process.env.XDG_DATA_HOME, "applications", `${id}.desktop`), `[Desktop Entry]\nType=Application\nName=Player\nExec=${line}\n`);
+    tell({ open: [wide, join(film, "Exports/Trailer.mp4")], app: `${id}.desktop` });
+    const said = await hear(one => one.start || one.closed, `what opens it with ${id}`);
+    return [said.app, said.start.map(word => word === entry ? "its icon" : word.replace(film, ""))];
+}
+check("two clips and one app", await opening("some-player", "true %F"), ["some-player", ["gio", "launch", "its icon", "/Footage/Tower, wide.mov", "/Exports/Trailer.mp4"]]);
+check("an app that doesn't say it takes files", await opening("our-player", "true"), ["our-player", ["true", "/Footage/Tower, wide.mov", "/Exports/Trailer.mp4"]]);
+
 // --- where a clip is used ------------------------------------------------------------------------
 const uses = async () => {
     tell({ used: join(film, "Footage/Tower, wide.mov"), in: film });

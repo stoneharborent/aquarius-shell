@@ -18,6 +18,8 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 
+import "../../miracle"
+
 Singleton {
     id: root
 
@@ -168,6 +170,8 @@ Singleton {
             root.taken(said.taken, said.tag || 0);
         } else if (said.cannot) {
             root.without(said.cannot, Words.name(said));
+        } else if (said.start) {
+            Start.command(said.start, Start.placeOf(said.app), "");
         } else if (said.closed !== undefined) {
             root.closed(said.closed);
         } else if (said.step !== undefined) {

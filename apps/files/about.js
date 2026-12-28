@@ -219,7 +219,8 @@ function usualFor(path) {
     const type = typeOf(path);
     return Gio.AppInfo.get_default_for_type(type, false) ?? oursFor(path, type);
 }
-// In a program of its own: what the app prints may not end up between our lines.
+// The window starts it, in a place of its own among the running programs: no app goes down
+// together with another one, or with a copy that is still running here.
 export function open(paths, id) {
     const groups = new Map();
     for (const path of paths) {
@@ -234,7 +235,7 @@ export function open(paths, id) {
         }
         // An app of ours that doesn't say so can still be handed a file.
         const words = app.supports_files() || app.supports_uris() ? ["gio", "launch", app.get_filename()] : [app.get_executable()];
-        Gio.Subprocess.new([...words, ...files], Gio.SubprocessFlags.STDOUT_SILENCE | Gio.SubprocessFlags.STDERR_SILENCE);
+        say({ start: [...words, ...files], app: app.get_id().replace(/\.desktop$/, "") });
     }
 }
 export function always(type, id) {

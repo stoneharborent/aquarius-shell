@@ -1799,16 +1799,17 @@ if command -v node > /dev/null 2>&1; then
         fail "Files would show or do something wrong (listed above)."
     fi
 
-    # The part of Files that copies and throws away, with real files. It needs what
-    # GNOME has, so on a Mac it can't run. harness/mac-engine/miracle-apps.sh always does.
-    if command -v gjs > /dev/null 2>&1 && command -v dbus-run-session > /dev/null 2>&1 && [ -d /dev/shm ]; then
+    # The part of Files that copies and throws away, with real files. It needs what GNOME
+    # has, also its Trash, so on a Mac it can't run. harness/mac-engine/miracle-apps.sh always does.
+    if command -v gjs > /dev/null 2>&1 && [ -d /dev/shm ] && dbus-run-session -- gjs -c 'const { Gio } = imports.gi;
+        imports.system.exit(Gio.Vfs.get_default().get_supported_uri_schemes().includes("trash") ? 0 : 1);' > /dev/null 2>&1; then
         if node tests/files-worker-tests.mjs /dev/shm; then
             pass "no file gets lost while it is copied, moved, thrown away or brought back"
         else
             fail "Files would lose or spoil something (listed above)."
         fi
     else
-        echo "  SKIP gjs is not installed; what Files does with real files isn't tried."
+        echo "  SKIP gjs or gvfs is not installed; what Files does with real files isn't tried."
     fi
 
     if node tests/first-plan-tests.mjs; then
