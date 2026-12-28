@@ -10,6 +10,7 @@
 // =============================================================================
 import { createHash } from "node:crypto";
 import * as r from "../apps/browser/records.mjs";
+import { Device, PretendBox } from "./pretend-box.mjs";
 
 let failed = 0, done = 0;
 function check(what, found, wanted) {
@@ -69,113 +70,71 @@ check("kept in a file and read again", r.sessionOf(book).tabs.length, 1);
 book = new r.Book([record("t", "Tab", { groupID: "gone", url: "https://a.b", order: "0" }), record("a", "Favorite", { url: "https://www.apple.com", order: "10" }), record("b", "Favorite", { url: "https://www.Apple.com", title: "Apple", order: "9" })]);
 check("a tab without its group, and one favorite twice", [r.sessionOf(book).tabs[0].group, r.sessionOf(book).favorites], [r.DEFAULT_GROUP, [{ id: "b", title: "Apple", url: "https://www.Apple.com" }]]);
 
+check("what is moved on the screen, and what isn't there", r.weave(["a", "b", "c", "d"], [["c", "a"]]), ["c", "b", "a", "d"]);
+check("a new one goes beside the one it came from", r.weave(["a", "b", "c"], [["a", "n", "c"], ["m", "b"]]), ["a", "n", "m", "b", "c"]);
+check("the first ones, and one alone", [r.weave([], [["x", "y"]]), r.weave(["a"], [["x"], []])], [["x", "y"], ["a", "x"]]);
+
 // --- two devices and a box ---------------------------------------------------------------------------
-// It answers like the real one (aquarius-drive, backend/src/browser.ts).
-class PretendBox {
-    rows = new Map();
-    seq = 0;
-    floor = 0;
-    asked = 0;
-    fetch = async (address, { method, headers, body }) => {
-        this.asked++;
-        const { pathname, searchParams } = new URL(address), say = (status, answer) => new Response(JSON.stringify(answer), { status });
-        if (headers.Authorization !== "Bearer good")
-            return say(401, { error: "revoked" });
-        if (pathname !== "/browser/records")
-            return say(404, {});
-        if (method === "GET") {
-            const since = Number(searchParams.get("since")), limit = Number(searchParams.get("limit"));
-            if (since > 0 && since < this.floor)
-                return say(410, { error: "cursor_expired" });
-            const rows = [...this.rows.values()].filter(row => row.seq > since).sort((a, b) => a.seq - b.seq), page = rows.slice(0, limit);
-            return say(200, { records: page, cursor: page.at(-1)?.seq ?? Math.max(since, this.seq), more: rows.length > page.length });
-        }
-        const { records } = JSON.parse(body), out = [];
-        if (records.length > 500 || records.some(({ fields }) => Object.values(fields).some(text => text.length > 16384)))
-            return say(400, { error: "too much" });
-        for (const sent of records) {
-            const stored = this.rows.get(sent.id), merged = stored ? r.merge(stored, sent) : sent;
-            if (!stored || !r.same(stored, merged))
-                this.rows.set(sent.id, { ...merged, seq: ++this.seq });
-            if (!r.same(merged, sent))
-                out.push(merged);
-        }
-        return say(200, { records: out });
-    };
-    // What the box does every night with what was deleted 90 days ago.
-    forget(id) {
-        this.floor = Math.max(this.floor, this.rows.get(id).seq);
-        this.rows.delete(id);
-    }
-}
-class Device {
-    constructor(world, token = "good") {
-        this.book = new r.Book();
-        this.box = new r.Box({ server: "https://box.example:4000/", token }, world.fetch);
-        this.kept = {};
-    }
-    sync(seconds) {
-        return r.round({ box: this.box, kept: this.kept, local: moment => this.book.since(moment), absorb: records => this.book.absorb(records), save: kept => { this.kept = kept; }, now: () => at(seconds) });
-    }
-}
 const pretend = new PretendBox();
 const phone = new Device(pretend), linux = new Device(pretend);
 const open = { groups: [{ id: r.DEFAULT_GROUP, name: "Tabs" }], tabs: [{ id: "t1", group: r.DEFAULT_GROUP, url: "https://a.example", title: "A", seen: at(0) }], favorites: [{ id: "f1", title: "Docs", url: "https://docs.example" }] };
 r.noteSession(phone.book, open, at(0));
-await phone.sync(1);
-await linux.sync(2);
+await phone.sync(at(1));
+await linux.sync(at(2));
 check("what is open on the phone is open here", r.sessionOf(linux.book), open);
 const mine = r.sessionOf(linux.book);
 mine.favorites[0].title = "Docs (Linux)";
 mine.tabs = [];
 r.noteSession(linux.book, mine, at(10));
-await linux.sync(11);
-await phone.sync(12);
+await linux.sync(at(11));
+await phone.sync(at(12));
 check("and the other way round", [r.sessionOf(phone.book).favorites[0].title, r.sessionOf(phone.book).tabs], ["Docs (Linux)", []]);
 const quiet = pretend.asked;
-await phone.sync(13);
+await phone.sync(at(13));
 check("nothing new is one question", pretend.asked - quiet, 1);
 
 // Settings: whoever never changed one takes the others' values.
 r.noteSettings(phone.book, { searchEngine: "bing", blocksTrackers: "true" }, at(20));
 r.noteSettings(phone.book, { searchEngine: "bing", blocksTrackers: "false" }, at(21));
-await phone.sync(22);
+await phone.sync(at(22));
 r.noteSettings(linux.book, { searchEngine: "duckDuckGo", blocksTrackers: "true" }, at(100));
-await linux.sync(101);
+await linux.sync(at(101));
 check("a new computer keeps the others' settings", linux.book.records.get(r.SETTINGS).fields.blocksTrackers, "false");
 
 // Many at once, in pages of 500.
 const many = { ...open, tabs: Array.from({ length: 1203 }, (_, n) => ({ id: `many${n}`, group: r.DEFAULT_GROUP, url: `https://a.example/${n}`, title: String(n) })) };
 many.tabs[7].url += "?" + "x".repeat(20000);
 r.noteSession(phone.book, many, at(200));
-await phone.sync(201);
-await linux.sync(202);
+await phone.sync(at(201));
+await linux.sync(at(202));
 check("1202 tabs arrive in their order, and the one without end stays", [r.sessionOf(linux.book).tabs.length, r.sessionOf(linux.book).tabs[1201].title, r.sessionOf(linux.book).tabs[7].title], [1202, "1202", "8"]);
 
 // A box that forgot what is old.
 const small = new PretendBox(), early = new Device(small), away = new Device(small);
 r.noteSession(early.book, open, at(0));
-await early.sync(1);
-await away.sync(2);
+await early.sync(at(1));
+await away.sync(at(2));
 for (const [seconds, tabs, favorites] of [[10, [...open.tabs, { ...open.tabs[0], id: "t2" }], open.favorites], [20, open.tabs, open.favorites], [30, open.tabs, [...open.favorites, { id: "f2", title: "Late", url: "https://late.example" }]]]) {
     r.noteSession(early.book, { ...open, tabs, favorites }, at(seconds));
-    await early.sync(seconds + 1);
+    await early.sync(at(seconds + 1));
 }
 small.forget("t2");
-check("away for too long", await away.box.pull(away.kept.cursor, 500).catch(error => error.kind), "too old");
-await away.sync(40);
-check("then it starts from the beginning", [r.sessionOf(away.book).favorites.map(one => one.title), away.kept.cursor], [["Docs", "Late"], small.seq]);
+check("away for too long", await away.box.pull(away.cursor, 500).catch(error => error.kind), "too old");
+await away.sync(at(40));
+check("then it starts from the beginning", [r.sessionOf(away.book).favorites.map(one => one.title), away.cursor], [["Docs", "Late"], small.seq]);
 // The real box says it in the middle of the beginning too, as soon as it has forgotten
 // something and there are more than 500 records from before that.
 pretend.forget("t1");
 pretend.floor = pretend.seq;
-const circles = pretend.asked, stopped = await new Device(pretend).sync(300).catch(error => error.kind);
+const circles = pretend.asked, stopped = await new Device(pretend).sync(at(300)).catch(error => error.kind);
 check("but not for ever", [stopped, pretend.asked - circles], ["too old", 4]);
 
-const thrown = await new Device(pretend, "old").sync(400).catch(error => [error.kind, error.message]);
+const thrown = await new Device(pretend, "old").sync(at(400)).catch(error => [error.kind, error.message]);
 check("a computer that was taken out stops", thrown, ["signed out", "revoked"]);
 const lost = new r.Box({ server: "https://box.example", token: "good" }, () => Promise.reject(new TypeError("no network")));
 check("without the box it says so", await lost.pull(0, 1).catch(error => error.kind), "away");
+const others = [new Response("<h1>Welcome to our hotel</h1>"), new Response("Bad gateway", { status: 502 }), new Response("{}", { status: 400 })];
+check("and when somebody else answers", await Promise.all(others.map(answer => new r.Box({ server: "https://box.example", token: "good" }, () => Promise.resolve(answer)).pull(0, 1).catch(error => error.kind))), ["away", "away", "refused"]);
 
 console.log(`  ${done - failed} of ${done} checks on apps/browser/records.mjs passed`);
 process.exit(failed ? 1 : 0);

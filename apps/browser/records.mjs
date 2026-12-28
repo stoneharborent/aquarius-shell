@@ -19,7 +19,7 @@ const NEVER = "0001-01-01T00:00:00.000Z";    // older than every change, but sti
 
 const time = stamp => stamp ? Date.parse(stamp) : -Infinity;
 const newest = record => Math.max(-Infinity, ...Object.values(record.stamps).map(time));
-const changedAt = record => record.deletedAt ? time(record.deletedAt) : newest(record);
+export const changedAt = record => record.deletedAt ? time(record.deletedAt) : newest(record);
 export const tombstone = (id, type, deletedAt) => ({ id, type, fields: {}, stamps: {}, deletedAt });
 
 export function same(one, other) {
@@ -66,7 +66,8 @@ export class Book {
             this.records.set(record.id, record);
             changed.push(record);
         };
-        for (const [id, fields] of Object.entries(items)) {
+        for (const [id, all] of Object.entries(items)) {
+            const fields = Object.fromEntries(Object.entries(all).filter(([, value]) => value !== undefined));
             const old = this.records.get(id), known = old && !old.deletedAt ? old : { fields: {}, stamps: {} };
             const names = Object.keys(fields).filter(name => fields[name] !== known.fields[name]);
             if (names.length > 0)
@@ -104,8 +105,29 @@ export class Book {
 }
 
 // --- groups, tabs and favorites ------------------------------------------------------------
+// The order of everything, after somebody moved a few of them. `rows` are the ids as they
+// stand on the screen, and `order` has more than those: pages that nobody looks at here
+// keep their place. A new one goes beside the one it was opened from.
+export function weave(order, rows) {
+    const out = [...order];
+    for (const row of rows) {
+        const known = row.filter(id => out.includes(id)), places = known.map(id => out.indexOf(id)).sort((a, b) => a - b);
+        known.forEach((id, at) => out[places[at]] = id);
+        row.forEach((id, at) => {
+            if (out.includes(id))
+                return;
+            const next = out.indexOf(row.slice(at).find(other => out.includes(other)));
+            out.splice(at > 0 ? out.indexOf(row[at - 1]) + 1 : next < 0 ? out.length : next, 0, id);
+        });
+    }
+    return out;
+}
 const place = record => Number.parseInt(record.fields.order, 10) || (record.fields.order === "0" ? 0 : Infinity);
 const inOrder = records => records.sort((a, b) => place(a) === place(b) ? 0 : place(a) - place(b));
+export const idsOf = (book, type) => inOrder(book.all(type)).map(({ id }) => id);
+// Only these can be opened on another device. An address that comes from one is never
+// anything else either, like a piece of a program.
+export const isWeb = address => /^https?:/i.test(address) && URL.canParse(address);
 
 // The browser says { groups: [{ id, name }], tabs: [{ id, group, url, title, seen }],
 // favorites: [{ id, title, url }] }, each in their order. Private never gets in here.
@@ -203,23 +225,23 @@ export class BoxError extends Error {
     }
 }
 export class Box {
-    constructor({ server, token }, fetch) {
-        this.server = server.replace(/\/+$/, "");
-        this.token = token;
-        this.fetch = fetch;
+    // `limit` gives a signal that ends a question nobody answers.
+    constructor({ server, token }, fetch, limit = () => AbortSignal.timeout(20000)) {
+        Object.assign(this, { server: server.replace(/\/+$/, ""), token, fetch, limit });
     }
     async ask(path, body) {
-        let answer;
+        let answer, said;
         try {
-            answer = await this.fetch(`${this.server}${path}`, { method: body ? "POST" : "GET", signal: AbortSignal.timeout(20000), credentials: "omit", cache: "no-store",
+            answer = await this.fetch(`${this.server}${path}`, { method: body ? "POST" : "GET", signal: this.limit(), credentials: "omit", cache: "no-store",
                 headers: { Authorization: `Bearer ${this.token}`, ...body && { "Content-Type": "application/json" } }, ...body && { body: JSON.stringify(body) } });
+            // Somebody else can answer for it, like the sign-in page of a hotel.
+            said = answer.ok ? await answer.json() : await answer.json().catch(() => null);
         } catch (error) {
             throw new BoxError("away", error.message);
         }
         if (answer.ok)
-            return answer.json();
-        const said = await answer.json().catch(() => ({}));
-        throw new BoxError({ 401: "signed out", 410: "too old" }[answer.status] ?? "refused", said.error ?? `The box answered ${answer.status}`);
+            return said;
+        throw new BoxError({ 401: "signed out", 410: "too old" }[answer.status] ?? (answer.status < 500 ? "refused" : "away"), said?.error ?? `The box answered ${answer.status}`);
     }
     pull(since, limit) {
         return this.ask(`/browser/records?since=${since}&limit=${limit}`);
@@ -234,17 +256,18 @@ export class Box {
 }
 
 // --- one round (§4) -----------------------------------------------------------------------------------
-// `kept` is where this device was: { cursor, lastPush }. `local(moment)` gives what changed
-// here since then, and `absorb(records)` takes in what comes. `save(kept)` after every page,
-// so that a round that breaks off goes on there.
+// `mine()` gives what the box doesn't have yet, { records, sent }, and `sent()` is told once
+// it has all of them. `absorb(records)` takes in what comes, and `save(cursor)` keeps how far
+// it is after every page, so that a round that breaks off goes on there.
 const MOST = 500;
-export async function round({ box, kept, local, absorb, save, now = () => new Date().toISOString() }) {
-    const began = now(), mine = await local(kept.lastPush ?? null), answers = [];
-    for (let at = 0; at < mine.length; at += MOST)
-        answers.push(...await box.push(mine.slice(at, at + MOST)));
+export async function round({ box, cursor, mine, absorb, save }) {
+    const { records, sent } = await mine(), answers = [];
+    for (let at = 0; at < records.length; at += MOST)
+        answers.push(...await box.push(records.slice(at, at + MOST)));
+    await sent();
     if (answers.length > 0)
         await absorb(answers);
-    let cursor = kept.cursor ?? 0, over = false;
+    let over = false;
     for (let more = true; more;) {
         let page;
         try {
@@ -261,7 +284,6 @@ export async function round({ box, kept, local, absorb, save, now = () => new Da
         if (page.records.length > 0)
             await absorb(page.records);
         ({ cursor, more } = page);
-        await save({ ...kept, cursor });
+        await save(cursor);
     }
-    await save({ cursor, lastPush: began });
 }

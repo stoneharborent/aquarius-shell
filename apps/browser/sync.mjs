@@ -1,0 +1,145 @@
+// SPDX-FileCopyrightText: 2026 Stone Harbor Entertainment
+// SPDX-License-Identifier: Apache-2.0
+// =============================================================================
+// sync.mjs: keeps this computer and the box together
+// =============================================================================
+// Whatever happens in the browser is written down at once, also without a box. Two
+// seconds later the box hears of it. It is asked for news at the start, when somebody
+// comes back to the browser, and once a minute while they are in it (§3).
+//
+// Writing down and taking in never happen at the same time. The way to the box can take
+// long, and nothing waits for that.
+// =============================================================================
+import { PlacesUtils } from "resource://gre/modules/PlacesUtils.sys.mjs";
+import { clearTimeout, setInterval, setTimeout } from "resource://gre/modules/Timer.sys.mjs";
+import { Favorites } from "./favorites.mjs";
+import { Pages, windows } from "./pages.mjs";
+import { Book, Box, BoxError, noteSession, round } from "./records.mjs";
+import { Store } from "./store.mjs";
+import { Visits } from "./visits.mjs";
+
+const AT_ONCE = 200, SOON = 2000, OFTEN = 60000;
+const now = () => new Date().toISOString();
+// AbortSignal.timeout() needs a window, and here is none.
+function limit() {
+    const stop = new AbortController();
+    setTimeout(() => stop.abort(), 20000);
+    return stop.signal;
+}
+
+export class Sync {
+    line = Promise.resolve();
+    timers = {};
+    state = "alone";                    // or "busy", "fine", "away", "signed out", "refused"
+
+    // `path` is where the records are kept. The windows of the last time have to be back.
+    static async start(path) {
+        const sync = new Sync(), changed = () => sync.changed();
+        sync.store = await Store.open(path);
+        // The favorites have to be there still when it writes for the last time.
+        PlacesUtils.history.shutdownClient.jsclient.addBlocker("MiracleOS: write down the open pages", () => sync.end());
+        await sync.store.prune(now());
+        sync.book = new Book(await sync.store.session());
+        sync.pages = new Pages(sync.book, changed);
+        sync.favorites = new Favorites(sync.book, changed);
+        sync.visits = new Visits(sync.store, work => sync.queue(work), changed);
+        const watch = window => sync.watch(window);
+        windows().forEach(watch);
+        Services.obs.addObserver(watch, "browser-delayed-startup-finished");
+        // First what somebody did in the very last moment before, and then what the records know.
+        await sync.queue(() => sync.write());
+        await sync.queue(() => sync.show([...sync.book.records.values()]));
+        setInterval(() => Services.focus.activeWindow && sync.now(), OFTEN);
+        return sync;
+    }
+    watch(window) {
+        if (!windows().includes(window))
+            return;
+        this.pages.watch(window);
+        this.pages.fill(window);
+        window.addEventListener("activate", () => this.now());
+    }
+    async end() {
+        Object.values(this.timers).forEach(clearTimeout);
+        this.ended = true;
+        await this.queue(() => this.write()).catch(() => {});
+        await this.store.close();
+    }
+
+    // One after the other, and one that fails doesn't stop the next.
+    queue(work) {
+        const done = this.line.then(work);
+        this.line = done.catch(error => console.error("MiracleOS:", error));
+        return done;
+    }
+    later(name, time, work) {
+        clearTimeout(this.timers[name]);
+        this.timers[name] = setTimeout(work, time);
+    }
+    changed() {
+        if (this.ended)
+            return;
+        this.later("write", AT_ONCE, () => this.queue(() => this.write()));
+        this.later("sync", SOON, () => this.now());
+    }
+
+    // --- what is in the browser, and what is in the records --------------------------------------
+    async write() {
+        const favorites = await this.favorites.look();
+        await this.store.put(noteSession(this.book, { ...this.pages.look(), favorites }, now()), true);
+    }
+    async take(records) {
+        const changed = this.book.absorb(records.filter(record => record.type !== "History"));
+        await this.store.put(changed, false);
+        await this.visits.take(records.filter(record => record.type === "History"));
+        await this.show(changed);
+    }
+    async show(changed) {
+        if (changed.some(record => record.type === "Favorite"))
+            await this.favorites.show();
+        if (changed.some(record => record.type === "Tab" || record.type === "TabGroup"))
+            await this.pages.show(changed);
+    }
+
+    // --- the box ------------------------------------------------------------------------------------
+    // `account` is { server, token }, or null to stay alone.
+    async use(account) {
+        const before = await this.store.kept("server");
+        if (account && before !== account.server) {
+            await this.queue(() => this.store.startOver());
+            await this.store.keep("server", account.server);
+        }
+        this.box = account ? new Box(account, (...args) => fetch(...args), limit) : null;
+        this.tell(account ? "fine" : "alone");
+        await this.now();
+    }
+    // Only one round at a time. Who asks during one gets another one after it.
+    async now() {
+        this.again = true;
+        if (this.running)
+            return;
+        this.running = true;
+        while (this.again && this.box && !this.ended && this.state !== "signed out") {
+            this.again = false;
+            await this.once();
+        }
+        this.running = false;
+    }
+    async once() {
+        this.tell("busy");
+        try {
+            await this.queue(() => this.write());
+            await round({ box: this.box, cursor: await this.store.kept("cursor") ?? 0, mine: () => this.queue(() => this.store.waiting()),
+                absorb: records => this.queue(() => this.take(records)), save: cursor => this.store.keep("cursor", cursor) });
+            this.tell("fine");
+        } catch (error) {
+            if (!(error instanceof BoxError))
+                console.error("MiracleOS:", error);
+            this.tell(error instanceof BoxError ? error.kind : "refused");
+        }
+    }
+    tell(state) {
+        this.state = state;
+        Services.obs.notifyObservers(null, "miracle-sync", state);
+    }
+}
