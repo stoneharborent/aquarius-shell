@@ -75,8 +75,11 @@ Singleton {
         return lines.length > 0 && lines.length < 2000 && lines.every(line => /^\/[^\0]+$/.test(line)) ? lines : [];
     }
 
-    // What hangs from the mouse right now, if it comes from one of our windows.
+    // What hangs from the mouse right now, if it comes from one of our windows. The helper
+    // listens for the Control key as long as that.
     property var carried: []
+    readonly property bool carries: root.carried.length > 0
+    onCarriesChanged: Worker.tell({ pulled: root.carries })
 
     FileView {
         id: file

@@ -13,6 +13,7 @@
 //         {"apps": path, "real"} {"open": [path], "app"} {"always": type, "app"}
 //         {"peek": path, "stays", "tag"} {"unpeek": true}    a quick look, and the end of it
 //         {"copy": [path], "to", "twin": "%1 copy"} {"move": [path], "to"} {"drop": [path], "to", "twin"}
+//         {"pulled": true}                          files hang from the mouse, false: no longer
 //         {"trash": [path]} {"delete": [path]} {"empty": true} {"bring": [path]}
 //         {"make": name, "in", "tag"} {"makeAll": folder, "names", "tag"}
 //         {"rename": path, "name", "tag"} {"zip": [path], "in", "name"}
@@ -146,16 +147,31 @@ async function eject(id) {
 }
 
 // Let go with the mouse, and then Control means a copy. Who presses it on the way is
-// only heard by the engine: an app isn't told about keys during a drag.
-async function drop(paths, to, twin) {
-    let copying = false;
+// only heard by the engine: an app isn't told about keys during a drag. So the engine is
+// asked all the time while files hang from the mouse. Asking after they were let go is too
+// late, because most people let go of the key in the same moment.
+let pulls = 0, control = false;
+async function holdsControl() {
+    const [found] = (await later(Gio.DBus.session, "call", "org.gnome.Shell", "/io/github/stoneharborent/Miracle/Pictures",
+        "io.github.stoneharborent.Miracle.Pictures", "Under", null, null, Gio.DBusCallFlags.NO_AUTO_START, 1000, null)).deepUnpack();
+    return JSON.parse(found).control === true;
+}
+async function pulled(along) {
+    const pull = ++pulls;
+    control = false;
     try {
-        const [found] = (await later(Gio.DBus.session, "call", "org.gnome.Shell", "/io/github/stoneharborent/Miracle/Pictures",
-            "io.github.stoneharborent.Miracle.Pictures", "Under", null, null, Gio.DBusCallFlags.NO_AUTO_START, 1000, null)).deepUnpack();
-        copying = JSON.parse(found).control === true;
+        while (along && pull === pulls) {
+            const held = await holdsControl();
+            if (pull === pulls)
+                control = held;
+            await wait(100);
+        }
     } catch {
         // Another desktop than ours doesn't tell.
     }
+}
+async function drop(paths, to, twin) {
+    const copying = control || await holdsControl().catch(() => false);
     await (copying ? Jobs.transfer("copy", paths, to, twin) : Jobs.drop(paths, to));
 }
 
@@ -187,6 +203,7 @@ await hear({
     unpeek: () => About.unpeek(),
     copy: (paths, all) => Jobs.transfer("copy", paths, all.to, all.twin),
     move: (paths, all) => Jobs.transfer("move", paths, all.to),
+    pulled: along => pulled(along),
     drop: (paths, all) => drop(paths, all.to, all.twin),
     trash: paths => Jobs.trash(paths),
     delete: paths => Jobs.remove(paths),

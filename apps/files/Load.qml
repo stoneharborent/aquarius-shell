@@ -22,13 +22,19 @@ Item {
     required property var view
 
     // Whether they come from Files itself, from this window or another one.
-    readonly property bool ours: Memory.carried.length > 0
+    readonly property bool ours: Memory.carries
 
-    function carry(file: var): void {
+    // `hand` pulls. Who has let go before the picture was there pulls nothing any more, and
+    // the engine wouldn't take it.
+    function carry(file: var, hand: DragHandler): void {
         if (!root.view.isChosen[file.path])
             root.view.pick(file.path, "only");
         Memory.carried = root.view.picked;
         stack.grabToImage(result => {
+            if (!hand || !hand.active) {
+                Memory.carried = [];
+                return;
+            }
             source.Drag.imageSource = result.url;
             source.Drag.active = true;
         });
@@ -71,12 +77,17 @@ Item {
         root.over = null;
         root.opened = null;
     }
-    // Held over a folder for a while, it opens. The Trash doesn't.
-    onOverChanged: root.over && !root.over.wide && !root.over.folder.startsWith("trash:") ? open.restart() : open.stop()
+    // Held over a folder for a while, it opens. The Trash doesn't. Counted in small steps,
+    // because a window that was busy hears late that somebody let go long ago.
+    property int held: 0
+    onOverChanged: root.held = 0
     Timer {
-        id: open
-        interval: 900
+        interval: 100
+        repeat: true
+        running: root.over !== null && !root.over.wide && !root.over.folder.startsWith("trash:")
         onTriggered: {
+            if (++root.held !== 9)
+                return;
             root.opened = root.mouse;
             root.view.go(root.over.folder);
         }

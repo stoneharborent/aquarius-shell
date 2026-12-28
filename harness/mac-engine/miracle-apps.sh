@@ -111,6 +111,8 @@ AQ_KEY=Control pull 461 125 99 226 0.2; until_it 10 'not f["jobs"]'
 there "with Control, pressed on the way, it is copied" "Exports/Clouds, drift.mov"
 there "and the first one stays" "Footage/Clouds, drift.mov"
 cmd z; gone "Undo takes the copy back" "Exports/Clouds, drift.mov"
+# On a slow machine it can hang there for so long that Exports opens too.
+at 99 112; sleep 1
 pull 461 125 99 419 5 &
 sleep 5; shot 20-files-pulled; wait $!
 gone "in the Trash it is gone" "Footage/Clouds, drift.mov"
@@ -152,7 +154,7 @@ done
 note "it took ${tries} looks: $(pgrep -af NautilusPreviewer | head -n 2 | tr '\n' ' ')"
 settle; shot 20-files-quick
 is "Space gives a quick look" "${quick}"
-AQ_HOLD=2 hands key Right; sleep 5; shot 20-files-quick-next
+AQ_HOLD=2 hands key Right; until_it 40 'f["chosen"] == ["Dawn.mov"]'; settle; shot 20-files-quick-next
 shows "with the arrows it goes through the clips" 'f["chosen"] == ["Dawn.mov"]'
 AQ_HOLD=2 hands key Escape; sleep 2; pkill -f NautilusPreviewer; sleep 1
 : > /tmp/want.txt; gjs -m "${HERE}/want.js" drop > /tmp/want.txt 2> "${OUT}/want.log" & app=$!

@@ -426,6 +426,44 @@ tell({ drop: [put(join(home, "drop.txt"))], to: film });
 await hear(over, "letting go on the same drive");
 check("letting go on the same drive moves", [fs.existsSync(join(home, "drop.txt")), fs.existsSync(join(film, "drop.txt"))], [false, true]);
 
+// Control is only known to the engine, and it is let go together with the button.
+const keys = join(home, "engine.mjs"), pressed = join(home, "pressed");
+fs.writeFileSync(keys, `
+    import Gio from "gi://Gio";
+    import GLib from "gi://GLib";
+    const engine = Gio.DBusExportedObject.wrapJSObject('<node><interface name="io.github.stoneharborent.Miracle.Pictures"><method name="Under"><arg type="s" direction="out"/></method></interface></node>', {
+        Under: () => JSON.stringify({ app: "", held: true, control: GLib.file_test(ARGV[0], GLib.FileTest.EXISTS) }),
+    });
+    engine.export(Gio.DBus.session, "/io/github/stoneharborent/Miracle/Pictures");
+    Gio.DBus.session.own_name("org.gnome.Shell", Gio.BusNameOwnerFlags.NONE, () => print("ready"), null);
+    await new Promise(() => {});
+`);
+const engine = spawn("gjs", ["-m", keys, pressed], { stdio: ["ignore", "pipe", "inherit"] });
+await new Promise(ready => engine.stdout.once("data", ready));
+const still = time => new Promise(next => setTimeout(next, time));
+// Files are pulled along, Control is pressed on the way, and one of the two is let go first.
+async function pull(name, letGo) {
+    const from = put(join(home, name));
+    tell({ pulled: true });
+    await still(300);
+    put(pressed);
+    await still(500);
+    await letGo(() => tell({ drop: [from], to: film, twin: "%1 copy" }), () => fs.rmSync(pressed));
+    tell({ pulled: false });
+    await hear(over, name);
+    return [fs.existsSync(from), fs.existsSync(join(film, name))];
+}
+check("Control means a copy, also when it is let go right after the button", await pull("both.txt", (drop, letGo) => {
+    letGo();
+    drop();
+}), [true, true]);
+check("but not when it was let go before", await pull("before.txt", async (drop, letGo) => {
+    letGo();
+    await still(500);
+    drop();
+}), [false, true]);
+engine.kill();
+
 check("a quick look may take its time", await closing, "closing");
 check("but one that is stuck is ended", await Promise.race([stuck.gone, new Promise(late => setTimeout(late, 15000, "still there"))]), "SIGKILL");
 
