@@ -41,6 +41,8 @@ PanelWindow {
     Timer { interval: 700; running: FileAsk.open && !Ask.open; onTriggered: root.fresh = false }
     BackgroundEffect.blurRegion: Region { item: FileAsk.open ? pane : null; radius: Look.sheetRadius }
 
+    readonly property string tell: ["TELL", "panel", field.Window.active, "field", field.activeFocus, "mode", root.WlrLayershell.keyboardFocus, "fresh", root.fresh, "ask", Ask.open, Ask.shown].join(" ")
+    onTellChanged: console.info(root.tell, Date.now() % 1000000)
     function hands(): void {
         if (root.browsing)
             grid.forceActiveFocus();

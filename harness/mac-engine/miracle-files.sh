@@ -87,6 +87,8 @@ want save; AQ_HOLD=2 hands type "Draft 3"; press 1076 329; sleep 2; settle; shot
 is "a file is never replaced without asking" '"Draft 3.pdf" in s["asks"]'
 AQ_HOLD=2 hands key Escape; sleep 2
 is "no goes back to the name" 's["asks"] == "" and s["files"]["kind"] == "save"'
+for c in p q r; do echo "  TELL typing ${c} $(( $(date +%s%3N) % 1000000 ))"; AQ_HOLD=1 hands type "${c}"; sleep 1; echo "  TELL name $(status | grep -o '"name":"[^"]*","places') app: $(tail -1 /tmp/want.txt)"; done
+grep -a TELL "${OUT}/quickshell.log" | tail -30
 AQ_HOLD=2 hands type "Draft 4"; sleep 1
 is "and typing gives it another one, without a click" 's["files"]["name"] == "Draft 4.pdf"'
 press 977 277; sleep 2; press 977 235; sleep 2; press 1140 178; sleep 1
