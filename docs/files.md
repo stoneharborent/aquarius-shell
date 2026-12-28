@@ -18,7 +18,7 @@ camera cards, with how much room is left. Hover over one and click the eject sig
 you pull it out.
 
 **In the middle is the folder.** Clips show a picture and how long they are. At the top
-you choose between the grid and the list, and the order. When something new has arrived in
+you choose between the grid, the list and the columns. When something new has arrived in
 the folder, it is chosen and in view, so you see right away where it went.
 
 **On the right is the clip you chose:** its picture, how long it is, its size in pixels,
@@ -40,11 +40,35 @@ brings it back. (On a Mac keyboard, Cmd does what Ctrl does here.)
 | Take back what you just did | Ctrl+Z, and Ctrl+Shift+Z to do it again after all |
 | Make a new folder | Ctrl+Shift+N |
 | Open another window | Ctrl+N |
+| Change to the grid, the list or the columns | Ctrl+1, Ctrl+2, Ctrl+3 |
 | See hidden files | Ctrl+H |
 | Read the folder again | Ctrl+R. Only a drive on the network needs that. |
 
 Everything else is in the menu: click the name of the folder at the top of the window, or
 click a file with the right button.
+
+### Columns, like on a Mac
+
+Click "Columns" at the top, or press Ctrl+3. Now the folders stand beside each other.
+
+- **Click a folder,** and what is in it opens in the next column. Nothing closes, so you
+  always see the way you came. When there are more columns than fit, the first ones slide out
+  on the left. Two fingers on the touchpad bring them back.
+- **Click a clip,** and at the end you see it large, with everything about it and the
+  buttons to open, play and share it.
+- **With the keys:** up and down go through a column, right goes into the folder, left goes
+  back. Type the beginning of a name to jump to it.
+- **Drag a file** from one column to another to move it. Hold it over a folder, and the folder
+  opens. Hold it at the edge, and the columns or a long folder move on.
+- **Pull the line between two columns** to make one wider. Hold Alt, and all of them get as
+  wide. Double click the line, and the column gets as wide as its longest name. Files
+  remembers it.
+- **A name that is too long** has "..." in the middle. Rest the mouse on it for a moment, and
+  you can read all of it.
+
+The grid and the list belong to a folder: Files remembers for each one how you like to see
+it. The columns belong to the window, because they show several folders at once. A new window
+begins the way the last one was.
 
 ### A project gets a folder
 
@@ -100,7 +124,9 @@ That is why the window never stands still while something big is copied.
 | `apps/files/FilesView.qml` | What one window shows and can do, with all menus and keys. |
 | `apps/files/Places.qml` | The left side. |
 | `apps/files/Tiles.qml`, `Lines.qml` | The grid and the list. |
-| `apps/files/Details.qml` | The right side. |
+| `apps/files/Columns.qml` | The columns beside each other. `FileColumn.qml` is one of them, and `ColumnRow.qml` one row in it. |
+| `apps/files/Listing.qml` | What is in one folder, and what changes there. Every column has one. |
+| `apps/files/Details.qml` | The right side, and the end of the columns. |
 | `apps/files/Load.qml` | What hangs from the mouse while you drag, and where it would go. `Landing.qml` marks one such place. |
 | `apps/files/plan.js` | The rules without a picture: order, names, sizes, what fits where. |
 | `apps/files/worker.js` | The helper. Beside it: `jobs.js` copies and moves, `folders.js` reads folders and drives, `about.js` finds out what a clip says about itself, `edits.js` and `edits.py` look for the edits that use it. |

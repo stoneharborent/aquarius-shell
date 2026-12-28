@@ -16,6 +16,9 @@ Item {
     property string folder: ""
     property bool wide: false
 
+    // Files were held over it for a while: now it has to open.
+    signal held()
+
     // Files hang over it, and can go in.
     readonly property bool over: root.view.load.over === root
 

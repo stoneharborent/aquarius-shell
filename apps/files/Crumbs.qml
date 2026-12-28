@@ -75,7 +75,7 @@ Item {
                     }
                     HoverHandler { id: hover }
                     Tap { onTapped: root.view.go(one.modelData.folder) }
-                    Landing { id: landing; view: root.view; folder: root.view.bin ? "" : one.modelData.folder }
+                    Landing { id: landing; view: root.view; folder: root.view.bin ? "" : one.modelData.folder; onHeld: root.view.go(landing.folder) }
                 }
             }
         }

@@ -34,6 +34,7 @@ Singleton {
     signal listed(string folder, var files, var said)
     signal changed(string folder, var files, var gone)
     signal counted(string folder, var rows, string wrong)
+    signal enlarged(string path, var said)  // a sharp picture of it
     signal described(string path, var facts)
     signal summed(int tag, var sum)
     signal used(string path, var names)
@@ -71,10 +72,10 @@ Singleton {
     }
     // Its time belongs to it: the same name can hold something else later, on a card
     // that was wiped or after a second export, and then it has to be read again.
-    function pictureOf(path: string): string {
-        const fact = root.fact(path);
+    function address(fact: var): string {
         return fact.picture === "" ? "" : "file://" + fact.picture.split("/").map(encodeURIComponent).join("/") + "?" + fact.changed;
     }
+    function pictureOf(path: string): string { return root.address(root.fact(path)); }
     // Gives a wish, if it still has to be found out. It can be forgotten again, by
     // everything that asked for it: the same file can be seen in two places. A file
     // that changes gets a new one. What is being written has nothing to show yet.
@@ -148,6 +149,8 @@ Singleton {
                 wish.restart();
         } else if (said.inside !== undefined) {
             root.counted(said.inside, said.rows, said.wrong || "");
+        } else if (said.large !== undefined) {
+            root.enlarged(said.large, said);
         } else if (said.facts !== undefined) {
             root.described(said.facts, said);
         } else if (said.sum !== undefined) {

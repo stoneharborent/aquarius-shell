@@ -36,6 +36,12 @@ Singleton {
         return files.length === 1 ? qsTr("“%1”").arg(Plan.shortName(files[0])) : root.many(files.length, Plan.wordFor(files));
     }
 
+    // Why there is nothing to see in a folder.
+    function nothingIn(wrong: string, bin: bool): string {
+        return wrong === "gone" ? qsTr("This folder isn't there any more.") : wrong === "closed" ? qsTr("This folder is closed for you.") : wrong
+            || (bin ? qsTr("The Trash is empty.") : qsTr("Nothing in here yet."));
+    }
+
     // What a drive is called. Many camera cards have no name of their own.
     function drive(one: var): string {
         return one.name || (one.card === "Camera" ? qsTr("Camera card") : one.card ? qsTr("%1 card").arg(one.card) : qsTr("Drive"));

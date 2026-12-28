@@ -45,6 +45,7 @@ Item {
         glyph: 18
         badge: false
         file: root.file
+        ink: root.on ? Look.chosenInk : root.file.folder ? Look.accent : Look.quiet
     }
     Text {
         visible: !root.named

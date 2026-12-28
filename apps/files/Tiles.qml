@@ -25,7 +25,7 @@ Item {
     readonly property int high: Math.round(root.wide * 106 / 138)
 
     function page(): int { return Math.max(1, Math.floor(grid.height / grid.cellHeight)); }
-    function reveal(at: int): void { grid.positionViewAtIndex(at, GridView.Contain); }
+    function reveal(at: int): void { Plan.bring(grid, at, root.across, GridView.Contain); }
     function gone(): real { return grid.contentY - grid.originY; }
     function goTo(far: real): void { grid.contentY = grid.originY + far; }
 
@@ -64,4 +64,5 @@ Item {
         }
     }
     AppScroll { list: grid; anchors.right: root.right }
+    Drift { view: root.view; list: grid }
 }

@@ -34,5 +34,5 @@ Item {
         target: null
         onActiveChanged: if (pull.active) root.view.load.carry(root.file, pull)
     }
-    Landing { id: landing; view: root.view; folder: root.file.folder && !root.view.bin ? root.file.path : "" }
+    Landing { id: landing; view: root.view; folder: root.file.folder && !root.view.bin ? root.file.path : ""; onHeld: root.view.unfold(root.file) }
 }

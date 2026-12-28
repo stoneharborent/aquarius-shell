@@ -100,6 +100,9 @@ ShellRoot {
                 ready: view.ready,
                 wrong: view.wrong,
                 list: view.look.list,
+                shape: view.shape,
+                // What stands in each column: its folder, how many files, and where the way goes on.
+                columns: view.beside ? view.line.map((folder, at) => ({ folder: folder, files: view.listings[folder].files.length, own: folder === view.folder, next: folder === view.folder ? view.into : view.line[at + 1] || "" })) : [],
                 order: view.look.by,
                 names: view.files.slice(0, 60).map(file => file.name),
                 chosen: view.picked.map(file => file.name),

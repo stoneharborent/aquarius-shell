@@ -83,6 +83,32 @@ check("a name that only begins the same", p.isInside("/home/r2", "/home/r"), fal
 check("the drive it is on", ["/run/media/r/T7 Shield/Film", "/run/media/r", "/home/r/run/media/x/y"].map(p.driveIn), ["T7 Shield", "", ""]);
 check("nothing goes into itself", p.goingTo(["/a/b", "/a/c"], "/a/b/d", false), ["/a/c"]);
 check("moving to the same folder does nothing", [p.goingTo(["/a/b"], "/a", false), p.goingTo(["/a/b"], "/a", true)], [[], ["/a/b"]]);
+check("the folder above", ["/home/r/film/", "/home", "/", "trash:///Old/Day 1", "trash:///Old", "trash:///"].map(p.parentOf), ["/home/r", "/", "/", "trash:///Old", "trash:///", "trash:///"]);
+
+// --- folders beside each other --------------------------------------------------------------------
+check("all of them on the way", p.columns("/home/r", "/home/r/film/Footage", ""), ["/home/r", "/home/r/film", "/home/r/film/Footage"]);
+check("and the one that is open from there", [p.columns("/home/r", "/home/r", "/home/r/film"), p.columns("/", "/usr", "/usr/share")], [["/home/r", "/home/r/film"], ["/", "/usr", "/usr/share"]]);
+check("in the Trash too", p.columns("trash:///", "trash:///Old", "trash:///Old/Day 1"), ["trash:///", "trash:///Old", "trash:///Old/Day 1"]);
+check("a strip that has room stays", [p.slid(0, 900, 660, 440, 660), p.slid(300, 900, 660, 440, 660)], [0, 0]);
+check("a longer one goes on to its end", p.slid(0, 700, 1100, 660, 1100), 400);
+check("but no further than to where somebody works", p.slid(0, 400, 1100, 440, 1100), 440);
+check("and back to there", [p.slid(400, 700, 1100, 220, 440), p.slid(400, 700, 1100, 660, 880)], [220, 400]);
+check("a frame over rows", [p.rowsIn(50, 10, 38, 5), p.rowsIn(-20, 30, 38, 5), p.rowsIn(180, 400, 38, 5), p.rowsIn(200, 400, 38, 5)], [[0, 1], [0], [4], []]);
+
+// --- what can be seen of a list ---------------------------------------------------------------------
+// Ten rows of 38 with 8 of air around them, and room for four.
+const list = (at, more) => ({ count: 10, originY: 0, topMargin: 8, bottomMargin: 8, contentHeight: 380, height: 160, contentY: at, ...more,
+    positionViewAtIndex(row) { this.contentY = Math.max(Math.min(this.contentY, row * 38), (row + 1) * 38 - this.height); } });
+const brought = (at, row, across = 1) => {
+    const one = list(at);
+    p.bring(one, row, across, 0);
+    return one.contentY;
+};
+check("from its first air to its last", [p.ends(list(0)), p.ends(list(0, { contentHeight: 76 }))], [[-8, 228], [-8, -8]]);
+check("a row that can be seen moves nothing", brought(40, 3), 40);
+check("another one comes just into view", [brought(-8, 5), brought(200, 2)], [68, 76]);
+check("the first and the last with their air", [brought(100, 0), brought(0, 9)], [-8, 228]);
+check("and so does all of their row in a grid", [brought(100, 2, 3), brought(0, 8, 5)], [-8, 228]);
 const taken = list => name => list.includes(name);
 check("a free name", p.freeName("Tower.mov", false, taken(["Tower.mov", "Tower 2.mov"])), "Tower 3.mov");
 check("a name with a number keeps it", p.freeName("Scene 4.mov", false, taken(["Scene 4.mov"])), "Scene 4 2.mov");

@@ -9,6 +9,10 @@
 //
 // A window belongs to the project it was opened in, and stays there. The folders
 // of that project come first in the column on the left.
+//
+// `folder` is always the one that somebody works in. The grid and the list show only
+// that one. In columns the folders that lead to it stand before it, and a folder that
+// is chosen in it is open behind it: `into`.
 // =============================================================================
 import QtQuick
 
@@ -62,11 +66,16 @@ FocusScope {
         Memory.pins.map(path => ({ name: Plan.nameOf(path), folder: path })),
         root.projectFolder ? [{ name: root.projectName, folder: root.projectFolder }] : [],
         root.projectRows.map(row => ({ name: row.name, folder: row.path }))).filter(one => one.folder)
-    readonly property var way: root.folder === "" ? [] : Plan.trail(root.folder, root.known)
+    // The folder that is seen, down to the last column. What is new goes there.
+    readonly property string where: root.into || root.folder
+    readonly property var way: root.where === "" ? [] : Plan.trail(root.where, root.known)
     readonly property string title: root.way.length === 0 ? qsTr("Files") : root.way[root.way.length - 1].name || qsTr("This computer")
+    // The place at the left that it belongs to.
+    readonly property string place: root.columns ? root.base : root.way.length > 0 ? root.way[0].folder : ""
 
     property bool begins: false
     function begin(folder: string, file: string): void {
+        root.columns = Memory.columns;
         root.lookInside();
         if (folder !== "")
             root.show(folder, { hope: file ? [file] : [] });
@@ -84,14 +93,18 @@ FocusScope {
     }
 
     function here(): var {
-        return { folder: root.folder, chosen: root.chosen, at: root.at, far: middle.item ? middle.item.gone() : 0 };
+        return { base: root.columns ? root.base : "", folder: root.folder, chosen: root.chosen, at: root.at, far: middle.item ? middle.item.gone() : 0 };
     }
     function go(folder: string): void {
-        if (folder === root.folder && !root.searching)
+        if (folder === root.where && (!root.columns || root.base === root.baseFor(folder)) && !root.searching)
             return;
-        root.behind = root.behind.concat([root.here()]).slice(-60);
-        root.ahead = [];
+        root.leaves(root.here());
         root.show(folder, null);
+    }
+    // Somebody can come back to it.
+    function leaves(from: var): void {
+        root.behind = root.behind.concat([from]).slice(-60);
+        root.ahead = [];
     }
     function back(): void {
         const to = root.behind[root.behind.length - 1];
@@ -113,69 +126,164 @@ FocusScope {
         if (root.bin && Plan.nameOf(root.folder) === "trash:" || root.folder === "/")
             return;
         const from = root.folder;
+        if (root.beside) {
+            // At the first column, one more comes before it.
+            if (from === root.base) {
+                root.leaves(root.here());
+                root.base = Plan.parentOf(from);
+            }
+            root.turnTo(Plan.parentOf(from), [from]);
+            return;
+        }
         root.go(Plan.parentOf(root.folder));
         root.hope = [from];
     }
 
+    // --- how it is shown --------------------------------------------------------------------
+    // The grid and the list belong to a folder. Columns show several folders, so they belong
+    // to the window, and a new window begins the way the last one was.
+    property bool columns: false
+    readonly property string shape: root.columns ? "columns" : root.look.list ? "list" : "grid"
+    function turn(shape: string): void {
+        if (shape === root.shape)
+            return;
+        if (shape === "columns") {
+            root.base = root.place;
+        } else {
+            root.dive();
+            root.change({ list: shape === "list" });
+        }
+        root.columns = shape === "columns";
+        Memory.set("columns", root.columns);
+    }
+
+    // What was found stands in a list, also in a window with columns.
+    readonly property bool beside: root.columns && !root.searching
+    property string base: ""                // the folder in the first column
+    // For one that somebody goes to: its place at the left, or it stays as it is if the way
+    // to it can be seen already.
+    function baseFor(folder: string): string {
+        const place = Plan.trail(folder, root.known)[0].folder;
+        return root.columns && root.base !== "" && place !== folder && Plan.isInside(folder, root.base) ? root.base : place;
+    }
+    readonly property string into: {
+        if (!root.beside || root.bin || root.framing || root.chosen.length !== 1)
+            return "";
+        // Until the folder it lies in has been read, a column stays only if it was there.
+        const path = root.chosen[0];
+        return (root.ready ? root.picked.length === 1 && root.picked[0].folder : !!root.listings[path]) ? path : "";
+    }
+    // Another column is the one that somebody works in now.
+    function turnTo(folder: string, chosen: var): void {
+        root.renaming = "";
+        root.typed = "";
+        root.then = null;
+        root.hope = [];
+        root.folder = folder;
+        root.chosen = chosen;
+        root.from = root.at = chosen[0] || "";
+    }
+    // The one with this folder, because something in it was clicked. The way on from there
+    // stays open as long as nothing else is chosen.
+    function reach(folder: string): void {
+        const at = root.line.indexOf(folder);
+        if (root.beside && at >= 0 && folder !== root.folder)
+            root.turnTo(folder, root.line.slice(at + 1, at + 2));
+    }
+    // The last one.
+    function dive(): void {
+        if (root.into !== "")
+            root.turnTo(root.into, []);
+    }
+    // One further with the keys, to the first thing in it. In an empty one there is none.
+    function enter(): void {
+        const next = root.listings[root.into];
+        if (!next || next.ready && next.paths.length === 0)
+            return;
+        root.dive();
+        root.then = { top: true };
+        root.settle();
+    }
+    // Held over a folder with files at the mouse: it opens.
+    function unfold(file: var): void {
+        if (!root.beside) {
+            root.go(file.path);
+            return;
+        }
+        root.reach(Plan.parentOf(file.path));
+        root.pick(file.path, "only");
+    }
+
     // --- what is in it --------------------------------------------------------------------
-    property var all: []
-    property bool ready: false
-    property string wrong: ""
-    property int odd: 0                     // names that can't be read
+    // Every folder that is open: { path: Listing }. `wished` changes several times while
+    // somebody goes somewhere, and only what it is in the end is opened and shown.
+    property var listings: ({})
+    property var line: []                   // the folders in the columns, or only the one
+    readonly property var wished: root.folder === "" ? [] : root.beside ? Plan.columns(root.base, root.folder, root.into) : [root.folder]
+    onWishedChanged: Qt.callLater(root.arrange)
+    function arrange(): void {
+        const before = root.listings, now = {};
+        root.wished.forEach(path => now[path] = before[path] || listing.createObject(root, { folder: path }));
+        root.listings = now;
+        root.line = root.wished;
+        Object.keys(before).filter(path => !now[path]).forEach(path => before[path].destroy());
+    }
+    Component { id: listing; Listing {} }
+    readonly property var nothing: ({ all: [], files: [], paths: [], ready: false, wrong: "", odd: 0, look: ({}) })
+
+    readonly property var listed: root.listings[root.folder] || root.nothing
+    readonly property var last: root.listings[root.where] || root.nothing
+    readonly property var all: root.listed.all
+    readonly property bool ready: root.listed.ready
+    readonly property string wrong: root.last.wrong
     property var then: null                 // what to go back to, once it is here
     property var hope: []                   // to be chosen as soon as it is there
-    readonly property var look: Memory.viewOf(root.folder)
-    function change(look: var): void { Memory.setView(root.folder, look); }
+    readonly property var look: Memory.viewOf(root.where)
+    function change(look: var): void { Memory.setView(root.where, look); }
 
-    // The longest first needs the length of everything in the folder.
-    property int lengths: 0
-    Timer { interval: 1000; repeat: true; running: root.look.by === "length"; onTriggered: root.lengths = Worker.told }
-    readonly property bool measures: root.look.by === "length" && root.ready
-    onMeasuresChanged: if (root.measures) root.all.filter(file => file.kind === "video" || file.kind === "audio").forEach(file => Worker.want(file))
-
-    readonly property var files: {
-        if (root.searching && root.wish !== "")
-            return root.results;
-        void root.lengths;
-        return Plan.order(Memory.hidden ? root.all : root.all.filter(file => !file.hidden), root.look.by, root.look.turned, file => (Worker.facts[file.path] || Worker.nothing).seconds);
-    }
+    readonly property var files: root.searching && root.wish !== "" ? root.results : root.listed.files
     readonly property var paths: root.files.map(file => file.path)
-    onPathsChanged: {
-        const now = new Set(root.paths);
+    onPathsChanged: root.settle()
+    onReadyChanged: root.settle()
+    function settle(): void {
+        if (!root.ready)
+            return;
+        const now = new Set(root.paths), then = root.then;
         if (root.chosen.some(path => !now.has(path)))
             root.chosen = root.chosen.filter(path => now.has(path));
+        root.then = null;
+        if (then && then.top && root.chosen.length === 0 && root.paths.length > 0) {
+            root.pick(root.paths[0], "only");
+            Qt.callLater(root.reveal);
+        }
+        if (then && then.far !== undefined)
+            Qt.callLater(() => { if (middle.item) middle.item.goTo(then.far); });
         const come = root.hope.filter(path => now.has(path));
         if (come.length === 0)
             return;
         root.hope = [];
         root.chosen = come;
         root.from = root.at = come[0];
-        root.revealAll();
+        // The view hears of them a moment later.
+        Qt.callLater(root.revealAll);
         if (root.renames === come[0])
             root.rename();
         root.renames = "";
     }
 
     function show(folder: string, then: var): void {
-        if (root.folder !== "")
-            Worker.tell({ leave: root.folder });
         root.searching = false;
         root.renaming = "";
-        root.chosen = [];
-        root.from = root.at = "";
-        root.all = [];
-        root.ready = false;
-        root.wrong = "";
-        root.odd = 0;
+        root.base = then && then.base || root.baseFor(folder);
         root.then = then;
         root.hope = then && then.hope || [];
         root.folder = folder;
-        Worker.tell({ look: folder });
+        root.chosen = then && then.chosen || [];
+        root.from = root.at = then && then.at || "";
+        root.settle();
     }
     Component.onDestruction: {
         root.unpeek();
-        if (root.folder !== "")
-            Worker.tell({ leave: root.folder });
         if (root.inside !== "")
             Worker.tell({ outside: root.inside });
     }
@@ -183,8 +291,6 @@ FocusScope {
     Connections {
         target: Worker
         function onBegan(): void {
-            if (root.folder !== "")
-                Worker.tell({ look: root.folder });
             if (root.inside !== "")
                 Worker.tell({ inside: root.inside });
         }
@@ -196,34 +302,12 @@ FocusScope {
                 root.go(next || root.places.home);
         }
         function onListed(folder: string, files: var, said: var): void {
-            if (folder !== root.folder)
-                return;
-            if (said.wrong === "file") {
-                // Somebody asked for a file: then its folder, with the file chosen.
+            // Somebody asked for a file: then its folder, with the file chosen.
+            if (said.wrong === "file" && folder === root.folder)
                 root.show(Plan.parentOf(folder), { hope: [folder] });
-                return;
-            }
-            root.all = files;
-            root.wrong = said.wrong || "";
-            root.odd = said.odd || 0;
-            root.ready = !said.more;
-            if (!root.then || said.more)
-                return;
-            const then = root.then;
-            root.then = null;
-            if (then.chosen) {
-                root.chosen = then.chosen.filter(path => root.paths.includes(path));
-                root.from = root.at = then.at;
-                Qt.callLater(() => { if (middle.item) middle.item.goTo(then.far); });
-            }
-        }
-        function onChanged(folder: string, files: var, gone: var): void {
-            if (folder !== root.folder)
-                return;
-            const all = new Map(root.all.map(file => [file.path, file]));
-            gone.forEach(path => all.delete(path));
-            files.forEach(file => all.set(file.path, file));
-            root.all = [...all.values()];
+            // A folder on the way is gone. The columns before it are still there.
+            if (said.wrong === "gone" && root.beside && folder !== root.base && Plan.isInside(root.folder, folder))
+                root.turnTo(Plan.parentOf(folder), []);
         }
         function onCounted(folder: string, rows: var, wrong: string): void {
             if (folder !== root.inside)
@@ -279,16 +363,21 @@ FocusScope {
             } else if (way === "trash") {
                 root.trash();
             } else {
-                root.move(way, false);
+                // Left and right are the one before and the one after, also in columns.
+                root.move(root.beside ? { left: "up", right: "down" }[way] || way : way, false);
                 if (root.at !== path)
                     root.glance(root.picked[0], true);
             }
         }
         function onEnded(job: var): void {
             // What was put here, or came back, is chosen: so it can be seen between the
-            // others.
-            if (job.made && root.window.front)
-                root.waitFor(job.made.filter(path => Plan.parentOf(path) === root.folder));
+            // others. In columns that is only so in the last one, or the folders behind it
+            // would close while somebody still takes things out of them.
+            const come = job.made && root.window.front ? job.made.filter(path => Plan.parentOf(path) === root.where) : [];
+            if (come.length > 0) {
+                root.dive();
+                root.waitFor(come);
+            }
             // What was found may be gone now, or have another name.
             if (root.searching && root.wish !== "" && job.kind !== "copy") {
                 root.anew = true;
@@ -296,14 +385,10 @@ FocusScope {
             }
         }
     }
-    // Some places far away don't tell when something changes there.
-    function readAgain(): void {
-        Worker.tell({ leave: root.folder });
-        Worker.tell({ look: root.folder });
-    }
+    function readAgain(): void { Object.values(root.listings).forEach(one => one.readAgain()); }
     function waitFor(paths: var): void {
         root.hope = paths;
-        root.pathsChanged();
+        root.settle();
     }
 
     // --- looking for a name ----------------------------------------------------------------
@@ -314,6 +399,7 @@ FocusScope {
     property bool anew: false               // what comes now takes the place of the old results
     signal seeking()
     function seek(): void {
+        root.dive();
         root.searching = true;
         root.seeking();
     }
@@ -348,6 +434,7 @@ FocusScope {
     readonly property var picked: root.files.filter(file => root.isChosen[file.path])
     readonly property int atRow: root.paths.indexOf(root.at)
     readonly property bool several: root.picked.length > 1
+    property bool framing: false            // the mouse pulls a frame over some of them
 
     function pick(path: string, how: string): void {
         const now = Plan.pick(root.paths, root.chosen, root.from, path, how);
@@ -357,11 +444,15 @@ FocusScope {
     }
     function tapped(file: var, count: int, modifiers: int): void {
         root.takeKeys();
-        const plain = !(modifiers & (Qt.ControlModifier | Qt.ShiftModifier));
+        const plain = !(modifiers & (Qt.ControlModifier | Qt.ShiftModifier)), from = root.here(), where = root.where;
+        root.reach(Plan.parentOf(file.path));
         if (count === 2 && plain)
             root.open([file]);
         else if (count === 1 || !plain)
             root.pick(file.path, modifiers & Qt.ControlModifier ? "also" : modifiers & Qt.ShiftModifier ? "until" : "only");
+        // In columns that can already lead somewhere else.
+        if (root.beside && root.where !== where)
+            root.leaves(from);
     }
     function none(): void {
         root.takeKeys();
@@ -384,6 +475,16 @@ FocusScope {
         root.reveal();
     }
     function move(way: string, add: bool): void {
+        if (root.beside && way === "right") {
+            root.enter();
+            return;
+        }
+        if (root.beside && way === "left") {
+            if (root.folder !== root.base)
+                root.turnTo(Plan.parentOf(root.folder), [root.folder]);
+            root.reveal();
+            return;
+        }
         const to = Plan.step(root.atRow, way, middle.item.across, root.files.length, middle.item.page());
         if (to < 0)
             return;
@@ -416,11 +517,14 @@ FocusScope {
         if (root.bin && files.length > 0)
             root.window.ask({ picture: root.icon, title: qsTr("%1 is in the Trash").arg(Words.called(files)), about: qsTr("Bring it back first, and then you can open it."),
                 yes: qsTr("Bring it back"), does: () => Worker.tell({ bring: files.map(file => file.path) }) });
+        else if (folder && folder.path === root.into)
+            root.dive();
         else if (folder)
             root.go(folder.path);
         else if (files.length > 0)
             Worker.tell({ open: files.map(file => file.path), app: "" });
     }
+    function goIn(): void { root.into !== "" ? root.enter() : root.open(root.picked); }
     readonly property string icon: Qt.resolvedUrl("../../miracle/art/icons/files.png")
     function openWith(id: string): void { Worker.tell({ open: root.real(root.picked), app: id }); }
     // The quick look stands in a window of its own. With the arrows it goes through
@@ -451,6 +555,8 @@ FocusScope {
         if (files.length === 0 || !root.writes)
             return;
         root.searching = false;
+        root.say("", "", null);
+        root.dive();
         Worker.tell({ [Memory.cut ? "move" : "copy"]: files, to: root.folder, twin: Words.twin });
         if (Memory.cut)
             Memory.copy([], false);
@@ -491,6 +597,7 @@ FocusScope {
         if (!root.writes)
             return;
         root.searching = false;
+        root.dive();
         root.tag = Worker.tag();
         Worker.tell({ make: qsTr("New folder"), in: root.folder, tag: root.tag });
     }
@@ -620,7 +727,7 @@ FocusScope {
     function plusMenu(): var {
         const files = Memory.pasted();
         return [{ text: qsTr("New folder"), hint: "Shift Cmd N", off: !root.writes, does: () => root.newFolder() },
-            { text: qsTr("New window"), hint: "Cmd N", does: () => root.another(root.folder) }, null,
+            { text: qsTr("New window"), hint: "Cmd N", does: () => root.another(root.where) }, null,
             { text: qsTr("Paste"), hint: "Cmd V", off: files.length === 0 || !root.writes, does: () => root.paste() }];
     }
     // On an empty place in a folder.
@@ -635,7 +742,7 @@ FocusScope {
     function mainMenu(): var {
         const some = root.picked.length > 0;
         return [
-            { text: qsTr("New window"), hint: "Cmd N", does: () => root.another(root.folder) },
+            { text: qsTr("New window"), hint: "Cmd N", does: () => root.another(root.where) },
             { text: qsTr("New folder"), hint: "Shift Cmd N", off: !root.writes, does: () => root.newFolder() },
             { text: qsTr("Find"), hint: "Cmd F", does: () => root.seek() },
             null, ...root.undoRows(), null,
@@ -645,8 +752,9 @@ FocusScope {
             null,
             { text: qsTr("Order"), more: root.orderRows() },
             { text: qsTr("View"), more: [
-                { text: qsTr("Grid"), hint: "Cmd 1", on: !root.look.list, does: () => root.change({ list: false }) },
-                { text: qsTr("List"), hint: "Cmd 2", on: root.look.list, does: () => root.change({ list: true }) }, null,
+                { text: qsTr("Grid"), hint: "Cmd 1", on: root.shape === "grid", does: () => root.turn("grid") },
+                { text: qsTr("List"), hint: "Cmd 2", on: root.shape === "list", does: () => root.turn("list") },
+                { text: qsTr("Columns"), hint: "Cmd 3", on: root.shape === "columns", does: () => root.turn("columns") }, null,
                 { text: qsTr("Details"), hint: "Cmd I", on: Memory.details, does: () => Memory.set("details", !Memory.details) },
                 { text: qsTr("Hidden files"), hint: "Cmd H", on: Memory.hidden, does: () => Memory.set("hidden", !Memory.hidden) }] },
             { text: qsTr("Go"), more: [
@@ -658,6 +766,7 @@ FocusScope {
         ];
     }
     function popFile(file: var, item: Item, x: real, y: real): void {
+        root.reach(Plan.parentOf(file.path));
         if (!root.isChosen[file.path])
             root.pick(file.path, "only");
         root.window.frame.pop(root.pickedRows(), x, y, item);
@@ -668,12 +777,12 @@ FocusScope {
     readonly property var ways: ({ [Qt.Key_Left]: "left", [Qt.Key_Right]: "right", [Qt.Key_Up]: "up", [Qt.Key_Down]: "down",
         [Qt.Key_Home]: "first", [Qt.Key_End]: "last", [Qt.Key_PageUp]: "above", [Qt.Key_PageDown]: "below" })
     readonly property var keys: ({
-        "Ctrl N": () => root.another(root.folder), "Ctrl Shift N": () => root.newFolder(), "Ctrl F": () => root.seek(), "Ctrl W": () => root.window.left(),
+        "Ctrl N": () => root.another(root.where), "Ctrl Shift N": () => root.newFolder(), "Ctrl F": () => root.seek(), "Ctrl W": () => root.window.left(),
         "Ctrl Z": () => root.undo(), "Ctrl Shift Z": () => root.redo(), "Ctrl Y": () => root.redo(),
         "Ctrl C": () => root.copy(false), "Ctrl X": () => root.copy(true), "Ctrl V": () => root.paste(), "Ctrl D": () => root.twin(), "Ctrl A": () => root.chosen = root.paths,
-        "Ctrl 1": () => root.change({ list: false }), "Ctrl 2": () => root.change({ list: true }), "Ctrl H": () => Memory.set("hidden", !Memory.hidden),
+        "Ctrl 1": () => root.turn("grid"), "Ctrl 2": () => root.turn("list"), "Ctrl 3": () => root.turn("columns"), "Ctrl H": () => Memory.set("hidden", !Memory.hidden),
         "Ctrl I": () => Memory.set("details", !Memory.details), "Alt Return": () => Memory.set("details", !Memory.details),
-        "Return": () => root.open(root.picked), "Ctrl O": () => root.open(root.picked), "Ctrl Down": () => root.open(root.picked), "Alt Down": () => root.open(root.picked),
+        "Return": () => root.goIn(), "Ctrl O": () => root.goIn(), "Ctrl Down": () => root.goIn(), "Alt Down": () => root.goIn(),
         "Ctrl Up": () => root.up(), "Alt Up": () => root.up(), "Ctrl [": () => root.back(), "Alt Left": () => root.back(), "Ctrl ]": () => root.forward(), "Alt Right": () => root.forward(),
         "Space": () => root.peek(), "F2": () => root.rename(), "Ctrl R": () => root.readAgain(),
         "Delete": () => root.trash(), "Ctrl Backspace": () => root.trash(), "Shift Delete": () => root.erase(), "Ctrl Shift Backspace": () => root.erase(),
@@ -706,7 +815,7 @@ FocusScope {
     Timer { id: quiet; interval: 7000; onTriggered: root.note = { text: "", more: "", does: null } }
 
     // --- what it looks like ------------------------------------------------------------------------------------------
-    readonly property bool wide: root.width >= 760 && Memory.details
+    readonly property bool wide: root.width >= 760 && Memory.details && !root.beside
     readonly property Load load: cart
 
     Places {
@@ -725,7 +834,7 @@ FocusScope {
 
         Crumbs {
             id: crumbs
-            visible: root.searching || root.way.length > 1
+            visible: root.searching || !root.columns && root.way.length > 1
             x: 13
             y: 10
             width: parent.width - 26
@@ -734,14 +843,15 @@ FocusScope {
         Loader {
             id: middle
             anchors { fill: parent; topMargin: crumbs.visible ? 44 : 0; bottomMargin: 44 }
-            sourceComponent: root.look.list ? lines : tiles
+            sourceComponent: root.beside ? strip : root.shape === "grid" ? tiles : lines
             // Who goes from one to the other still sees what is chosen.
             onLoaded: root.revealAll()
             // Something that comes from elsewhere can be let go anywhere here.
-            Landing { id: anywhere; view: root; wide: true; folder: root.writes || root.bin ? root.folder : "" }
+            Landing { id: anywhere; view: root; wide: true; folder: !root.beside && (root.writes || root.bin) ? root.folder : "" }
         }
         Component { id: tiles; Tiles { view: root } }
         Component { id: lines; Lines { view: root } }
+        Component { id: strip; Columns { view: root } }
 
         Rectangle {
             visible: anywhere.over && !root.load.ours
@@ -752,7 +862,7 @@ FocusScope {
         }
 
         Column {
-            visible: root.files.length === 0 && (root.ready || root.wrong !== "") && !root.finding
+            visible: !root.beside && root.files.length === 0 && root.ready && !root.finding
             anchors.centerIn: middle
             width: Math.min(300, parent.width - 40)
             spacing: 12
@@ -767,12 +877,13 @@ FocusScope {
                 width: parent.width
                 horizontalAlignment: Text.AlignHCenter
                 wrapMode: Text.Wrap
-                text: root.wrong === "gone" ? qsTr("This folder isn't there any more.") : root.wrong === "closed" ? qsTr("This folder is closed for you.") : root.wrong !== "" ? root.wrong
-                    : root.searching ? qsTr("Nothing here is called that.") : root.bin ? qsTr("The Trash is empty.") : qsTr("Nothing in here yet.")
+                text: root.searching && root.wrong === "" ? qsTr("Nothing here is called that.") : Words.nothingIn(root.wrong, root.bin)
                 color: Look.quiet
                 font { family: Look.words; pixelSize: 15 }
             }
         }
+
+        Rectangle { visible: root.beside; anchors { top: middle.bottom; left: parent.left; right: parent.right } height: 1; color: Look.line }
 
         // How much it is, or for a moment what just happened.
         Row {
@@ -784,8 +895,8 @@ FocusScope {
                 elide: Text.ElideRight
                 textFormat: Text.PlainText
                 text: root.note.text || (root.searching && root.wish !== "" ? (root.finding ? qsTr("Looking for “%1”").arg(root.wish) : qsTr("%1 found").arg(Words.many(root.files.length, Plan.wordFor(root.files))))
-                    : root.several ? qsTr("%1 chosen").arg(Words.together(root.picked)) : Words.together(root.files))
-                    + (root.note.text || root.odd === 0 ? "" : ", " + qsTr("%1 with a name that can't be read").arg(root.odd))
+                    : root.several ? qsTr("%1 chosen").arg(Words.together(root.picked)) : Words.together(root.into !== "" ? root.last.files : root.files))
+                    + (root.note.text || root.last.odd === 0 ? "" : ", " + qsTr("%1 with a name that can't be read").arg(root.last.odd))
                 color: root.note.text ? Look.ink : Look.quiet
                 font { family: Look.words; pixelSize: Look.small }
             }
@@ -812,9 +923,10 @@ FocusScope {
     }
 
     Rectangle { visible: root.wide; x: root.width - 238; width: 1; height: parent.height; color: Look.line }
-    readonly property var told: beside.item ? beside.item.rows : []
+    // What stands about it right now, wherever that is.
+    readonly property var told: (root.beside ? middle.item?.told : panel.item?.rows) ?? []
     Loader {
-        id: beside
+        id: panel
         active: root.wide
         x: root.width - 220
         width: 204

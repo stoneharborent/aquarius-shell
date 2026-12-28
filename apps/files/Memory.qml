@@ -6,11 +6,13 @@
 // Kept in ~/.local/state/miracleos/files.json:
 //
 //   {
-//     "views": { "/run/media/me/T7/Footage": { "list": true, "by": "new", "turned": false } },
+//     "views": { "/run/media/me/T7/Footage": { "list": true, "by": "new", "turned": false, "wide": 260 } },
 //     "pins": ["/run/media/me/T7/Fonts"],     folders put in the column on the left
-//     "hidden": false, "details": true
+//     "hidden": false, "details": true,
+//     "columns": true, "wide": 220            the last window had columns, and how wide they are
 //   }
 //
+// A folder has a "wide" of its own once somebody has pulled its column.
 // A project's own folder is not here. That one belongs to the project, so it is
 // in desktop.json: "folder".
 // =============================================================================
@@ -28,9 +30,12 @@ Singleton {
     id: root
 
     property var saved: ({})
+    property bool known: false              // the file has been read, or there is none yet
     readonly property var pins: Array.isArray(root.saved.pins) ? root.saved.pins.filter(path => typeof path === "string") : []
     readonly property bool hidden: root.saved.hidden === true
     readonly property bool details: root.saved.details !== false
+    readonly property bool columns: root.saved.columns === true
+    readonly property int wide: root.saved.wide > 0 ? root.saved.wide : 220
 
     function set(name: string, value: var): void {
         root.saved = Object.assign({}, root.saved, { [name]: value });
@@ -47,6 +52,16 @@ Singleton {
         views[folder] = now;
         Object.keys(views).slice(0, -300).forEach(old => delete views[old]);
         root.set("views", views);
+    }
+    // All columns at once. Then none of them has a width of its own any more.
+    function widen(to: int): void {
+        const views = Object.assign({}, root.saved.views);
+        Object.keys(views).forEach(folder => {
+            views[folder] = Object.assign({}, views[folder]);
+            delete views[folder].wide;
+        });
+        root.saved = Object.assign({}, root.saved, { views: views });
+        root.set("wide", to);
     }
     function pin(folder: string, on: bool): void {
         root.set("pins", root.pins.filter(one => one !== folder).concat(on ? [folder] : []));
@@ -93,6 +108,8 @@ Singleton {
             } catch (error) {
                 root.saved = {};            // then every folder looks as it always does
             }
+            root.known = true;
         }
+        onLoadFailed: root.known = true
     }
 }
