@@ -162,7 +162,7 @@ function send(status) {
         return;
     }
     going ??= card("send");
-    count(going, toSend.bytes - uploading.reduce((sum, one) => sum + one.sentBytes, 0));
+    count(going, toSend.bytes);
     Object.assign(going, uploading.length === toSend.files ? called(uploading.map(one => one.path)) : { number: toSend.files, word: "files", first: "" });
     // Saving a script takes no time, and nobody has to hear of that.
     if (now() - going.began > 2)

@@ -40,8 +40,10 @@ Singleton {
     }
     // Where it stands in Miracle Drive, for a mark that cloud.js tells. "" if it is simply here.
     function stands(mark: var, folder: bool): string {
-        const part = mark && mark.totalBytes > 0 && mark.doneBytes > 0 ? Math.floor(100 * mark.doneBytes / mark.totalBytes) : 0;
-        switch (mark ? mark.state : "") {
+        const state = mark ? mark.state : "", part = mark && mark.totalBytes > 0 && mark.doneBytes > 0 ? Math.floor(100 * mark.doneBytes / mark.totalBytes) : 0;
+        if (Worker.cloud.state === "offline" && ["coming", "sending"].includes(state))
+            return qsTr("Waits for your Drive");
+        switch (state) {
         case "away": return qsTr("In your Drive, not here yet");
         case "coming": return part > 0 ? qsTr("On its way here, %1%").arg(part) : qsTr("On its way here");
         case "noRoom": return qsTr("Comes as soon as there is room here");
