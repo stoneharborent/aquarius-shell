@@ -117,7 +117,7 @@ impl Target {
     }
 
     /// Nothing of it may be shown, or there is nothing to show.
-    fn is_unseen(&self) -> bool {
+    pub fn is_unseen(&self) -> bool {
         self.private || self.app.is_empty()
     }
 }

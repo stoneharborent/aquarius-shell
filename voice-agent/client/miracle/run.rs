@@ -170,7 +170,10 @@ pub fn script(args: &[String]) -> i32 {
 
 fn work<T: Transport>(setup: &Setup, apps: &Rc<Apps>, world: &Shared, transport: T, words: &str) -> Result<End, String> {
     let target = world.borrow_mut().aim_front()?;
-    tell(json!({ "event": "app", "name": target.name }));
+    // It leaves some apps alone, so it doesn't say either that it works in one.
+    if !target.is_unseen() {
+        tell(json!({ "event": "app", "name": target.name }));
+    }
     let mut config = ClientConfig::new("miracle-linux/0.1");
     config.mode = Mode::Drive;
     config.drive_consent = true;
