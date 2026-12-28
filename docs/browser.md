@@ -1,0 +1,157 @@
+# Our own browser
+
+*The second app that belongs to MiracleOS itself. Royce asked for it on December 27, 2026.
+It is the Linux side of Browse, the browser on the iPhone and the Mac, as planned on
+December 6 in the repository `aquarius-browser` (`docs/specs/2026-12-06-box-sync.md`).*
+
+**Where it stands on December 28, 2026:** everything behind the window works, and was tried
+with a real Firefox. The window itself still looks like Firefox: Royce picks its look from
+drawings first. "Browse" is its name for now.
+
+---
+
+## What it is
+
+Inside it is Firefox. The name, the start and the rules are ours, and it keeps itself in
+step with Browse on the phone.
+
+**Why Firefox?** Every browser needs a new version every two weeks, because somebody always
+finds a new way to break in. MiracleOS gets Firefox from the makers of the system, together
+with all other updates. We change nothing inside of it, so we never have to build a browser
+ourselves, and nobody waits for us to be safe. Bitwarden works in it, and of the three
+engines we measured it needs the least memory.
+
+**The normal Firefox stays as it is.** Ours has its own folder, its own data and its own
+icon. You can have both open, and neither knows of the other.
+
+---
+
+## The same on the phone and here
+
+| What | How it works |
+|---|---|
+| Open pages and tab groups | What you open on the phone is here too. It loads when you look at it, so twenty pages from the phone don't slow anything down. |
+| Favorites | The same ones, in the same order. |
+| History | A page you saw on the phone is found here when you type a piece of its name. |
+| Settings | The search engine, whether trackers are blocked, the sites where you let them in, the zoom you gave a site, and Enhanced Security. |
+| Passwords | They are in Bitwarden, and Bitwarden keeps them in your box. The browser itself never saves one. |
+
+**It goes through your own box, and through nobody else.** You sign in once, for your
+Drive, and the browser goes along with that. If the box can't be reached, everything still
+works, and the news is exchanged later. Without a box it is a browser like any other, and
+all of this stays on this computer.
+
+**This never leaves the computer:** private pages, downloads, what you allowed a site (like
+the camera), and files that you open from your own disk.
+
+If you change the same thing in two places, the later change wins. A page you closed on one
+device closes on the others. Only when you are in the middle of writing something in it, it
+stays open.
+
+---
+
+## What it promises
+
+These are the same promises Browse makes on the phone.
+
+- **The secure page first.** Where a site has none, it asks before it shows the other one.
+- **Trackers stay out.** If a site needs them, you can let them in for that site alone.
+- **Links lose what follows you around.** The piece at the end that says who clicked an ad
+  or a post is cut off. What the link needs stays.
+- **Every site is told that it may not sell or share** what it learns about you.
+- **What you type stays here** until you press Return. There are suggestions from your
+  pages, favorites and history, and none from the internet.
+- **A download is saved, and doesn't open by itself.**
+- **Private pages leave nothing behind,** and the box doesn't hear of them either.
+
+### Who it talks to by itself
+
+A check opens the browser, writes down everybody it wants to talk to in its first quarter of
+a minute, and fails if there is one that isn't in this list. What it usually does once a day,
+it does at once for that check.
+
+| Where | Why |
+|---|---|
+| your box | what is the same on every device |
+| `addons.mozilla.org` | Bitwarden, once, and its updates (`versioncheck-bg.addons.mozilla.org`) |
+| `firefox.settings.services.mozilla.com`, `shavar.services.mozilla.com` | the lists of trackers, and of certificates that don't count any more |
+| `safebrowsing.googleapis.com` | the list of dangerous sites. The browser compares addresses with its own copy. Only when one looks like a match does it ask Google, and then with a short code that stands for many addresses. |
+| `aus5.mozilla.org`, `update.googleapis.com`, `ciscobinary.openh264.org` | what plays protected video and the video in calls |
+
+A normal Firefox also talks to Mozilla's servers for ads, for your location, for messages,
+and for reports about how you use it. All of that is off.
+
+---
+
+## What it doesn't do
+
+- **Messages from a site whose page is closed.** For that, the browser would hold a line to
+  Mozilla open all day. Browse doesn't do it either. While the page is open, they come.
+- **Enhanced Security only for private pages.** On the phone, private pages always have it.
+  Here it counts for the whole browser or not at all.
+- **Netflix and other protected video on a Mac.** Not yet. Google doesn't offer the part
+  that unlocks it for a Mac with Linux.
+- **What Browse left out on purpose:** Reader, Reading List, profiles, AI, VPN. Firefox has
+  some of these, and they are off.
+- **A Mozilla account.** Your box does what that would do.
+
+---
+
+## How it is made
+
+| File | What is in it |
+|---|---|
+| `session/gnome/miracleos-browser` | The command that starts it. It says where your data is. |
+| `apps/browser/app/make.sh` | Makes the folder it starts from: links to all of Firefox's files, and three files of ours. The image does that again with every new Firefox. |
+| `apps/browser/app/miracle.cfg` | Our settings, each with its reason. You can change all of them in the browser. |
+| `apps/browser/app/policies.json` | What stays off for good, and that Bitwarden is there from the start. |
+| `apps/browser/start.mjs` | What runs first: the name, Bitwarden's way to the box, and everything below. |
+| `apps/browser/name/` | Its name. Mozilla's rules say that a Firefox somebody changed must not be called Firefox. |
+| `apps/browser/records.mjs` | The rules for two devices that changed the same thing. **The phone and the box follow the same ones, so nothing in here can be changed on this side alone.** |
+| `apps/browser/pages.mjs`, `favorites.mjs`, `visits.mjs`, `settings.mjs` | What stands between Firefox and those rules: the open pages, the favorites, the history, the settings. |
+| `apps/browser/store.mjs` | Keeps what it knows on this computer. |
+| `apps/browser/sync.mjs`, `account.mjs` | The way to the box, and who is signed in there. |
+
+**If our part breaks, the browser still opens.** It is a Firefox with our settings then, and
+the open pages are still there. A new version of Firefox can do that, because it moves its
+own parts around now and then. That is what the checks below are for.
+
+---
+
+## Trying it
+
+On a computer with MiracleOS, open a terminal:
+
+```
+miracleos-browser                      # a window
+miracleos-browser example.com          # that page, in the window that is open
+miracleos-browser --private-window     # a private window
+```
+
+Without MiracleOS, on any Linux computer with Firefox, from the folder of this repository:
+
+```
+apps/browser/app/make.sh /usr/lib64/firefox /tmp/our-browser "$PWD/apps/browser"
+MIRACLE_BROWSER=/tmp/our-browser session/gnome/miracleos-browser
+```
+
+On some computers Firefox is in `/usr/lib/firefox` instead.
+
+Your data is in `~/.local/share/miracleos/browser`. If you want to start from zero, close
+the browser and give that folder another name. What the box has comes back by itself.
+
+If something goes wrong, look for lines with `MiracleOS:` in the log:
+`journalctl --user --since today | grep MiracleOS:`
+
+### The checks
+
+| Check | What it tries | Where it runs |
+|---|---|---|
+| `node tests/browser-tests.mjs` | The rules in `records.mjs` | anywhere with Node |
+| `node tests/browser-firefox-tests.mjs /usr/lib64/firefox/firefox` | The browser, a pretend box and a pretend phone: pages, groups, favorites, history and settings go to and fro | Linux with Firefox |
+| `node tests/browser-app-tests.mjs /usr/lib64/firefox` | The whole browser: its name, its promises, who it talks to, and Bitwarden's way to the box | Linux with Firefox |
+
+None of them needs the internet, and none touches your own Firefox.
+
+**Not tried yet:** a real Mac, a real box, and the real Bitwarden. A small stand-in with
+Bitwarden's name was used instead.
