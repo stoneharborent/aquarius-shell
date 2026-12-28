@@ -22,15 +22,18 @@ FocusScope {
     property Item under: null
     property real startX: 0
     property real startY: 0
+    // Whether `startX` is where it ends, and not where it begins.
+    property bool ends: false
     readonly property bool open: root.rows.length > 0
     property Item before: null
 
-    function show(rows: var, x: real, y: real, under: Item): void {
+    function show(rows: var, x: real, y: real, under: Item, ends: bool): void {
         if (!root.open)
             root.before = root.Window.activeFocusItem;
         root.startX = x;
         root.startY = y;
         root.under = under || null;
+        root.ends = ends === true;
         root.rows = root.tidy(rows);
         first.at = -1;
         root.forceActiveFocus();
@@ -97,7 +100,7 @@ FocusScope {
         id: first
         rows: root.rows
         room: root.height - 16
-        x: Math.max(8, Math.min(root.width - width - 8, root.startX))
+        x: Math.max(8, Math.min(root.width - width - 8, root.startX - (root.ends ? width : 0)))
         y: Math.max(8, Math.min(root.height - height - 8, root.startY))
         onAtChanged: second.at = -1
         onUsed: row => root.use(row)

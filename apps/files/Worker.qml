@@ -42,7 +42,7 @@ Singleton {
     signal taken(string name, int tag)
     signal ended(var job)
     signal asked(var clash)
-    signal without(var paths)               // the Trash can't have these
+    signal without(var paths, string called)    // the Trash can't have these
     signal closed(string path)              // no app opens it
     signal mounted(string drive, string folder)
     signal unplug(string name)
@@ -150,7 +150,7 @@ Singleton {
         } else if (said.taken !== undefined) {
             root.taken(said.taken, said.tag || 0);
         } else if (said.cannot) {
-            root.without(said.cannot);
+            root.without(said.cannot, Words.name(said));
         } else if (said.closed !== undefined) {
             root.closed(said.closed);
         } else if (said.mounted !== undefined) {

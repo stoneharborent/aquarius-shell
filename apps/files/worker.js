@@ -27,7 +27,7 @@
 //         {"places": { home, own: { documents, ... }, drives, bin }} {"can": { zip, ready }}
 //         {"about": path, changed, picture, seconds} {"facts": path, ...} {"sum": tag, size, files, folders}
 //         {"used": path, in: [name]} {"apps": path, type, first, usual, all, more} {"closed": path}
-//         {"job": {...}} {"ask": {...}} {"cannot": [path]} {"past": { undo, redo }}
+//         {"job": {...}} {"ask": {...}} {"cannot": [path], number, word, first} {"past": { undo, redo }}
 //         {"made": path, tag} {"renamed": [from, to], tag} {"taken": name, tag}
 //         {"found": text, in, files, done}
 //         {"mounted": drive, folder} {"unplug": drive, name} {"wrong": what, why, name}
@@ -41,6 +41,7 @@ import GObject from "gi://GObject";
 
 import { hear, later, say } from "../talk.js";
 import * as About from "./about.js";
+import * as Edits from "./edits.js";
 import * as Folders from "./folders.js";
 import * as Jobs from "./jobs.js";
 
@@ -150,7 +151,7 @@ await hear({
     about: files => About.about(files),
     facts: (path, all) => About.facts(path, all.real),
     sum: (paths, all) => sum(paths, all.tag),
-    used: (path, all) => About.used(path, all.in),
+    used: (path, all) => Edits.used(path, all.in),
     apps: (path, all) => About.apps(path, all.real),
     open: (paths, all) => About.open(paths, all.app),
     always: (type, all) => About.always(type, all.app),

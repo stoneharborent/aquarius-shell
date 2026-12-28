@@ -131,6 +131,36 @@ const size = await hear(one => one.sum === 7, "a sum");
 check("how much it is", [size.files, size.folders, size.size], [6, 4, 10]);
 tell({ look: join(film, "Nowhere") });
 check("a folder that isn't there", (await hear(one => one.list?.endsWith("Nowhere"), "a wrong list")).wrong, "gone");
+tell({ look: join(film, "Footage/Hand.mov") });
+check("a file isn't a folder", (await hear(one => one.list?.endsWith("Hand.mov"), "a list of a file")).wrong, "file");
+
+// --- where a clip is used ------------------------------------------------------------------------
+const uses = async () => {
+    tell({ used: join(film, "Footage/Tower, wide.mov"), in: film });
+    return (await hear(one => one.used, "where it is used")).in;
+};
+check("in no edit yet", await uses(), []);
+put(join(film, "Exports/Rough cut 3.fcpxml"), `<asset src="file:///Film/Footage/Tower,%20wide.mov"/>`);
+put(join(film, "Exports/Other.edl"), "* FROM CLIP NAME: Hand.mov");
+check("in an edit of another app", await uses(), ["Rough cut 3"]);
+const editor = join(home, ".openchatcut"), projects = [{ id: "p1", name: "Older", updatedAt: 1 }, { id: "p2", name: "Newer", updatedAt: 2 }, { id: "p3", name: "Thrown away", updatedAt: 3, deletedAt: 4 }, { id: "p4", name: "Without it", updatedAt: 5 }];
+const project = one => JSON.stringify({ assets: [{ name: one.id === "p4" ? "Hand.mov" : "Tower, wide.mov" }] });
+put(join(editor, "project-store-v1/projects.json"), JSON.stringify(projects));
+for (const one of projects)
+    put(join(editor, `project-store-v1/project%3A${one.id}.json`), project(one));
+check("in our Editor", await uses(), ["Newer", "Older", "Rough cut 3"]);
+// Newer versions of it keep them in a database, and somebody can say where.
+const elsewhere = join(home, "Edits");
+fs.mkdirSync(elsewhere);
+put(join(editor, "data-dir.json"), JSON.stringify({ version: 1, dataDir: "~/Edits" }));
+const made = spawnSync("python3", ["-c", `import json, sqlite3, sys
+db = sqlite3.connect(sys.argv[1])
+db.execute("CREATE TABLE kv (k TEXT PRIMARY KEY, v TEXT NOT NULL)")
+db.executemany("INSERT INTO kv VALUES (?, ?)", json.loads(sys.argv[2]))
+db.commit()`, join(elsewhere, "project-store-v1.sqlite3"), JSON.stringify([["projects", JSON.stringify(projects.slice(1))], ...projects.slice(1).map(one => [`project:${one.id}`, project(one)])])]);
+check("in its database", [made.status, await uses()], [0, ["Newer", "Rough cut 3"]]);
+for (const name of ["Rough cut 3.fcpxml", "Other.edl"])
+    fs.rmSync(join(film, "Exports", name));
 
 // --- copying --------------------------------------------------------------------------------------
 const clip = put(join(film, "Footage/Long.mov"), randomBytes(30e6), "2026-12-20T18:00:00Z");
@@ -139,6 +169,7 @@ let one = await job({ copy: [clip], to: join(film, "Exports") });
 check("a copy is the same", [one.state, sum(join(film, "Exports/Long.mov")) === print, all(join(film, "Exports"))], ["done", true, ["Long.mov", "Trailer.mp4"]]);
 check("and as old", fs.statSync(join(film, "Exports/Long.mov")).mtimeMs, fs.statSync(clip).mtimeMs);
 check("it says what is new", one.made, [join(film, "Exports/Long.mov")]);
+check("and what it was", [one.number, one.word, one.first], [1, "clips", "Long"]);
 one = await job({ copy: [clip], to: join(film, "Footage") });
 check("one more in the same folder", sum(join(film, "Footage/Long 2.mov")), print);
 await job({ copy: [join(film, "Footage"), join(film, "Scripts")], to: join(film, "Exports") });
@@ -184,11 +215,14 @@ put(join(day, "1.mov"), "old");
 put(join(card, "1.mov"), "new");
 put(join(card, "2.mov"), "new");
 put(join(card, "more/3.mov"), "new");
+put(join(day, "sound/1.wav"), "old");
+put(join(card, "sound/2.wav"), "new");
 await clash({ move: [card], to: home }, { how: "replace" }, { how: "both" });
-check("two folders become one", [all(day), text(join(day, "1.mov")), fs.existsSync(card)], [["1 2.mov", "1.mov", "2.mov", "more", "more/3.mov"], "old", false]);
+check("two folders become one, and the folders in them too", [all(day), text(join(day, "1.mov")), fs.existsSync(card)],
+    [["1 2.mov", "1.mov", "2.mov", "more", "more/3.mov", "sound", "sound/1.wav", "sound/2.wav"], "old", false]);
 tell({ back: "undo" });
 await hear(over, "undo a move");
-check("and two again", [all(day), all(card)], [["1.mov"], ["1.mov", "2.mov", "more", "more/3.mov"]]);
+check("and two again", [all(day), all(card)], [["1.mov", "sound", "sound/1.wav"], ["1.mov", "2.mov", "more", "more/3.mov", "sound", "sound/2.wav"]]);
 
 // --- moving, names, the Trash ----------------------------------------------------------------------------
 one = await job({ move: [join(film, "Footage/Long 2.mov")], to: join(film, "Scripts") });

@@ -102,6 +102,7 @@ ShellRoot {
                 order: view.look.by,
                 names: view.files.slice(0, 60).map(file => file.name),
                 chosen: view.picked.map(file => file.name),
+                far: Math.round(view.here().far),
                 pictures: view.files.filter(file => Worker.fact(file.path).picture !== "").length,
                 lengths: view.files.map(file => Worker.fact(file.path).seconds).filter(seconds => seconds > 0),
                 project: view.projectName,

@@ -36,6 +36,11 @@ Singleton {
         return files.length === 1 ? qsTr("“%1”").arg(Plan.shortName(files[0])) : root.many(files.length, Plan.wordFor(files));
     }
 
+    // The same for what the helper tells: { number, word, first }.
+    function name(some: var): string {
+        return some.number === 1 ? qsTr("“%1”").arg(some.first) : root.many(some.number, some.word);
+    }
+
     // "Dec 23", or with the year if it was another one, and what time it was today.
     function day(seconds: real, exact: bool): string {
         if (!(seconds > 0))
@@ -50,9 +55,8 @@ Singleton {
 
     // --- jobs ------------------------------------------------------------------------------
     function job(one: var): string {
-        const what = one.number === 1 ? qsTr("1 thing") : qsTr("%1 things").arg(one.number);
         return ({ copy: qsTr("Copying %1"), move: qsTr("Moving %1"), trash: qsTr("Throwing away %1"), "delete": qsTr("Deleting %1"),
-            restore: qsTr("Bringing back %1"), zip: qsTr("Zipping %1"), undo: qsTr("Undoing it"), redo: qsTr("Doing it again") })[one.kind].replace("%1", what);
+            restore: qsTr("Bringing back %1"), zip: qsTr("Zipping %1"), undo: qsTr("Undoing it"), redo: qsTr("Doing it again") })[one.kind].arg(root.many(one.number, one.word));
     }
     function left(one: var): string {
         if (one.state === "waiting")

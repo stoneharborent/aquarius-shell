@@ -25,7 +25,7 @@ Item {
     readonly property var projectRows: {
         const view = root.view;
         if (view.projectFolder === "" || view.projectWrong !== "")
-            return [{ glyph: "plus", name: view.projectWrong !== "" ? qsTr("Find its folder") : qsTr("Give it a folder"), does: row => view.window.frame.pop(root.giveRows(), 0, row.height + 6, row) }];
+            return [{ glyph: "plus", name: view.projectWrong !== "" ? qsTr("Find its folder") : qsTr("Give it a folder"), does: row => view.window.frame.popUnder(root.giveRows(), row) }];
         const rows = view.projectRows.map(row => ({ glyph: Plan.signOf(row.name), name: row.name, path: row.path, tail: row.count > 0 ? row.count.toLocaleString(Qt.locale(), "f", 0) : "", menu: () => root.rowsFor(row.path, false) }));
         if (rows.length === 0)
             return [{ glyph: "folder", name: Plan.nameOf(view.projectFolder), path: view.projectFolder, menu: () => root.rowsFor(view.projectFolder, false) }];

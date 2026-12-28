@@ -19,7 +19,7 @@ import Gio from "gi://Gio";
 import GLib from "gi://GLib";
 
 import { complain, later, say, wait } from "../talk.js";
-import { BIN, LOOK, children, entry, fileOf, isGone, isStopped, pathOf, plan } from "./folders.js";
+import { BIN, LOOK, children, entry, fileOf, isGone, isStopped, kindOf, pathOf, plan } from "./folders.js";
 
 const { FileCopyFlags: How, FileType: Type, IOErrorEnum: Wrong } = Gio;
 const LINKS = Gio.FileQueryInfoFlags.NOFOLLOW_SYMLINKS, NORMAL = GLib.PRIORITY_DEFAULT;
@@ -43,8 +43,19 @@ let count = 0;
 class Stopped extends Error {}
 class Over extends Error {}             // it makes no sense to go on
 
+// What the window needs to say "9 clips" or "“Dawn”". For the word a look at some of
+// them is enough.
+function look(path) {
+    const name = GLib.path_get_basename(path), folder = GLib.file_test(path, GLib.FileTest.IS_DIR);
+    return { name, folder, kind: folder ? "folder" : kindOf(name, Gio.content_type_guess(name, null)[0]) };
+}
+export function called(files) {
+    const some = files.slice(0, 200).map(look);
+    return { number: files.length, word: plan.wordFor(some), first: some.length > 0 ? plan.shortName(some[0]) : "" };
+}
+
 function begin(kind, files, to = "") {
-    const job = { id: ++count, kind, to, files, state: "waiting", all: 0, done: 0, number: files.length, at: 0,
+    const job = { id: ++count, kind, to, files, state: "waiting", all: 0, done: 0, ...called(files), at: 0,
         name: files.length > 0 ? GLib.path_get_basename(files[0]) : "", began: 0, told: 0,
         stop: new Gio.Cancellable(), wrong: [], steps: [], rule: {}, leaving: [], gone: new Set() };
     jobs.set(job.id, job);
@@ -57,8 +68,8 @@ function tell(job, state) {
         return;
     job.told = now;
     job.state = state ?? job.state;
-    const { id, kind, to, all, done, number, at, name, wrong, made, need } = job;
-    say({ job: { id, kind, state: job.state, to, all, done, number, at, name, wrong, made, need, seconds: job.began ? (now - job.began) / 1e6 : 0 } });
+    const { id, kind, to, all, done, number, word, first, at, name, wrong, made, need } = job;
+    say({ job: { id, kind, state: job.state, to, all, done, number, word, first, at, name, wrong, made, need, seconds: job.began ? (now - job.began) / 1e6 : 0 } });
 }
 export const busy = () => jobs.size > 0;
 
@@ -236,25 +247,25 @@ const nameFor = (info, target) => target.strict ? plan.nameOnDrive(info.get_name
 // Everything is asked before the first byte moves, so nobody has to stay with a
 // big card. Gives { how }: "" if the name is free, "both", "replace", "skip" or
 // "into" for two folders that become one. Then `inside` has the same for all that
-// lies in them, by name.
-async function foresee(job, from, info, folder, target) {
+// lies in them, by name. Folders in those become one too: only files are asked about.
+async function foresee(job, from, info, folder, target, inside) {
     const old = folder.get_child(nameFor(info, target)), there = await infoOf(old);
     if (!there || from.equal(old))
         return { how: there ? "both" : "" };
-    const how = await ask(job, old, there, info);
-    if (how !== "replace" || !isFolder(there) || !isFolder(info))
+    const both = isFolder(there) && isFolder(info), how = both && inside ? "replace" : await ask(job, old, there, info);
+    if (how !== "replace" || !both)
         return { how, there };
-    const inside = new Map();
+    const all = new Map();
     job.deep = true;
     try {
         for await (const some of children(from, WISH, job.stop, LINKS))
             for (const one of some)
-                inside.set(one.get_name(), await foresee(job, from.get_child(one.get_name()), one, old, target));
+                all.set(one.get_name(), await foresee(job, from.get_child(one.get_name()), one, old, target, true));
     } catch (error) {
         if (error instanceof Stopped || isStopped(error))
             throw error;                // the rest is told when it is copied
     }
-    return { how: "into", inside };
+    return { how: "into", inside: all };
 }
 // How much it is all together, so the window can say how far it is.
 async function weigh(job, file, info, target, answer) {
@@ -421,7 +432,7 @@ export function transfer(kind, paths, to) {
                 job.wrong.push({ path, why: info ? "inside" : "gone" });
                 continue;
             }
-            sources.push([file, info, await foresee(job, file, info, folder, target)]);
+            sources.push([file, info, await foresee(job, file, info, folder, target, false)]);
             far ||= await diskOf(file) !== target.disk;
         }
         // On the same drive moving takes no time at all.
@@ -518,7 +529,7 @@ export function trash(paths) {
             tell(job);
         }
         if (cannot.length > 0)
-            say({ cannot });
+            say({ cannot, ...called(cannot) });
     });
 }
 async function erase(job, file, info) {

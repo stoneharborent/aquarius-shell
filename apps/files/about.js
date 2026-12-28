@@ -13,12 +13,13 @@ import GioUnix from "gi://GioUnix";
 import GLib from "gi://GLib";
 
 import { complain, later, run, say } from "../talk.js";
-import { children, isStopped, kindOf, places, plan } from "./folders.js";
+import { kindOf, places, plan } from "./folders.js";
 
 let maker = null;
 try {
     const { default: GnomeDesktop } = await import("gi://GnomeDesktop?version=4.0");
-    maker = GnomeDesktop.DesktopThumbnailFactory.new(GnomeDesktop.DesktopThumbnailSize.LARGE);
+    // 512 points wide, because on the screen of a Mac every point is four.
+    maker = GnomeDesktop.DesktopThumbnailFactory.new(GnomeDesktop.DesktopThumbnailSize.XLARGE);
 } catch {
     printerr("small pictures of videos can't be made here");
 }
@@ -188,61 +189,6 @@ export async function facts(path, real) {
         }
     }
     say(out);
-}
-
-// --- where it is used ----------------------------------------------------------------------------
-// The edits that know a clip by its name: the projects of our Editor, and edits that
-// other apps saved in the folder of the project. The newest first.
-const EDITS = /\.(fcpxml|xml|otio|edl|kdenlive|mlt|osp|xges)$/i;
-const EDITOR = `${GLib.get_home_dir()}/.openchatcut/project-store-v1`;
-let using = null;
-async function textOf(path, stop) {
-    const [, bytes] = await later(Gio.File.new_for_path(path), "load_contents_async", stop);
-    return new TextDecoder().decode(bytes);
-}
-async function editsIn(folder, stop) {
-    const out = [], line = [folder];
-    for (let seen = 0; line.length > 0 && seen < 400; seen++) {
-        const here = line.shift();
-        try {
-            for await (const some of children(Gio.File.new_for_path(here), "standard::name,standard::type,standard::size,time::modified", stop, Gio.FileQueryInfoFlags.NOFOLLOW_SYMLINKS)) {
-                for (const info of some) {
-                    const name = info.get_name(), path = `${here}/${name}`;
-                    if (info.get_file_type() === Gio.FileType.DIRECTORY && !name.startsWith("."))
-                        line.push(path);
-                    else if (EDITS.test(name) && info.get_size() < 60e6)
-                        out.push({ path, name: name.replace(/\.[^.]+$/, ""), changed: info.get_modification_date_time()?.to_unix() ?? 0 });
-                }
-            }
-        } catch (error) {
-            if (isStopped(error))
-                throw error;
-        }
-    }
-    return out.sort((a, b) => b.changed - a.changed).slice(0, 40);
-}
-export async function used(path, folder) {
-    using?.cancel();
-    const stop = using = new Gio.Cancellable(), name = GLib.path_get_basename(path), found = [];
-    // The way it can be written in there.
-    const ways = [name, encodeURIComponent(name), encodeURI(name), name.replace(/&/g, "&amp;")];
-    const look = async one => {
-        const text = await textOf(one.path, stop).catch(() => "");
-        if (found.length < 3 && !found.includes(one.name) && ways.some(way => text.includes(way)))
-            found.push(one.name);
-    };
-    try {
-        const ours = JSON.parse(await textOf(`${EDITOR}/projects.json`, stop).catch(() => "[]"));
-        for (const one of Array.isArray(ours) ? ours : [])
-            if (one?.id && one.name)
-                await look({ path: `${EDITOR}/${encodeURIComponent(`project:${one.id}`)}.json`, name: one.name });
-        for (const one of folder ? await editsIn(folder, stop) : [])
-            await look(one);
-    } catch {
-        return;                         // somebody chose something else
-    }
-    if (!stop.is_cancelled())
-        say({ used: path, in: found });
 }
 
 // --- opening -----------------------------------------------------------------------------------

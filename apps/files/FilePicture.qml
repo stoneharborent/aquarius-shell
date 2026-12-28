@@ -54,7 +54,7 @@ Item {
             anchors.fill: parent
             visible: status === Image.Ready
             source: root.fact.picture ? "file://" + root.fact.picture.split("/").map(encodeURIComponent).join("/") : ""
-            sourceSize.width: 256 * Math.min(2, Math.ceil(root.width / 256))
+            sourceSize.width: root.width * Screen.devicePixelRatio > 190 ? 512 : 256
             asynchronous: true
             fillMode: Image.PreserveAspectCrop
             // The first lines of a page say more than its middle.

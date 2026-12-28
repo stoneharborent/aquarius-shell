@@ -16,7 +16,7 @@ import GLib from "gi://GLib";
 import { complain, later, say, script } from "../talk.js";
 
 export const plan = script(import.meta.url.replace(/[^/]+$/, "plan.js"), ["signOf", "smallOnes", "plainKey", "freeName", "nameOnDrive", "opposite", "isInside", "parentOf", "nameOf",
-    "rateOf", "nikonFacts", "redFacts", "moment", "projectOrder", "driveName", "cardIn"]);
+    "rateOf", "nikonFacts", "redFacts", "moment", "projectOrder", "driveName", "cardIn", "wordFor", "shortName"]);
 export const places = script(import.meta.url.replace(/apps\/files\/[^/]+$/, "miracle/places.js"), ["kindOfType", "kindOfEnding", "ending"]);
 
 export const HOME = GLib.get_home_dir();
@@ -29,6 +29,8 @@ export const isStopped = error => error.matches?.(Gio.IOErrorEnum, Gio.IOErrorEn
 
 export const LOOK = "standard::name,standard::display-name,standard::type,standard::is-hidden,standard::is-backup,standard::is-symlink,standard::fast-content-type,standard::size,standard::target-uri,time::modified,trash::orig-path,trash::deletion-date";
 const ZIPS = /^application\/(zip|gzip|x-(7z-)?compressed(-tar)?|x-(tar|rar|xz|bzip2?|zstd)|vnd\.rar|x-.*-compressed-tar)$/;
+
+const WHY = [[Gio.IOErrorEnum.NOT_FOUND, "gone"], [Gio.IOErrorEnum.PERMISSION_DENIED, "closed"], [Gio.IOErrorEnum.NOT_DIRECTORY, "file"]];
 
 export function kindOf(name, type) {
     const kind = places.kindOfType(type);
@@ -138,7 +140,7 @@ async function read(path, one) {
         }
     } catch (error) {
         if (!isStopped(error))
-            say({ list: path, files: [], wrong: isGone(error) ? "gone" : error.matches?.(Gio.IOErrorEnum, Gio.IOErrorEnum.PERMISSION_DENIED) ? "closed" : error.message });
+            say({ list: path, files: [], wrong: WHY.find(([kind]) => error.matches?.(Gio.IOErrorEnum, kind))?.[1] ?? error.message });
         return;
     }
     one.files = found;

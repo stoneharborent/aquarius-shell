@@ -25,7 +25,7 @@ AppWindow {
     menu: () => view.mainMenu()
     plus: qsTr("New")
     onTurned: tab => view.change({ list: tab === 1 })
-    onAdded: plus => root.frame.pop(view.plusMenu(), plus.width - 200, plus.height + 6, plus)
+    onAdded: plus => root.frame.popUnder(view.plusMenu(), plus)
 
     // The project that is open now stays the project of this window. Which one it
     // is stands in desktop.json, and reading that takes a moment.

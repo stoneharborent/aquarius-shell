@@ -55,9 +55,8 @@ Scope {
             });
         }
         // A drive without a Trash.
-        function onWithout(paths: var): void {
-            const one = paths.length === 1 ? qsTr("“%1”").arg(Plan.nameOf(paths[0])) : Words.many(paths.length, "things");
-            root.ask({ title: qsTr("Delete %1 for good?").arg(one), about: qsTr("This drive has no Trash, so it can't be brought back."), no: qsTr("Keep it"), yes: qsTr("Delete"),
+        function onWithout(paths: var, called: string): void {
+            root.ask({ title: qsTr("Delete %1 for good?").arg(called), about: qsTr("This drive has no Trash, so it can't be brought back."), no: qsTr("Keep it"), yes: qsTr("Delete"),
                 does: () => Worker.tell({ "delete": paths }) });
         }
         function onEnded(job: var): void {
@@ -66,11 +65,15 @@ Scope {
                 return;
             }
             const view = root.front ? root.front.view : null, where = job.to ? Plan.nameOf(job.to) : "";
-            if (job.state !== "done" || !view)
+            if (job.state !== "done")
                 return;
-            const count = Words.many(job.number, "things");
+            if (job.seconds > 4 && job.made.length > 0 && (!view || !root.front.active))
+                root.tellAway(job, where);
+            if (!view)
+                return;
+            const count = Words.name(job);
             if (job.kind === "trash")
-                view.say(job.number === 1 ? qsTr("“%1” is in the Trash.").arg(job.name) : qsTr("%1 are in the Trash.").arg(count), qsTr("Undo"), () => view.undo());
+                view.say((job.number === 1 ? qsTr("%1 is in the Trash.") : qsTr("%1 are in the Trash.")).arg(count), qsTr("Undo"), () => view.undo());
             else if ((job.kind === "copy" || job.kind === "move") && job.seconds > 4)
                 view.say(job.kind === "copy" ? qsTr("%1 copied to %2.").arg(count).arg(where) : qsTr("%1 moved to %2.").arg(count).arg(where), "", null);
         }
@@ -89,6 +92,15 @@ Scope {
             if (why !== "")
                 root.tell(what === "eject" ? qsTr("%1 can't go yet").arg(name) : qsTr("%1 can't be opened").arg(name), why === "busy" ? qsTr("An app still uses something on it. Close that first, and try again.") : why);
         }
+    }
+
+    // Somebody is busy elsewhere, or closed the window. A click on the notification shows
+    // what arrived.
+    function tellAway(job: var, where: string): void {
+        const title = ({ copy: qsTr("%1 copied"), move: qsTr("%1 moved"), zip: qsTr("The zip is ready") })[job.kind];
+        if (title)
+            Quickshell.execDetached(["miracleos-files", "--tell", title.replace("%1", Words.name(job)),
+                job.kind === "zip" ? Plan.nameOf(job.made[0]) : qsTr("You find it in %1.").arg(where), job.made[0]]);
     }
 
     function sayWrong(job: var): void {

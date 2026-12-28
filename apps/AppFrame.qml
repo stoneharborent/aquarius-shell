@@ -36,11 +36,17 @@ Item {
         const at = item ? item.mapToItem(root, x, y) : Qt.point(x, y);
         list.show(rows, at.x, at.y);
     }
+    // Under a button: in line with its left side, or with its right side if the button
+    // is on the right of the window. The button stays lit.
+    function popUnder(rows: var, item: Item): void {
+        const at = item.mapToItem(root, 0, item.height + 6), right = at.x + item.width / 2 > root.width / 2;
+        list.show(rows, right ? at.x + item.width : at.x, at.y, item, right);
+    }
     // What the open menu says, for the checks.
     readonly property var menuTexts: list.rows.filter(row => row).map(row => row.text)
     function openMenu(): void {
         if (root.menu)
-            list.show(root.menu(), pill.x, pill.y + pill.height + 6, pill);
+            root.popUnder(root.menu(), pill);
     }
 
     Rectangle {

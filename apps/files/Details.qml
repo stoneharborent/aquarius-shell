@@ -77,7 +77,7 @@ Item {
     readonly property var rows: {
         const one = root.one, known = root.known, out = [], add = (name, value) => { if (value) out.push([name, value]); };
         if (root.none) {
-            add(qsTr("All in it"), root.all.size !== undefined ? Plan.sizeText(root.all.size) : "");
+            add(qsTr("All in it"), root.all.size > 0 ? Plan.sizeText(root.all.size) : "");
             if (root.drive) {
                 add(qsTr("Drive"), Plan.sizeText(root.drive.size));
                 add(qsTr("Free"), Plan.sizeText(root.drive.free));
@@ -244,7 +244,7 @@ Item {
                     width: two.plays ? (column.width - 10) / 2 : column.width
                     height: 40
                     label: root.view.bin ? qsTr("Delete for good") : qsTr("Share")
-                    onUse: root.view.bin ? root.view.erase() : root.view.window.frame.pop(root.view.shareRows(), share.width - 220, share.height + 6, share)
+                    onUse: root.view.bin ? root.view.erase() : root.view.window.frame.popUnder(root.view.shareRows(), share)
                 }
             }
             PushButton {

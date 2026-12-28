@@ -188,6 +188,11 @@ FocusScope {
         function onListed(folder: string, files: var, said: var): void {
             if (folder !== root.folder)
                 return;
+            if (said.wrong === "file") {
+                // Somebody asked for a file: then its folder, with the file chosen.
+                root.show(Plan.parentOf(folder), { hope: [folder] });
+                return;
+            }
             root.all = files;
             root.wrong = said.wrong || "";
             root.odd = said.odd || 0;
@@ -707,7 +712,7 @@ FocusScope {
                 width: Math.min(implicitWidth, parent.width - (more.visible ? more.width + 10 : 0))
                 elide: Text.ElideRight
                 textFormat: Text.PlainText
-                text: root.note.text || (root.searching && root.wish !== "" ? (root.finding ? qsTr("Looking for “%1”").arg(root.wish) : qsTr("%1 found").arg(Words.many(root.files.length, "things")))
+                text: root.note.text || (root.searching && root.wish !== "" ? (root.finding ? qsTr("Looking for “%1”").arg(root.wish) : qsTr("%1 found").arg(Words.many(root.files.length, Plan.wordFor(root.files))))
                     : root.several ? qsTr("%1 chosen").arg(Words.together(root.picked)) : Words.together(root.files))
                     + (root.note.text || root.odd === 0 ? "" : ", " + qsTr("%1 with a name that can't be read").arg(root.odd))
                 color: root.note.text ? Look.ink : Look.quiet
