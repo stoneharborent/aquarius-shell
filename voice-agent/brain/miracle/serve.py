@@ -1,17 +1,17 @@
-"""Starts the brain for the talk key.
+"""Starts the brain for the talk key, and settles who does the thinking.
 
-    python -I -m freefall.miracle.serve FOLDER
-    python -I -m freefall.miracle.serve --try       one small request, to see
-                                                    whether a key works
+    python -I -m freefall.miracle.serve HOME RUN
+    python -I -m freefall.miracle.serve --try HOME RUN      one small question, to see whether an answer comes
+    python -I -m freefall.miracle.serve --choose HOME RUN   asks the person who should do it, in their terminal
+    python -I -m freefall.miracle.serve --forget HOME RUN   the end of every key and sign-in of ours
 
-FOLDER belongs to the person alone and is gone after they log out. In it,
-`brain.json` says where the brain listens, with the word that only our own
-hands are given, or why there is no brain. The key for Claude comes from the
-keyring: it is in no file and on no command line.
+HOME holds the choice (choice.py). RUN belongs to the person alone and is gone
+after they log out. In it, `brain.json` says where the brain listens, with the
+word that only our own hands are given, or why there is no brain.
 
-SIGUSR1 means that somebody has started to speak: the line to Claude is opened
-before the first request needs it. After ten quiet minutes the program ends and
-gives its memory back.
+SIGUSR1 means that somebody has started to speak: whoever does the thinking gets
+ready before the first question comes. After ten quiet minutes the program ends
+and gives its memory back.
 """
 
 from __future__ import annotations
@@ -21,49 +21,32 @@ import json
 import os
 import secrets
 import signal
-import subprocess
 import sys
-import time
 from collections.abc import Callable
 from contextlib import suppress
-from io import BytesIO
 from pathlib import Path
 
 from websockets.asyncio.server import serve as listen
 
-from ..config import Config, split_spec
-from ..providers._http import aclose_all, warm
+from .. import miracle
+from ..config import Config
+from ..providers._http import aclose_all
 from ..server import CLOSE_HANDSHAKE_S, Hub, ws_logger
+from ..server.session import log
 from ..typed_text import scrub_console
-from ..types import Frame
-from . import awake, quiet_for
-from .claude import Claude, in_words
+from .choice import Choice, NotReady, read, thinkers
+from .words import instructions
 
-MODEL = "anthropic:claude-haiku-5-5"
 SLEEPS = 600.0  # seconds
-KEYRING = ("service", "miracle-agent", "account", "claude")
-# For rehearsals: the address of a pretend Claude on this computer.
-PRETEND = "MIRACLE_CLAUDE"
+LIST = 3.0  # until the first list of apps after the login is there
+NOBODY = "Nobody does the thinking yet"
 
 
-def key_from_keyring() -> str:
-    """Empty when there is none. A locked keyring asks for its password first."""
-    try:
-        found = subprocess.run(["secret-tool", "lookup", *KEYRING], capture_output=True, text=True, timeout=90)
-    except (OSError, subprocess.TimeoutExpired):
-        return ""
-    return found.stdout.strip()
-
-
-def settings(key: str, folder: Path) -> Config:
-    """Nothing from the environment or from a Freefall that is here as well."""
-    vendor = split_spec(MODEL)[0]
-    cfg = Config(provider=MODEL, decider="local", stt="off", log_sessions=False)
+def settings(choice: Choice, folder: Path) -> Config:
+    """Nothing from the environment or from a Freefall that is here as well. Who
+    does the thinking is no business of Freefall's, so it only gets a name."""
+    cfg = Config(provider=f"miracle:{choice.who}", decider="local", stt="off", log_sessions=False)
     cfg.data_dir, cfg.runs_dir = str(folder / "data"), str(folder / "runs")
-    os.environ["ANTHROPIC_API_KEY"] = key
-    pretend = os.environ.get(PRETEND, "")
-    if pretend.startswith("http://127.0.0.1:"):
-        cfg.base_urls = {**cfg.base_urls, vendor: pretend}
     return cfg
 
 
@@ -75,18 +58,28 @@ def tell(folder: Path, **facts) -> None:
     new.replace(folder / "brain.json")
 
 
+async def get_ready() -> None:
+    """Somebody has started to speak."""
+    until = asyncio.get_running_loop().time() + LIST
+    apps = os.environ.get("MIRACLE_APPS", "")
+    while apps and not os.path.exists(apps) and asyncio.get_running_loop().time() < until:
+        await asyncio.sleep(0.05)
+    planner, _ = miracle.thinkers
+    await planner.ready(instructions(miracle.on_the_shelf()))
+
+
 async def brain(cfg: Config, ready: Callable[..., None], gone: Callable[[], None]) -> None:
     word = secrets.token_hex(32)
     hub = Hub(cfg, owner_token=word)
     loop = asyncio.get_running_loop()
     over = asyncio.Event()
-    opening: set[asyncio.Task] = set()
+    preparing: set[asyncio.Task] = set()
 
     def knock() -> None:
-        awake()
-        task = loop.create_task(warm(cfg.base_url("anthropic")))
-        opening.add(task)
-        task.add_done_callback(opening.discard)
+        miracle.awake()
+        task = loop.create_task(get_ready())
+        preparing.add(task)
+        task.add_done_callback(preparing.discard)
 
     for end in (signal.SIGTERM, signal.SIGINT):
         loop.add_signal_handler(end, over.set)
@@ -106,58 +99,62 @@ async def brain(cfg: Config, ready: Callable[..., None], gone: Callable[[], None
         ready(port=server.sockets[0].getsockname()[1], word=word, pid=os.getpid())
         knock()
         try:
-            while not over.is_set() and (left := SLEEPS - quiet_for()) > 0:
+            while not over.is_set() and (left := SLEEPS - miracle.quiet_for()) > 0:
                 with suppress(TimeoutError):
                     await asyncio.wait_for(over.wait(), left)
         finally:
             gone()  # first, so that nobody comes any more
             await hub.stop_sessions()
+            for task in preparing:
+                task.cancel()
+            for one in miracle.thinkers:
+                await one.close()
             await aclose_all()
 
 
-async def one_request(cfg: Config) -> dict:
-    """What a real request needs: this key, this model, a picture."""
-    from PIL import Image
-
-    file = BytesIO()
-    Image.new("RGB", (64, 48), "orange").save(file, "JPEG")
-    picture = Frame(file.getvalue(), 64, 48, t=0.0, seq=1)
-    claude = Claude(split_spec(cfg.provider)[1], cfg.api_key("anthropic"), cfg.base_url("anthropic"))
-    start = time.monotonic()
-    words = ""
+def start(home: Path, folder: Path) -> int:
+    choice = read(home)
     try:
-        async for piece in claude.ask("Answer with one word.", "Which color is this?", images=(picture,), most=50):
-            words += piece
-    except Exception as error:
-        return {"ok": False, "why": in_words(error)}
-    finally:
-        await aclose_all()
-    return {"ok": True, "said": words.strip()[:40], "seconds": round(time.monotonic() - start, 2)}
-
-
-def main(args: list[str]) -> int:
-    if args == ["--try"]:
-        # A new key comes on our input and is in the keyring only later.
-        key = "" if sys.stdin.isatty() else sys.stdin.read().strip()
-        key = key or key_from_keyring()
-        cfg = settings(key, Path("/nonexistent"))
-        answer = asyncio.run(one_request(cfg)) if key else {"ok": False, "why": "There is no key yet."}
-        print(json.dumps(answer), flush=True)
-        return 0 if answer["ok"] else 1
-    folder = Path(args[0])
-    key = key_from_keyring()
-    if not key:
-        tell(folder, why="no key")
+        if choice is None:
+            raise NotReady(NOBODY)
+        miracle.thinkers = thinkers(choice, folder)
+    except NotReady as why:
+        tell(folder, why=str(why))
         return 1
     scrub_console()
+    log(f"{choice.name} thinks ({choice.who}, {choice.model})")
     asyncio.run(
         brain(
-            settings(key, folder),
+            settings(choice, folder),
             lambda **facts: tell(folder, **facts),
             lambda: (folder / "brain.json").unlink(missing_ok=True),
         )
     )
     return 0
+
+
+def main(args: list[str]) -> int:
+    *what, home, folder = args
+    home, folder = Path(home), Path(folder)
+    if not what:
+        return start(home, folder)
+    from . import choose
+
+    match what:
+        case ["--try"]:
+            answer = asyncio.run(choose.attempt(read(home), folder))
+            print(json.dumps(answer), flush=True)
+            return 0 if answer["ok"] else 1
+        case ["--choose"]:
+            try:
+                return choose.choose(home, folder)
+            except (KeyboardInterrupt, EOFError):
+                print("\nStopped. Nothing has changed.")
+                return 130
+        case ["--forget"]:
+            return choose.forget(home)
+    print(__doc__)
+    return 2
 
 
 if __name__ == "__main__":

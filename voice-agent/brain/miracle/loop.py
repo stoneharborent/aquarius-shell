@@ -25,13 +25,13 @@ from ..server.dispatch import WireSink
 from ..server.session import log
 from ..types import Frame
 from . import rules, words
-from .claude import Claude, Declined, again_in, in_words
+from .asking import Declined, Thinker, again_in
 from .moment import Now, read
 
 TURNS = 12
 SECONDS = 120.0  # for one request; the time a question is open doesn't count
 LINES = 6  # that do something, in one answer
-TRIES = 3  # for one answer from Claude
+TRIES = 3  # for one answer
 STUCK = 3  # turns in a row without anything done, or with the same thing done
 MOST_WAIT = 5000  # ms, for a `wait`
 PICTURE = 10.0  # seconds until a picture has to be there
@@ -107,8 +107,8 @@ class Run:
         self,
         session,
         said: str,
-        planner: Claude,
-        checker: Claude,
+        planner: Thinker,
+        checker: Thinker,
         shelf: words.Shelf,
         earlier: Sequence[tuple[str, str]] = (),
     ):
@@ -187,6 +187,7 @@ class Run:
             notes=self.notes,
             now=now,
             table=table,
+            space=self.planner.space,
             size=None if blank else (frame.width, frame.height),
             at=datetime.now(),
             number=number,
@@ -247,7 +248,9 @@ class Run:
         tries = 0
         while True:
             tries += 1
-            parser = LineParser(width=t.frame.width, height=t.frame.height, elements=t.table)
+            parser = LineParser(
+                width=t.frame.width, height=t.frame.height, space=self.planner.space, elements=t.table
+            )
             came = False
             try:
                 async with aclosing(self.planner.ask(self.system, text, images=images)) as pieces:
@@ -266,7 +269,7 @@ class Run:
                 wait = again_in(error)
                 if tries == TRIES or wait is None:
                     log(f"no answer: {error}")
-                    out.put_nowait(GaveUp(in_words(error)))
+                    out.put_nowait(GaveUp(self.planner.in_words(error)))
                     return
                 await asyncio.sleep(wait * tries)
         out.put_nowait(list(parser.prose))
@@ -318,41 +321,41 @@ class Run:
     def surprise(self, cmd: Command, now: Now, t: Turn) -> str | None:
         """Why this line can't have meant what is in front now."""
         if not now.known:
-            return f"{cmd.raw[:80]} didn't run: the app in front doesn't answer"
+            return f"{cmd.as_written[:80]} didn't run: the app in front doesn't answer"
         if t.opened:
             if cmd.verb in ELEMENT_VERBS or "x" in cmd.args or "x1" in cmd.args:
-                return f"{cmd.raw[:80]} didn't run: numbers and places belong to the window before the open"
+                return f"{cmd.as_written[:80]} didn't run: numbers and places belong to the window before the open"
             if t.front == "":  # its first line after the open: this is what came to the front
                 t.front = now.app
                 t.sure = t.started and now.app == CALCULATOR
         if now.app != t.front:
-            return f"{cmd.raw[:80]} didn't run: {now.where} has come to the front"
+            return f"{cmd.as_written[:80]} didn't run: {now.where} has come to the front"
         if (now.asks and now.asks != t.asks) or (now.panel and not t.panel):
             if not t.awaits:
-                return f"{cmd.raw[:80]} didn't run: something has come up that asks {' / '.join(now.asks)}".rstrip()
+                return f"{cmd.as_written[:80]} didn't run: something has come up that asks {' / '.join(now.asks)}".rstrip()
             t.asks = now.asks
         elif (t.asks and not now.asks) or (t.panel and not now.panel):
             # A slow app may take the answer from the turn before only now, and
             # what was meant for its question would hit the window behind.
             if not t.answers and cmd.verb not in ELEMENT_VERBS:
-                return f"{cmd.raw[:80]} didn't run: what you saw asking is gone already. Look at what is there now"
+                return f"{cmd.as_written[:80]} didn't run: what you saw asking is gone already. Look at what is there now"
             t.asks, t.sure = (), False
         t.panel = now.panel
         if not types(cmd):
             return None
         if t.names and not takes_a_name(now):
-            return f"{cmd.raw[:80]} didn't run: nothing has come up yet that takes a name"
+            return f"{cmd.as_written[:80]} didn't run: nothing has come up yet that takes a name"
         if t.sure:
             return None
         return (
-            f"{cmd.raw[:80]} didn't run: you haven't seen what is in {now.where} yet. "
+            f"{cmd.as_written[:80]} didn't run: you haven't seen what is in {now.where} yet. "
             "Look first, or begin with a key that gives you a clean start"
         )
 
     async def clear(self, cmd: Command, v: rules.Verdict, now: Now | None, t: Turn) -> str | None:
         """Whether the line may run. Asks the person where it has to."""
         if v.do == "refuse":
-            return self.leave(t, f"{cmd.raw[:80]} didn't run: {v.text}")
+            return self.leave(t, f"{cmd.as_written[:80]} didn't run: {v.text}")
         if v.do == "go" or v.do == "check" and not await self.risky(v, now or t.now):
             return None
         begun = time.monotonic()
@@ -447,7 +450,7 @@ class Run:
         why = NOTHING_DONE.get(kind) or more.strip() or kind
         if kind == "silent_app" and "two windows" in more:
             why = more.strip()
-        self.leave(t, f"{cmd.raw[:80]} didn't run: {why}", anew=True)
+        self.leave(t, f"{cmd.as_written[:80]} didn't run: {why}", anew=True)
 
 
 def takes_a_name(now: Now) -> bool:

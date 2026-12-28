@@ -12,8 +12,10 @@ from test_server import send
 from ws_test_server import APP_OWNER_TOKEN, owner_fields, socket_dir, ws_connection
 
 from freefall import miracle
+from freefall.commands import NORM1000
 from freefall.config import Config
 from freefall.miracle import loop, words
+from freefall.miracle.asking import Thinker
 from freefall.providers.base import ProviderError, StreamTiming
 from freefall.server import Hub
 from freefall.server.session import HEADER
@@ -37,15 +39,16 @@ def el(n, role, name, x=10, y=10, w=20, h=10, **more):
     return dict(n=n, role=role, title=name, x=x, y=y, w=w, h=h, **more)
 
 
-class Claude:
+class Claude(Thinker):
     """Answers with the next text of its list, and keeps what it was shown."""
 
+    name = "Claude"
+
     def __init__(self, *answers):
+        super().__init__()
         self.answers = list(answers)
         self.seen = []
         self.pictures = []
-        self.timing = StreamTiming()
-        self.kept = 0
 
     async def ask(self, system, text, *, images=(), most=600):
         self.timing = StreamTiming()
@@ -159,14 +162,11 @@ class Desk:
 
 @asynccontextmanager
 async def desktop(monkeypatch, *answers, checks=(), shelf=words.Shelf()):
-    monkeypatch.setenv("ANTHROPIC_API_KEY", "pretend")
     monkeypatch.delenv("MIRACLE_APPS", raising=False)
     planner, checker = Claude(*answers), Claude(*checks)
-    monkeypatch.setattr(
-        "freefall.miracle.claude.Claude", lambda *a, **kw: checker if kw.get("thinks") is False else planner
-    )
+    monkeypatch.setattr(miracle, "thinkers", (planner, checker))
     miracle._earlier.clear()
-    hub = Hub(Config(provider="anthropic:claude-haiku-5-5", decider="local", stt="off"), owner_token=APP_OWNER_TOKEN)
+    hub = Hub(Config(provider="miracle:claude", decider="local", stt="off"), owner_token=APP_OWNER_TOKEN)
     with socket_dir() as tmp:
         async with ws_connection(hub.websocket, tmp + "/ws") as ws:
             await send(
@@ -658,28 +658,32 @@ def test_only_our_own_hands_get_it(monkeypatch):
     class Session:
         local = False
         capabilities = {"target.follow"}
-        cfg = Config(provider="anthropic:claude-haiku-5-5")
 
     s = Session()
+    assert not miracle.ours(s)  # this is Freefall's own brain, and nobody thinks for us
+    monkeypatch.setattr(miracle, "thinkers", (Claude(), Claude()))
     assert miracle.ours(s)
-    s.cfg = Config(provider="fake:scripted")
-    assert not miracle.ours(s)
-    s.cfg, s.capabilities = Config(provider="anthropic:claude-haiku-5-5"), {"drive.ask"}
+    s.capabilities = {"drive.ask"}
     assert not miracle.ours(s)
     s.capabilities, s.local = {"target.follow"}, True
     assert not miracle.ours(s)
 
 
-def test_without_a_key_nothing_begins(monkeypatch):
+def test_places_on_a_grid(monkeypatch):
+    """Gemini counts from 0 to 1000, and what it hears about its lines later has to be in its own numbers."""
+
     async def run():
-        async with desktop(monkeypatch) as d:
-            monkeypatch.delenv("ANTHROPIC_API_KEY")
-            asking = asyncio.create_task(d.ask("Hello"))
-            async with asyncio.timeout(3):
-                while not d.errors:
-                    await asyncio.sleep(0.01)
-            asking.cancel()
-            assert d.errors[0][0] == "missing_key" and not d.planner.seen
+        async with desktop(monkeypatch, "click 500 200\n", "click 1500 200\n", 'done "Done."') as d:
+            in_files(d)
+            d.planner.space = NORM1000
+            d.elements.append(el(3, "field", "Search", x=0, y=60, w=60, h=15))
+            assert await d.ask("Click there") == "done"
+            assert d.lines == ["click 60 15 left"]  # 120 x 75
+            one, two, three = d.planner.seen
+            assert "The picture is" not in one and "to 1000 1000, the bottom right one." in one
+            assert '#3 field "Search" @250,893' in one
+            assert "1. click 500 200" in two and "click 60" not in two
+            assert "Note: click 1500 200 didn't run" in three
 
     go(run)
 

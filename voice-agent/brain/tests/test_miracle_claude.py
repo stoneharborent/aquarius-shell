@@ -8,7 +8,8 @@ from contextlib import asynccontextmanager
 import httpx
 import pytest
 
-from freefall.miracle.claude import ROOM, Claude, Declined, again_in, in_words
+from freefall.miracle.asking import ROOM, Declined, again_in
+from freefall.miracle.claude import Claude
 from freefall.providers.base import ProviderError
 from freefall.types import Frame
 
@@ -66,6 +67,10 @@ async def server(*replies):
 
 async def ask(claude, *args, **kw):
     return [p async for p in claude.ask(*args, **kw)]
+
+
+def in_words(error):
+    return Claude("claude-haiku-5-5", "k", "https://x").in_words(error)
 
 
 def test_what_is_sent_and_what_comes_back():
