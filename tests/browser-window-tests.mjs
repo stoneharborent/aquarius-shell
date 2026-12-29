@@ -10,9 +10,10 @@
 //
 //   node tests/browser-window-tests.mjs /usr/lib64/firefox
 // =============================================================================
-import { existsSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
-import { join } from "node:path";
+import { basename, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import * as r from "../apps/browser/records.mjs";
 import { dayText } from "../apps/browser/window/words.mjs";
 import { fail, finish, sees } from "./checks.mjs";
@@ -35,6 +36,8 @@ const PDF = (() => {
     });
     return `${text}xref\n0 4\n0000000000 65535 f \n${places.map(place => `${String(place).padStart(10, "0")} 00000 n \n`).join("")}trailer<</Size 4/Root 1 0 R>>\nstartxref\n${text.length}\n%%EOF`;
 })();
+// And the smallest picture.
+const PICTURE = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==", "base64");
 const PAGES = {
     docs: '<p><a id="on" href="/lens?size=40&gclid=me">The lens</a></p><p><a id="own" href="/order" target="_blank">The order</a> <a id="written" onclick="fill(\'\')">Invoice</a> <a id="named" onclick="fill(\'about:blank#bank.example\')">Receipt</a></p><script>const fill = address => { const { document: one } = window.open(address); one.title = "bank.example"; one.body.append("Invoice"); };</script><p><a id="file" href="/clips.zip" download>The clips</a></p><p><button onclick="open(\'/order\', \'\', \'width=520,height=430\')">Order</button></p>',
     pushy: "<script>addEventListener('load', () => open('/offer'))</script>",
@@ -57,7 +60,7 @@ const sites = createServer(async (request, answer) => {
         return;
     if (name === "tower")
         await patience;
-    const [kind, body] = { "clips.zip": ["application/zip", "clips"], "agreement.pdf": ["application/pdf", PDF], "sheets.xpi": ["application/x-xpinstall", "sheets"] }[name] ?? ["text/html", `<title>${name}</title>${PAGES[name] ?? ""}`];
+    const [kind, body] = { "clips.zip": ["application/zip", "clips"], "agreement.pdf": ["application/pdf", PDF], "sheets.xpi": ["application/x-xpinstall", "sheets"], "still.png": ["image/png", PICTURE] }[name] ?? ["text/html", `<title>${name}</title>${PAGES[name] ?? ""}`];
     answer.writeHead(200, { "Content-Type": kind, ...name === "tower" && { "Cache-Control": "no-store" } }).end(body);
 });
 await new Promise(ready => sites.listen(0, "127.0.0.1", ready));
@@ -115,6 +118,21 @@ const letGo = () => mouse({ type: "pointerUp", button: 0 });
 const pull = async (from, onto) => {
     await hold(from, onto);
     await letGo();
+};
+// A picture out of the page in front. Without a screen it can't be pulled over to another app, so this is what Firefox has in
+// its hands then: first nothing, and then all of this. `onto` is a part of our own window to let go of it on.
+const pullOut = async (address, name, onto = null) => {
+    const [app, isFile] = await firefox.run((address, name, bytes, onto) => {
+        const dataTransfer = new DataTransfer(), send = (kind, target) => target.dispatchEvent(new DragEvent(kind, { bubbles: true, cancelable: true, dataTransfer }));
+        send("dragstart", gBrowser.selectedBrowser);
+        const seen = Cc["@mozilla.org/image/tools;1"].getService(Ci.imgITools).decodeImageFromArrayBuffer(new Uint8Array(bytes).buffer, "image/png");
+        Object.entries({ "text/x-moz-url": `${address}\n${name}`, "text/x-moz-url-data": address, "text/x-moz-url-desc": name, "application/x-moz-nativeimage": seen, "application/x-moz-file-promise-url": address, "application/x-moz-file-promise-dest-filename": name, "text/uri-list": address }).forEach(([type, what]) => dataTransfer.mozSetDataAt(type, what, 0));
+        send("dragstart", gBrowser.selectedBrowser);
+        if (onto)
+            send("drop", document.querySelector(onto));
+        return [dataTransfer.getData("text/x-moz-url").split("\n")[0], dataTransfer.types.includes("Files")];
+    }, address, name, [...PICTURE], onto);
+    return { file: fileURLToPath(app), isFile };
 };
 // Two fingers on a trackpad, to the LEFT or to the RIGHT as Firefox calls it: LEFT is back. Once it has understood
 // that they go to the side, all of it happens here. It says whether there was a way, whether the arrow could be seen,
@@ -257,6 +275,9 @@ try {
     phone.book.absorb([["rental", 1, "Lens rental, 40 mm"], ["permit", 1.1, "Night permit"], ["tide", 2, "Tide table"]].map(([name, back, title]) => r.historyRecord({ url: site(name), title, visitedAt: noon(back), visitCount: 1 })));
     await phone.sync();
     desktop.show("short-film");
+    // A browser that fell has left this.
+    const pulled = join(ours.place, "pulled-pictures"), waiting = () => existsSync(pulled) ? readdirSync(pulled).length : 0;
+    mkdirSync(join(pulled, "old"), { recursive: true });
     paper(DAY);
     ours.make(process.argv[2] ?? "/usr/lib64/firefox");
     firefox = await ours.start({ port: 2836, env: desktop.env, prefs: { ...through(9), "network.dns.localDomains": HOSTS.join(), "network.proxy.no_proxies_on": ["127.0.0.1", ...HOSTS].join(), "ui.swipeAnimationEnabled": 1 } });
@@ -609,6 +630,19 @@ try {
     await press(CMD, "w");
     await click(".our-page", "docs");
 
+    // --- a picture ------------------------------------------------------------------------------------------------------------------------------
+    const isThere = file => existsSync(file) && readFileSync(file).equals(PICTURE);
+    await sees("what a browser that fell has left is gone", 0, waiting);
+    const still = await pullOut(site("still.png"), "still.png", ".our-side");
+    await sees("a picture that somebody pulls out of a page is a file for other apps", ["still.png", true], () => [basename(still.file), isThere(still.file)]);
+    await sees("another page only hears where it is in the web, and so does the column", [false, site("still.png")], async () => [still.isFile, await firefox.run(() => gBrowser.visibleTabs.at(-1).linkedBrowser.currentURI.spec)]);
+    await click(".our-page", "still.png", 1);
+    const thrown = await pullOut("blob:http://127.0.0.1/thrown-away", "Untitled.png");
+    await sees("one that its page has thrown away is painted once more, with the name of the page", ["docs.png", "PNG"], () => [basename(thrown.file), existsSync(thrown.file) && readFileSync(thrown.file).toString("latin1", 1, 4)]);
+    for (let many = 0; many < 8; many++)
+        await pullOut(site("still.png"), `${many}.png`);
+    await sees("only the last eight of them wait", [8, false], () => [waiting(), existsSync(still.file)]);
+
     // --- the menu on a page -------------------------------------------------------------------------------------------------------------------
     const onPage = () => firefox.run(() => {
         const menu = document.getElementById("contentAreaContextMenu");
@@ -703,6 +737,7 @@ try {
     await click(".unified-extensions-item-action-button", "Call sheets", 2);
     await sees("and can't be put away into a menu that isn't here", ["About this add-on", "Remove this add-on…"], () => firefox.run(() => [...document.getElementById("toolbar-context-menu").children].filter(one => one.checkVisibility()).map(({ label, localName }) => label || localName)));
     await press(ESCAPE);
+    await sees("whoever removes one can report it, and hears who gets that", "Report it to Mozilla", () => firefox.run(() => new Localization(["branding/brand.ftl", "browser/addonNotifications.ftl"]).formatValue("addon-removal-abuse-report-checkbox")));
     await firefox.run(() => void window.BrowserAddonUI.openAddonsMgr("addons://detail/sheets%40example.com"));
     await sees("the page about it has our words, no way into Mozilla's help, and menus that cover what is behind them", ["In private windows", 0, true], () => firefox.run(() => {
         const { contentDocument: page, contentWindow: inside } = gBrowser.selectedBrowser, menus = [...page.querySelectorAll("panel-list")];
@@ -742,12 +777,15 @@ try {
     await sees("and its name outside doesn't tell what is open", [["**secret**"], "Browse, private window"], async () => [await one("pages"), await firefox.run(() => document.title)]);
     await press(CMD, "w");
     await sees("closing the last page leads back to the start, and somebody can type at once", [[], true, true], () => see("pages", "isStart", "isInField"));
+    const { file } = await pullOut(site("still.png"), "still.png");
+    await sees("a picture can be pulled out here, too", true, () => isThere(file));
     await click(".our-plus", "", 2);
     await sees("nothing in there is remembered", ["New page", "", "Private pages aren't remembered"], async () => (await one("menu"))[0]);
     await press(ESCAPE);
     await press(CMD, SHIFT, "w").catch(() => {});
     await firefox.goTo();
     await sees("one window is left", 1, windows);
+    await sees("and the picture went with the other one", [false, 7], () => [existsSync(file), waiting()]);
     await into("normal");
     await press(CMD, "h");
     await sees("and the history knows nothing of it", false, async () => (await one("entries")).includes("secret"));
@@ -854,6 +892,8 @@ try {
     });
     await sees("a broken window is Firefox's own again, with every page", [false, 0, true, true, true], () => firefox.run(() => [document.documentElement.hasAttribute("our-window"), document.querySelectorAll('[class^="our-"]').length,
         document.querySelector("#TabsToolbar").checkVisibility(), gBrowser.visibleTabs.some(tab => tab.label === "location"), [...document.querySelectorAll("notification-message")].some(bar => bar.message?.includes("didn't work"))]));
+    await firefox.quit();
+    await sees("no picture waits any longer than the browser is open", false, () => existsSync(pulled));
     await sees("the journal hears what went wrong, and not where somebody was", [["MiracleOS: Error: on purpose, the history", "MiracleOS: our window didn't work: Error: on purpose, at …"], false], () => [[...new Set(outside.split("\n").filter(line => line.startsWith("MiracleOS: ")).map(line => line.split(" < ")[0]))], outside.includes("somewhere")]);
 } catch (error) {
     fail(`it broke off: ${error.stack}`);

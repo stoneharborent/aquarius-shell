@@ -64,6 +64,11 @@ Among the favorites it lands right where you let go, and Escape puts it back. A 
 download can be pulled into a folder in Files. The middle button of a mouse closes a page, and
 a click on the plus with the right button shows the ones that you closed last.
 
+**A picture can be pulled out of a page,** into a folder in Files, for example for a mood board.
+The folder gets the file itself, the way the site has sent it. For an editor, pull it into a
+folder first. What goes from a page straight into another app is only kept until you close the
+browser.
+
 **A private window is always dark,** like Private on the phone. It has your favorites and no
 projects, and it forgets everything when you close the last one.
 
@@ -249,6 +254,7 @@ after that. The normal one called ten, and didn't stop.
 | `apps/browser/shown.mjs` | What there is to show in a window: its pages, the other projects, the favorites. Not a word in it on how that looks. |
 | `apps/browser/coming.mjs` | Pages that are on their way. It knows from the first moment what a page is for, so the start page doesn't flash up before it, and the keys go to the page. |
 | `apps/browser/typed.mjs` | What is typed at the top. Firefox's field can also belong to one other search engine for a while, or to the history alone, and this turns that off. |
+| `apps/browser/pulled.mjs` | A picture that somebody pulls out of a page. Firefox only tells other apps where it is in the web, and with this the file itself comes along. Other pages don't get it. |
 | `apps/browser/window/window.mjs` | Our window. It puts the parts below into Firefox's window: `head.mjs` is the line at the top, `side.mjs` the column, `start-page.mjs` a new page, `site.mjs` the panel at the lock, `ask.mjs` a question. |
 | `apps/browser/window/history.mjs`, `downloads.mjs`, `settings.mjs` | What lies over the page. `layer.mjs` opens and closes it. |
 | `apps/browser/window/look.mjs` | Takes the colors from the desktop, and gives them to everything. |
@@ -314,7 +320,7 @@ journalctl --user -t miracleos-browser --since today | grep MiracleOS:
 | `node tests/browser-projects-tests.mjs /usr/lib64/firefox` | A day with projects: links from other apps, windows that close and come back, also beside a private one, and what somebody does on the phone meanwhile | Linux with Firefox |
 | `node tests/browser-shown-tests.mjs /usr/lib64/firefox` | What a window gets to show, the way to another project, adding and removing favorites, and the history: searching it, and clearing it | Linux with Firefox |
 | `node tests/browser-app-tests.mjs /usr/lib64/firefox` | The whole browser: its name and its picture, its promises, who it talks to, when Bitwarden comes and what it gets to know, and whether this Firefox still has every part that we use | Linux with Firefox |
-| `node tests/browser-window-tests.mjs /usr/lib64/firefox` | The window, used with keys and a mouse: opening, closing and pulling pages, the address, the Tab key, favorites, history, settings, the lock, a download, private and small windows, the windows of an add-on, links from other apps and from other pages, by day and by night, the names of the buttons, and what somebody sees when a part of it breaks | Linux with Firefox |
+| `node tests/browser-window-tests.mjs /usr/lib64/firefox` | The window, used with keys and a mouse: opening, closing and pulling pages, the address, the Tab key, favorites, history, settings, the lock, a download, a picture that is pulled out of a page, private and small windows, the windows of an add-on, links from other apps and from other pages, by day and by night, the names of the buttons, and what somebody sees when a part of it breaks | Linux with Firefox |
 
 None of them needs the internet, and none touches your own Firefox. One after the other they
 take about two minutes.

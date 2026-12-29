@@ -14,6 +14,7 @@
 import { complain } from "../complain.mjs";
 import { Fetched } from "../downloads.mjs";
 import { part } from "../parts.mjs";
+import { letPicturesCome } from "../pulled.mjs";
 import { Shown } from "../shown.mjs";
 import { ask } from "./ask.mjs";
 import { Cards, Saved, tellWhenHere } from "./downloads.mjs";
@@ -93,6 +94,7 @@ export class Frame {
         this.instead = event => this.command(event);
         document.addEventListener("command", this.instead, true);
         document.addEventListener("popupshowing", tidy);
+        letPicturesCome(window);
         this.draw();
     }
     // What Firefox has no key for on this system.

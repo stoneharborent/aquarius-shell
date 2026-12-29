@@ -114,6 +114,19 @@ to_project novel
 is "and then the browser is in front, not Files" 's["project"] == "Novel" and s["hidden"] == 1 and apps["miracleos-browser"]["front"]'
 shot 21-browser-asked
 
+say "A picture out of a page"
+# The checks above can only pretend that (apps/browser/pulled.mjs says how it works). Here both windows are
+# real, and each has one half of the screen. There is nothing in the page but the picture.
+board="${HOME}/Pictures/Mood board"; mkdir -p "${board}"
+grim /tmp/site/Still.png
+printf '<!doctype html><title>Stills</title><style>body { margin: 0 } img { display: block; width: 100vw; height: 100vh }</style><img src="Still.png">' > /tmp/site/Stills.html
+link Stills
+AQ_HOLD=2 hands chord Super Left; sleep 2
+miracleos-files "${board}" >> "${OUT}/files.log" 2>&1; sleep 4
+AQ_HOLD=2 hands chord Super Right; sleep 2; settle
+AQ_HOLD=4 AQ_BEFORE_DROP=2 hands drag 340 420 900 480; sleep 3; shot 21-browser-picture
+if cmp /tmp/site/Still.png "${board}/Still.png"; then ok "a picture lands in a folder, as the site has sent it"; else bad "the folder has: $(ls -A "${board}")"; fi
+
 kill "${number}" "${site}" "${stays}"; pkill -f files.qml; sleep 3
 # The desktop started the first one, so its words are among those of the desktop.
 if grep -ah "MiracleOS: " "${OUT}/browser.log" "${OUT}/quickshell.log"; then bad "our part of it complained"; else ok "our part of it had nothing to complain about"; fi
