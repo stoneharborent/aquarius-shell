@@ -17,7 +17,7 @@ Rectangle {
     id: root
 
     property string text: ""
-    readonly property real dots: QsWindow.window ? QsWindow.window.devicePixelRatio : 1
+    readonly property real dots: root.QsWindow.window ? root.QsWindow.window.devicePixelRatio : 1
 
     implicitWidth: 150
     implicitHeight: 150

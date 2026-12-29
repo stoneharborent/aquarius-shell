@@ -26,7 +26,7 @@ const names = files => files.map(file => `${file.name}${file.away ? " (away)" : 
 start();
 await hear(one => one.can, "that it is there");
 let cloud = (await hear(one => one.cloud, "that there is no Miracle Drive")).cloud;
-check("without the service nothing is shown", cloud, { root: "", state: "", lost: "", disk: "", rows: [] });
+check("without the service nothing is shown", cloud, { root: "", state: "", lost: "", disk: "", chooses: false, waits: false, rows: [] });
 put(join(films, "Dawn.mov"), "dawn", "2026-12-22T06:12:40Z");
 tell({ look: films });
 check("its folder is one like all others", names((await hear(one => one.list === films, "Films")).files), ["Dawn.mov"]);
@@ -143,5 +143,27 @@ if (isMade && !helper.errors.includes("can't be made here")) {
 }
 tell({ added: moon.path ?? join(films, "Moon rise.mov"), id: moon.id });
 check("it says on which device it was added", (await hear(one => one.added, "where it is from")).device, "Phone");
+
+// --- nobody is signed in, or the service is gone -------------------------------------------------------------------------
+const stands = async (fits, what) => (await hear(one => one.cloud && fits(one.cloud), what)).cloud, nothing = { root: "", lost: "", disk: "", chooses: false, waits: false, rows: [] };
+heard.length = 0;
+pretend.signedIn = false;
+pretend.changed();
+check("nobody is signed in", await stands(one => one.state === "out", "that nobody is signed in"), { root: "", state: "out", ...nothing });
+pretend.ask = { server: pretend.nearby[0].server, link: "", email: null, state: "waiting", expiresAt: "", why: null };
+pretend.changed();
+await still(300);
+check("a code for a phone is nothing to wait for", heard.filter(one => one.cloud).length, 0);
+pretend.ask = { ...pretend.ask, email: "jonah@example.com" };
+pretend.changed();
+check("but an account is", (await stands(() => true, "that somebody waits")).waits, true);
+pretend.signIn("jonah@example.com", "Neo", true);
+pretend.changed();
+cloud = await stands(one => one.rows.length > 0, "the folders");
+check("somebody is in, and hasn't chosen yet what stays", [cloud.root, cloud.state, cloud.chooses, cloud.waits], [drive, "", true, false]);
+await pretend.close();
+check("the service is gone, and somebody is still signed in", await stands(one => one.state !== "", "that it doesn't answer"), { root: "", state: "none", ...nothing });
+await pretend.open();
+check("and it is back", (await stands(one => one.rows.length > 0, "the folders again")).rows, cloud.rows);
 
 await finish();

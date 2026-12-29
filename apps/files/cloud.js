@@ -7,9 +7,11 @@
 // what lies in it. What it can't see there it asks the service (../cloud.js): what is only
 // in Miracle Drive, and how far the files are that are on their way.
 //
-//   says  {"cloud": { root, state, lost, disk, rows: [{ id, name, path, here, mark }] }}
+//   says  {"cloud": { root, state, lost, disk, chooses, waits, rows: [{ id, name, path, here, mark }] }}
 //         root is "" when there is nothing to show. For state, lost and disk see trouble().
-//         Marks are the service's own: { state, files, doneBytes, totalBytes, holder, reason }.
+//         `chooses`: nobody has said yet what stays here. `waits`: somebody wants an account,
+//         and its owner hasn't answered. Marks are the service's own: { state, files, doneBytes,
+//         totalBytes, holder, reason }.
 // =============================================================================
 import GLib from "gi://GLib";
 
@@ -122,7 +124,8 @@ async function locations() {
     }
 }
 function tell() {
-    const there = Cloud.status?.signedIn === true, cloud = { root: there ? Cloud.status.root : "", ...Cloud.trouble(), rows: there ? rows : [] };
+    const { status } = Cloud, there = status?.signedIn === true, cloud = { root: there ? status.root : "", ...Cloud.trouble(),
+        chooses: there && status.mustChoose === true, waits: Boolean(status?.ask?.email) && ["waiting", "away"].includes(status.ask.state), rows: there ? rows : [] };
     if (told !== (told = JSON.stringify(cloud)))
         say({ cloud });
 }

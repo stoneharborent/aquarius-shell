@@ -18,7 +18,8 @@
 //   code     what the phone gets, "" while there is nothing
 //   ask      null, or { state, email, why }. With an email it is about a new account. `state` is
 //            "waiting", "away" (the Drive doesn't answer right now), "no", "over" (nobody has
-//            answered), or "failed" (somebody said yes, and still it didn't work)
+//            answered, only about an account: a code that is over gets a new one), or "failed"
+//            (somebody said yes, and still it didn't work, or the Drive gives no code right now)
 //   isStuck  the service doesn't start
 // =============================================================================
 import Gio from "gi://Gio";
@@ -33,6 +34,7 @@ let changed = () => {};
 let drives = null;
 let drive = null;
 let tooOld = "";                        // the one that can't be asked
+let refusal = null;                     // why there is no code of which one: { server, state, why }
 let tries = 0;                          // how often the service was started, and isn't there
 let isBusy = false;
 let isDue = false;
@@ -46,10 +48,11 @@ const isShut = () => !Cloud.status?.signedIn || Cloud.status.mustSignIn;
 export function door() {
     if (!isShut())
         return null;
-    const ask = Cloud.status?.ask ?? null, isOurs = ask !== null && (ask.email !== null || ask.server === drive?.server);
+    const ask = Cloud.status?.ask ?? null, isOurs = ask !== null && (ask.email !== null || ask.server === drive?.server && ask.state !== "over");
+    const why = isOurs ? ask : refusal?.server === drive?.server ? refusal : null;
     return { drives, drive, canAsk: drive === null || drive.server !== tooOld, isStuck: tries > 3,
         code: isOurs && ["waiting", "away"].includes(ask.state) ? ask.link : "",
-        ask: isOurs ? { state: ask.state, email: ask.email, why: ask.why } : null };
+        ask: why && { state: why.state, email: why.email ?? null, why: why.why } };
 }
 export function begin(tell) {
     changed = tell;
@@ -63,7 +66,7 @@ export async function go() {
         GLib.source_remove(timer);
     timer = 0;
     if (!isShut()) {
-        drives = drive = null;
+        drives = drive = refusal = null;
         return;
     }
     isDue = true;
@@ -79,7 +82,7 @@ export async function go() {
             // With a number it is the service or the Drive that said no, and they may do better later.
             if (!error.status)
                 complain(error);
-            next = 4 * SOON;
+            next = error.status === 502 ? SOON : 4 * SOON;
         }
     }
     isBusy = false;
@@ -121,20 +124,28 @@ async function at(address) {
     const [one] = await Cloud.ask("GET", `/nearby?at=${encodeURIComponent(address)}`);
     return one ?? null;
 }
-async function look() {
+const join = (some, more) => [...some, ...more.filter(one => !some.some(other => other.server === one.server))];
+async function look(isMore = false) {
     const found = await Cloud.ask("GET", "/nearby");
     // One of which somebody has typed the address isn't at home, and still it is on the list.
-    drives = drive && !found.some(one => one.server === drive.server) ? [...found, drive] : found;
+    // And with `isMore` somebody reads that list, so everything stays in its place.
+    drives = isMore ? join(drives ?? [], found) : join(found, drive ? [drive] : []);
     drive ??= drives[0] ?? null;
 }
 async function getCode() {
+    const { server } = drive;
     try {
-        await Cloud.ask("POST", "/ask", { server: drive.server, name: await nameOf(), choose: true });
+        await Cloud.ask("POST", "/ask", { server, name: await nameOf(), choose: true });
         asked = GLib.get_monotonic_time();
+        refusal = null;
     } catch (error) {
-        if (error.status !== 501)
-            throw error;
-        tooOld = drive.server;
+        if (error.status === 501) {
+            tooOld = server;
+            return;
+        }
+        if (error.status)
+            refusal = { server, state: error.status === 502 ? "away" : "failed", why: error.message };
+        throw error;
     }
 }
 
@@ -169,11 +180,12 @@ export const orders = {
         const one = await at(typed);
         if (!one)
             throw Object.assign(new Error("There is no Miracle Drive at that address."), { status: 404 });
-        drives = [...(drives ?? []).filter(other => other.server !== one.server), one];
+        drives = join(drives ?? [], [one]);
         orders.pick(one.server);
     },
-    async look() {
-        await look();
+    // "more" is for one that has just been switched on.
+    async look(which) {
+        await look(which === "more");
         changed();
     },
     async enter({ email, password }) {

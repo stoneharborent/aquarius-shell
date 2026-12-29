@@ -29,9 +29,14 @@ program("hostnamectl", "echo 'Neo on the sofa'");
 
 // --- the service isn't running yet -----------------------------------------------------------------------
 start(HELPER);
-check("nobody is signed in, and it looks for a Drive", (await now(() => true, "how it is")).door, { drives: null, drive: null, canAsk: true, isStuck: false, code: "", ask: null });
+const { state, door: first } = await now(() => true, "how it is");
+check("nobody is signed in, and it looks for a Drive", [state, first], ["out", { drives: null, drive: null, canAsk: true, isStuck: false, code: "", ask: null }]);
 check("it says so if the service doesn't start", (await door(one => one.isStuck, "that it is stuck")).drive, null);
 check("it has tried", [...new Set(fs.readFileSync(note, "utf8").trim().split("\n"))], ["--user start aquarius-sync.service"]);
+// Now somebody was signed in here before, and that is another matter.
+fs.mkdirSync(runtime, { recursive: true });
+fs.writeFileSync(join(runtime, "session.json"), "{}");
+check("nobody has to sign in only because the service is missing", (await now(one => one.state !== "out", "that somebody is signed in")).state, "none");
 
 const root = join(home, "Miracle Drive"), pretend = await PretendCloud.start({ root, runtime, store: join(process.env.MIRACLE_TRY, "store") });
 const [aquarius] = pretend.nearby;
@@ -41,9 +46,14 @@ check("no Drive at home", await door(one => one.drives !== null, "that there is 
 check("and nobody is asked for anything", asked(), []);
 
 // --- a code for the phone ------------------------------------------------------------------------------------
-pretend.nearby = [aquarius];
-let one = await door(all => all.code !== "", "a code");
+Object.assign(pretend, { nearby: [aquarius], away: aquarius.server });
+let one = await door(all => all.ask !== null, "that it doesn't answer");
 check("the Drive at home is found by itself", [one.drives, one.drive], [[aquarius], aquarius]);
+check("as long as it doesn't answer there is no code, and it says why", [one.code, one.ask.state, one.ask.email], ["", "away", null]);
+asked();
+heard.length = 0;
+pretend.away = null;
+one = await door(all => all.code !== "", "a code");
 check("and asked, under the name that this computer has", asked(), [["POST /ask", { server: aquarius.server, name: "Neo on the sofa", choose: true }]]);
 check("the code is where the phone says yes", [one.code, one.ask], [pretend.ask.link, { state: "waiting", email: null, why: null }]);
 await still(600);
@@ -68,6 +78,21 @@ tell({ again: true });
 one = await door(all => all.code !== "", "a code after the no");
 check("only when somebody wants that", [asked().length, one.code], [1, pretend.ask.link]);
 
+pretend.ask.state = "over";
+Object.assign(pretend, { crowded: true });
+pretend.changed();
+one = await door(all => all.ask?.state === "failed", "that there is no new code");
+check("when too many ask, it says that", [one.code, one.ask], ["", { state: "failed", email: null, why: "Too many are asking this Drive already. Try again in a few minutes." }]);
+heard.length = 0;
+tell({ again: true });
+check("also when somebody tries once more", (await over("again")).code, 429);
+pretend.crowded = false;
+heard.length = 0;
+tell({ again: true });
+one = await door(all => all.code !== "", "a code after all");
+check("and then there is one after all", [one.code, one.ask.state], [pretend.ask.link, "waiting"]);
+asked();
+
 await end();
 heard.length = 0;
 start(HELPER);
@@ -81,6 +106,7 @@ one = await now(all => all.items?.length === 1, "the folders");
 check("a yes on the phone signs this computer in, and nothing comes by itself", [one.door, one.email, one.device, one.mustChoose, asked()], [undefined, "you@example.com", "Neo on the sofa", true, []]);
 
 // --- email and password ------------------------------------------------------------------------------------------
+heard.length = 0;
 tell({ signOut: true });
 await door(all => all.code !== "", "a code again");
 asked();
@@ -97,6 +123,7 @@ await now(all => all.items?.length === 1 && all.mustChoose && !all.door, "the fo
 // --- another Drive ---------------------------------------------------------------------------------------------------
 const studio = { name: "studio", server: "http://192.168.1.30:8787" }, far = { name: "far-away", server: "https://drive.example.com" };
 Object.assign(pretend, { nearby: [aquarius, studio], elsewhere: [far] });
+heard.length = 0;
 tell({ signOut: true });
 one = await door(all => all.code !== "", "a code of the first one");
 check("two at home, and it takes the first", [one.drives, one.drive], [[aquarius, studio], aquarius]);
@@ -116,9 +143,12 @@ pretend.nearby = [aquarius];
 tell({ look: true });
 check("it stays on the list, whoever else comes and goes", (await door(() => true, "the list")).drives, [aquarius, far]);
 await over("look");
-pretend.nearby = [aquarius, studio];
-tell({ look: true });
+heard.length = 0;
+pretend.nearby = [studio];
+tell({ look: "more" });
+check("one that has just been switched on comes below the others, and nothing jumps", (await door(() => true, "the longer list")).drives, [aquarius, far, studio]);
 await over("look");
+pretend.nearby = [aquarius, studio];
 
 pretend.old = studio.server;
 await still(200);
@@ -167,7 +197,7 @@ await door(all => all.ask?.email, "that it waits again");
 asked();
 pretend.decide(true);
 await now(all => all.email === "jonah@example.com" && all.mustChoose === false, "that Jonah is in");
-check("with a yes Jonah is in, and there is nothing yet to choose from", asked(), [["POST /choice", { everything: true }]]);
+check("with a yes Jonah is in, and there is nothing yet to choose from", asked(), []);
 
 // --- the owner's computer ------------------------------------------------------------------------------------------------------
 pretend.asks = [{ id: "42", device: { name: "Mia's laptop", platform: "linux" }, account: { email: "mia@example.com" }, askedAt: "2026-12-29T00:00:00Z", expiresAt: "2027-01-05T00:00:00Z" }];

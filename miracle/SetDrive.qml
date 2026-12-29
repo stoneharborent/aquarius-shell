@@ -22,8 +22,8 @@ SettingPage {
     Component.onDestruction: Drive.looks--
 
     readonly property var now: Drive.now
-    readonly property bool isShut: ["out", "none", "signIn"].includes(root.now.state)
-    readonly property bool isIn: !root.isShut && root.now.state !== null
+    readonly property bool isShut: ["out", "signIn"].includes(root.now.state)
+    readonly property bool isIn: !root.isShut && ![null, "none"].includes(root.now.state)
     readonly property bool isStopped: ["away", "moving"].includes(root.now.state)
 
     readonly property var frame: root.QsWindow.window
@@ -44,6 +44,13 @@ SettingPage {
             Lines { text: door.about; bottomPadding: 22 }
             DriveDoor { id: door; width: parent.width }
         }
+    }
+    Column {
+        readonly property bool isStuck: root.now.door ? root.now.door.isStuck : false
+        visible: root.now.state === "none"
+        width: parent.width
+        Head { text: parent.isStuck ? qsTr("Miracle Drive doesn't start") : qsTr("One moment") }
+        Lines { text: parent.isStuck ? qsTr("Restart this computer, and try once more. Your files are all still here.") : qsTr("Miracle Drive is just starting.") }
     }
     Repeater {
         model: root.isIn ? root.now.asks : []

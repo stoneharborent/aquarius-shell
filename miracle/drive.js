@@ -8,8 +8,9 @@
 //
 //   says  {"now": { state, lost, disk, email, server, device, mustChoose, room, own, items,
 //                   noRoom, place: { path, name, inside, disk, isUsual }, move, door, asks }}
-//               state is one of "none" (no service here), "out" (nobody has signed in), "listing",
-//               or what trouble() in cloud.js says. For room, own and items see drive-plan.js.
+//               state is "out" if nobody has signed in, "none" if somebody has, but the service
+//               doesn't answer, "listing", or what trouble() in cloud.js says. For room, own and
+//               items see drive-plan.js.
 //               `place` is where it lives: the folder, its name, the one around it ("" is the home
 //               folder), and the drive. `move` is { to, disk, isUsual, phase, part, canStop }
 //               while it moves. `door` is there as long as somebody has to sign in, see
@@ -58,10 +59,8 @@ const handed = new Map();               // the same, for what it has been asked 
 let told = "";
 function tell() {
     const { status } = Cloud, trouble = Cloud.trouble(), now = { ...trouble, own, door: Door.door() ?? undefined };
-    if (!status) {
-        now.state = "none";
-    } else if (!status.signedIn) {
-        now.state = "out";
+    if (!status?.signedIn) {
+        now.state = Cloud.isSignedIn() ? "none" : "out";
     } else {
         const { email, server, device, location, move, noRoom } = status, { path, drive } = location, inside = GLib.path_get_dirname(path);
         Object.assign(now, { email, server, device, noRoom: noRoom?.bytes ?? 0, mustChoose: status.mustChoose, asks: (status.asks ?? []).map(({ id, account, device: from }) => ({ id, email: account.email, device: from.name })), place: { path, name: GLib.path_get_basename(path), inside: inside === HOME ? "" : GLib.path_get_basename(inside), disk: drive ?? "", isUsual: location.isDefault } });
@@ -102,9 +101,6 @@ async function look() {
     take(mine, found);
     tell();
     draw().catch(complain);
-    // In a new account there is nothing yet, so nobody has to be asked what of it stays.
-    if (choice?.mustChoose && choice.isListed && choice.items.length === 0)
-        await Cloud.ask("POST", "/choice", { everything: true });
 }
 Cloud.listen({
     status: () => {

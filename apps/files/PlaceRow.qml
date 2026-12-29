@@ -3,9 +3,10 @@
 // =============================================================================
 // PlaceRow: one place in the column on the left
 // =============================================================================
-// `place` is { glyph, name, path, tail, mark, drive, faint, does, menu }: `tail` is a number
+// `place` is { glyph, name, path, tail, mark, drive, faint, on, does, menu }: `tail` is a number
 // or a size at its end, `mark` says instead where a folder of Miracle Drive stands, `drive`
-// can be ejected, and `faint` isn't open yet, or not here.
+// can be ejected, and `faint` isn't open yet, or not here. One without a path isn't a folder,
+// and says itself whether somebody is there (`on`).
 // =============================================================================
 import QtQuick
 
@@ -17,7 +18,7 @@ Rectangle {
     required property var view
     required property var place
 
-    readonly property bool on: !!root.place.path && root.view.place === root.place.path
+    readonly property bool on: root.place.path ? root.view.place === root.place.path : root.place.on === true
     readonly property color ink: root.on ? Look.chosenInk : Look.ink
     readonly property bool ejects: !!root.place.drive && root.place.drive.lets && hover.hovered
 

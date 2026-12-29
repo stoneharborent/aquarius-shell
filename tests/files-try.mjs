@@ -21,7 +21,7 @@ if (!process.env.MIRACLE_TRY) {
     fs.mkdirSync(home);
     const run = spawnSync("dbus-run-session", ["--", process.execPath, ...process.argv.slice(1)], { stdio: ["ignore", "inherit", process.env.LOUD ? "inherit" : "ignore"],
         env: { ...process.env, MIRACLE_TRY: base, HOME: home, XDG_DATA_HOME: join(home, ".local/share"), XDG_STATE_HOME: join(home, ".local/state"), XDG_CACHE_HOME: join(home, ".cache"), XDG_CONFIG_HOME: join(home, ".config"),
-            AQUARIUS_SYNC_RUNTIME: join(base, "aquarius-sync") } });
+            AQUARIUS_SYNC_RUNTIME: join(base, "aquarius-sync"), AQUARIUS_SYNC_STATE: join(base, "aquarius-sync") } });
     // The program that keeps the Trash may still be writing something down.
     for (let n = 0; n < 20 && fs.existsSync(base); n++) {
         try {

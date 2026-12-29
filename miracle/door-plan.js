@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Stone Harbor Entertainment
 // SPDX-License-Identifier: Apache-2.0
 // =============================================================================
-// door-plan.js: what somebody types who wants an account on Miracle Drive
+// door-plan.js: what somebody types who wants to get into Miracle Drive
 // =============================================================================
 // Plain JavaScript, so tests/door-plan-tests.mjs can run it.
 // =============================================================================
@@ -18,6 +18,11 @@ var ROWS = ["abcdefghijklmnopqrstuvwxyz", "01234567890", "qwertyuiop", "asdfghjk
 
 function isEmail(text) {
     return /^[^\s@]+@[^\s@]+\.[^\s@.]+$/.test(String(text).trim());
+}
+
+// The address of a Drive, as short as somebody could type it.
+function shortAddress(server) {
+    return String(server).replace(/^https?:|[/]+/g, "").replace(/:8787$/, "");
 }
 
 // How hard a password is to guess: "short", "easy", "good" or "strong". It counts how often

@@ -3,6 +3,7 @@ singleton Memory 1.0 Memory.qml
 singleton Words 1.0 Words.qml
 singleton Worker 1.0 Worker.qml
 
+CloudPage 1.0 CloudPage.qml
 CloudSign 1.0 CloudSign.qml
 ColumnRow 1.0 ColumnRow.qml
 Columns 1.0 Columns.qml

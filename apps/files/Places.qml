@@ -44,7 +44,11 @@ Item {
     property bool unfolded: false
     readonly property var wasHere: ({})
     readonly property var cloudRows: {
-        const cloud = Worker.cloud;
+        const cloud = Worker.cloud, page = (glyph, name, faint, menu) => ({ glyph: glyph, name: name, faint: faint, on: root.view.isPage, does: () => root.view.go(root.view.cloudPage), menu: menu });
+        if (cloud.state === "none")
+            return [page("stack", starting.running ? qsTr("Just starting") : qsTr("Not running"), true, null)];
+        if (cloud.state === "out")
+            return cloud.waits ? [page("stack", qsTr("Waiting for a yes"), false, null)] : Memory.saved.cloud === false ? [] : [page("stack", qsTr("Sign in"), false, () => root.rowsForDoor())];
         if (cloud.root === "")
             return [];
         if (cloud.state === "away")
@@ -57,10 +61,13 @@ Item {
             key: (root.wasHere[row.id] ? "0" : "1") + Plan.sortKey(row.name), menu: () => root.rowsForCloud({ path: row.path, id: row.id, away: !row.here, mark: row.mark }) })).sort((a, b) => a.key < b.key ? -1 : 1);
         if (rows.length === 0)
             return cloud.state === "" ? [{ glyph: "plus", name: qsTr("New folder"), does: () => { root.view.go(cloud.root); root.view.newFolder(); } }] : [];
+        const first = cloud.chooses ? [page("disk", qsTr("What stays here"), false, null)] : [];
         if (rows.length <= 4 || root.unfolded || rows.slice(3).some(row => row.path === root.view.place))
-            return rows;
-        return rows.slice(0, 3).concat([{ glyph: "down", name: qsTr("%1 more").arg(rows.length - 3), does: () => root.unfolded = true }]);
+            return first.concat(rows);
+        return first.concat(rows.slice(0, 3), [{ glyph: "down", name: qsTr("%1 more").arg(rows.length - 3), does: () => root.unfolded = true }]);
     }
+    // Right after somebody has logged in it isn't there yet, and nothing is wrong with that.
+    Timer { id: starting; interval: 5000; running: Worker.cloud.state === "none" }
     readonly property string cloudWord: ({ offline: qsTr("Offline"), signIn: qsTr("Signed out"), moving: qsTr("Moving"), noRoom: qsTr("No room") })[Worker.cloud.state] || ""
     readonly property var computerRows: {
         const places = Worker.places;
@@ -91,6 +98,17 @@ Item {
         return [{ text: qsTr("Open"), does: () => root.view.go(path) }, { text: qsTr("Open in a new window"), does: () => root.view.another(path) },
             pinned ? null : undefined, pinned ? { text: qsTr("Take it off the list"), does: () => Memory.pin(path, false) } : undefined];
     }
+    // Whoever has no Miracle Drive doesn't have to look at that row for ever.
+    function rowsForDoor(): var {
+        const show = on => Memory.set("cloud", on);
+        return [{ text: qsTr("Sign in"), does: () => root.view.go(root.view.cloudPage) }, null,
+            { text: qsTr("Don't show this here"), does: () => {
+                if (root.view.isPage)
+                    root.view.leavePage();
+                show(false);
+                root.view.say(qsTr("Miracle Drive is in Settings, if you want it later."), qsTr("Undo"), () => show(true));
+            } }];
+    }
     function rowsForCloud(row: var): var {
         const more = root.view.keepRows([row]);
         return root.rowsFor(row.path, false).slice(0, 2).concat(more.length > 0 ? [null, ...more] : []);
@@ -106,7 +124,7 @@ Item {
         const view = root.view, here = view.where, own = Object.values(Worker.places.own).concat([Worker.places.home, "/"]);
         const drive = Worker.places.drives.some(one => one.folder === here);
         return [{ text: qsTr("Make a new folder for it"), does: () => view.giveNew() },
-            { text: qsTr("Use “%1”").arg(view.title), off: view.bin || own.includes(here) || drive, does: () => view.give(here) }];
+            { text: qsTr("Use “%1”").arg(view.title), off: view.bin || view.isPage || own.includes(here) || drive, does: () => view.give(here) }];
     }
 
     Flickable {
@@ -152,16 +170,29 @@ Item {
                             color: head.on || above.hovered && head.folder !== "" ? Look.ink : Look.quiet
                             font { family: Look.words; pixelSize: Look.small; weight: head.on ? Font.DemiBold : Font.Normal }
                         }
+                        HoverHandler { id: above }
+                        Tap { enabled: head.folder !== ""; onTapped: root.view.go(head.folder) }
+                        // Something can be done about these two, and that is where it leads.
                         Text {
                             id: standing
+                            readonly property bool leads: ["noRoom", "signIn"].includes(Worker.cloud.state)
                             visible: group.index === 1 && text !== ""
                             anchors { right: parent.right; rightMargin: 24; baseline: title.baseline }
                             text: root.cloudWord
-                            color: ["noRoom", "signIn"].includes(Worker.cloud.state) ? Look.warning : Look.quiet
-                            font { family: Look.words; pixelSize: Look.small }
+                            color: standing.leads ? Look.warning : Look.quiet
+                            font { family: Look.words; pixelSize: Look.small; underline: over.containsMouse }
+                            Accessible.role: standing.leads ? Accessible.Link : Accessible.StaticText
+                            Accessible.name: text
+                            Accessible.onPressAction: if (standing.leads) root.view.go(root.view.cloudPage)
+                            MouseArea {
+                                id: over
+                                visible: standing.leads
+                                anchors { fill: parent; margins: -8 }
+                                hoverEnabled: true
+                                cursorShape: Qt.PointingHandCursor
+                                onClicked: root.view.go(root.view.cloudPage)
+                            }
                         }
-                        HoverHandler { id: above }
-                        Tap { enabled: head.folder !== ""; onTapped: root.view.go(head.folder) }
                     }
                     Repeater {
                         model: ScriptModel { values: group.rows.map(root.keyOf) }

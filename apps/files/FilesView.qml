@@ -57,10 +57,22 @@ FocusScope {
     property var behind: []
     property var ahead: []
     readonly property bool bin: root.folder.startsWith("trash:")
+    // One place isn't a folder: where somebody signs in to Miracle Drive, and says what of it
+    // stays here (CloudPage.qml).
+    readonly property string cloudPage: "cloud:///"
+    readonly property bool isPage: root.folder === root.cloudPage
+    onIsPageChanged: if (!root.isPage) root.takeKeys()
+    // To where somebody was before.
+    function leavePage(): void {
+        if (root.behind.length > 0)
+            root.back();
+        else
+            root.show(root.places.home, null);
+    }
     readonly property var places: Worker.places
     // Everything the way to a folder can begin at, with the name it has here.
     readonly property var known: [
-        { name: qsTr("Trash"), folder: "trash:///" }, { name: qsTr("Home"), folder: root.places.home },
+        { name: qsTr("Trash"), folder: "trash:///" }, { name: qsTr("Miracle Drive"), folder: root.cloudPage }, { name: qsTr("Home"), folder: root.places.home },
         { name: qsTr("Documents"), folder: root.places.own.documents }, { name: qsTr("Downloads"), folder: root.places.own.downloads }
     ].concat(root.places.drives.map(drive => ({ name: Words.drive(drive), folder: drive.folder })),
         [{ name: qsTr("Miracle Drive"), folder: Worker.cloud.root }], Worker.cloud.rows.map(row => ({ name: row.name, folder: row.path })),
@@ -124,7 +136,7 @@ FocusScope {
         root.show(to.folder, to);
     }
     function up(): void {
-        if (root.bin && Plan.nameOf(root.folder) === "trash:" || root.folder === "/")
+        if (root.bin && Plan.nameOf(root.folder) === "trash:" || root.isPage || root.folder === "/")
             return;
         const from = root.folder;
         if (root.beside) {
@@ -159,7 +171,7 @@ FocusScope {
     }
 
     // What was found stands in a list, also in a window with columns.
-    readonly property bool beside: root.columns && !root.searching
+    readonly property bool beside: root.columns && !root.searching && !root.isPage
     property string base: ""                // the folder in the first column
     // For one that somebody goes to: its place at the left, or it stays as it is if the way
     // to it can be seen already.
@@ -220,7 +232,7 @@ FocusScope {
     // somebody goes somewhere, and only what it is in the end is opened and shown.
     property var listings: ({})
     property var line: []                   // the folders in the columns, or only the one
-    readonly property var wished: root.folder === "" ? [] : root.beside ? Plan.columns(root.base, root.folder, root.into) : [root.folder]
+    readonly property var wished: root.folder === "" || root.isPage ? [] : root.beside ? Plan.columns(root.base, root.folder, root.into) : [root.folder]
     onWishedChanged: Qt.callLater(root.arrange)
     function arrange(): void {
         const before = root.listings, now = {};
@@ -409,6 +421,8 @@ FocusScope {
     property bool anew: false               // what comes now takes the place of the old results
     signal seeking()
     function seek(): void {
+        if (root.isPage)
+            return;
         root.dive();
         root.searching = true;
         root.seeking();
@@ -519,7 +533,7 @@ FocusScope {
     property bool gives: false
     property string renames: ""             // the new folder that gets its name at once
     property string renaming: ""
-    readonly property bool writes: !root.bin && root.wrong === ""
+    readonly property bool writes: !root.bin && !root.isPage && root.wrong === ""
 
     function real(files: var): var { return files.map(file => file.real || file.path); }
     function open(files: var): void {
@@ -778,7 +792,7 @@ FocusScope {
         return [
             { text: qsTr("New window"), hint: "Cmd N", does: () => root.another(root.where) },
             { text: qsTr("New folder"), hint: "Shift Cmd N", off: !root.writes, does: () => root.newFolder() },
-            { text: qsTr("Find"), hint: "Cmd F", does: () => root.seek() },
+            { text: qsTr("Find"), hint: "Cmd F", off: root.isPage, does: () => root.seek() },
             null, ...root.undoRows(), null,
             { text: some ? Words.called(root.picked) : qsTr("What is chosen"), off: !some, more: some ? root.pickedRows() : [] },
             { text: qsTr("Paste"), hint: "Cmd V", off: Memory.pasted().length === 0 || !root.writes, does: () => root.paste() },
@@ -849,7 +863,7 @@ FocusScope {
     Timer { id: quiet; interval: 7000; onTriggered: root.note = { text: "", more: "", does: null } }
 
     // --- what it looks like ------------------------------------------------------------------------------------------
-    readonly property bool wide: root.width >= 760 && Memory.details && !root.beside
+    readonly property bool wide: root.width >= 760 && Memory.details && !root.beside && !root.isPage
     readonly property Load load: cart
 
     Places {
@@ -876,8 +890,9 @@ FocusScope {
         }
         Loader {
             id: middle
-            anchors { fill: parent; topMargin: crumbs.visible ? 44 : 0; bottomMargin: 44 }
-            sourceComponent: root.beside ? strip : root.shape === "grid" ? tiles : lines
+            // Below the files is a line that says something. On the page it is only there when it does.
+            anchors { fill: parent; topMargin: crumbs.visible ? 44 : 0; bottomMargin: root.isPage && root.note.text === "" ? 0 : 44 }
+            sourceComponent: root.isPage ? page : root.beside ? strip : root.shape === "grid" ? tiles : lines
             // Who goes from one to the other still sees what is chosen.
             onLoaded: root.revealAll()
             // Something that comes from elsewhere can be let go anywhere here.
@@ -886,6 +901,7 @@ FocusScope {
         Component { id: tiles; Tiles { view: root } }
         Component { id: lines; Lines { view: root } }
         Component { id: strip; Columns { view: root } }
+        Component { id: page; CloudPage { view: root } }
 
         Rectangle {
             visible: anywhere.over && !root.load.ours
@@ -928,7 +944,7 @@ FocusScope {
                 width: Math.min(implicitWidth, parent.width - (more.visible ? more.width + 10 : 0))
                 elide: Text.ElideRight
                 textFormat: Text.PlainText
-                text: root.note.text || (root.searching && root.wish !== "" ? (root.finding ? qsTr("Looking for “%1”").arg(root.wish) : qsTr("%1 found").arg(Words.many(root.files.length, Plan.wordFor(root.files))))
+                text: root.note.text || (root.isPage ? "" : root.searching && root.wish !== "" ? (root.finding ? qsTr("Looking for “%1”").arg(root.wish) : qsTr("%1 found").arg(Words.many(root.files.length, Plan.wordFor(root.files))))
                     : root.several ? qsTr("%1 chosen").arg(Words.together(root.picked)) : Words.inside(root.into !== "" ? root.last.files : root.files))
                     + (root.note.text || root.last.odd === 0 ? "" : ", " + qsTr("%1 with a name that can't be read").arg(root.last.odd))
                 color: root.note.text ? Look.ink : Look.quiet

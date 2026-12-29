@@ -12,6 +12,7 @@
 // `framed`: it lies on a pane of glass of its own size, and has its buttons outside of it.
 // =============================================================================
 import QtQuick
+import Quickshell
 
 import "door-plan.js" as Plan
 
@@ -39,7 +40,13 @@ FocusScope {
     property string password: ""
     property string address: ""
     readonly property string known: Drive.now.email || ""
-    onKnownChanged: if (root.email === "") root.email = root.known
+    onKnownChanged: {
+        if (root.email !== "")
+            return;
+        root.email = root.known;
+        if (root.at === "in" && face.item)
+            face.item.goOn();
+    }
     Component.onCompleted: root.email = root.known
 
     // The order that is on its way.
@@ -143,13 +150,22 @@ FocusScope {
         }
         root.page = page;
     }
+    // One that somebody has just switched on shows up there too.
+    Timer { running: root.at === "where" && root.busy === ""; interval: 5000; repeat: true; onTriggered: Drive.tell({ look: "more" }) }
+    // One step back. From the first page on it means what it means there.
+    Keys.onEscapePressed: event => {
+        if (root.canBack && root.busy === "")
+            root.back();
+        else
+            event.accepted = false;
+    }
 
     implicitWidth: !root.framed ? 640 : root.at !== "in" ? 520 : root.door.canAsk ? 880 : 448
-    implicitHeight: page.item ? page.item.height : 0
+    implicitHeight: face.item ? face.item.height : 0
     readonly property int edge: root.framed ? 24 : 0
 
     Loader {
-        id: page
+        id: face
         focus: true
         width: root.width
         sourceComponent: ({ "in": inside, "new": account, "where": others, "waiting": waiting })[root.at]
@@ -157,7 +173,7 @@ FocusScope {
             item.forceActiveFocus();
             come.restart();
         }
-        NumberAnimation { id: come; target: page; property: "opacity"; from: 0; to: 1; duration: Look.fade }
+        NumberAnimation { id: come; target: face; property: "opacity"; from: 0; to: 1; duration: Look.fade }
     }
 
     // --- its parts -----------------------------------------------------------------------------
@@ -248,6 +264,8 @@ FocusScope {
             width: root.width
             height: it.under + (more.visible ? 47 : 0)
             Component.onCompleted: (root.email === "" ? email : password).focus = true
+            // The email is there already, so only the password has to be typed.
+            function goOn(): void { if (email.activeFocus) password.forceActiveFocus(); }
 
             Column {
                 id: fields
@@ -258,11 +276,11 @@ FocusScope {
                     id: email
                     width: parent.width
                     height: 48
+                    tabs: true
                     glyph: "you"
                     hint: qsTr("Your email")
                     text: root.email
                     onTextChanged: { root.email = text; Drive.wrong = ""; }
-                    KeyNavigation.tab: password
                     onAccepted: if (root.ready) root.use(); else password.forceActiveFocus()
                 }
                 Item { width: 1; height: 12 }
@@ -270,6 +288,7 @@ FocusScope {
                     id: password
                     width: parent.width
                     height: 48
+                    tabs: true
                     secret: true
                     hint: qsTr("Your password")
                     text: root.password
@@ -369,12 +388,12 @@ FocusScope {
                 AskField {
                     width: parent.width
                     height: 48
+                    tabs: true
                     glyph: "you"
                     hint: qsTr("Your email")
                     focus: true
                     text: root.email
                     onTextChanged: { root.email = text; Drive.wrong = ""; }
-                    KeyNavigation.tab: password
                     onAccepted: if (root.ready) root.use(); else password.forceActiveFocus()
                 }
                 Item { width: 1; height: 12 }
@@ -382,6 +401,7 @@ FocusScope {
                     id: password
                     width: parent.width
                     height: 48
+                    tabs: true
                     secret: true
                     readable: true
                     hint: qsTr("A new password")
@@ -429,55 +449,24 @@ FocusScope {
             id: it
             width: root.width
             height: rest.y + rest.height + root.edge
-            Column {
+            Flickable {
                 id: list
                 x: root.edge
                 y: root.edge
                 width: it.width - 2 * root.edge
-                spacing: 4
-                Repeater {
-                    model: root.door.drives || []
-                    Rectangle {
-                        id: one
-                        required property var modelData
-                        readonly property bool isIt: root.door.drive !== null && root.door.drive.server === one.modelData.server
-                        width: list.width
-                        height: 48
-                        radius: 14
-                        color: hover.hovered ? Look.lit : Look.field
-                        Accessible.role: Accessible.RadioButton
-                        Accessible.name: one.modelData.name
-                        Accessible.checked: one.isIt
-                        Accessible.onPressAction: one.pick()
-                        function pick(): void {
-                            Drive.tell({ pick: one.modelData.server });
-                            root.back();
-                        }
-                        Glyph { x: 14; anchors.verticalCenter: parent.verticalCenter; name: "stack"; color: Look.quiet }
-                        Text {
-                            x: 42
-                            width: address.x - x - 14
-                            anchors.verticalCenter: parent.verticalCenter
-                            elide: Text.ElideRight
-                            textFormat: Text.PlainText
-                            text: one.modelData.name
-                            color: Look.ink
-                            font { family: Look.words; pixelSize: 15; weight: Font.DemiBold }
-                        }
-                        Text {
-                            id: address
-                            x: Math.max(parent.width * 0.4, parent.width - 44 - implicitWidth)
-                            width: Math.min(implicitWidth, parent.width - 44 - x)
-                            anchors.verticalCenter: parent.verticalCenter
-                            elide: Text.ElideMiddle
-                            textFormat: Text.PlainText
-                            text: one.modelData.server.replace(/^https?:|\/+/g, "").replace(/:8787$/, "")
-                            color: Look.quiet
-                            font { family: Look.numbers; pixelSize: Look.small }
-                        }
-                        Glyph { visible: one.isIt; anchors { right: parent.right; rightMargin: 14; verticalCenter: parent.verticalCenter } size: 17; line: 2.4; name: "tick"; color: Look.accent }
-                        HoverHandler { id: hover; cursorShape: Qt.PointingHandCursor }
-                        Tap { onTapped: one.pick() }
+                // Of more than three the next one looks out below them.
+                height: Math.min(contentHeight, 182)
+                contentHeight: rows.height
+                interactive: contentHeight > height
+                clip: interactive
+                boundsBehavior: Flickable.StopAtBounds
+                Column {
+                    id: rows
+                    width: list.width
+                    spacing: 4
+                    Repeater {
+                        model: ScriptModel { values: root.door.drives || []; objectProp: "server" }
+                        Place {}
                     }
                 }
             }
@@ -489,6 +478,7 @@ FocusScope {
                 AskField {
                     width: parent.width
                     height: 48
+                    tabs: true
                     glyph: "web"
                     hint: qsTr("Its address, like 192.168.1.20")
                     focus: true
@@ -497,9 +487,58 @@ FocusScope {
                     onAccepted: root.use()
                 }
                 Words { visible: root.trouble !== ""; width: parent.width; topPadding: 10; text: root.trouble; color: Look.warning }
+                Item { visible: !root.framed; width: 1; height: 8 }
                 Buttons { width: parent.width }
             }
         }
+    }
+    // One of the Drives at home.
+    component Place: Rectangle {
+        id: one
+        required property var modelData
+        readonly property bool isIt: root.door.drive !== null && root.door.drive.server === one.modelData.server
+        width: parent ? parent.width : 0
+        height: 48
+        radius: 14
+        color: hover.hovered ? Look.lit : Look.field
+        border { width: one.activeFocus ? 1.5 : 0; color: Look.accent }
+        activeFocusOnTab: true
+        Accessible.role: Accessible.RadioButton
+        Accessible.name: one.modelData.name
+        Accessible.checked: one.isIt
+        Accessible.onPressAction: one.pick()
+        Keys.onReturnPressed: one.pick()
+        Keys.onEnterPressed: one.pick()
+        Keys.onSpacePressed: one.pick()
+        function pick(): void {
+            Drive.tell({ pick: one.modelData.server });
+            root.back();
+        }
+        Glyph { x: 14; anchors.verticalCenter: parent.verticalCenter; name: "stack"; color: Look.quiet }
+        Text {
+            x: 42
+            width: address.x - x - 14
+            anchors.verticalCenter: parent.verticalCenter
+            elide: Text.ElideRight
+            textFormat: Text.PlainText
+            text: one.modelData.name
+            color: Look.ink
+            font { family: Look.words; pixelSize: 15; weight: Font.DemiBold }
+        }
+        Text {
+            id: address
+            x: Math.max(parent.width * 0.4, parent.width - 44 - implicitWidth)
+            width: Math.min(implicitWidth, parent.width - 44 - x)
+            anchors.verticalCenter: parent.verticalCenter
+            elide: Text.ElideMiddle
+            textFormat: Text.PlainText
+            text: Plan.shortAddress(one.modelData.server)
+            color: Look.quiet
+            font { family: Look.numbers; pixelSize: Look.small }
+        }
+        Glyph { visible: one.isIt; anchors { right: parent.right; rightMargin: 14; verticalCenter: parent.verticalCenter } size: 17; line: 2.4; name: "tick"; color: Look.accent }
+        HoverHandler { id: hover; cursorShape: Qt.PointingHandCursor }
+        Tap { onTapped: one.pick() }
     }
 
     // --- until the owner has said yes --------------------------------------------------------------------------------

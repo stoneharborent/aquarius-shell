@@ -4,8 +4,8 @@
 // cloud.js: Miracle Drive, that keeps folders the same on all of somebody's devices
 // =============================================================================
 // A service of its own (aquarius-sync) carries the files to and fro in the background, and
-// this is how a helper asks it: the one of Files, and the one of the page in Settings. If
-// there is no service, or nobody has signed in, everything looks as if it didn't exist.
+// this is how a helper asks it: the one of Files, and the one of the page in Settings. On a
+// computer without it, everything looks as if it didn't exist.
 //
 // The service writes down where it listens (control.json). On a line that stays open
 // ("/events") it says how it is, and when something is different. Then we ask again.
@@ -28,6 +28,10 @@ try {
     printerr("Miracle Drive can't be asked without libsoup");
 }
 const card = Gio.File.new_for_path(`${GLib.getenv("AQUARIUS_SYNC_RUNTIME") ?? `${GLib.get_user_runtime_dir()}/aquarius-sync`}/control.json`);
+// Where it keeps who is signed in. We never read that, only whether it is there.
+const member = `${GLib.getenv("AQUARIUS_SYNC_STATE") ?? `${GLib.get_user_state_dir()}/aquarius-sync`}/session.json`;
+const units = ["/usr/lib/systemd/user", "/etc/systemd/user", `${GLib.get_user_config_dir()}/systemd/user`].map(folder => `${folder}/aquarius-sync.service`);
+const isThere = path => GLib.file_test(path, GLib.FileTest.EXISTS);
 // Nothing of this ever leaves this computer, so no proxy may see it. The line that stays
 // open tells at least every 25 seconds that it is still there.
 const session = Soup && new Soup.Session({ proxy_resolver: null, max_conns_per_host: 16, timeout: 60 });
@@ -40,6 +44,8 @@ export let root = "";                   // its folder, "" if there is none
 export const holds = path => root !== "" && (path === root || path.startsWith(`${root}/`));
 // Whether it can fetch something now.
 export const isConnected = () => status?.connected === true;
+// Whether somebody is signed in, also while the service isn't running.
+export const isSignedIn = () => status ? status.signedIn : isThere(member);
 
 // --- asking ----------------------------------------------------------------------------------
 async function send(method, path, body, end = null) {
@@ -75,7 +81,7 @@ export async function fetch(id, to, end = null, prefer = "original") {
 }
 
 // --- the line that stays open ----------------------------------------------------------------
-// Somebody who never signed in has no service and no card, and then nothing here ever runs.
+// As long as nobody has signed in there is no card, and then nothing here ever runs.
 async function follow(end) {
     for (let misses = 0; ; misses++) {
         try {
@@ -177,12 +183,13 @@ function different(isNew) {
 }
 
 // --- what is wrong with it -----------------------------------------------------------------------
-// In one word: "" "offline" "signIn" "moving" "away" "noRoom". When it is "away", `lost` is the
-// folder that isn't where it belongs, its own or one in it, and `disk` the drive with that, if
-// anybody knows.
+// In one word: "" "offline" "signIn" "moving" "away" "noRoom", or "out" if nobody has signed in
+// here, and "none" if somebody has, but the service doesn't answer. When it is "away", `lost`
+// is the folder that isn't where it belongs, its own or one in it, and `disk` the drive with
+// that, if anybody knows.
 export function trouble() {
     if (!status?.signedIn)
-        return { state: "", lost: "", disk: "" };
+        return { state: isSignedIn() ? "none" : status || card.query_exists(null) || units.some(isThere) ? "out" : "", lost: "", disk: "" };
     const { state, mustSignIn, location, connected, noRoom } = status;
     if (state !== "moving" && !location.available)
         return { state: "away", lost: location.missing ?? status.root, disk: diskOf(location) };

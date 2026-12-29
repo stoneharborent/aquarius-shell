@@ -29,7 +29,7 @@ const switches = one => Object.fromEntries((one.items ?? []).map(({ name, on, st
 
 // --- nobody has signed in ----------------------------------------------------------------------------
 start(HELPER);
-check("without the service there is nothing", (await now(() => true, "that there is nothing")).state, "none");
+check("without the service nobody is signed in", (await now(() => true, "that there is nothing")).state, "out");
 await end();
 
 const root = join(home, "Miracle Drive"), pretend = await PretendCloud.start({ root, runtime, store: join(process.env.MIRACLE_TRY, "store") }), id = name => pretend.named(name).id;

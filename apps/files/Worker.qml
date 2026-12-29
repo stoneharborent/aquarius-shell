@@ -78,7 +78,7 @@ Singleton {
     // --- Miracle Drive --------------------------------------------------------------------
     // Its part at the left, see cloud.js. And where the files stand that a window shows:
     // { folder: { name: mark } }. What is on this computer and in step has no mark.
-    property var cloud: ({ root: "", state: "", lost: "", disk: "", rows: [] })
+    property var cloud: ({ root: "", state: "", lost: "", disk: "", chooses: false, waits: false, rows: [] })
     readonly property var marks: ({})
     property int marked: 0
     readonly property var away: ({ state: "away" })

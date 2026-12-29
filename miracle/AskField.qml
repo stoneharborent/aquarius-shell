@@ -20,6 +20,8 @@ FocusScope {
     property string tail: ""
     property color tailInk: Look.quiet
     property alias text: field.text
+    // Whether the Tab key finds it by itself, among whatever else it finds.
+    property alias tabs: field.activeFocusOnTab
 
     signal accepted()
     signal useTail()

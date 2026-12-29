@@ -22,7 +22,8 @@ Singleton {
 
     property bool there: false
     Process {
-        running: Settings.open || First.open
+        // Files finds that out by itself.
+        running: !Desk.app && (Settings.open || First.open)
         command: ["sh", "-c", 'systemctl --user cat aquarius-sync.service > /dev/null 2>&1 || test -e "${AQUARIUS_SYNC_RUNTIME:-$XDG_RUNTIME_DIR/aquarius-sync}/control.json"']
         onExited: code => root.there = code === 0
     }
@@ -48,8 +49,8 @@ Singleton {
     readonly property var bar: root.now.room ? Plan.filled(root.items, root.now.room, root.now.own) : null
 
     function tell(order: var): void {
-        // Whoever only looks where it could live still has to see what went wrong.
-        if (!order.places) {
+        // Whoever only looks around still has to see what went wrong.
+        if (!order.places && order.look !== "more") {
             root.wrong = "";
             root.stays = [];
         }

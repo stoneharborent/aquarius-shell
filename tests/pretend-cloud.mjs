@@ -34,7 +34,7 @@ export class PretendCloud {
     items = new Map();                  // id: { id, parent, name, folder, size, changed, version, kept, ino, done, mark }
     asked = [];                         // what it was asked for, except about folders: [what, body]
     holding = false;
-    signedIn = true;
+    isSignedIn = true;
     connected = true;
     noRoom = null;
     mustChoose = false;
@@ -69,8 +69,21 @@ export class PretendCloud {
         await new Promise(done => this.server.listen(0, "127.0.0.1", done));
         this.url = `http://127.0.0.1:${this.server.address().port}`;
         const card = join(this.runtime, "control.json");
+        this.signedIn = this.isSignedIn;
         fs.writeFileSync(`${card}.tmp`, JSON.stringify({ url: this.url, token: this.token, pid: process.pid }), { mode: 0o600 });
         fs.renameSync(`${card}.tmp`, card);
+    }
+    // Whether somebody is signed in can also be seen while the service isn't running.
+    get signedIn() {
+        return this.isSignedIn;
+    }
+    set signedIn(isIn) {
+        this.isSignedIn = isIn;
+        const member = join(this.runtime, "session.json");
+        if (isIn)
+            fs.writeFileSync(member, "{}", { mode: 0o600 });
+        else
+            fs.rmSync(member, { force: true });
     }
     // Like a service that is stopped, and perhaps started again with open().
     async close() {
@@ -263,7 +276,8 @@ export class PretendCloud {
             downloading: coming.length > 0 && !this.noRoom ? { ...amount, now: [] } : null, noRoom: this.noRoom && amount, leaving: null, mustChoose: this.mustChoose, server: "http://192.168.1.20:8787", device: this.device, ...this.says };
     }
     signIn(email, device, choose) {
-        Object.assign(this, { signedIn: true, email, device: device ?? this.device, ask: null, mustChoose: choose === true });
+        // Whoever is only signed in again has chosen long ago, and in an empty Drive there is nothing to choose from.
+        Object.assign(this, { mustChoose: this.signedIn ? this.mustChoose : choose === true && this.items.size > 0, signedIn: true, email, device: device ?? this.device, ask: null, says: { ...this.says, mustSignIn: false } });
     }
     // What somebody says on a phone to the question of this computer.
     decide(yes, by = "you@example.com") {
@@ -394,6 +408,8 @@ export class PretendCloud {
                     throw new Refusal(501, "This Drive can't be asked yet, because its server needs an update. Sign in with your email and password.");
                 if (body.server === this.away)
                     throw new Refusal(502, `The Drive at ${body.server} doesn't answer. Is its computer on, and in the same network?`);
+                if (this.crowded)
+                    throw new Refusal(429, "Too many are asking this Drive already. Try again in a few minutes.");
                 if (body.account && body.account.email in this.people)
                     throw new Refusal(409, `There is an account for ${body.account.email} already. Sign in with its password.`);
                 this.asking = body;
