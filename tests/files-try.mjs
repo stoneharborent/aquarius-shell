@@ -63,9 +63,10 @@ export function check(what, found, wanted) {
 export const heard = [];
 export let helper = null;
 let waiting = null, name = "";
-export function start(which = "apps/files/worker.js") {
+// `file` starts it in another way than usual.
+export function start(which = "apps/files/worker.js", file = join(root, which)) {
     name = which;
-    helper = spawn("gjs", ["-m", join(root, which)], { stdio: ["pipe", "pipe", "pipe"] });
+    helper = spawn("gjs", ["-m", file], { stdio: ["pipe", "pipe", "pipe"] });
     helper.errors = "";
     helper.stderr.on("data", text => helper.errors += text);
     createInterface({ input: helper.stdout }).on("line", line => {
