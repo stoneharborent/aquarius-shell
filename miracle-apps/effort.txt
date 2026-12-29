@@ -1,0 +1,3 @@
+  at rest, before our desktop starts: our desktop 0%, the engine 0%
+  at rest, Files open: our desktop 0%, the engine 0%
+  at rest, the same, but Files itself: our app 0%, the engine 0%
