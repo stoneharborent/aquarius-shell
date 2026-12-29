@@ -7,7 +7,7 @@
 // desktop's own settings (miracle/SettingRow.qml). Firefox has hundreds more, and the last
 // row leads there.
 // =============================================================================
-import { vaultOf } from "../account.mjs";
+import { hasDrive, vaultOf } from "../account.mjs";
 import { BITWARDEN, bringBack } from "../passwords.mjs";
 import { complain } from "../complain.mjs";
 import { part } from "../parts.mjs";
@@ -20,6 +20,7 @@ import { Layer } from "./layer.mjs";
 const FILES = "miracleos-files", { prefs } = Services;
 const FOLDER = "browser.download.dir", CUSTOM = "browser.download.folderList", ASKS = "browser.download.useDownloadDir";
 const STATES = {
+    nowhere: "This computer doesn't have Miracle Drive yet. With it, your history, favorites, pages and settings are the same on all your devices.",
     alone: "Sign in to Miracle Drive in Files. Then your history, favorites, pages and settings are the same on all your devices.",
     busy: "Connected. Your history, favorites, pages and settings are the same on all your devices.",
     fine: "Connected. Your history, favorites, pages and settings are the same on all your devices.",
@@ -147,8 +148,8 @@ export class Choices extends Layer {
     }
     box() {
         const { pieces } = this.frame, files = pieces.push("Open Files", () => openFiles().catch(complain)), row = this.row("Your devices", "", files);
-        return this.keep(row, () => {
-            const { state = "alone", account } = Sync.here ?? {};
+        return this.keep(row, async () => {
+            const there = await hasDrive(), { state: now = "alone", account } = Sync.here ?? {}, state = now === "alone" && !there ? "nowhere" : now;
             pieces.write(row.querySelector(".our-what"), account ? new URL(account.server).hostname : "Your devices");
             pieces.write(this.about(row), STATES[state]);
             files.hidden = state !== "alone" && state !== "signed out";

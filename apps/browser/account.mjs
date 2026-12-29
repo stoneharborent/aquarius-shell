@@ -11,9 +11,10 @@
 import { complain } from "./complain.mjs";
 import { isWeb } from "./records.mjs";
 
-const { env, dirsvc } = Services;
-const states = env.get("XDG_STATE_HOME") || PathUtils.join(dirsvc.get("Home", Ci.nsIFile).path, ".local", "state");
+const { env, dirsvc } = Services, home = dirsvc.get("Home", Ci.nsIFile).path;
+const states = env.get("XDG_STATE_HOME") || PathUtils.join(home, ".local", "state");
 const file = PathUtils.join(env.get("AQUARIUS_SYNC_STATE") || PathUtils.join(states, "aquarius-sync"), "session.json");
+const services = ["/usr/lib", "/etc", env.get("XDG_CONFIG_HOME") || PathUtils.join(home, ".config")].map(place => PathUtils.join(place, "systemd", "user", "aquarius-sync.service"));
 
 // { server, token }, or null as long as nobody signed in.
 export async function signedIn() {
@@ -26,6 +27,8 @@ export async function signedIn() {
         return null;
     }
 }
+// Not every computer has the Drive's service, and without it nobody can sign in.
+export const hasDrive = async () => (await Promise.all(services.map(service => IOUtils.exists(service)))).includes(true);
 // The passwords are in the same box, behind another door (docs/specs/2026-12-06-box-sync.md, §5).
 export function vaultOf({ server }) {
     const { hostname } = new URL(server);

@@ -10,7 +10,7 @@
 //
 //   node tests/browser-window-tests.mjs /usr/lib64/firefox
 // =============================================================================
-import { mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { join } from "node:path";
 import * as r from "../apps/browser/records.mjs";
@@ -482,7 +482,25 @@ try {
     await click(".our-option", "Google");
     await sees("here too, everything has a name of its own", [], () => unclear(".our-layer"));
     await sees("another search engine", ["Google", "google"], async () => [await value("Search with"), await firefox.run(async () => (await ChromeUtils.importESModule("moz-src:///toolkit/components/search/SearchService.sys.mjs").SearchService.getDefault()).id)]);
-    await sees("it knows the box", ["127.0.0.1", "Connected. Your history, favorites, pages and settings are the same on all your devices."], () => firefox.run(() => [...document.querySelectorAll(".our-setting")].filter(one => one.textContent.includes("on all your devices")).flatMap(one => [one.querySelector(".our-what").textContent, one.querySelector(".our-about").textContent])));
+    const devices = () => firefox.run(() => {
+        const row = [...document.querySelectorAll(".our-setting")].find(one => one.textContent.includes("on all your devices"));
+        return [...row.querySelectorAll(".our-what, .our-about, .our-push:not([hidden])")].map(one => one.textContent);
+    });
+    await sees("it knows the box", ["127.0.0.1", "Connected. Your history, favorites, pages and settings are the same on all your devices."], devices);
+    const signIn = account => firefox.run(account => {
+        const { here } = ChromeUtils.importESModule("resource://miracle/sync.mjs").Sync, before = here.account;
+        here.account = account;
+        here.tell(account ? "fine" : "alone");
+        return before;
+    }, account);
+    const somebody = await signIn(null), service = "systemd/user/aquarius-sync.service", ownService = join(ours.home, ".config", service);
+    if (!["/usr/lib", "/etc"].some(place => existsSync(join(place, service))))
+        await sees("a computer without the Drive says so, and sends nobody to Files", ["Your devices", "This computer doesn't have Miracle Drive yet. With it, your history, favorites, pages and settings are the same on all your devices."], devices);
+    mkdirSync(join(ownService, ".."), { recursive: true });
+    writeFileSync(ownService, "");
+    await signIn(null);
+    await sees("one that has it says where to sign in", ["Your devices", "Sign in to Miracle Drive in Files. Then your history, favorites, pages and settings are the same on all your devices.", "Open Files"], devices);
+    await signIn(somebody);
 
     // --- the lock ------------------------------------------------------------------------------------------------------------------------
     await go(site("news", "www.lightjournal.example"));
