@@ -129,8 +129,11 @@ to_project novel
 is "it stays in its project" 's["project"] == "Novel" and s["hidden"] == 1'
 by_name zebra 9; shot 4-fetched
 windows "an app that has one window only brings it along" Novel "[0, 1]" 's["hidden"] == 0 and apps["io.github.stoneharborent.single"]["front"]'
-pkill -f single.js; sleep 2
 to_project short-film
+case "$(miracleos-desktop open "${one}")" in ?*) bad "another program can't open an app";; esac; sleep 6; settle
+windows "another program can ask for the same" "Short film" "[1, 0]" 's["hidden"] == 0 and apps["io.github.stoneharborent.single"]["front"]'
+case "$(miracleos-desktop open no.such.App)" in "There is no app"*) ok "and hears if there is no such app";; *) bad "it doesn't hear that there is no such app";; esac
+pkill -f single.js; sleep 2
 by_name "text editor" 7
 windows "an app that can open more of them" "Short film" "[1, 0]" 'apps["org.gnome.texteditor"]["front"]'
 to_project novel; by_name "text editor" 9

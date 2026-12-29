@@ -56,6 +56,10 @@ ShellRoot {
         function project(key: string, app: string): void {
             Projects.visit(key, app);
         }
+        // As if somebody had clicked the app's icon.
+        function open(app: string): string {
+            return Start.open(app);
+        }
         function status(): string {
             return JSON.stringify({
                 time: Qt.formatDateTime(Sun.now, "yyyy-MM-dd HH:mm"),

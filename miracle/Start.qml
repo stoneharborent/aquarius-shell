@@ -33,13 +33,26 @@ exec systemd-run --user --scope --quiet --collect --expand-environment=no --slic
     function app(entry: var): void {
         const key = AppIdentity.normaliseId(entry.id), open = root.windowsOf(key);
         const isAway = open.length > 0 && !open.some(window => Projects.ownerOf(window) === Projects.current.key);
-        // Our own apps know the projects, and open what belongs to this one.
-        const more = isAway && !key.startsWith("miracleos-") ? Array.from(entry.actions).find(action => action.id === "new-window") : null;
+        // Our own apps know the projects, and always open what belongs to this one, even if it takes
+        // a while. The browser's other window has the pages of the other project, so it stays there.
+        const isOther = isAway && !key.startsWith("miracleos-"), more = isOther ? Array.from(entry.actions).find(action => action.id === "new-window") : null;
         root.command((more || entry).command, root.placeOf(entry.id), entry.workingDirectory);
-        if (isAway)
+        if (isOther)
             late.expect(key, open);
         else
             late.stop();
+    }
+    // The same as a click on its icon, for another program. Says so if there is no such app.
+    function open(id: string): string {
+        const entry = AppIdentity.lookupPinned(id), key = AppIdentity.keyFor(id, entry), project = Projects.current.key;
+        const here = root.windowsOf(key).filter(window => Projects.ownerOf(window) === project);
+        if (here.length > 0)
+            Projects.bring(here.find(window => window === Projects.lately[project]) || here[0]);
+        else if (entry)
+            root.app(entry);
+        else
+            return `There is no app "${id}".`;
+        return "";
     }
     function windowsOf(key: string): var {
         return key === "" ? [] : ToplevelManager.toplevels.values.filter(window => AppIdentity.keyFor(window.appId || "", AppIdentity.lookup(window.appId)) === key);
