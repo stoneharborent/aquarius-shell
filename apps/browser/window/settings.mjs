@@ -28,6 +28,7 @@ const STATES = {
     "signed out": "It doesn't know this computer anymore. Sign in to Miracle Drive in Files again.",
     refused: "Something doesn't fit there. The browser tries again every minute, and nothing is lost here.",
 };
+const WITHOUT = "This browser doesn't save any. With Miracle Drive, your box keeps them and Bitwarden fills them in. Until then you can add a password app yourself, under Add-ons.";
 
 // Which browser the links from other apps go to. The system finds ours by the command that starts it.
 const shell = () => Cc["@mozilla.org/browser/shell-service;1"].getService(Ci.nsIShellService);
@@ -159,10 +160,10 @@ export class Choices extends Layer {
         const { frame: { window, pieces } } = this, { AddonManager } = part("resource://gre/modules/AddonManager.sys.mjs"), row = this.row("Passwords", ""), button = pieces.push("", () => this.change(() => this.next?.()));
         row.append(button);
         return this.keep(row, async () => {
-            const { account } = Sync.here ?? {}, vault = account && vaultOf(account), warden = await AddonManager.getAddonByID(BITWARDEN);
+            const { account } = Sync.here ?? {}, vault = account && vaultOf(account), warden = await AddonManager.getAddonByID(BITWARDEN), there = account || await hasDrive();
             const [about, text, next] = warden ? [vault ? "Bitwarden keeps them in your box and fills them in" : "Bitwarden fills them in", "Set up Bitwarden", () => window.openTrustedLinkIn(warden.optionsURL, "tab")]
                 : vault ? ["Bitwarden can keep them in your box and fill them in", "Bring Bitwarden", () => bringBack(account)]
-                : ["Your box keeps them. Once you are signed in there, Bitwarden comes by itself and fills them in.", "", null];
+                : [there ? "Your box keeps them. Once you are signed in there, Bitwarden comes by itself and fills them in." : WITHOUT, "", null];
             this.next = next;
             pieces.write(this.about(row), about);
             pieces.write(button, text);

@@ -10,13 +10,15 @@
 /* Of its lines only the one with the address stays. In that one are our parts, the address, and the
    buttons of add-ons. */
 #toolbar-menubar, #TabsToolbar, #PersonalToolbar, #sidebar-container, #sidebar-main, #sidebar-launcher-splitter, #sidebar-box, #sidebar-splitter, #ai-window-splitter, #ai-window-box,
-#nav-bar > :not([class^="our-"], #nav-bar-customization-target, #unified-extensions-button),
-#nav-bar-customization-target > :not(#urlbar-container, .unified-extensions-item),
+#nav-bar > :not([class^="our-"], #nav-bar-customization-target),
+#nav-bar-customization-target > :not(#urlbar-container, .unified-extensions-item, #unified-extensions-button),
 #trust-icon-container, #tracking-protection-icon-container, #identity-icon-box, #identity-permission-box, #urlbar-zoom-button, #urlbar-revert-button-container, #picture-in-picture-button, #star-button-box, #reader-mode-button, #split-view-button, #share-button, #userContext-icons, #urlbar-label-box, .searchmode-switcher, .urlbar-go-button, .urlbarView-type-icon,
 /* Mozilla's help explains another browser. What is wrong with an add-on that it keeps out stands elsewhere. */
 .popup-notification-learnmore-link:not(#addon-install-failed-blocklist-info),
-/* In menus: what this browser doesn't have. menus.mjs does the same for the one on a page. */
-.viewCustomizeToolbar, .toolbarItemsMenuSeparator, #toggle_PersonalToolbar, #context-bookmarkpage {
+/* In menus: what this browser doesn't have. menus.mjs does the same for the one on a page. On the button
+   of an add-on it is everything after removing it, and with that the room for ticks. */
+#toolbar-context-remove-extension ~ *, :is(#toolbar-context-manage-extension, #toolbar-context-remove-extension) > .menu-icon,
+.viewCustomizeToolbar, #context-bookmarkpage {
     display: none !important;
 }
 

@@ -111,7 +111,8 @@ all of this stays on this computer.
 passwords. It knows the address of your box from its first moment on, so you only type your
 e-mail and your master password. It is there in private windows too, and it keeps passkeys.
 If you don't want it, remove it like any other add-on, and it stays away. Without a box you
-can add it yourself, from `addons.mozilla.org`.
+can add it yourself, from `addons.mozilla.org`. Its button is beside the address, as every
+add-on's is.
 
 **This never leaves the computer:** private pages, downloads, what you allowed a site (like
 the camera), and files that you open from your own disk.

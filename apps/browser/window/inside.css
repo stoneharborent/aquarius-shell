@@ -13,15 +13,22 @@
 :root { background: var(--our-ground); }
 
 /* Mozilla's help explains another browser. */
-#learnMoreLink, #learn-more-link, p:has(> #error-learn-more-link), [data-l10n-id="neterror-learn-more-link"], [data-l10n-id="about-httpsonly-link-learn-more"], moz-page-nav-button[support-page],
-/* So does its fox. */
-img[src*="/kit-"],
+#learnMoreLink, #learn-more-link, p:has(> #error-learn-more-link), [data-l10n-id="neterror-learn-more-link"], [data-l10n-id="about-httpsonly-link-learn-more"], a[support-page]:not(.addon-badge), moz-page-nav-button[support-page],
+/* So does its fox, and no gap stays where it was. */
+img[src*="/kit-"], :has(> img[src*="/kit-"]:only-child),
 /* The rules in policies.json are ours, and there is no organization. */
 #policies-container-content,
 /* An account with Mozilla: ours is the box. */
 setting-group[groupid="accountDisabled"],
 /* This window has its own look, and no other one fits over it. */
-#category-theme { display: none !important; }
+#category-theme,
+/* For those who build add-ons. */
+panel-item[action="debug-addons"] { display: none !important; }
+/* A menu in a page lies on its words. */
+panel-list { background-color: var(--our-pane) !important; }
+menulist > menupopup { --panel-background-color: var(--our-pane) !important; }
+/* The round part of a switch that is on, as in our own. */
+moz-toggle { --toggle-dot-background-color-on-pressed: var(--our-chosen-ink) !important; }
 moz-page-nav-button { --page-nav-button-background-color: transparent !important; }
 /* The long settings are a little wider than they say. */
 .main-content { overflow-x: hidden !important; }

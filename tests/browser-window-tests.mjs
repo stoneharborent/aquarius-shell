@@ -38,11 +38,12 @@ const PDF = (() => {
 const PAGES = {
     docs: '<p><a id="on" href="/lens?size=40&gclid=me">The lens</a></p><p><a id="own" href="/order" target="_blank">The order</a> <a id="written" onclick="fill(\'\')">Invoice</a> <a id="named" onclick="fill(\'about:blank#bank.example\')">Receipt</a></p><script>const fill = address => { const { document: one } = window.open(address); one.title = "bank.example"; one.body.append("Invoice"); };</script><p><a id="file" href="/clips.zip" download>The clips</a></p><p><button onclick="open(\'/order\', \'\', \'width=520,height=430\')">Order</button></p>',
     pushy: "<script>addEventListener('load', () => open('/offer'))</script>",
+    addons: '<a href="/sheets.xpi">Add it</a>',
     news: `<link rel=icon href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"><circle cx="8" cy="8" r="8"/></svg>'>`,
 };
-// An add-on with a window that hangs from its button, and one of its own.
+// An add-on with a window that hangs from its button, and one of its own. As most of them, it doesn't say where its button goes.
 const ADDON = {
-    "manifest.json": JSON.stringify({ manifest_version: 2, name: "Call sheets", version: "1", browser_specific_settings: { gecko: { id: "sheets@example.com" } }, browser_action: { default_popup: "sheet.html", default_area: "navbar" } }),
+    "manifest.json": JSON.stringify({ manifest_version: 2, name: "Call sheets", version: "1", browser_specific_settings: { gecko: { id: "sheets@example.com" } }, browser_action: { default_popup: "sheet.html" } }),
     "sheet.html": '<title>bank.example</title><button style="width: 240px; height: 120px">In a window of its own</button><script src="sheet.js"></script>',
     "sheet.js": 'document.querySelector("button").onclick = () => browser.windows.create({ type: "popup", url: "sheet.html", width: 480, height: 420 });',
 };
@@ -56,7 +57,7 @@ const sites = createServer(async (request, answer) => {
         return;
     if (name === "tower")
         await patience;
-    const [kind, body] = { "clips.zip": ["application/zip", "clips"], "agreement.pdf": ["application/pdf", PDF] }[name] ?? ["text/html", `<title>${name}</title>${PAGES[name] ?? ""}`];
+    const [kind, body] = { "clips.zip": ["application/zip", "clips"], "agreement.pdf": ["application/pdf", PDF], "sheets.xpi": ["application/x-xpinstall", "sheets"] }[name] ?? ["text/html", `<title>${name}</title>${PAGES[name] ?? ""}`];
     answer.writeHead(200, { "Content-Type": kind, ...name === "tower" && { "Cache-Control": "no-store" } }).end(body);
 });
 await new Promise(ready => sites.listen(0, "127.0.0.1", ready));
@@ -493,13 +494,17 @@ try {
         here.tell(account ? "fine" : "alone");
         return before;
     }, account);
+    const passwords = () => firefox.run(() => [...document.querySelectorAll(".our-setting")].find(one => one.querySelector(".our-what")?.textContent === "Passwords").querySelector(".our-about").textContent);
     const somebody = await signIn(null), service = "systemd/user/aquarius-sync.service", ownService = join(ours.home, ".config", service);
-    if (!["/usr/lib", "/etc"].some(place => existsSync(join(place, service))))
+    if (!["/usr/lib", "/etc"].some(place => existsSync(join(place, service)))) {
         await sees("a computer without the Drive says so, and sends nobody to Files", ["Your devices", "This computer doesn't have Miracle Drive yet. With it, your history, favorites, pages and settings are the same on all your devices."], devices);
+        await sees("and that nobody saves passwords there yet", "This browser doesn't save any. With Miracle Drive, your box keeps them and Bitwarden fills them in. Until then you can add a password app yourself, under Add-ons.", passwords);
+    }
     mkdirSync(join(ownService, ".."), { recursive: true });
     writeFileSync(ownService, "");
     await signIn(null);
     await sees("one that has it says where to sign in", ["Your devices", "Sign in to Miracle Drive in Files. Then your history, favorites, pages and settings are the same on all your devices.", "Open Files"], devices);
+    await sees("and that the passwords come then", "Your box keeps them. Once you are signed in there, Bitwarden comes by itself and fills them in.", passwords);
     await signIn(somebody);
 
     // --- the lock ------------------------------------------------------------------------------------------------------------------------
@@ -671,6 +676,16 @@ try {
     mkdirSync(addon);
     Object.entries(ADDON).forEach(([name, text]) => writeFileSync(join(addon, name), text));
     await firefox.run(async place => { await ChromeUtils.importESModule("resource://gre/modules/AddonManager.sys.mjs").AddonManager.installTemporaryAddon(await IOUtils.getFile(place)); }, addon);
+    await sees("the button of an add-on is beside the address", "nav-bar-customization-target", () => firefox.run(() => document.querySelector(".unified-extensions-item")?.parentNode.id));
+    await click(".unified-extensions-item-action-button", "Call sheets", 2);
+    await sees("and can't be put away into a menu that isn't here", ["About this add-on", "Remove this add-on…"], () => firefox.run(() => [...document.getElementById("toolbar-context-menu").children].filter(one => one.checkVisibility()).map(({ label, localName }) => label || localName)));
+    await press(ESCAPE);
+    await firefox.run(() => void window.BrowserAddonUI.openAddonsMgr("addons://detail/sheets%40example.com"));
+    await sees("the page about it has our words, no way into Mozilla's help, and menus that cover what is behind them", ["In private windows", 0, true], () => firefox.run(() => {
+        const { contentDocument: page, contentWindow: inside } = gBrowser.selectedBrowser, menus = [...page.querySelectorAll("panel-list")];
+        return [page.querySelector('[data-l10n-id="detail-private-browsing-label"]')?.textContent, [...page.querySelectorAll("a[support-page]")].filter(one => one.checkVisibility()).length, menus.length > 1 && menus.every(one => InspectorUtils.colorToRGBA(inside.getComputedStyle(one).backgroundColor).a === 1)];
+    }));
+    await press(CMD, "w");
     await click(".unified-extensions-item-action-button", "Call sheets");
     // Its words may be black, and a shadow would become black corners.
     await sees("what hangs from the button of an add-on is white, as it wants, and has our edge", ["rgb(255, 255, 255)", "none", true], () => firefox.run(() => {
@@ -686,6 +701,15 @@ try {
     await into("normal");
     await press(ESCAPE);
     await firefox.run(async () => (await ChromeUtils.importESModule("resource://gre/modules/AddonManager.sys.mjs").AddonManager.getAddonByID("sheets@example.com")).uninstall());
+    await press(CMD, "t");
+    await go(site("addons"));
+    await clickOnPage("a");
+    await sees("somebody who adds one is asked beside the address, and not in a corner", ["open", "unified-extensions-button", true], () => firefox.run(() => {
+        const { state, anchorNode } = document.getElementById("notification-popup"), button = anchorNode?.closest("toolbarbutton");
+        return [state, button?.id, button?.checkVisibility()];
+    }));
+    await firefox.run(() => document.querySelector("#notification-popup popupnotification").secondaryButton.click());
+    await press(CMD, "w");
     await press(CMD, SHIFT, "n");
     await into("private");
     const paint = () => firefox.run(() => getComputedStyle(document.body).backgroundColor);
