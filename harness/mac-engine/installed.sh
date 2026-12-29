@@ -223,21 +223,27 @@ if [ "${ONLY}" = browser ]; then
     me python3 /harness/more/hands.py stay & sleep 3
     root mac sh -c 'date +%s.%N > /tmp/began'
     ask xdg-open ${at}/index.html; sleep 24; shot a00-first
-    named() { me busctl --user call --json=short org.gnome.Shell /io/github/stoneharborent/Miracle/Pictures io.github.stoneharborent.Miracle.Pictures Windows | cut -c1-400 | sed "s/^/  $1: /"; }
-    say "Vimeo's front page"
-    hand chord Control t; go vimeo.com 2
-    for i in 1 2 3 4 5 6; do shot "v01-vimeo-${i}"; named "after $((i * 3)) s"; sleep 1.5; done
-    me python3 /harness/more/books.py vimeo
-    hand chord Control w; sleep 1.5; me python3 /harness/more/books.py vimeo
-    say "And other sites"
-    for site in vimeo.com/watch frame.io nofilmschool.com www.bhphotovideo.com artlist.io www.reddit.com/r/Filmmakers; do
-        hand chord Control t; go "${site}" 9; shot "v02-$(echo "${site}" | tr -c 'a-z\n' '-')"; done
-    hand chord Control h; sleep 2; shot v03-history; hand key Escape
-    me python3 /harness/more/books.py
-    say "A search, suggested from another page"
-    hand chord Control t; go "tide table monterey" 9; hand chord Control t; sleep 1; hand type tide; sleep 1.5; shot v04-suggestions; hand key Escape + key Escape
-    say "The settings on a computer without the Drive"
-    hand chord Control ,; sleep 2; shot v05-settings; hand key Escape
+    link() { me timeout 60 python3 /harness/more/link.py "$@"; sleep 1; }
+    say "Where the settings send somebody who wants a password app"
+    hand chord Control ,; sleep 2; shot w01-settings; press "Open: Add-ons"; sleep 3; shot w02-page-for-add-ons
+    link "Look for one"; sleep 9; shot w03-mozilla
+    say "Looking for Bitwarden there"
+    hand chord Control w; sleep 1; link "Search addons.mozilla.org"; hand type bitwarden + key Return; sleep 9; shot w04-found
+    link "?" | head -n 60
+    link "Bitwarden Password Manager*"; sleep 6; shot w05-clicked
+    go addons.mozilla.org/en-US/firefox/addon/bitwarden-password-manager/ 9; shot w05-bitwarden
+    link "Add to Firefox"; sleep 9; shot w06-asked; press "?" | tail -n 25
+    press "Add"; sleep 5; shot w07-added; press "?" | tail -n 25
+    press "OK*"; press "Okay"; sleep 1; shot w08-done
+    say "And one that our rules don't name"
+    go addons.mozilla.org/en-US/firefox/addon/1password-x-password-manager/ 9; shot w09-onepassword
+    link "Add to Firefox"; sleep 9; shot w10-asked
+    press "Add"; sleep 5; shot w11-added; press "OK*"; press "Okay"; sleep 3; shot w12-done
+    say "The buttons beside the address"
+    press "?" | grep -i "warden\|password" ; press "Bitwarden*"; sleep 4; shot w13-window-of-bitwarden; hand key Escape
+    hand chord Control ,; sleep 2; shot w14-settings; hand key Escape
+    say "A sign-in page, with both of them there"
+    go github.com/login 8; shot w16-github
     weigh "After all of it"
     say "What it said"
     root mac journalctl -b --no-pager > "${OUT}/journal.txt"
