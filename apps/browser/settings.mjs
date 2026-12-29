@@ -27,8 +27,8 @@ const ENGINES = { ddg: "duckDuckGo", google: "google", bing: "bing", ecosia: "ec
 
 const { prefs, perms } = Services;
 const sites = Cc["@mozilla.org/content-pref/service;1"].getService(Ci.nsIContentPrefService2);
-// Firefox moves this one now and then. If it is gone, only the search engine stops to follow.
-const search = () => part("moz-src:///toolkit/components/search/SearchService.sys.mjs").SearchService;
+// Firefox moves this one now and then. If it is gone, only what is about searching stops to work.
+export const search = () => part("moz-src:///toolkit/components/search/SearchService.sys.mjs").SearchService;
 // The zoom of a file on this computer, or of Firefox's own pages, is nobody else's business.
 export const isHost = text => URL.canParse(`https://${text}`) && new URL(`https://${text}`).hostname === text;
 export const letIn = () => perms.getAllByTypes([LET_IN]).filter(({ capability, principal }) => capability === perms.ALLOW_ACTION && isHost(principal.host));

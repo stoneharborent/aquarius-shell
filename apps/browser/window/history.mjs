@@ -60,12 +60,14 @@ export class Past extends Layer {
         this.isNew = true;
         Services.obs.addObserver(this.hears, VISITS);
     }
-    // Right after the start the window is there before the records are.
+    // Right after the start the window is there before the records are. And the pictures of sites are
+    // found one after the other.
     draw() {
         if (this.isNew && Sync.here) {
             this.isNew = false;
             this.read();
-        }
+        } else if (this.waits)
+            this.fill();
     }
     shut() {
         this.frame.window.clearTimeout(this.soon);
@@ -92,6 +94,7 @@ export class Past extends Layer {
         this.fill();
     }
     fill() {
+        this.waits = false;
         const { frame: { pieces }, found, text } = this, days = Object.entries(Object.groupBy(found, ({ at }) => dayText(at)));
         pieces.fill(this.list, days.flatMap(([day, pages]) => [{ id: day, day }, ...pages]), {
             id: ({ id }) => id,
@@ -113,6 +116,7 @@ export class Past extends Layer {
     }
     show(row, { title, url, at }) {
         const { pieces, shown } = this.frame, [place, words, about, clock, drop] = row.children, { host, picture } = shown.site(url), name = title || host;
+        this.waits ||= picture === undefined;
         row.title = url;
         pieces.tell(row, name, [title && host, clockText(at)].filter(word => word).join(", "));
         pieces.name(drop, "Take it out of your history", name);

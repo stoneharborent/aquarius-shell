@@ -11,12 +11,12 @@
 // =============================================================================
 import { part } from "./parts.mjs";
 import { changedAt, historyId, historyRecord, isWeb, merge, same, tombstone } from "./records.mjs";
-import { LET_IN } from "./settings.mjs";
+import { LET_IN, search } from "./settings.mjs";
 
 const { PlacesUtils } = part("resource://gre/modules/PlacesUtils.sys.mjs");
 
 const { history } = PlacesUtils, { LINK, EMBED, FRAMED_LINK, DOWNLOAD } = history.TRANSITIONS;
-const SEEN_BY_NOBODY = [EMBED, FRAMED_LINK, DOWNLOAD], DAY = 86400000;
+const SEEN_BY_NOBODY = [EMBED, FRAMED_LINK, DOWNLOAD], DAY = 86400000, MOMENT = 10000;
 const alive = record => record !== null && !record.deletedAt;
 // Whoever shows the history hears this when it is different.
 export const VISITS = "miracle-visits";
@@ -27,6 +27,7 @@ export class Visits {
     constructor(store, queue, changed) {
         Object.assign(this, { store, queue, changed });
         this.own = 0;
+        this.passed = new Map();        // addresses that a page had only for a moment, and until when
         PlacesObservers.addListener(["page-visited", "page-title-changed", "page-removed", "history-cleared"], events => {
             const news = events.filter(({ type }) => type !== "page-removed" || this.own === 0);
             queue(async () => {
@@ -46,6 +47,43 @@ export class Visits {
                 await this.visited({ url, lastKnownTitle, hidden, visitTime, transitionType });
         }
         tell();
+    }
+    // As soon as it is there, a page can give itself another address: DuckDuckGo does it with every search,
+    // and many sites with a link from a newsletter. The way back doesn't know the first one any more, and
+    // both would stand in the history, with the same name.
+    watch({ gBrowser }) {
+        const places = new WeakMap();
+        gBrowser.addTabsProgressListener({
+            onLocationChange: (browser, { isTopLevel }, _request, { spec: url }) => {
+                if (!isTopLevel)
+                    return;
+                const at = new Date(), index = browser.browsingContext.sessionHistory?.index, before = places.get(browser);
+                places.set(browser, { url, index, at });
+                if (index >= 0 && before?.index === index && at - before.at < MOMENT && isWeb(before.url) && isWeb(url) && historyId(before.url, at) !== historyId(url, at))
+                    this.pass(before.url, at);
+            },
+        });
+    }
+    pass(url, at) {
+        this.passed.forEach((until, old) => at - until > MOMENT && this.passed.delete(old));
+        this.passed.set(url, at);
+        this.queue(async () => {
+            const record = await this.store.get(historyId(url, at));
+            if (alive(record) && at - changedAt(record) < MOMENT)
+                await this.leaveOut(record, at);
+        });
+    }
+    // Whoever was there earlier on this day was really there.
+    async leaveOut({ id, type, fields }, at) {
+        if (Number(fields.visitCount) > 1)
+            return;
+        await this.store.put([tombstone(id, type, at.toISOString())], true);
+        this.changed();
+        tell();
+        // The address field suggests what Firefox knows. A site that somebody typed stays there, but not a
+        // search: the other address has the same words.
+        if (search().parseSubmissionURL(fields.url).engine)
+            await this.forget(fields);
     }
     // Firefox also tells of what we throw away ourselves. But it only names the page, and by then the
     // records already say which days are gone.
@@ -78,7 +116,12 @@ export class Visits {
         // It can also be one that another device has just told us about.
         if (known && Date.parse(known.visitedAt) >= visitTime)
             return;
-        await this.store.put([historyRecord({ url, title: lastKnownTitle || known?.title || "", visitedAt, visitCount: (Number(known?.visitCount) || 0) + 1 })], true);
+        const record = historyRecord({ url, title: lastKnownTitle || known?.title || "", visitedAt, visitCount: (Number(known?.visitCount) || 0) + 1 });
+        await this.store.put([record], true);
+        // Sometimes the page already has another address when Firefox tells of this one.
+        const until = this.passed.get(url);
+        if (visitTime <= until)
+            await this.leaveOut(record, until);
     }
     // The title of a page comes a moment after the visit.
     async named({ url, title }) {

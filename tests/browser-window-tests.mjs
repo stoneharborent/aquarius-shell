@@ -116,7 +116,8 @@ const pull = async (from, onto) => {
     await letGo();
 };
 // Two fingers on a trackpad, to the LEFT or to the RIGHT as Firefox calls it: LEFT is back. Once it has understood
-// that they go to the side, all of it happens here. It says whether there was a way, and whether the arrow could be seen.
+// that they go to the side, all of it happens here. It says whether there was a way, whether the arrow could be seen,
+// and whether it had its color at once.
 const swipe = where => firefox.run(where => {
     const box = document.getElementById("tabbrowser-tabbox"), { x, y, width, height } = box.getBoundingClientRect(), side = SimpleGestureEvent[`DIRECTION_${where}`];
     const send = (name, direction, delta) => windowUtils.sendSimpleGestureEvent(`MozSwipeGesture${name}`, x + width / 2, y + height / 2, direction, delta, 0);
@@ -130,9 +131,10 @@ const swipe = where => firefox.run(where => {
     const arrow = document.querySelector("#historySwipeAnimationContainer > :not([collapsed]) > svg"), place = arrow?.getBoundingClientRect();
     arrow?.style.setProperty("pointer-events", "auto");
     const isSeen = place && arrow.contains(document.elementFromPoint(place.x + place.width / 2, place.y + place.height / 2));
+    const inColor = arrow && [getComputedStyle(arrow.querySelector(".swipe-nav-icon-circle")).fill, getComputedStyle(document.documentElement).getPropertyValue("--our-chosen")].map(color => JSON.stringify(InspectorUtils.colorToRGBA(color)));
     send("", side, 0);
     send("End", 0, 0);
-    return isSeen ? "an arrow" : "nothing to see";
+    return isSeen ? inColor[0] === inColor[1] ? "an arrow in color" : "an arrow" : "nothing to see";
 }, where);
 // The same on the page in front.
 async function onFront(work, ...args) {
@@ -286,9 +288,9 @@ try {
     await click(".our-back");
     await sees("the way back", ["open", "Not secure  ", "lightjournal.example"], () => one("address"));
     let seen = await swipe("RIGHT");
-    await sees("two fingers on a trackpad go forward, with an arrow", ["an arrow", "signin.example"], async () => [seen, (await one("address"))[2]]);
+    await sees("two fingers on a trackpad go forward, with an arrow", ["an arrow in color", "signin.example"], async () => [seen, (await one("address"))[2]]);
     seen = await swipe("LEFT");
-    await sees("and back", ["an arrow", "lightjournal.example"], async () => [seen, (await one("address"))[2]]);
+    await sees("and back", ["an arrow in color", "lightjournal.example"], async () => [seen, (await one("address"))[2]]);
     await write(site("slow"));
     await sees("while a page is on its way the line at the top already has its name", ["", "127.0.0.1", "Stop"], () => one("onItsWay"));
     await click(".our-again");
@@ -364,6 +366,10 @@ try {
     await sees("or by its place in the column", ["**docs**", "location"], () => one("pages"));
     await begin();
     await press(CMD, "h");
+    await sees("in the history every page has a picture or a letter, also one that isn't open", [true, []], () => firefox.run(() => {
+        const rows = [...document.querySelectorAll(".our-entry")];
+        return [rows.length > 5, rows.filter(row => !row.firstChild.hasChildNodes()).map(row => row.textContent)];
+    }));
     await press(CMD, "3");
     await sees("where nothing is, nobody goes", ["History", ["docs", "location"], "New page"], () => see("layer", "pages", "fresh"));
     await press(CMD, "9");
@@ -439,7 +445,7 @@ try {
     await sees("and the button on the side of a mouse", null, () => one("layer"));
     await past();
     seen = await swipe("LEFT");
-    await sees("and two fingers on a trackpad, with an arrow over the list", ["an arrow", null], async () => [seen, await one("layer")]);
+    await sees("and two fingers on a trackpad, with an arrow over the list", ["an arrow in color", null], async () => [seen, await one("layer")]);
     await press(CMD, "h");
     await click(".our-top .our-push", "Clear");
     await click(".our-menu menuitem", "Today and yesterday");
