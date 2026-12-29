@@ -7,23 +7,30 @@
 // keeps the folders the same on all devices, see apps/cloud.js.
 //
 //   says  {"now": { state, lost, disk, email, server, device, mustChoose, room, own, items,
-//                   noRoom, place: { path, name, inside, disk, isUsual }, move }}
+//                   noRoom, place: { path, name, inside, disk, isUsual }, move, door, asks }}
 //               state is one of "none" (no service here), "out" (nobody has signed in), "listing",
 //               or what trouble() in cloud.js says. For room, own and items see drive-plan.js.
 //               `place` is where it lives: the folder, its name, the one around it ("" is the home
 //               folder), and the drive. `move` is { to, disk, isUsual, phase, part, canStop }
-//               while it moves
+//               while it moves. `door` is there as long as somebody has to sign in, see
+//               drive-door.js, and `asks` on the owner's computer: [{ id, email, device }], who
+//               wants an account
 //         {"picture": id, path}             what a folder looks like
 //         {"places": [{ path, name, free, isNow }]}   where it could live. The first is the usual
 //               one. None of them is now if the Drive isn't where it was: then it can come there again
 //         {"plan": { picked, disk, action, isSame, bytes, free, notes }}   what would come of that
 //         {"done": what, stays: [name]}     `stays`: what isn't in the Drive at all, and so can't go
-//         {"wrong": what, "why"}            both with the name of the order
+//         {"wrong": what, "why", code}      both with the name of the order. `code` is as in HTTP
 //   hears {"keep": id, "on": bool}          a switch. It counts a moment after the last one
 //         {"rest": id}                      of one that stays in part: all of it
 //         {"choose": true}                  the first choice is made
 //         {"places": true} {"check": place} {"move": place, "action"} {"stay": true}
 //         {"signOut": true}
+//         {"enter": { email, password }} {"join": { email, password }}   sign in, or ask for an
+//               account. {"leave": true}: nobody wants that any more
+//         {"look": true} {"pick": server} {"find": address}   another Drive
+//         {"again": true}                   another code, after somebody said no
+//         {"answer": id, "yes": bool}       whether somebody gets an account
 //
 // Closing stdin ends it, but not before what was switched has been told to the service.
 // =============================================================================
@@ -33,6 +40,7 @@ import GLib from "gi://GLib";
 import * as Cloud from "../apps/cloud.js";
 import { changedOf, keepLengths, pictureOf, typeOf } from "../apps/pictures.js";
 import { complain, hear, run, say, script } from "../apps/talk.js";
+import * as Door from "./drive-door.js";
 
 const here = import.meta.url.replace(/[^/]+$/, "");
 const plan = script(`${here}drive-plan.js`, ["wanted"]);
@@ -49,14 +57,14 @@ const handed = new Map();               // the same, for what it has been asked 
 // --- telling ---------------------------------------------------------------------------------
 let told = "";
 function tell() {
-    const { status } = Cloud, trouble = Cloud.trouble(), now = { ...trouble, own };
+    const { status } = Cloud, trouble = Cloud.trouble(), now = { ...trouble, own, door: Door.door() ?? undefined };
     if (!status) {
         now.state = "none";
     } else if (!status.signedIn) {
         now.state = "out";
     } else {
         const { email, server, device, location, move, noRoom } = status, { path, drive } = location, inside = GLib.path_get_dirname(path);
-        Object.assign(now, { email, server, device, noRoom: noRoom?.bytes ?? 0, mustChoose: status.mustChoose, place: { path, name: GLib.path_get_basename(path), inside: inside === HOME ? "" : GLib.path_get_basename(inside), disk: drive ?? "", isUsual: location.isDefault } });
+        Object.assign(now, { email, server, device, noRoom: noRoom?.bytes ?? 0, mustChoose: status.mustChoose, asks: (status.asks ?? []).map(({ id, account, device: from }) => ({ id, email: account.email, device: from.name })), place: { path, name: GLib.path_get_basename(path), inside: inside === HOME ? "" : GLib.path_get_basename(inside), disk: drive ?? "", isUsual: location.isDefault } });
         if (move)
             now.move = { to: move.to, disk: diskOf(move.to), isUsual: move.to === location.defaultPath, phase: move.phase, part: move.totalBytes > 0 ? move.doneBytes / move.totalBytes : 0, canStop: move.canCancel && !move.cancelling };
         if (choice) {
@@ -94,9 +102,15 @@ async function look() {
     take(mine, found);
     tell();
     draw().catch(complain);
+    // In a new account there is nothing yet, so nobody has to be asked what of it stays.
+    if (choice?.mustChoose && choice.isListed && choice.items.length === 0)
+        await Cloud.ask("POST", "/choice", { everything: true });
 }
 Cloud.listen({
-    status: tell,
+    status: () => {
+        tell();
+        Door.go();
+    },
     different: isNew => {
         look().catch(complain);
         if (isNew)
@@ -104,7 +118,7 @@ Cloud.listen({
     },
     notice: ({ kind, text }) => {
         if (kind === "error" && moving)
-            say({ wrong: "move", why: ours(text) });
+            say({ wrong: "move", why: ours(text), code: 0 });
         moving = false;
     },
 });
@@ -236,7 +250,7 @@ async function doing(what, work) {
     try {
         say({ done: what, ...await work() });
     } catch (error) {
-        say({ wrong: what, why: ours(error.message) });
+        say({ wrong: what, why: ours(error.message), code: error.status ?? 0 });
     }
 }
 
@@ -266,7 +280,10 @@ async function move(picked, action) {
 
 Cloud.begin();
 // Where nobody has signed in yet no service runs, and that is said too.
-Cloud.started.then(tell);
+Cloud.started.then(() => {
+    tell();
+    Door.begin(tell);
+});
 await hear({
     keep: (id, all) => keep(id, all.on),
     rest: id => keep(id, true, true),
@@ -276,6 +293,7 @@ await hear({
     move: (path, all) => doing("move", () => move(path, all.action)),
     stay: () => doing("stay", () => Cloud.ask("POST", "/location/cancel").then(() => ({}))),
     signOut: () => doing("signOut", () => Cloud.ask("POST", "/logout").then(() => ({}))),
+    ...Object.fromEntries(Object.entries(Door.orders).map(([what, does]) => [what, (value, all) => doing(what, async () => await does(value, all))])),
 }, async () => {
     if (timer)
         await send();

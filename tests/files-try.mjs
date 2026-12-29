@@ -36,6 +36,15 @@ if (!process.env.MIRACLE_TRY) {
 }
 export const home = process.env.HOME, film = join(home, "Film");
 fs.mkdirSync(film);
+// A program of the system that this computer may not have, or that isn't meant to do anything
+// here. It takes the place of the real one for everything that is started from now on.
+const programs = join(process.env.MIRACLE_TRY, "bin");
+export function program(name, script) {
+    fs.mkdirSync(programs, { recursive: true });
+    fs.writeFileSync(join(programs, name), `#!/bin/sh\n${script}\n`, { mode: 0o755 });
+    if (!process.env.PATH.startsWith(`${programs}:`))
+        process.env.PATH = `${programs}:${process.env.PATH}`;
+}
 process.on("uncaughtException", error => {
     console.log(`  FAIL ${error.stack}`);
     process.exit(1);

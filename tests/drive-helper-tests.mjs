@@ -15,11 +15,13 @@ import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import { join } from "node:path";
 
-import { check, end, finish, hear, heard, home, put, start, tell } from "./files-try.mjs";
+import { check, end, finish, hear, heard, home, program, put, start, tell } from "./files-try.mjs";
 import { PretendCloud } from "./pretend-cloud.mjs";
 
 const HELPER = "miracle/drive.js", runtime = process.env.AQUARIUS_SYNC_RUNTIME, still = time => new Promise(done => setTimeout(done, time));
 process.env.MIRACLE_DRIVE_PATIENCE = "600";
+program("systemctl", "exit 1");
+program("hostnamectl", "echo Neo");
 const now = async (fits, what) => (await hear(one => one.now && fits(one.now), what)).now;
 // What it was asked for. That it looks into clips for their pictures doesn't count.
 const asked = () => pretend.asked.filter(([what]) => what !== "POST /link");
@@ -109,7 +111,7 @@ pretend.leave = () => {
     throw new Error("Aquarius Drive can't do that with “Aquarius Drive”.");
 };
 tell({ keep: id("Films"), on: false });
-check("a refusal is told, with the name that it has here", await hear(all => all.wrong, "what went wrong"), { wrong: "keep", why: "Miracle Drive can't do that with “Aquarius Drive”." });
+check("a refusal is told, with the name that it has here", await hear(all => all.wrong, "what went wrong"), { wrong: "keep", why: "Miracle Drive can't do that with “Aquarius Drive”.", code: 500 });
 check("and the switch says how it really is", switches(await now(all => switches(all).Films[0], "the switch as it is")).Films, [true, 50000, 50000]);
 pretend.leave = keepOnly;
 pretend.stays = [{ path: join(root, "Films/.lock"), reason: "It never syncs." }];
@@ -160,7 +162,7 @@ tell({ places: true });
 const { places } = await hear(all => all.places, "the places");
 check("where it could live", [places.map(({ path, name, isNow }) => [path, name, isNow]), places[0].free > 0, places[1].free], [[[root, "", true], ["/run/media/me/Studio disk", "Studio disk", false]], true, 1.2e12]);
 tell({ check: "/run/media/me/Studio disk" });
-check("why it can't live there", await hear(all => all.wrong, "why not"), { wrong: "check", why: "There isn't enough space there: Miracle Drive needs 46 GB and 12 GB is free." });
+check("why it can't live there", await hear(all => all.wrong, "why not"), { wrong: "check", why: "There isn't enough space there: Miracle Drive needs 46 GB and 12 GB is free.", code: 400 });
 pretend.plan = { action: "move", path: "/run/media/me/Studio disk/Aquarius Drive", drive: "Studio disk", sameDisk: false, neededBytes: 5e4, freeBytes: 1.2e12, fileCount: 4, warnings: ["They stay as they are; Aquarius Drive gets its own folder inside."] };
 tell({ check: "/run/media/me/Studio disk" });
 const answer = await hear(all => all.plan, "what would come of it");
@@ -174,7 +176,7 @@ check("how far it is", [one.state, one.move, one.items], ["moving", { to: preten
 tell({ stay: true });
 await hear(all => all.done === "stay", "that it stops");
 pretend.tell("notice", { kind: "error", text: "Aquarius Drive couldn't be moved: A drive was disconnected. It is still in /home/me/Aquarius Drive, and nothing was changed." });
-check("why it didn't work", await hear(all => all.wrong, "why it didn't work"), { wrong: "move", why: "Miracle Drive couldn't be moved: A drive was disconnected. It is still in /home/me/Aquarius Drive, and nothing was changed." });
+check("why it didn't work", await hear(all => all.wrong, "why it didn't work"), { wrong: "move", why: "Miracle Drive couldn't be moved: A drive was disconnected. It is still in /home/me/Aquarius Drive, and nothing was changed.", code: 0 });
 
 pretend.says = { root: "/run/media/me/Studio disk/Aquarius Drive", location: { path: "/run/media/me/Studio disk/Aquarius Drive", defaultPath: root, isDefault: false, available: false, drive: "Studio disk", missing: null } };
 pretend.changed();

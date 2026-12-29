@@ -13,6 +13,7 @@
 //   cloud.put("Films/Moon rise.mov", { text: "moon", here: false });
 //   cloud.holding = true;              what is wanted now waits, see arrive()
 //   cloud.before = async item => {};   somebody changes something at this very moment
+//   cloud.signedIn = false;            nobody is signed in. Then see nearby, people and decide()
 // =============================================================================
 import { randomBytes, randomUUID } from "node:crypto";
 import fs from "node:fs";
@@ -39,6 +40,18 @@ export class PretendCloud {
     mustChoose = false;
     disk = { size: 1e6, others: 3e5, keep: 5e4 };     // how large it is, what else is on it, and what stays empty
     drives = [];                        // that are plugged in, as GET /external says it
+    // For somebody who has to sign in first: the Drives at home and elsewhere, one that doesn't
+    // answer, one that is too old for codes, who has an account, what this computer has asked
+    // for, and on the owner's computer who else asks.
+    nearby = [{ name: "aquarius", server: "http://192.168.1.20:8787" }];
+    elsewhere = [];
+    away = "";
+    old = "";
+    people = { "you@example.com": "a-good-password" };
+    email = "you@example.com";
+    device = "Neo";
+    ask = null;
+    asks = [];
     streamed = 0;                       // how many bytes were read of what isn't here
     before = async _item => {};         // right before the bytes of a file are sent
     token = randomBytes(12).toString("hex");
@@ -245,9 +258,20 @@ export class PretendCloud {
     status() {
         const coming = [...this.items.values()].filter(one => !one.folder && one.ino === null && one.kept);
         const amount = { files: coming.length, bytes: coming.reduce((all, one) => all + one.size - one.done, 0) };
-        return { signedIn: this.signedIn, email: "you@example.com", state: !this.connected ? "offline" : coming.length > 0 ? "syncing" : "up to date", root: this.root, connected: this.connected, mustSignIn: false,
+        return { signedIn: this.signedIn, email: this.email, ask: this.ask, asks: this.asks, state: !this.connected ? "offline" : coming.length > 0 ? "syncing" : "up to date", root: this.root, connected: this.connected, mustSignIn: false,
             location: { path: this.root, defaultPath: this.root, isDefault: true, available: true, drive: null, missing: null }, move: null, waitingToSettle: 0, uploading: [], toSend: null,
-            downloading: coming.length > 0 && !this.noRoom ? { ...amount, now: [] } : null, noRoom: this.noRoom && amount, leaving: null, mustChoose: this.mustChoose, server: "http://aquarius.local:8787", device: "Neo", ...this.says };
+            downloading: coming.length > 0 && !this.noRoom ? { ...amount, now: [] } : null, noRoom: this.noRoom && amount, leaving: null, mustChoose: this.mustChoose, server: "http://192.168.1.20:8787", device: this.device, ...this.says };
+    }
+    signIn(email, device, choose) {
+        Object.assign(this, { signedIn: true, email, device: device ?? this.device, ask: null, mustChoose: choose === true });
+    }
+    // What somebody says on a phone to the question of this computer.
+    decide(yes, by = "you@example.com") {
+        if (yes)
+            this.signIn(this.ask.email ?? by, this.asking.name, this.asking.choose);
+        else
+            this.ask.state = "no";
+        this.changed();
     }
     // What there is to choose from, and what this one is shown by.
     choice() {
@@ -287,7 +311,7 @@ export class PretendCloud {
         for await (const some of request)
             text += some;
         const body = text ? JSON.parse(text) : {};
-        if (!["GET /folder", "GET /items", "GET /events", "GET /status", "GET /choice", "GET /cover", "GET /external"].includes(what))
+        if (!["GET /folder", "GET /items", "GET /events", "GET /status", "GET /choice", "GET /cover", "GET /external", "GET /nearby"].includes(what))
             this.asked.push([what, request.method === "GET" ? Object.fromEntries(url.searchParams) : body]);
         if (what === "GET /events") {
             answer.writeHead(200, { "content-type": "text/event-stream" });
@@ -296,7 +320,7 @@ export class PretendCloud {
             request.on("close", () => this.lines.delete(answer));
             return;
         }
-        if (!this.signedIn && what !== "GET /status")
+        if (!this.signedIn && !["GET /status", "GET /nearby", "POST /login", "POST /ask", "POST /ask/stop"].includes(what))
             throw new Refusal(409, "Nobody is signed in.");
         this.follow();
         const one = id => this.items.get(id) ?? (() => {
@@ -355,6 +379,34 @@ export class PretendCloud {
             "POST /logout": () => {
                 this.signedIn = false;
                 return { ok: true };
+            },
+            "GET /nearby": () => ask("at") ? [...this.nearby, ...this.elsewhere].filter(one => one.server !== this.away && one.server.includes(ask("at"))).slice(0, 1) : this.nearby,
+            "POST /login": () => {
+                if (body.server === this.away)
+                    throw new Refusal(502, `The Drive at ${body.server} doesn't answer. Is its computer on, and in the same network?`);
+                if (this.people[body.email] !== body.password)
+                    throw new Refusal(401, "Wrong email or password.");
+                this.signIn(body.email, body.name, body.choose);
+                return this.status();
+            },
+            "POST /ask": () => {
+                if (body.server === this.old)
+                    throw new Refusal(501, "This Drive can't be asked yet, because its server needs an update. Sign in with your email and password.");
+                if (body.server === this.away)
+                    throw new Refusal(502, `The Drive at ${body.server} doesn't answer. Is its computer on, and in the same network?`);
+                if (body.account && body.account.email in this.people)
+                    throw new Refusal(409, `There is an account for ${body.account.email} already. Sign in with its password.`);
+                this.asking = body;
+                this.ask = { server: body.server, link: `${body.server}/in/${randomUUID()}`, email: body.account?.email ?? null, state: "waiting", expiresAt: new Date(Date.now() + 600000).toISOString(), why: null };
+                return this.status();
+            },
+            "POST /ask/stop": () => {
+                this.ask = null;
+                return this.status();
+            },
+            "POST /asks/answer": () => {
+                this.asks = this.asks.filter(one => one.id !== body.id);
+                return this.status();
             },
             "POST /link": () => ({ url: `${this.url}/stream/${one(body.id).id}/${encodeURIComponent(one(body.id).name)}`, versionId: one(body.id).version }),
             "POST /rename": () => {
