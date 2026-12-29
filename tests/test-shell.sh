@@ -5267,9 +5267,19 @@ done
 echo "${name}" >> "${AQ_TRY}/refused"
 exit 1
 SH
-printf '#!/bin/sh\nshift\nexec "$@"\n' > "${aq_try}/bin/systemd-cat"
-printf '#!/bin/sh\ntouch "${AQ_TRY}/open"\n' > "${aq_try}/bin/firefox"
-printf '#!/bin/sh\ncase "$*" in *" ipc "*) [ -e "${AQ_TRY}/open" ];; *) touch "${AQ_TRY}/open";; esac\n' > "${aq_try}/bin/qs"
+cat > "${aq_try}/bin/systemd-cat" <<'SH'
+#!/bin/sh
+shift
+exec "$@"
+SH
+cat > "${aq_try}/bin/firefox" <<'SH'
+#!/bin/sh
+touch "${AQ_TRY}/open"
+SH
+cat > "${aq_try}/bin/qs" <<'SH'
+#!/bin/sh
+case "$*" in *" ipc "*) [ -e "${AQ_TRY}/open" ];; *) touch "${AQ_TRY}/open";; esac
+SH
 chmod +x "${aq_try}"/bin/*
 touch "${aq_try}/bin/stamp"
 aq_in_try() {
