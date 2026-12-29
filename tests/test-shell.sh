@@ -1433,6 +1433,12 @@ else
     fail "GTK button placement stopped following the one desktop switch"
 fi
 
+if PYTHONDONTWRITEBYTECODE=1 python3 tests/test-browser-words.py; then
+    pass "a new Firefox loses none of its words under the browser's own"
+else
+    fail "the browser would lose words after an update of Firefox"
+fi
+
 # ------------------------------------------------------------------------------
 echo ""
 echo "=== 16. no machine-specific paths in the session files ==="
@@ -1797,6 +1803,12 @@ if command -v node > /dev/null 2>&1; then
         pass "Files knows its way: order, choosing, names, and what a clip says"
     else
         fail "Files would show or do something wrong (listed above)."
+    fi
+
+    if node tests/browser-tests.mjs; then
+        pass "the browser and the phone end up with the same, and it speaks and draws like our other apps"
+    else
+        fail "the browser would mix up what it shares with the phone or the desktop (listed above)."
     fi
 
     # The part of Files that copies and throws away, with real files. It needs what GNOME

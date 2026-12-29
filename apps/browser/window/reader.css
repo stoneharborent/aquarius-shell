@@ -1,0 +1,17 @@
+/* SPDX-FileCopyrightText: 2026 Stone Harbor Entertainment */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* =============================================================================
+ * reader.css: Firefox's reader for PDFs
+ * =============================================================================
+ * It has the colors of colors.css too. Here is what is different: its lists lie over the
+ * paper, so nothing may shine through them.
+ * ============================================================================= */
+:root {
+    --background-color-box: var(--our-pane) !important;
+    --color-accent-primary: var(--our-chosen) !important;
+    --toolbar-background-color: var(--our-ground) !important;
+    --body-bg-color: var(--our-ground) !important;
+    --button-background-color: color-mix(in srgb, var(--our-ink) 11%, var(--our-pane)) !important;
+    --button-background-color-hover: color-mix(in srgb, var(--our-accent) 20%, var(--our-pane)) !important;
+    --button-background-color-active: color-mix(in srgb, var(--our-accent) 20%, var(--our-pane)) !important;
+}

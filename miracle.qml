@@ -52,6 +52,10 @@ ShellRoot {
         function settings(page: string): void {
             Settings.show(page);
         }
+        // A program that knows of projects can go to another one, like the browser does.
+        function project(key: string, app: string): void {
+            Projects.visit(key, app);
+        }
         function status(): string {
             return JSON.stringify({
                 time: Qt.formatDateTime(Sun.now, "yyyy-MM-dd HH:mm"),

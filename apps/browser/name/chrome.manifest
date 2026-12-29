@@ -1,0 +1,19 @@
+override chrome://branding/locale/brand.properties brand.properties
+# Nor may it wear Firefox's logo. This is the picture it has in the bar.
+override chrome://branding/content/about-logo.png ../../../miracle/art/icons/web.png
+override chrome://branding/content/about-logo@2x.png ../../../miracle/art/icons/web.png
+override chrome://branding/content/about-logo.svg ../../../miracle/art/icons/web.png
+override chrome://branding/content/about-logo-private.png ../../../miracle/art/icons/web.png
+override chrome://branding/content/about-logo-private@2x.png ../../../miracle/art/icons/web.png
+override chrome://branding/content/about-wordmark.svg ../../../miracle/art/icons/web.png
+override chrome://branding/content/firefox-wordmark.svg ../../../miracle/art/icons/web.png
+override chrome://branding/content/about.png ../../../miracle/art/icons/web.png
+override chrome://branding/content/icon16.png ../../../miracle/art/icons/web.png
+override chrome://branding/content/icon32.png ../../../miracle/art/icons/web.png
+override chrome://branding/content/icon48.png ../../../miracle/art/icons/web.png
+override chrome://branding/content/icon64.png ../../../miracle/art/icons/web.png
+override chrome://branding/content/icon128.png ../../../miracle/art/icons/web.png
+override chrome://branding/content/document.ico ../../../miracle/art/icons/web.png
+override chrome://branding/content/document_pdf.svg ../../../miracle/art/icons/web.png
+# Beside "About" in the long list of settings.
+override chrome://browser/skin/sidebar/firefox.svg chrome://global/skin/icons/info.svg
