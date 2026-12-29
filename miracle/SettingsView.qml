@@ -179,7 +179,7 @@ FocusScope {
         source: ({
             color: "SetColor.qml", screen: "SetScreen.qml", sound: "SetSound.qml", networks: "SetNetworks.qml", bluetooth: "SetBluetooth.qml",
             notices: "SetNotices.qml", projects: "SetProjects.qml", keys: "SetKeys.qml", easier: "SetEasier.qml",
-            you: "SetYou.qml", battery: "SetBattery.qml", computer: "SetComputer.qml"
+            you: "SetYou.qml", drive: "SetDrive.qml", battery: "SetBattery.qml", computer: "SetComputer.qml"
         })[Settings.page]
         onLoaded: arrive.restart()
         NumberAnimation { id: arrive; target: page; property: "opacity"; from: 0; to: 1; duration: Look.fade * 1.5 }

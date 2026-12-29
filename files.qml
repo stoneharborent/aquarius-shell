@@ -114,6 +114,9 @@ ShellRoot {
                 rows: view.projectRows.map(row => [row.name, row.count]),
                 drives: Worker.places.drives.map(drive => Words.drive(drive)),
                 bin: Worker.places.bin,
+                // Miracle Drive: its rows at the left, and where the files stand that aren't simply here.
+                cloud: [Worker.cloud.state].concat(Worker.cloud.rows.map(row => [row.name, row.here ? "here" : "away", row.mark ? row.mark.state : ""])),
+                marks: view.files.map(file => [file.name, Worker.markOf(file)?.state ?? ""]).filter(one => one[1] !== ""),
                 searching: view.searching,
                 renaming: view.renaming,
                 menu: root.frontWindow.frame.menuTexts,

@@ -1825,8 +1825,28 @@ if command -v node > /dev/null 2>&1; then
         else
             fail "an app would get the wrong file, or none (listed above)."
         fi
+        # The same with a pretended Miracle Drive, of which some files are not on this computer.
+        # Its Trash is another one if its folder lies on a disk of its own, so that runs twice.
+        for part in "" -jobs -safe -keep -trash "-trash /dev/shm"; do
+            read -r part place <<< "${part}"
+            if node "tests/files-cloud${part}-tests.mjs" ${place:+"${place}"}; then
+                pass "Files and Miracle Drive agree (files-cloud${part}-tests.mjs${place:+ ${place}})"
+            else
+                fail "something of Miracle Drive would get lost, or look wrong (listed above)."
+            fi
+        done
+        if node tests/drive-helper-tests.mjs; then
+            pass "a switch on Miracle Drive's page does what it says, and not before it is meant"
+        else
+            fail "Settings would bring or let go the wrong folders (listed above)."
+        fi
+        if node tests/drive-door-tests.mjs; then
+            pass "whoever wants to sign in to Miracle Drive gets there, whatever comes in between"
+        else
+            fail "somebody would stand in front of Miracle Drive and not get in (listed above)."
+        fi
     else
-        echo "  SKIP gjs or gvfs is not installed; what Files and the panel for opening do with real files isn't tried."
+        echo "  SKIP gjs or gvfs is not installed; what Files, Settings and the panel for opening do with real files isn't tried."
     fi
 
     if node tests/first-plan-tests.mjs; then
@@ -1845,6 +1865,24 @@ if command -v node > /dev/null 2>&1; then
         pass "Settings finds what is asked for, and only offers sizes that exist"
     else
         fail "Settings would offer something wrong (listed above)."
+    fi
+
+    if node tests/drive-plan-tests.mjs; then
+        pass "the bar on Miracle Drive's page adds up, and nothing is let in that doesn't fit"
+    else
+        fail "Miracle Drive's page would show or allow something wrong (listed above)."
+    fi
+
+    if node tests/door-plan-tests.mjs; then
+        pass "an email, a password and an address are taken for what they are"
+    else
+        fail "signing in to Miracle Drive would say something wrong (listed above)."
+    fi
+
+    if node tests/qr-tests.mjs; then
+        pass "a phone can read the code"
+    else
+        fail "a phone couldn't read the code (listed above)."
     fi
 
     if node tests/notices-js-tests.mjs; then
@@ -2252,7 +2290,8 @@ echo "=== 28. every enum namespace is one the shipped build actually has ==="
 # Quickshell build.
 aq_ns_ours="Theme FocusState Overlays SettingsLauncher SystemAppearance Fuzzy
 Calc Progress GreeterState LockState AppIdentity KeyProfile MountTable
-Ask SwitcherKeys SwitcherTrace Look Sun SunMath AccentMath DeskFile Desk ProjectApps Panels Projects Notices NoticeText Levels Shots FileAsk RecordPlan First Plan Notch Settings Start StandardPaths"
+Ask SwitcherKeys SwitcherTrace Look Sun SunMath AccentMath DeskFile Desk ProjectApps Panels Projects Notices NoticeText Levels Shots FileAsk RecordPlan First Plan Notch Settings Start StandardPaths
+Drive Names Sizes Qr"
 
 # Names Qt itself provides — globals, value types and attached types.
 aq_ns_qt="GraphicsInfo Binding Qt Math JSON Date Object Array Locale Accessible Component Keys Easing
@@ -5168,7 +5207,7 @@ for name in set(re.findall(r': "([a-z]+)"', pictures)):
     if not (folder / f'art/icons/{name}.png').is_file():
         bad.append(f'ProjectApps.qml wants the icon {name}.png.')
 
-look = set(re.findall(r'property \w+ (\w+)', texts[folder / 'Look.qml']))
+look = set(re.findall(r'(?:property \w+|function) (\w+)', texts[folder / 'Look.qml']))
 for path, text in texts.items():
     for name in set(re.findall(r'\bLook\.(\w+)', text)) - look:
         bad.append(f'{path} uses Look.{name}, which does not exist.')

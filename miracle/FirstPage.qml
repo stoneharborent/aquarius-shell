@@ -16,6 +16,8 @@ FocusScope {
 
     // What has to happen before `next`, if anything. It says `next` itself.
     property var does: null
+    // What going back means here, if it isn't the question before.
+    property var undo: null
 
     signal next()
 
@@ -26,6 +28,12 @@ FocusScope {
             root.does();
         else
             root.next();
+    }
+    function back(): void {
+        if (root.undo)
+            root.undo();
+        else
+            First.back();
     }
     Keys.onReturnPressed: root.use()
     Keys.onEnterPressed: root.use()

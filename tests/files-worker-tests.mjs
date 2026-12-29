@@ -9,103 +9,20 @@
 //   node tests/files-worker-tests.mjs /dev/shm
 //
 // The folder at the end is on another drive, for moving between two. It needs
-// gjs, dbus and gvfs (for the Trash). LOUD=1 shows what they all say.
+// gjs, dbus and gvfs (for the Trash). LOUD=1 shows what they all say, see files-try.mjs.
 // =============================================================================
 import { spawn, spawnSync } from "node:child_process";
-import { createHash, randomBytes } from "node:crypto";
+import { randomBytes } from "node:crypto";
 import fs from "node:fs";
-import { dirname, join } from "node:path";
+import { join } from "node:path";
 import { createInterface } from "node:readline";
-import { fileURLToPath } from "node:url";
 
-const root = join(dirname(fileURLToPath(import.meta.url)), "..");
-// First everything gets a home of its own, also the program that keeps the Trash.
-if (!process.env.MIRACLE_TRY) {
-    const base = fs.mkdtempSync(join(process.env.TMPDIR || "/var/tmp", "miracle-files-")), home = join(base, "home");
-    fs.mkdirSync(home);
-    const run = spawnSync("dbus-run-session", ["--", process.execPath, fileURLToPath(import.meta.url), ...process.argv.slice(2)], { stdio: ["ignore", "inherit", process.env.LOUD ? "inherit" : "ignore"],
-        env: { ...process.env, MIRACLE_TRY: base, HOME: home, XDG_DATA_HOME: join(home, ".local/share"), XDG_STATE_HOME: join(home, ".local/state"), XDG_CACHE_HOME: join(home, ".cache"), XDG_CONFIG_HOME: join(home, ".config") } });
-    // The program that keeps the Trash may still be writing something down.
-    for (let n = 0; n < 20 && fs.existsSync(base); n++) {
-        try {
-            fs.rmSync(base, { recursive: true, force: true });
-        } catch {
-            Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 100);
-        }
-    }
-    if (run.error)
-        console.log(`  FAIL it can't start: ${run.error.message}`);
-    process.exit(run.status ?? 1);
-}
-const home = process.env.HOME, film = join(home, "Film"), other = process.argv[2] ? fs.mkdtempSync(join(process.argv[2], "miracle-files-")) : "";
-fs.mkdirSync(film);
-process.on("uncaughtException", error => {
-    console.log(`  FAIL ${error.stack}`);
-    process.exit(1);
-});
+import { all, check, film, finish, hear, heard, helper, home, job, over, put, start, sum, tell, text } from "./files-try.mjs";
+
+const other = process.argv[2] ? fs.mkdtempSync(join(process.argv[2], "miracle-files-")) : "";
 // What is thrown away on the other drive stays in a Trash there. If it is from here, it goes too.
 const bin = other && join(process.argv[2], `.Trash-${process.getuid()}`), ours = other ? [other, ...fs.existsSync(bin) ? [] : [bin]] : [];
 process.on("exit", () => ours.forEach(folder => fs.rmSync(folder, { recursive: true, force: true })));
-
-let failed = 0, done = 0;
-function check(what, found, wanted) {
-    done++;
-    if (JSON.stringify(found) !== JSON.stringify(wanted)) {
-        failed++;
-        console.log(`  FAIL ${what}: got ${JSON.stringify(found)}, not ${JSON.stringify(wanted)}`);
-    }
-}
-
-// --- the helper, and what it says ------------------------------------------------------
-const heard = [];
-let waiting = null, helper = null;
-function start() {
-    helper = spawn("gjs", ["-m", join(root, "apps/files/worker.js")], { stdio: ["pipe", "pipe", "pipe"] });
-    helper.errors = "";
-    helper.stderr.on("data", text => helper.errors += text);
-    createInterface({ input: helper.stdout }).on("line", line => {
-        heard.push(JSON.parse(line));
-        waiting?.();
-    });
-    return helper;
-}
-const tell = order => helper.stdin.write(JSON.stringify(order) + "\n");
-// The first thing it says that fits, and that nobody waited for yet.
-async function hear(fits, what, time = 20000) {
-    const end = Date.now() + time;
-    for (;;) {
-        const at = heard.findIndex(fits);
-        if (at >= 0)
-            return heard.splice(at, 1)[0];
-        if (Date.now() > end) {
-            console.log(`  FAIL nothing came: ${what}. It said last: ${heard.slice(-4).map(one => JSON.stringify(one).slice(0, 300)).join("\n    ")}\n${helper.errors}`);
-            process.exit(1);
-        }
-        await new Promise(next => {
-            waiting = next;
-            setTimeout(next, 200);
-        });
-    }
-}
-const over = one => one.job && ["done", "stopped"].includes(one.job.state);
-async function job(order) {
-    heard.length = 0;                   // what it said about the ones before
-    tell(order);
-    const { job } = await hear(over, JSON.stringify(order));
-    return job;
-}
-
-// --- real files --------------------------------------------------------------------------
-const put = (path, content = "x", day = "2026-12-23T06:12:40Z") => {
-    fs.mkdirSync(dirname(path), { recursive: true });
-    fs.writeFileSync(path, content);
-    fs.utimesSync(path, new Date(day), new Date(day));
-    return path;
-};
-const sum = path => createHash("sha256").update(fs.readFileSync(path)).digest("hex");
-const text = path => fs.existsSync(path) ? fs.readFileSync(path, "utf8") : null;
-// All that lies there, also what is hidden: nothing half may be left behind.
-const all = folder => fs.existsSync(folder) ? fs.readdirSync(folder, { recursive: true }).sort() : null;
 
 start();
 await hear(one => one.can, "that it is there");
@@ -537,11 +454,4 @@ check("but one that is stuck is ended", await Promise.race([stuck.gone, new Prom
 // --- the end ---------------------------------------------------------------------------------------------------------
 const left = join(home, ".local/state/miracleos/files-unfinished.json");
 check("nothing is noted as unfinished", fs.existsSync(left), false);
-helper.stdin.end();
-const code = await new Promise(end => helper.on("exit", end));
-check("it ends by itself", code, 0);
-if (helper.errors.replace(/small pictures of videos can't be made here\n|the quick look got stuck, and was ended\n/g, "").trim() !== "")
-    console.log(helper.errors);
-
-console.log(`  ${done - failed} of ${done} checks on apps/files/worker.js passed`);
-process.exit(failed ? 1 : 0);
+await finish();

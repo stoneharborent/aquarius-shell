@@ -132,7 +132,8 @@ Item {
         Drag.proposedAction: Qt.MoveAction
         // Below the pointer, so that the name of the place it is over can still be read.
         Drag.hotSpot: Qt.point(-14, -6)
-        Drag.mimeData: ({ "text/uri-list": Memory.carried.map(file => "file://" + (file.real || file.path).split("/").map(encodeURIComponent).join("/")).join("\r\n") + "\r\n" })
+        // Another app can only take what is on this computer.
+        Drag.mimeData: ({ "text/uri-list": Memory.carried.filter(file => !file.away).map(file => "file://" + (file.real || file.path).split("/").map(encodeURIComponent).join("/")).join("\r\n") + "\r\n" })
         Drag.onDragFinished: {
             source.Drag.active = false;
             Memory.carried = [];

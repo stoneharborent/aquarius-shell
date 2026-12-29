@@ -7,7 +7,11 @@
 // =============================================================================
 .pragma library
 
-var STEPS = ["language", "wifi", "you", "color", "project", "ready"];
+// The questions, in their order. The Drive is only for somebody who has an account here already,
+// on a computer that can have it.
+function steps(hasDrive) {
+    return ["language", "wifi", "you", "color"].concat(hasDrive ? "drive" : [], "project", "ready");
+}
 // Names the computer uses itself.
 var TAKEN = ["root", "bin", "daemon", "adm", "lp", "sync", "mail", "games", "ftp", "nobody", "admin", "users", "wheel", "gdm", "user"];
 var SHORTEST = 8;           // letters in a password

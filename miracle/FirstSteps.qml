@@ -86,7 +86,7 @@ FocusScope {
             id: page
             anchors.horizontalCenter: parent.horizontalCenter
             focus: true
-            sourceComponent: [language, wifi, you, color, project, ready][First.step]
+            sourceComponent: ({ language: language, wifi: wifi, you: you, color: color, drive: drive, project: project, ready: ready })[First.at]
             onLoaded: {
                 item.forceActiveFocus();
                 come.restart();
@@ -105,7 +105,7 @@ FocusScope {
             height: 50
             label: qsTr("Back")
             ready: First.busy === "" && !(First.made && First.at === "color")
-            onUse: First.back()
+            onUse: page.item.back()
         }
         PushButton {
             width: 168
@@ -125,11 +125,12 @@ FocusScope {
         at: First.step
     }
 
-    // --- the questions, in the order of first-plan.js ---------------------------------
+    // --- the questions, by their names in first-plan.js ---------------------------------
     Component { id: language; FirstLanguage { tallest: root.room; onNext: First.next() } }
     Component { id: wifi; FirstWifi { tallest: root.room; onNext: First.next() } }
     Component { id: you; FirstYou { onNext: First.next() } }
     Component { id: color; FirstColor { onNext: First.next() } }
+    Component { id: drive; FirstDrive { tallest: root.room; onNext: First.next() } }
     Component { id: project; FirstProject { onNext: First.next() } }
     Component { id: ready; FirstReady { onNext: First.finish() } }
 }

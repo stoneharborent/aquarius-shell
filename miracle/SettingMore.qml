@@ -4,7 +4,8 @@
 // SettingMore: a line on a page that unfolds
 // =============================================================================
 // With `options`, [{ id, name, about, picture, glyph, find }], it is a list to choose
-// one from, with a search when it is long. Without them, whatever is put in it.
+// one from, with a search when it is long. Without them, whatever is put in it. The page
+// moves along, so that nothing unfolds where nobody can see it.
 // =============================================================================
 import QtQuick
 
@@ -40,6 +41,14 @@ Item {
     height: row.height + (root.open ? body.height + 14 : 0)
     clip: true
     Behavior on height { NumberAnimation { duration: Look.fade; easing.type: Easing.OutCubic } }
+
+    readonly property Item page: {
+        let one = root.parent;
+        while (one && !(one instanceof SettingPage))
+            one = one.parent;
+        return one;
+    }
+    onHeightChanged: if (root.open && root.page) root.page.bring(root)
 
     Accessible.role: Accessible.Button
     Accessible.name: root.title
@@ -101,25 +110,23 @@ Item {
                 clip: true
                 // Only the few that are seen are made, however many there are.
                 model: root.open ? root.fitting : []
-                delegate: Rectangle {
+                delegate: Item {
                     id: one
                     required property var modelData
                     readonly property bool on: one.modelData.id === root.chosen
-                    x: 6
-                    width: list.width - 12
+                    width: list.width
                     height: 42
-                    radius: 10
-                    color: over.hovered ? Look.lit : "transparent"
                     Accessible.role: Accessible.RadioButton
                     Accessible.name: one.modelData.name
                     Accessible.checked: one.on
                     Accessible.onPressAction: root.use(one.modelData.id)
 
+                    Rectangle { x: 6; width: parent.width - 12; height: parent.height; radius: 10; color: over.hovered ? Look.lit : "transparent" }
                     AppPicture { visible: "picture" in one.modelData; x: 10; anchors.verticalCenter: parent.verticalCenter; width: 26; height: 26; source: one.modelData.picture || ""; name: one.modelData.name }
                     Text {
                         id: name
                         x: "picture" in one.modelData ? 48 : 14
-                        width: Math.min(implicitWidth, parent.width - x - 40)
+                        width: Math.min(implicitWidth, parent.width - x - 50)
                         anchors.verticalCenter: parent.verticalCenter
                         elide: Text.ElideRight
                         textFormat: Text.PlainText
@@ -129,7 +136,7 @@ Item {
                     }
                     Text {
                         x: name.x + name.width + 10
-                        width: Math.max(0, parent.width - x - 40)
+                        width: Math.max(0, parent.width - x - 50)
                         anchors.verticalCenter: parent.verticalCenter
                         elide: Text.ElideRight
                         textFormat: Text.PlainText
@@ -137,7 +144,7 @@ Item {
                         color: Look.quiet
                         font { family: Look.words; pixelSize: Look.small }
                     }
-                    Glyph { visible: one.on; anchors { right: parent.right; rightMargin: 12; verticalCenter: parent.verticalCenter } size: 17; name: "tick"; color: Look.accent }
+                    Glyph { visible: one.on; anchors { right: parent.right; rightMargin: 18; verticalCenter: parent.verticalCenter } size: 17; name: "tick"; color: Look.accent }
                     HoverHandler { id: over }
                     Tap { onTapped: root.use(one.modelData.id) }
                 }
