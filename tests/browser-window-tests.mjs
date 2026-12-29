@@ -527,9 +527,9 @@ try {
     // How often the start page was there on the way, and whether the keys are for the page.
     await firefox.run(() => {
         window.starts = 0;
-        new MutationObserver(() => document.documentElement.hasAttribute("our-start") && starts++).observe(document.documentElement, { attributes: true, attributeFilter: ["our-start"] });
+        new MutationObserver(() => document.documentElement.hasAttribute("our-start") && window.starts++).observe(document.documentElement, { attributes: true, attributeFilter: ["our-start"] });
     });
-    const arrives = () => firefox.run(() => [starts, document.activeElement === gBrowser.selectedBrowser]);
+    const arrives = () => firefox.run(() => [window.starts, document.activeElement === gBrowser.selectedBrowser]);
     await clickOnPage("#own");
     await sees("a link that wants a page of its own gets one beside it, and nothing else is seen or has the keys on the way", [["docs", "**order**", "location", "mail", "news", "tide"], 0, true], async () => [await one("pages"), ...await arrives()]);
     await press(CMD, "w");
@@ -547,12 +547,19 @@ try {
     await begin();
     await press(CMD, ",");
     await sees("somebody is in the settings, over an empty page", "Settings", () => one("layer"));
-    // As Firefox does it when another app has a link for it.
-    await firefox.run(address => {
-        const { OPEN_DEFAULTWINDOW, OPEN_EXTERNAL } = Ci.nsIBrowserDOMWindow;
-        browserDOMWindow.openURI(Services.io.newURI(address), null, OPEN_DEFAULTWINDOW, OPEN_EXTERNAL, Services.scriptSecurityManager.getSystemPrincipal());
-    }, site("ticket"));
+    // As it is when another app has a link for it. Firefox's core does that, and not a script: whatever a
+    // script puts off until it is done happens earlier then.
+    const link = address => firefox.run(address => {
+        const { OPEN_DEFAULTWINDOW, OPEN_EXTERNAL } = Ci.nsIBrowserDOMWindow, { browserDOMWindow } = window, us = Services.scriptSecurityManager.getSystemPrincipal();
+        Services.tm.dispatchToMainThread(() => browserDOMWindow.openURI(Services.io.newURI(address), null, OPEN_DEFAULTWINDOW, OPEN_EXTERNAL, us));
+    }, address);
+    await link(site("ticket"));
     await sees("and a link from another app comes in its place, with the keys", [null, ["docs", "location", "mail", "news", "tide", "**ticket**"], true], async () => [...await see("layer", "pages"), (await arrives())[1]]);
+    await press(CMD, "w");
+    await click(".our-page", "docs");
+    await firefox.run(() => { window.starts = 0; });
+    await link(site("ticket"));
+    await sees("beside a page it gets one of its own, and nothing else is seen or has the keys on the way", [["docs", "location", "mail", "news", "tide", "**ticket**"], 0, true], async () => [await one("pages"), ...await arrives()]);
     await press(CMD, "w");
     await click(".our-page", "docs");
 

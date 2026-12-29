@@ -20,7 +20,7 @@ import { isAsleep } from "./pages.mjs";
 import { NEWS } from "./sync.mjs";
 
 const { STATE_START, STATE_STOP, STATE_IS_NETWORK } = Ci.nsIWebProgressListener;
-const PATIENCE = 2000;                  // how long it may take until something begins to load
+const PATIENCE = 10000;                 // how long it may take until something begins to load, on a busy computer, too
 const asked = new WeakMap();            // the addresses, by the browser they are for
 const others = new WeakSet();           // the browsers that a page opened
 
@@ -53,11 +53,20 @@ export function watch(window) {
     const { gBrowser, gBrowserInit, gURLBar, isBlankPageURL } = window, [link] = [gBrowserInit.uriToLoadPromise].flat();
     if (typeof link === "string" && !isBlankPageURL(link))
         ask(gBrowser.selectedBrowser, link);
-    // Firefox tells of a new page first and writes down right after that what it is for.
-    gBrowser.tabContainer.addEventListener("TabOpen", ({ target: tab }) => Promise.resolve().then(() => {
-        if (!isAsleep(tab) && typedIn(tab.linkedBrowser))
-            ask(tab.linkedBrowser, typedIn(tab.linkedBrowser));
-    }));
+    // Firefox tells of a new page first, and writes down right after that what it is for. So we look a
+    // moment later. For a link from another app that is still too early, because no script opens it. By the
+    // time Firefox turns to the page, it is known.
+    const fresh = new WeakSet(), learn = browser => fresh.has(browser) && typedIn(browser) && ask(browser, typedIn(browser));
+    gBrowser.tabContainer.addEventListener("TabOpen", ({ target: tab }) => {
+        if (isAsleep(tab))
+            return;
+        fresh.add(tab.linkedBrowser);
+        Promise.resolve().then(() => learn(tab.linkedBrowser));
+    });
+    gBrowser.tabContainer.addEventListener("TabSelect", ({ target: { linkedBrowser: browser } }) => {
+        learn(browser);
+        fresh.delete(browser);
+    });
     // The address has done its work, so it leaves the field. Somebody may have typed something else in
     // the meantime. That stays.
     const clear = browser => {
@@ -74,6 +83,7 @@ export function watch(window) {
         onStateChange(browser, { isTopLevel }, _request, flags, status) {
             if (!isTopLevel || !(flags & STATE_IS_NETWORK))
                 return;
+            fresh.delete(browser);
             // Whoever is still typing hasn't asked for that yet. Return does, and the keys leave the field
             // only when somebody lets go of it.
             const isTyping = browser === gBrowser.selectedBrowser && gURLBar.focused;
