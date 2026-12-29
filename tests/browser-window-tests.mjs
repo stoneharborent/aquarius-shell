@@ -85,7 +85,7 @@ const look = colors => {
 
 // --- the hands -------------------------------------------------------------------------------------------------
 // On a Mac's keyboard Cmd does what Ctrl does elsewhere. The system sees to that.
-const CMD = "\uE009", SHIFT = "\uE008", TAB = "\uE004", ENTER = "\uE007", ESCAPE = "\uE00C", UP = "\uE013", DOWN = "\uE015", DELETE = "\uE017", F11 = "\uE03B";
+const CMD = "\uE009", ALT = "\uE00A", SHIFT = "\uE008", TAB = "\uE004", ENTER = "\uE007", ESCAPE = "\uE00C", UP = "\uE013", DOWN = "\uE015", DELETE = "\uE017", F11 = "\uE03B";
 const keys = actions => firefox.send("WebDriver:PerformActions", { actions: [{ type: "key", id: "keys", actions }] });
 const down = value => ({ type: "keyDown", value }), up = value => ({ type: "keyUp", value });
 // A finger stays on a key for a moment, and some things only happen when it lets go.
@@ -312,6 +312,29 @@ try {
     await sees("and the words are in the field for whoever clicks into it", ["1", "tide table monterey"], () => firefox.run(() => [getComputedStyle(gURLBar.inputField).opacity, gURLBar.value.slice(gURLBar.selectionStart, gURLBar.selectionEnd)]));
     await press(CMD, "w");
     await click(".our-page", "docs");
+    // Firefox would give the field to that engine, and only search for an address then.
+    await write("https://www.google.com/search?q=lens");
+    await sees("with the results of another engine it says where somebody is, too", ["lock", "google.com", "Load it again"], () => one("onItsWay"));
+    await press(CMD, "l");
+    await sees("and the address is in the field, as on every page", "https://www.google.com/search?q=lens", () => firefox.run(() => gURLBar.value));
+    await write(site("docs"));
+    await sees("an address that is typed there is opened", ["lock", "", "127.0.0.1"], () => one("address"));
+    const offered = async words => {
+        await press(CMD, "l");
+        await keysAreIn("#urlbar");
+        await type(words);
+        return firefox.run(async () => {
+            await gURLBar.lastQueryContextPromise;
+            return [...document.querySelectorAll(".urlbarView-row")].filter(row => row.checkVisibility()).map(row => row.innerText.replace(/\s+/g, " ").trim());
+        });
+    };
+    await sees("words and signs that mean something to Firefox are words like any other", ["print", "@", "* scene"].map(words => [`${words} Search with DuckDuckGo`]), async () => [await offered("print"), await offered("@"), await offered("* scene")]);
+    await press(CMD, DOWN);
+    await press(ALT, DOWN);
+    await sees("and no key gives the field to another engine", [null, true], () => firefox.run(() => [gURLBar.searchMode, gURLBar.focused]));
+    await press(ESCAPE);
+    await press(ESCAPE);
+    await firefox.run(() => gBrowser.selectedBrowser.focus());
     await begin();
     await write(site("slow"));
     await sees("a new one has a name before it comes, and its place is at the end", [["location", "casting", "docs", "**127.0.0.1**"], "New page", ["", "127.0.0.1", "Stop"]], () => see("pages", "fresh", "onItsWay"));
