@@ -44,14 +44,16 @@ fetch_it package
 ready newer
 if said "Number: "; then bad "it asks again who does the thinking"; else ok "it asks nothing"; fi
 if [ "$(version)" = "${now}" ]; then ok "it is the new one"; else bad "it is $(version)"; fi
+# What it wrote itself isn't from a package: what was said, who thinks, and how the settings were.
 if me sh -c 'cd ~/miracle-agent && tar -tzf /tools/package.tar.gz | cut -d/ -f2- | sort > /tmp/new.txt
-    find . -type f -not -name "*.pyc" -printf "%P\n" | sort | comm -23 - /tmp/new.txt | grep -v "^diary.jsonl$\|^thinks.json$"' > "${out}/left.txt"; then
+    find . -type f -not -name "*.pyc" -printf "%P\n" | sort | comm -23 - /tmp/new.txt | grep -vx "diary.jsonl\|thinks.json\|before.json"' > "${out}/left.txt"; then
     echo "  only in the old one:"; sed 's/^/    /' "${out}/left.txt"
 fi
 talk "Write: buy two SD cards and charge the Komodo batteries"; expect "It's in a new page."; by claude
 talk "Make a new folder called Shoot Day 3"; expect "The folder Shoot Day 3 is in your Home folder."
 is_there "${home}/Shoot Day 3" "the folder is there"
-if me "${agent}" report | grep -qF "${now}"; then ok "the report names the new one"; else bad "the report doesn't name the new one"; fi
+me "${agent}" report > "${out}/report.txt"
+if grep -qF "${now}" "${out}/report.txt"; then ok "the report names the new one"; else bad "the report doesn't name the new one"; fi
 
 remove_it
 root journalctl -b --no-pager -o short-precise > "${out}/journal.txt"
