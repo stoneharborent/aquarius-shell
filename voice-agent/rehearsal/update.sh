@@ -16,7 +16,7 @@ here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 older() {    # older VERSION: gets one that isn't that one, and says which it is
     local all one; all="$(mktemp -d)"
     git clone -q --depth=20 --branch voice-agent-package https://github.com/stoneharborent/aquarius-shell "${all}" || return 1
-    for one in $(git -C "${all}" rev-list HEAD); do
+    for one in 1348367da6a7a9fbc94cf3a44ce4a3fd73c05584; do
         [ "$(git -C "${all}" show "${one}:parts/version")" = "$1" ] && continue
         git -C "${all}" archive --format=tar.gz --prefix=aquarius-shell-0000000/ -o /tmp/tools/older.tar.gz "${one}" || return 1
         git -C "${all}" show "${one}:parts/version"
