@@ -7,6 +7,7 @@ nothing that is not on this list.
 """
 import json
 import os
+import re
 import shutil
 import subprocess
 
@@ -72,6 +73,18 @@ def classes(app):
     return list(dict.fromkeys(c for c in (plain_id(app), own) if c))
 
 
+def more(app):
+    """How to get one more window of an app that otherwise only brings up the one it has."""
+    entry = GLib.KeyFile()
+    try:
+        entry.load_from_file(app.get_filename(), GLib.KeyFileFlags.NONE)
+        words = GLib.shell_parse_argv(entry.get_string("Desktop Action new-window", "Exec"))[1]
+    except GLib.Error:
+        return []
+    # A word like %U stands for files, and there are none.
+    return [*START, *(word.replace("%%", "%") for word in words if not re.fullmatch("%[A-Za-z]", word))]
+
+
 def everything():
     drive = has_drive()
     also = {key: list(words) for key, words in ALSO.items()}
@@ -86,7 +99,7 @@ def everything():
             shown.pop(other, None)
     apps = [
         {"id": key, "name": app.get_display_name(), "classes": classes(app),
-         "run": [*START, "gtk-launch", key], "also": also.get(key, [])}
+         "run": [*START, "gtk-launch", key], "more": more(app), "also": also.get(key, [])}
         for key, app in sorted(shown.items(), key=lambda one: one[1].get_display_name().casefold())
     ]
     if SETTINGS in shown and shutil.which("miracleos-desktop"):

@@ -21,6 +21,9 @@ pub struct App {
     pub classes: Vec<String>,
     /// How to start it.
     pub run: Vec<String>,
+    /// How to get one more window of it. Nothing: starting it again does that.
+    #[serde(default)]
+    pub more: Vec<String>,
     /// Other words for it.
     #[serde(default)]
     pub also: Vec<String>,
@@ -56,6 +59,8 @@ pub struct Wanted {
     pub kind: &'static str,
     pub classes: Vec<String>,
     pub run: Vec<String>,
+    /// The same for one more window.
+    pub more: Vec<String>,
     /// A window of it that is open already will do.
     pub any_window: bool,
     /// How the window of a folder will be called.
@@ -146,6 +151,7 @@ impl Apps {
             kind,
             classes: way.classes.clone(),
             run: way.run.iter().cloned().chain([place]).collect(),
+            more: Vec::new(),
             any_window: false,
             title,
         };
@@ -163,6 +169,7 @@ impl Apps {
                 kind: "app",
                 classes: a.classes.iter().chain([&a.id]).cloned().collect(),
                 run: a.run.clone(),
+                more: if a.more.is_empty() { a.run.clone() } else { a.more.clone() },
                 any_window: !a.page,
                 title: None,
             });
@@ -183,7 +190,7 @@ mod tests {
         serde_json::from_str(
             r#"{"apps":[
               {"id":"org.gnome.Nautilus","name":"Files","classes":["org.gnome.Nautilus"],"run":["start","files"],"also":["File Manager"]},
-              {"id":"org.gnome.TextEditor","name":"Text Editor","classes":["org.gnome.TextEditor"],"run":["start","text"]},
+              {"id":"org.gnome.TextEditor","name":"Text Editor","classes":["org.gnome.TextEditor"],"run":["start","text"],"more":["text","--new-window"]},
               {"id":"org.mozilla.firefox","name":"Firefox","classes":["org.mozilla.firefox"],"run":["start","web"],"also":["Web","browser"]},
               {"id":"miracleos-settings","name":"Settings","classes":["miracleos-settings"],"run":["settings"]},
               {"id":"miracleos-settings","name":"Sound settings","classes":["miracleos-settings"],"run":["settings","sound"],"also":["Sound","volume"],"page":true},
@@ -218,6 +225,8 @@ mod tests {
         assert_eq!((page.run.join(" ").as_str(), page.any_window), ("settings sound", false));
         assert_eq!(apps.names()["miracleos-settings"], "Settings");
         assert!(apps.find("Steam", home).unwrap().is("com.Steam.steam"));
+        let more = |said: &str| apps.find(said, home).unwrap().more.join(" ");
+        assert_eq!((more("text").as_str(), more("steam").as_str()), ("text --new-window", "start steam"));
     }
 
     #[test]

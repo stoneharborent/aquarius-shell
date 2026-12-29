@@ -7,6 +7,7 @@ pub mod desk;
 pub mod elements;
 pub mod hands;
 pub mod page;
+pub mod projects;
 pub mod run;
 pub mod script;
 pub mod stop;

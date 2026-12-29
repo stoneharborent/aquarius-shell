@@ -23,6 +23,10 @@ mkdir -p ~/Downloads ~/Documents
 cd ~/Downloads || exit
 for n in 1 2 3 4 5 6; do echo "take ${n}" > "clip-00${n}.txt"; touch -d "2026-12-0${n} 10:0${n}" "clip-00${n}.txt"; done
 IN
+# A second project, for the step "projects".
+me tee "${home}/.config/miracleos/desktop.json" > /dev/null <<'JSON'
+{"project":"short-film","projects":{"short-film":{"name":"Short film","apps":["miracleos-files"]},"novel":{"name":"Novel","apps":[]}}}
+JSON
 log_in || exit 1
 hold
 start_page
@@ -106,6 +110,46 @@ failures="${before}"
 
 try switching 'open "Calculator"' 'in Calculator' 'open "Files"' 'in Files' 'open "Text Editor"' 'in Text Editor' 'open "Calculator"' 'in Calculator' \
     'fails open_not_found: open "Photoshop"'
+
+# A page for a browser that somebody has put away.
+away() { for _ in $(seq "$1"); do me python3 -I /tools/poke.py key Super h > /dev/null; sleep 1; done; }
+try page-before 'open "web"' 'has field:'
+away 1; try page-away 'open "http://127.0.0.1:8000/page.html?away"' 'has C 3.21'
+
+# The same apps in two projects, and some of their windows put away. Each has to stay in its own. A desktop
+# from before test version 8 can't go to a project when it is asked, and says so.
+if [ -z "$(me miracleos-desktop project short-film none 2>&1)" ]; then
+    project() { me miracleos-desktop project "$1" none; sleep 4; }
+    asks() { me miracleos-desktop status | tail -n 1 | python3 -I -c "import json, sys; s = json.load(sys.stdin); print(*($1))"; }
+    windows() { asks "p['windows'] for p in s['projects'] if p['key'] == '$1'"; }    # windows KEY: how many are in this project
+    front() { asks "a['id'] for a in s['apps'] if a['front']"; }    # the app in front, if its window belongs to the project that is open
+    try projects 'open "Calculator"' 'click [C]' 'click [7]' 'has field: 7' 'open "Characters"' 'in Characters' 'open "Text Editor"' 'press ctrl+t' \
+        'type "the short film"' 'open "Files"'
+    first="$(windows short-film)"
+    away 2; try projects-away 'now' 'open "Text Editor"' 'has the short film' 'open "Files"' "${in_files}"
+    project novel
+    try projects-second 'open "Calculator"' 'lacks field: 7' 'click [8]' 'has field: 8' 'open "Text Editor"' 'lacks the short film' 'type "the novel"' \
+        'open "Files"' "${in_files}" 'open "http://127.0.0.1:8000/page.html?novel"' 'has C 3.21'
+    whole_screen "${out}/projects-second-screen"
+    second="$(windows novel)"
+    if [ "$(windows short-film)" = "${first}" ] && [ "${second}" = 4 ]; then ok "each window is in its own project"
+    else bad "windows in the first project: ${first}, then $(windows short-film). In the second: ${second} of 4"; fi
+    # Some apps only have one window, and then it has to come over.
+    try projects-one 'open "Characters"' 'in Characters'
+    project short-film
+    try projects-back 'open "Calculator"' 'has field: 7' 'open "Text Editor"' 'has the short film' 'open "Files"' "${in_files}"
+    # Now both projects have some that are put away, and only the desktop knows whose they are. Before its
+    # first click it can't bring one up, and a person has clicked there long ago.
+    me python3 -I /tools/poke.py click 900 24 > /dev/null
+    away "${first}"
+    try projects-whose 'now' 'open "Calculator"' 'has field: 7' 'open "Text Editor"' 'has the short film' 'open "Files"' "${in_files}"
+    if [ "$(windows short-film) $(windows novel)" = "${first} ${second}" ]; then ok "and stays there"
+    else bad "now $(windows short-film) and $(windows novel), before ${first} and ${second}"; fi
+    # The page has the name that is in the title of both windows already.
+    try projects-page 'open "http://127.0.0.1:8000/page.html?away"' 'has C 3.21'
+    if [ "$(front)" = miracleos-browser ]; then ok "and its page comes in the browser of this project"
+    else bad "in front of this project: $(front)"; whole_screen "${out}/projects-page-screen"; fi
+fi
 
 # The person goes to another app in the middle of it.
 (sleep 6; me /tools/agent miracle try --apps /tmp/apps.json --ask /tools/ask.js 'open "Text Editor"') > /dev/null 2>&1 &
