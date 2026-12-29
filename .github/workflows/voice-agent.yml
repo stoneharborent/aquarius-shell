@@ -69,11 +69,11 @@ jobs:
           bash voice-agent/package.sh /tmp/agent-source "${PROGRAM}" /tmp/agent-package
           wait "${pull}"
       - name: Try them
-        timeout-minutes: 20
+        timeout-minutes: 28
         run: |
           set -o pipefail
           mkdir -p results
-          sudo desktop="${DESKTOP:-}" bash "voice-agent/rehearsal/${WHAT}.sh" "${IMAGE}" "${PROGRAM}" results /tmp/agent-package 2>&1 | tee results/log.txt
+          sudo desktop="${DESKTOP:-}" FOLDER="${FOLDER}" bash "voice-agent/rehearsal/${WHAT}.sh" "${IMAGE}" "${PROGRAM}" results /tmp/agent-package 2>&1 | tee results/log.txt
       - name: Keep the pictures and logs
         if: always()
         uses: actions/upload-artifact@v4
