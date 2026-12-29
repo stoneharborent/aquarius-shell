@@ -165,6 +165,14 @@ setting user set org.gnome.desktop.interface cursor-blink false
 setting miracleos set org.gnome.desktop.session idle-delay 0
 extensions="$(setting user get org.gnome.shell disabled-extensions)"
 
+if [ "${ONLY}" = icons ]; then
+    type_in bash -c 'mkdir -p ~/.config/miracleos && cat > ~/.config/miracleos/desktop.json' <<'JSON'
+{ "project": "short-film", "projects": {
+    "short-film": { "name": "Short film", "apps": ["miracleos-files", "miracleos-browser", "org.gnome.Settings"] },
+    "short-form": { "name": "Short form", "apps": ["miracleos-files", "miracleos-browser", "org.gnome.Settings"] } } }
+JSON
+fi
+
 say "Logging in to MiracleOS"
 root mac systemctl start pretend-login@miracleos
 if wait_for 120 running miracleos-desktop.service; then ok "the desktop is running"; else
@@ -180,6 +188,118 @@ last_moments() {    # what the desktop was doing when it fell
         root mac sh -c "eu-stack --core=${core} 2>&1 | head -n 60" | cut -c1-220 | sed 's/^/    /'
     done
 }
+
+# --- a throwaway branch: only the ways to open Files and the browser -------------------------------
+if [ "${ONLY}" = icons ]; then
+    at=http://127.0.0.1:8125
+    ours='^/usr/lib(64)?/miracleos-browser/firefox'
+    ask() { me systemd-run --user --quiet --pipe --wait --collect timeout 60 "$@"; }
+    hand() { me env AQ_HOLD=0.3 timeout 30 python3 /harness/more/hands.py "$@"; sleep 0.8; }
+    state() { me miracleos-desktop status 2>&1 | tail -n 1; }
+    desk() { state | python3 -c 'import json, sys
+s = json.loads(sys.stdin.read())
+print("   ", s["project"], "| windows", {p["name"]: p["windows"] for p in s["projects"]}, "| hidden", s["hidden"], "| panel", s["panel"] or "none", "|", {a["id"]: ("front" if a["front"] else "", a["windows"]) for a in s["apps"] if a["windows"]}, "|", [n["titles"] for n in s["notices"]])'; }
+    go() { hand chord Control l + type "$1" + key Return; sleep "${2:-3}"; }
+    fits() { python3 -c 'import json, sys
+s = json.loads(sys.argv[1]); a = {one["id"]: one for one in s["apps"]}
+web, files = (a.get(name, {"windows": 0, "front": False}) for name in ("miracleos-browser", "miracleos-files"))
+in_all = {p["name"]: p["windows"] for p in s["projects"]}
+sys.exit(not eval(sys.argv[2]))' "$(state)" "$1" 2> /dev/null; }
+    # comes "what" 'python about web, files, in_all and s' [SECONDS]
+    comes() {
+        local began; began="$(date +%s%N)"
+        until fits "$2"; do
+            if [ "$(( ($(date +%s%N) - began) / 1000000000 ))" -ge "${3:-45}" ]; then bad "$1"; desk; return 1; fi
+            sleep 0.3
+        done
+        ok "$1, after $(( ($(date +%s%N) - began) / 100000000 )) tenths of a second"; desk
+    }
+    WEB='web["windows"] == 1 and web["front"]' FILES='files["windows"] == 1 and files["front"]'
+    ended() { for _ in $(seq 40); do me pgrep -f "${ours}" > /dev/null || break; sleep 0.25; done; sleep 1.5; }
+    quit() { hand chord Control q; ended; if me pgrep -f "${ours}" > /dev/null; then bad "it is still running"; me pkill -f "${ours}"; sleep 3; fi; }
+    # As when the computer is restarted: systemd ends everything.
+    stop() { me systemctl --user stop 'app-miracleos*browser*.scope'; ended; }
+    # Every window the engine shows, and where.
+    where() { echo "    $1: $(me busctl --user call --json=short org.gnome.Shell /io/github/stoneharborent/Miracle/Pictures io.github.stoneharborent.Miracle.Pictures Windows | python3 -c 'import json, sys
+print([(w["app"], w["x"], w["y"], w["width"], w["height"]) for w in json.loads(json.load(sys.stdin)["data"][0])])')"; }
+    corner() { me busctl --user call --json=short org.gnome.Shell /io/github/stoneharborent/Miracle/Pictures io.github.stoneharborent.Miracle.Pictures Windows | python3 -c 'import json, sys
+print(*[[w["x"], w["y"]] for w in json.loads(json.load(sys.stdin)["data"][0]) if w["app"] == "miracleos-browser"][0])'; }
+    me busctl --user set-property org.a11y.Bus /org/a11y/bus org.a11y.Status IsEnabled b true
+    setting miracleos set org.gnome.desktop.interface toolkit-accessibility true
+    root -d mac runuser -u tester -- python3 /harness/more/site.py; sleep 2
+    # As on a MacBook Neo.
+    me gdctl set --logical-monitor --primary --monitor Meta-0 --scale 2; sleep 8
+    me python3 /harness/more/hands.py stay & sleep 3
+    me rpm -q firefox mutter gnome-shell systemd | sed 's/^/    /'
+    say "What opens what in this system"
+    for kind in application/pdf image/jpeg image/heic image/x-adobe-dng video/mp4 video/quicktime audio/x-wav text/plain text/markdown text/html application/zip inode/directory x-scheme-handler/https x-scheme-handler/mailto; do
+        echo "    ${kind}: $(me gio mime "${kind}" 2>&1 | head -n 1 | sed 's/.*: //')"; done
+    shot i00-desktop; desk
+    say "The icons in the bar"
+    hand click 221 24; comes "Files opens from its icon" "${FILES}"; sleep 3; shot i01-files
+    hand click 264 24; comes "the browser opens from its icon" "${WEB}"; sleep 5; shot i02-browser
+    hand click 221 24; comes "a click on Files goes to its window" "${FILES}" 8
+    hand click 264 24; comes "and one on the browser to its" "${WEB}" 8
+    go ${at}/index.html; shot i03-page
+    hand click 264 24; sleep 1; desk
+    say "In another project"
+    me miracleos-desktop project short-form; sleep 3; desk
+    hand click 264 24; comes "the browser opens a window of its own there" "${WEB} and in_all == {'Short film': 2, 'Short form': 1}"; sleep 5; desk; shot i04-other-browser
+    hand click 221 24; comes "and Files as well" "${FILES} and in_all == {'Short film': 2, 'Short form': 2}"; sleep 4; desk; shot i05-other-files
+    me miracleos-desktop project short-film; sleep 3; desk; shot i06-back
+    say "Closed, and opened again"
+    hand click 264 24; sleep 1.5; hand chord Control Shift w; sleep 2; desk
+    hand click 264 24; comes "the browser after its window was closed" "${WEB}"; sleep 4; shot i07-again
+    quit; hand click 264 24; comes "the browser after it was quit" "${WEB}"; sleep 4; shot i08-quit
+    hand click 221 24; sleep 1.5; hand chord Control w; sleep 2; desk
+    hand click 221 24; comes "Files after its window was closed" "${FILES}"; sleep 2
+    say "From the search and the list behind the plus, with the browser closed"
+    hand click 264 24; sleep 1.5; quit
+    hand chord Super space; hand type brow; sleep 1.5; shot i09-search; hand key Return; comes "from the search" "${WEB}"; sleep 3; shot i10-from-search
+    quit
+    hand chord Super space; hand type "tide tables zq"; sleep 2; shot i11-web; hand key Return; comes "a search on the web" "${WEB}"; sleep 8; shot i12-from-web
+    quit
+    hand click 350 24; sleep 1.5; fits 's["panel"] == "plus"' || { echo "    the plus isn't at 350"; me miracleos-desktop toggle plus; sleep 1.5; }
+    hand type brow; sleep 1.5; shot i13-plus; hand key Return; comes "from the list behind the plus" "${WEB}"; sleep 3
+    say "From a file, with the browser closed"
+    me bash -c 'mkdir -p ~/Documents/Scouting; printf "<title>Shot list</title><h1>Shot list</h1><p>Scene 4, the tower.</p>" > ~/Documents/Scouting/"Shot list.html"'
+    quit
+    hand chord Super space; hand type "shot list"; sleep 2; shot i14-file; hand key Return; comes "a file from the search" "${WEB}"; sleep 4; shot i15-from-file
+    quit
+    ask miracleos-files "${home}/Documents/Scouting"; sleep 4; hand key Right + key Return; comes "a file from Files" "${WEB}"; sleep 4; shot i16-from-files
+    say "The desktop starts anew"
+    me systemctl --user restart miracleos-desktop.service; sleep 12; desk
+    hand click 264 24; sleep 2; comes "the browser that was open is still there" "${WEB}" 10; shot i17-new-desktop
+    quit; hand click 264 24; comes "and opens again after it was quit" "${WEB}"; sleep 4
+    remembers() {
+        say "Ended like a computer that is restarted, $1"
+        go ${at}/index.html; me miracleos-desktop project short-form; sleep 3; desk; stop
+        me miracleos-desktop project short-film; sleep 3
+        hand click 264 24; comes "hidden with its project, it comes at the first click" "${WEB}" 30; sleep 3; where "full size, hidden with its project"; shot "i18-hidden-$2"
+        fits "${WEB}" || { hand click 264 24; sleep 2; desk; }
+        hand chord Super h; sleep 1.5; desk; stop
+        hand click 264 24; comes "put away by hand, it comes at the first click" "${WEB}" 30; sleep 3; where "full size, put away by hand"
+        fits "${WEB}" || { hand click 264 24; sleep 2; desk; }
+        hand chord Super Left; sleep 2; where "made a half"; stop
+        hand click 264 24; comes "it was a half" "${WEB}" 30; sleep 3; where "opened again"; shot "i19-half-$2"
+        hand chord Super Down; sleep 2; where "on its own"; read -r x y < <(corner)
+        hand drag $((x + 214)) $((y + 26)) $((x + 274)) $((y + 66)); sleep 1; where "moved"; stop
+        hand click 264 24; comes "it stood on its own" "${WEB}" 30; sleep 3; where "opened again"; shot "i20-own-$2"
+        hand chord Super Up; sleep 2; where "full size"
+    }
+    remembers "with the engine's memory" memory
+    me sh -c 'echo "user_pref(\"widget.wayland.session-management.enabled\", false);" > ~/.local/share/miracleos/browser/user.js'
+    stop; hand click 264 24; comes "with the memory turned off" "${WEB}"; sleep 3
+    remembers "without it" without
+    say "What it said"
+    root mac journalctl -b --no-pager > "${OUT}/journal.txt"
+    if grep -iE 'already loaded|Failed to start transient' "${OUT}/journal.txt" | head -n 5 | cut -c1-220 | grep .; then bad "somebody was refused a place"; else ok "nobody was refused a place"; fi
+    me journalctl --user -b -t miracleos-browser --no-pager -o cat | sort | uniq -c | sort -rn | head -n 30 | cut -c1-260
+    echo "  --- the desktop"; me journalctl --user -b --no-pager -o cat -u miracleos-desktop.service | sort | uniq -c | sort -rn | head -n 30 | cut -c1-260
+    me systemctl --user list-units --type=scope --no-legend --plain | cut -c1-200 | sed 's/^/    /'
+    echo ""; echo "${failures} problem(s)"
+    [ "${failures}" -eq 0 ]; exit
+fi
 
 # On a MacBook, another size of screen can mean no screen at all for a moment. So can
 # a cable that is pulled out.
