@@ -861,6 +861,12 @@ FocusScope {
         quiet.restart();
     }
     Timer { id: quiet; interval: 7000; onTriggered: root.note = { text: "", more: "", does: null } }
+    // A long name loses its middle, so that the sentence can be read to its end.
+    function fitted(text: string, room: real): string {
+        const over = letters.advanceWidth(text) - room;
+        return over <= 0 ? text : text.replace(/“([^”]+)”/, (_, name) => "“" + letters.elidedText(name, Qt.ElideMiddle, Math.max(60, letters.advanceWidth(name) - over)) + "”");
+    }
+    FontMetrics { id: letters; font { family: Look.words; pixelSize: Look.small } }
 
     // --- what it looks like ------------------------------------------------------------------------------------------
     readonly property bool wide: root.width >= 760 && Memory.details && !root.beside && !root.isPage
@@ -941,10 +947,11 @@ FocusScope {
             height: 20
             spacing: 10
             Text {
-                width: Math.min(implicitWidth, parent.width - (more.visible ? more.width + 10 : 0))
+                readonly property real room: parent.width - (more.visible ? more.width + 10 : 0)
+                width: Math.min(implicitWidth, room)
                 elide: Text.ElideRight
                 textFormat: Text.PlainText
-                text: root.note.text || (root.isPage ? "" : root.searching && root.wish !== "" ? (root.finding ? qsTr("Looking for “%1”").arg(root.wish) : qsTr("%1 found").arg(Words.many(root.files.length, Plan.wordFor(root.files))))
+                text: root.fitted(root.note.text, room) || (root.isPage ? "" : root.searching && root.wish !== "" ? (root.finding ? qsTr("Looking for “%1”").arg(root.wish) : qsTr("%1 found").arg(Words.many(root.files.length, Plan.wordFor(root.files))))
                     : root.several ? qsTr("%1 chosen").arg(Words.together(root.picked)) : Words.inside(root.into !== "" ? root.last.files : root.files))
                     + (root.note.text || root.last.odd === 0 ? "" : ", " + qsTr("%1 with a name that can't be read").arg(root.last.odd))
                 color: root.note.text ? Look.ink : Look.quiet
