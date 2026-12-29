@@ -1820,8 +1820,13 @@ if command -v node > /dev/null 2>&1; then
         else
             fail "Files would lose or spoil something (listed above)."
         fi
+        if node tests/panel-worker-tests.mjs; then
+            pass "an app gets the file you chose, and saves it where you clicked"
+        else
+            fail "an app would get the wrong file, or none (listed above)."
+        fi
     else
-        echo "  SKIP gjs or gvfs is not installed; what Files does with real files isn't tried."
+        echo "  SKIP gjs or gvfs is not installed; what Files and the panel for opening do with real files isn't tried."
     fi
 
     if node tests/first-plan-tests.mjs; then

@@ -40,6 +40,7 @@ Singleton {
     property int unseen: 0                // more than can be shown
     property string wrong: ""
     property bool listed: false         // it has been looked at
+    property bool slow: false           // it hasn't answered yet: a drive that wakes up
     readonly property bool inside: !root.more && !root.likely.some(one => one.folder === root.folder)
 
     // { path: { picture, changed, seconds } }
@@ -63,6 +64,11 @@ Singleton {
     function look(folder: string): void {
         root.more = false;
         root.at = root.likely.findIndex(one => one.folder === folder);
+        // What is lit is what counts, also before its drive has answered.
+        if (root.at >= 0) {
+            root.folder = folder;
+            root.folderName = root.likely[root.at].name;
+        }
         root.tell({ look: folder });
     }
     function back(): void {
@@ -132,6 +138,7 @@ Singleton {
         root.name = ask.name;
         root.end = ask.end;
         root.wrong = "";
+        root.slow = false;
         const front = ToplevelManager.activeToplevel;
         root.app = front ? front.appId : "";
         root.screen = front && front.screens.length > 0 ? front.screens[0] : Projects.hereScreen;
@@ -153,6 +160,7 @@ Singleton {
             root.listed = true;
             root.unseen = told.more || 0;
             root.wrong = told.wrong || "";
+            root.slow = told.slow === true;
             root.chosen = root.chosen.filter(path => told.files.some(file => file.path === path));
         } else if (told.about) {
             root.facts = Object.assign({}, root.facts, { [told.about]: { picture: told.picture, changed: told.changed, seconds: told.seconds } });
