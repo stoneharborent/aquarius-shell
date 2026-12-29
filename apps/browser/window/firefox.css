@@ -61,6 +61,8 @@
         & .urlbarView-favicon { mask-image: none !important; border-radius: 22% !important; }
         & .urlbarView-results[wrap] .urlbarView-row-body-top { display: flex !important; }
         & .urlbarView-title-separator::before { content: "" !important; margin: 0 5px !important; }
+        /* A sum, or what time it is somewhere else. */
+        & .urlbarView-no-wrap { display: flex !important; align-items: center; }
         & .urlbarView-row:not([selected]) .urlbarView-action { color: var(--our-quiet) !important; }
         & .urlbarView-row[selected] :is(.urlbarView-url, .urlbarView-action, .urlbarView-row-body-bottom) { color: inherit !important; opacity: .78; }
         & .urlbarView-row[type="switchtab"] .urlbarView-action { margin: 0 !important; padding: 0 !important; border: 0 !important; background: none !important; font-size: 0 !important; &.urlbarView-switchToTab::after { content: "Already open"; font-size: 13px; } }

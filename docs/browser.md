@@ -46,6 +46,10 @@ microphone or your location, or load trackers. The size of its letters is there 
 without an address of its own can call itself whatever it likes, so there you see who made it:
 the site that opened it, or an add-on.
 
+**What you type is an address, or words to search for.** Return opens the address, or asks the
+search engine from the settings, wherever you are. Under the field you see pages that you know, and
+the answer to a sum like 24*60. Nothing of what you type goes to anybody before you press Return.
+
 **After a search your words are still there.** The line shows the search engine, as it shows every
 other site. Click it, and the words are in the field again, so that you can change them.
 
@@ -244,6 +248,7 @@ after that. The normal one called ten, and didn't stop.
 | `apps/browser/projects.mjs` | Which project is open, and which group belongs to it. It only reads what the desktop writes down, and asks the desktop when somebody wants to go to another one. |
 | `apps/browser/shown.mjs` | What there is to show in a window: its pages, the other projects, the favorites. Not a word in it on how that looks. |
 | `apps/browser/coming.mjs` | Pages that are on their way. It knows from the first moment what a page is for, so the start page doesn't flash up before it, and the keys go to the page. |
+| `apps/browser/typed.mjs` | What is typed at the top. Firefox's field can also belong to one other search engine for a while, or to the history alone, and this turns that off. |
 | `apps/browser/window/window.mjs` | Our window. It puts the parts below into Firefox's window: `head.mjs` is the line at the top, `side.mjs` the column, `start-page.mjs` a new page, `site.mjs` the panel at the lock, `ask.mjs` a question. |
 | `apps/browser/window/history.mjs`, `downloads.mjs`, `settings.mjs` | What lies over the page. `layer.mjs` opens and closes it. |
 | `apps/browser/window/look.mjs` | Takes the colors from the desktop, and gives them to everything. |
