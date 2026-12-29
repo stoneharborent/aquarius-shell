@@ -1,0 +1,7 @@
+     2 [92910] (0+2 ms) on: miracleos-files “Home” | 1904: | 1904: 1204x753, 1204x48, | 3270: “Home” 930x685 ACTIVE,
+  2859 [95768] (180+165 ms) on: miracleos-files “Home” | 1904: | 1904: 1204x753, 1204x48, | 3270: “Home” 930x685 ACTIVE, 1204x753,
+  3734 [96642] (268+556 ms) on: miracleos-files “Home” | 1904: | 1904: 1204x753, 1204x48, | 3270: “Home” 930x685, 1204x753 ACTIVE,
+  5779 [98687] (270+380 ms) on: | 1904: | 1904: 1204x753, 1204x48, | 3270: “Home” 930x685, 1204x753 ACTIVE,
+  9623 [102531] (125+365 ms) on: | 1904: | 1904: 1204x753, 1204x48, | 3270: “Home” 930x685 ACTIVE,
+ 10164 [103072] (223+268 ms) on: miracleos-files “Home” | 1904: | 1904: 1204x753, 1204x48, | 3270: “Home” 930x685 ACTIVE,
+64 looks, the longest 270 + 556 ms

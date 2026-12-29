@@ -1,0 +1,48 @@
+{"event":"app","name":"Calculator"}
+{"error":null,"event":"did","ok":true}
+{"event":"picture","ms":191}
+ok    open "Calculator"  (2556 ms)  {"open":"app","opened_app":"Calculator","retargeted":true,"via":"launch"}
+{"error":null,"event":"did","ok":true}
+{"event":"picture","ms":192}
+ok    press [2]  (396 ms)  {"element":{"label":null,"role":"button","title":"2"},"via":"ax-press"}
+{"error":null,"event":"did","ok":true}
+{"event":"picture","ms":61}
+ok    press [4]  (392 ms)  {"element":{"label":null,"role":"button","title":"4"},"via":"ax-press"}
+{"error":null,"event":"did","ok":true}
+{"event":"picture","ms":60}
+ok    press [×]  (392 ms)  {"element":{"label":"Multiply [*]","role":"button","title":"×"},"via":"ax-press"}
+{"error":null,"event":"did","ok":true}
+{"event":"picture","ms":61}
+ok    press [1]  (393 ms)  {"element":{"label":null,"role":"button","title":"1"},"via":"ax-press"}
+{"error":null,"event":"did","ok":true}
+{"event":"picture","ms":61}
+ok    press [8]  (392 ms)  {"element":{"label":null,"role":"button","title":"8"},"via":"ax-press"}
+{"error":null,"event":"did","ok":true}
+{"event":"picture","ms":62}
+ok    press [=]  (413 ms)  {"element":{"label":"Calculate Result","role":"button","title":"="},"via":"ax-press"}
+ok    has 432  (0 ms)  row "24×18, =, 432"
+{"error":null,"event":"did","ok":true}
+{"event":"picture","ms":81}
+ok    click [C]  (368 ms)  {"via":"hid-events"}
+{"error":null,"event":"did","ok":true}
+{"event":"picture","ms":62}
+ok    click [7]  (368 ms)  {"via":"hid-events"}
+ok    has field: 7  (0 ms)  field "7"
+{"error":null,"event":"did","ok":true}
+{"event":"picture","ms":63}
+ok    type "*6"  (395 ms)  {"via":"hid-events"}
+{"error":null,"event":"did","ok":true}
+{"event":"picture","ms":62}
+ok    press enter  (397 ms)  {"via":"hid-events"}
+ok    has 42  (0 ms)  row "7×6, =, 42"
+{"event":"picture","ms":63}
+ok    now  (30 ms)  {"app":"org.gnome.Calculator","asks":[],"changed_since":null,"chosen":[],"focus":{"about":"","in":null,"lines":true,"name":"","on":false,"role":"field","web":false},"name":"Calculator","panel":false,"private":false,"trouble":null}
+{"error":null,"event":"did","ok":true}
+ok    press [Main Menu]  (563 ms)  {"element":{"label":null,"role":"button","title":"Main Menu"},"via":"hid-events"}
+ok    has Preferences  (0 ms)  menuitem "Preferences"
+{"error":null,"event":"did","ok":true}
+{"event":"picture","ms":181}
+ok    press escape  (371 ms)  {"via":"hid-events"}
+ok    lacks Preferences  (0 ms)  
+{"event":"picture","ms":64}
+Done

@@ -1,0 +1,7 @@
+{"event":"app","name":"Browse"}
+{"event":"app","name":"Characters"}
+{"error":null,"event":"did","ok":true}
+ok    open "Characters"  (5090 ms)  {"open":"app","opened_app":"Characters","retargeted":true,"via":"launch"}
+ok    in Characters  (0 ms)  
+{"event":"picture","look":79,"ms":222}
+Done

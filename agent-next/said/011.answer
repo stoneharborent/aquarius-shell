@@ -1,0 +1,4 @@
+open "Home"
+press ctrl+shift+n
+type "Shoot Day 3"
+press return

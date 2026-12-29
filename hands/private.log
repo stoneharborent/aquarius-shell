@@ -1,0 +1,27 @@
+{"event":"app","name":"Browse"}
+{"error":null,"event":"did","ok":true}
+ok    press ctrl+shift+p  (1259 ms)  {"via":"hid-events"}
+{"event":"picture","look":163,"ms":499}
+ok    in a private window  (1005 ms)  
+{"error":"private_app: I never look into a private window or work in it","event":"did","ok":false}
+{"event":"picture","look":0,"ms":1}
+ok    fails private_app: press ctrl+l  (1 ms)  private_app: I never look into a private window or work in it
+ok    now  (0 ms)  {"app":"miracleos-browser/private","asks":[],"changed_since":null,"chosen":[],"focus":null,"name":"a private window","panel":false,"private":true,"trouble":null}
+ok    see  (0 ms)  a private window: 
+{"event":"app","name":"Browse"}
+{"error":null,"event":"did","ok":true}
+ok    open "web"  (785 ms)  {"open":"app","opened_app":"Browse","retargeted":true,"via":"activate"}
+ok    has field:  (0 ms)  field "Search, or type an address · http://127.0.0.1:8000/page.html?older"
+{"error":null,"event":"did","ok":true}
+{"event":"picture","look":18,"ms":161}
+ok    press ctrl+shift+p  (1078 ms)  {"via":"hid-events"}
+{"event":"picture","look":163,"ms":418}
+ok    in a private window  (1005 ms)  
+{"event":"app","name":"Browse"}
+{"error":null,"event":"did","ok":true}
+{"event":"picture","look":0,"ms":1}
+{"event":"picture","look":20,"ms":163}
+ok    open "http://127.0.0.1:8000/page.html?newer"  (2032 ms)  {"open":"url","opened_app":"Browse","retargeted":true,"via":"launch"}
+ok    has C 3.21  (0 ms)  text "The newest version for the pretend camera is C 3.21 from December 9."
+{"event":"picture","look":21,"ms":352}
+Done

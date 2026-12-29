@@ -1,0 +1,443 @@
+The image is sha256:be65244166b60034bcf012104889a2f2ac940bc6debb164a97817d48e3bf636b, made 2026-12-28 19:04:15.322405209 +0000 UTC.
+  OK    logged in to MiracleOS (MiracleOS:GNOME)
+
+== a first page is saved
+    [967821] {"event":"app","name":"Text Editor"}
+    [967824] {"error":null,"event":"did","ok":true}
+    [968700] ok    open "Text Editor"  (1936 ms)  {"open":"app","opened_app":"Text Editor","retargeted":true,"via":"launch"}
+    [968968] {"error":null,"event":"did","ok":true}
+    [968969] {"event":"picture","look":271,"ms":495}
+    [969398] ok    type "one"  (698 ms)  {"via":"hid-events"}
+    [969406] {"error":null,"event":"did","ok":true}
+    [969407] {"event":"picture","look":41,"ms":112}
+    [973406] ok    press ctrl+s  (4007 ms)  {"via":"hid-events"}
+    [975962] ok    has What is it called?  (2556 ms)  field "What is it called? · one · Save a File"
+    [977567] {"error":null,"event":"did","ok":true}
+    [977568] {"event":"picture","look":1695,"ms":4137}
+    [979203] {"event":"picture","look":78,"ms":1585}
+    [981566] ok    press ctrl+a  (5604 ms)  {"via":"hid-events"}
+    [982346] {"error":null,"event":"did","ok":true}
+    [982348] {"event":"picture","look":967,"ms":1720}
+    [986346] ok    type "probe"  (4779 ms)  {"via":"hid-events"}
+    [986473] {"error":null,"event":"did","ok":true}
+    [986474] {"event":"picture","look":1671,"ms":3172}
+    [987912] ok    press [Save]  (1566 ms)  {"element":{"label":null,"role":"button","title":"Save"},"via":"ax-press"}
+    [987962] {"event":"picture","look":307,"ms":595}
+    [989032] ok    lacks What is it called?  (1119 ms)  
+    [989033] {"event":"picture","look":36,"ms":107}
+    [989035] Done
+
+== the save panel, 1
+    [990846] {"event":"app","name":"Text Editor"}
+    [990965] {"error":null,"event":"did","ok":true}
+    [991382] ok    press ctrl+t  (423 ms)  {"via":"hid-events"}
+    [991661] {"error":null,"event":"did","ok":true}
+    [991662] {"event":"picture","look":46,"ms":115}
+    [992080] ok    type "two"  (698 ms)  {"via":"hid-events"}
+    [992086] {"error":null,"event":"did","ok":true}
+    [992087] {"event":"picture","look":46,"ms":118}
+    [996086] ok    press ctrl+s  (4005 ms)  {"via":"hid-events"}
+    [259] {"event":"picture","look":1718,"ms":4160}
+    [260] ok    now  (4172 ms)  {"app":"org.gnome.TextEditor","asks":["Save a File"],"changed_since":null,"chosen":[],"focus":{"about":"","in":"dialog","lines":false,"name":"What is it called?","on":false,"role":"field","web":false},"name":"Text Editor","panel":true,"private":false,"trouble":null}
+    [1061] {"event":"picture","look":51,"ms":799}
+    [3644] {"error":null,"event":"did","ok":true}
+    [3645] {"event":"picture","look":51,"ms":1581}
+    [6953] ok    wait 1500  (6694 ms)  {"via":"noop"}
+    [6958] {"error":null,"event":"did","ok":true}
+    [6959] {"event":"picture","look":63,"ms":1577}
+    [10958] ok    press ctrl+a  (4004 ms)  {"via":"hid-events"}
+    [12809] {"error":null,"event":"did","ok":true}
+    [12810] {"event":"picture","look":1699,"ms":4077}
+    [16809] ok    type "probe"  (5850 ms)  {"via":"hid-events"}
+    [16982] {"error":null,"event":"did","ok":true}
+    [16983] {"event":"picture","look":1696,"ms":3203}
+    [20526] ok    press [Save]  (3717 ms)  {"element":{"label":null,"role":"button","title":"Save"},"via":"ax-press"}
+    [20528] ok    has Replace  (0 ms)  button "Keep both apart · Replace “probe.txt”? There is already a file with this name in Documents. Its contents would be gone."
+    [20578] {"event":"picture","look":992,"ms":2706}
+    [20580] ok    now  (52 ms)  {"app":"org.gnome.TextEditor","asks":["Replace “probe.txt”?","There is already a file with this name in Documents. Its contents would be gone."],"changed_since":null,"chosen":[],"focus":null,"name":"Text Editor","panel":true,"private":false,"trouble":null}
+    [22414] {"error":null,"event":"did","ok":true}
+    [22416] {"event":"picture","look":50,"ms":887}
+    [24305] ok    wait 1500  (3727 ms)  {"via":"noop"}
+    [24313] {"error":null,"event":"did","ok":true}
+    [24314] {"event":"picture","look":51,"ms":888}
+    [27713] ok    press escape  (3407 ms)  {"via":"hid-events"}
+    [27714] ok    lacks Replace  (0 ms)  
+    [27764] {"event":"picture","look":1788,"ms":2535}
+    [27766] ok    now  (51 ms)  {"app":"org.gnome.TextEditor","asks":["Save a File"],"changed_since":null,"chosen":[],"focus":{"about":"","in":"dialog","lines":false,"name":"What is it called?","on":false,"role":"field","web":false},"name":"Text Editor","panel":true,"private":false,"trouble":null}
+    [27772] {"error":null,"event":"did","ok":true}
+    [28942] ok    press escape  (1178 ms)  {"via":"hid-events"}
+    [28992] {"event":"picture","look":485,"ms":813}
+    [30062] ok    lacks What is it called?  (1118 ms)  
+    [30110] {"event":"picture","look":46,"ms":115}
+    [30112] ok    now  (48 ms)  {"app":"org.gnome.TextEditor","asks":[],"changed_since":null,"chosen":[],"focus":{"about":"","in":null,"lines":true,"name":"","on":false,"role":"field","web":false},"name":"Text Editor","panel":false,"private":false,"trouble":null}
+    [30113] Done
+       2 [989145] (0+2 ms) on: org.gnome.TextEditor “probe.txt (~/Documents) - Text Editor” | 1901: | 1901: 1204x753, 1204x48, | 3317: “probe.txt (~/Documents) - Text Editor” 700x520 ACTIVE,
+    1892 [991036] (43+3 ms) on: org.gnome.TextEditor “New Document (Draft) - Text Editor” | 1901: | 1901: 1204x753, 1204x48, | 3317: “New Document (Draft) - Text Editor” 700x520 ACTIVE,
+    2543 [991686] (2+3 ms) on: org.gnome.TextEditor “two (Draft) - Text Editor” | 1901: | 1901: 1204x753, 1204x48, | 3317: “two (Draft) - Text Editor” 700x520 ACTIVE,
+    4126 [993269] (98+1005 ms) on: org.gnome.TextEditor “two (Draft) - Text Editor” | 1901: | 1901: 1204x753, 1204x48, 453x705 ACTIVE,
+    6939 [996082] (776+824 ms) on: | 1901: | 1901: 1204x753, 1204x48, 453x705 ACTIVE,
+   29608 [18751] (802+934 ms) on: | 1901: | 1901: 1204x753, 1204x48, 453x705 ACTIVE, 1204x753,
+   36962 [26106] (832+930 ms) on: | 1901: | 1901: 1204x753, 1204x48, 453x705 ACTIVE,
+   38736 [27880] (0+76 ms) on: | 1901: | 1901: 1204x753, 1204x48, 453x705 ACTIVE, | 3317: “two (Draft) - Text Editor” 700x520 ACTIVE,
+   39415 [28559] (196+432 ms) on: | 1901: | 1901: 1204x753, 1204x48, 453x705, | 3317: “two (Draft) - Text Editor” 700x520 ACTIVE,
+   40046 [29189] (78+128 ms) on: | 1901: | 1901: 1204x753, 1204x48, | 3317: “two (Draft) - Text Editor” 700x520 ACTIVE,
+   40124 [29268] (10+18 ms) on: org.gnome.TextEditor “two (Draft) - Text Editor” | 1901: | 1901: 1204x753, 1204x48, | 3317: “two (Draft) - Text Editor” 700x520 ACTIVE,
+
+== the save panel, 2
+    [33102] {"event":"app","name":"Text Editor"}
+    [33228] {"error":null,"event":"did","ok":true}
+    [33651] ok    press ctrl+t  (429 ms)  {"via":"hid-events"}
+    [33933] {"error":null,"event":"did","ok":true}
+    [33935] {"event":"picture","look":50,"ms":120}
+    [34353] ok    type "two"  (701 ms)  {"via":"hid-events"}
+    [34359] {"error":null,"event":"did","ok":true}
+    [34360] {"event":"picture","look":49,"ms":119}
+    [38359] ok    press ctrl+s  (4005 ms)  {"via":"hid-events"}
+    [42653] {"event":"picture","look":1714,"ms":4153}
+    [42655] ok    now  (4294 ms)  {"app":"org.gnome.TextEditor","asks":["Save a File"],"changed_since":null,"chosen":[],"focus":{"about":"","in":"dialog","lines":false,"name":"What is it called?","on":false,"role":"field","web":false},"name":"Text Editor","panel":true,"private":false,"trouble":null}
+    [43459] {"event":"picture","look":53,"ms":804}
+    [45264] {"error":null,"event":"did","ok":true}
+    [45265] {"event":"picture","look":52,"ms":802}
+    [47071] ok    wait 1500  (4417 ms)  {"via":"noop"}
+    [47075] {"error":null,"event":"did","ok":true}
+    [47076] {"event":"picture","look":55,"ms":805}
+    [48788] ok    press ctrl+a  (1717 ms)  {"via":"hid-events"}
+    [48848] {"error":null,"event":"did","ok":true}
+    [48849] {"event":"picture","look":53,"ms":802}
+    [52848] ok    type "probe"  (4059 ms)  {"via":"hid-events"}
+    [53023] {"error":null,"event":"did","ok":true}
+    [53024] {"event":"picture","look":1696,"ms":3204}
+    [56581] ok    press [Save]  (3732 ms)  {"element":{"label":null,"role":"button","title":"Save"},"via":"ax-press"}
+    [56582] ok    has Replace  (0 ms)  button "Keep both apart · Replace “probe.txt”? There is already a file with this name in Documents. Its contents would be gone."
+    [56636] {"event":"picture","look":997,"ms":2710}
+    [56638] ok    now  (55 ms)  {"app":"org.gnome.TextEditor","asks":["Replace “probe.txt”?","There is already a file with this name in Documents. Its contents would be gone."],"changed_since":null,"chosen":[],"focus":null,"name":"Text Editor","panel":true,"private":false,"trouble":null}
+    [58473] {"error":null,"event":"did","ok":true}
+    [58475] {"event":"picture","look":53,"ms":891}
+    [60364] ok    wait 1500  (3728 ms)  {"via":"noop"}
+    [60372] {"error":null,"event":"did","ok":true}
+    [60373] {"event":"picture","look":53,"ms":889}
+    [63781] ok    press escape  (3416 ms)  {"via":"hid-events"}
+    [63782] ok    lacks Replace  (0 ms)  
+    [63835] {"event":"picture","look":1792,"ms":2542}
+    [63837] ok    now  (53 ms)  {"app":"org.gnome.TextEditor","asks":["Save a File"],"changed_since":null,"chosen":[],"focus":{"about":"","in":"dialog","lines":false,"name":"What is it called?","on":false,"role":"field","web":false},"name":"Text Editor","panel":true,"private":false,"trouble":null}
+    [63842] {"error":null,"event":"did","ok":true}
+    [65079] ok    press escape  (1243 ms)  {"via":"hid-events"}
+    [65129] {"event":"picture","look":715,"ms":904}
+    [66203] ok    lacks What is it called?  (1123 ms)  
+    [66252] {"event":"picture","look":49,"ms":119}
+    [66254] ok    now  (49 ms)  {"app":"org.gnome.TextEditor","asks":[],"changed_since":null,"chosen":[],"focus":{"about":"","in":null,"lines":true,"name":"","on":false,"role":"field","web":false},"name":"Text Editor","panel":false,"private":false,"trouble":null}
+    [66255] Done
+       1 [31384] (0+1 ms) on: org.gnome.TextEditor “two (Draft) - Text Editor” | 1901: | 1901: 1204x753, 1204x48, | 3317: “two (Draft) - Text Editor” 700x520 ACTIVE,
+    1880 [33262] (6+2 ms) on: org.gnome.TextEditor “New Document (Draft) - Text Editor” | 1901: | 1901: 1204x753, 1204x48, | 3317: “New Document (Draft) - Text Editor” 700x520 ACTIVE,
+    2570 [33952] (0+1 ms) on: org.gnome.TextEditor “two (Draft) - Text Editor” | 1901: | 1901: 1204x753, 1204x48, | 3317: “two (Draft) - Text Editor” 700x520 ACTIVE,
+    4162 [35545] (82+1003 ms) on: org.gnome.TextEditor “two (Draft) - Text Editor” | 1901: | 1901: 1204x753, 1204x48, 453x705,
+    5334 [36717] (405+716 ms) on: org.gnome.TextEditor “two (Draft) - Text Editor” | 1901: | 1901: 1204x753, 1204x48, 453x705 ACTIVE,
+    9479 [40862] (1568+884 ms) on: | 1901: | 1901: 1204x753, 1204x48, 453x705 ACTIVE,
+   23416 [54799] (814+930 ms) on: | 1901: | 1901: 1204x753, 1204x48, 453x705 ACTIVE, 1204x753,
+   30786 [62169] (833+932 ms) on: | 1901: | 1901: 1204x753, 1204x48, 453x705 ACTIVE,
+   33028 [64411] (0+539 ms) on: | 1901: | 1901: 1204x753, 1204x48, 453x705 ACTIVE, | 3317: “two (Draft) - Text Editor” 700x520 ACTIVE,
+   33447 [64830] (162+207 ms) on: | 1901: | 1901: 1204x753, 1204x48, 453x705, | 3317: “two (Draft) - Text Editor” 700x520 ACTIVE,
+   33734 [65117] (0+45 ms) on: org.gnome.TextEditor “two (Draft) - Text Editor” | 1901: | 1901: 1204x753, 1204x48, 453x705, | 3317: “two (Draft) - Text Editor” 700x520 ACTIVE,
+   34058 [65440] (109+164 ms) on: org.gnome.TextEditor “two (Draft) - Text Editor” | 1901: | 1901: 1204x753, 1204x48, | 3317: “two (Draft) - Text Editor” 700x520 ACTIVE,
+
+== the save panel, 3
+    [69236] {"event":"app","name":"Text Editor"}
+    [69367] {"error":null,"event":"did","ok":true}
+    [69792] ok    press ctrl+t  (430 ms)  {"via":"hid-events"}
+    [70083] {"error":null,"event":"did","ok":true}
+    [70084] {"event":"picture","look":53,"ms":123}
+    [70506] ok    type "two"  (713 ms)  {"via":"hid-events"}
+    [70511] {"error":null,"event":"did","ok":true}
+    [70512] {"event":"picture","look":52,"ms":122}
+    [74511] ok    press ctrl+s  (4005 ms)  {"via":"hid-events"}
+    [78672] {"event":"picture","look":1712,"ms":4145}
+    [78673] ok    now  (4160 ms)  {"app":"org.gnome.TextEditor","asks":["Save a File"],"changed_since":null,"chosen":[],"focus":{"about":"","in":"dialog","lines":false,"name":"What is it called?","on":false,"role":"field","web":false},"name":"Text Editor","panel":true,"private":false,"trouble":null}
+    [79479] {"event":"picture","look":56,"ms":805}
+    [81285] {"error":null,"event":"did","ok":true}
+    [81287] {"event":"picture","look":55,"ms":805}
+    [83089] ok    wait 1500  (4417 ms)  {"via":"noop"}
+    [83094] {"error":null,"event":"did","ok":true}
+    [83096] {"event":"picture","look":54,"ms":802}
+    [86444] ok    press ctrl+a  (3354 ms)  {"via":"hid-events"}
+    [86507] {"error":null,"event":"did","ok":true}
+    [86508] {"event":"picture","look":1687,"ms":2438}
+    [90507] ok    type "probe"  (4062 ms)  {"via":"hid-events"}
+    [90692] {"error":null,"event":"did","ok":true}
+    [90693] {"event":"picture","look":1708,"ms":3212}
+    [94237] ok    press [Save]  (3729 ms)  {"element":{"label":null,"role":"button","title":"Save"},"via":"ax-press"}
+    [94238] ok    has Replace  (0 ms)  button "Keep both apart · Replace “probe.txt”? There is already a file with this name in Documents. Its contents would be gone."
+    [94296] {"event":"picture","look":992,"ms":2703}
+    [94297] ok    now  (58 ms)  {"app":"org.gnome.TextEditor","asks":["Replace “probe.txt”?","There is already a file with this name in Documents. Its contents would be gone."],"changed_since":null,"chosen":[],"focus":null,"name":"Text Editor","panel":true,"private":false,"trouble":null}
+    [96130] {"error":null,"event":"did","ok":true}
+    [96132] {"event":"picture","look":57,"ms":892}
+    [98023] ok    wait 1500  (3726 ms)  {"via":"noop"}
+    [98029] {"error":null,"event":"did","ok":true}
+    [98031] {"event":"picture","look":56,"ms":891}
+    [102029] ok    press escape  (4006 ms)  {"via":"hid-events"}
+    [102320] ok    lacks Replace  (290 ms)  
+    [102378] {"event":"picture","look":1807,"ms":3428}
+    [102379] ok    now  (57 ms)  {"app":"org.gnome.TextEditor","asks":["Save a File"],"changed_since":null,"chosen":[],"focus":{"about":"","in":"dialog","lines":false,"name":"What is it called?","on":false,"role":"field","web":false},"name":"Text Editor","panel":true,"private":false,"trouble":null}
+    [102385] {"error":null,"event":"did","ok":true}
+    [103614] ok    press escape  (1236 ms)  {"via":"hid-events"}
+    [103665] {"event":"picture","look":708,"ms":897}
+    [104782] ok    lacks What is it called?  (1167 ms)  
+    [104997] {"event":"picture","look":62,"ms":133}
+    [104998] ok    now  (214 ms)  {"app":"org.gnome.TextEditor","asks":[],"changed_since":null,"chosen":[],"focus":{"about":"","in":null,"lines":true,"name":"","on":false,"role":"field","web":false},"name":"Text Editor","panel":false,"private":false,"trouble":null}
+    [105000] Done
+       2 [67522] (0+2 ms) on: org.gnome.TextEditor “two (Draft) - Text Editor” | 1901: | 1901: 1204x753, 1204x48, | 3317: “two (Draft) - Text Editor” 700x520 ACTIVE,
+    1876 [69396] (0+2 ms) on: org.gnome.TextEditor “New Document (Draft) - Text Editor” | 1901: | 1901: 1204x753, 1204x48, | 3317: “New Document (Draft) - Text Editor” 700x520 ACTIVE,
+    2577 [70097] (0+2 ms) on: org.gnome.TextEditor “two (Draft) - Text Editor” | 1901: | 1901: 1204x753, 1204x48, | 3317: “two (Draft) - Text Editor” 700x520 ACTIVE,
+    4170 [71690] (78+1002 ms) on: org.gnome.TextEditor “two (Draft) - Text Editor” | 1901: | 1901: 1204x753, 1204x48, 453x705 ACTIVE,
+    9472 [76992] (1566+880 ms) on: | 1901: | 1901: 1204x753, 1204x48, 453x705 ACTIVE,
+   24941 [92460] (809+929 ms) on: | 1901: | 1901: 1204x753, 1204x48, 453x705 ACTIVE, 1204x753,
+   32304 [99823] (829+934 ms) on: | 1901: | 1901: 1204x753, 1204x48, 453x705 ACTIVE,
+   35433 [102953] (0+538 ms) on: | 1901: | 1901: 1204x753, 1204x48, 453x705 ACTIVE, | 3317: “two (Draft) - Text Editor” 700x520 ACTIVE,
+   35847 [103366] (159+204 ms) on: | 1901: | 1901: 1204x753, 1204x48, 453x705, | 3317: “two (Draft) - Text Editor” 700x520 ACTIVE,
+   36261 [103781] (0+176 ms) on: org.gnome.TextEditor “two (Draft) - Text Editor” | 1901: | 1901: 1204x753, 1204x48, 453x705, | 3317: “two (Draft) - Text Editor” 700x520 ACTIVE,
+   36763 [104283] (113+338 ms) on: org.gnome.TextEditor “two (Draft) - Text Editor” | 1901: | 1901: 1204x753, 1204x48, | 3317: “two (Draft) - Text Editor” 700x520 ACTIVE,
+
+== the save panel, 4
+    [108012] {"event":"app","name":"Text Editor"}
+    [108143] {"error":null,"event":"did","ok":true}
+    [108571] ok    press ctrl+t  (434 ms)  {"via":"hid-events"}
+    [108864] {"error":null,"event":"did","ok":true}
+    [108866] {"event":"picture","look":55,"ms":126}
+    [109289] ok    type "two"  (718 ms)  {"via":"hid-events"}
+    [109294] {"error":null,"event":"did","ok":true}
+    [109296] {"event":"picture","look":54,"ms":123}
+    [113295] ok    press ctrl+s  (4005 ms)  {"via":"hid-events"}
+    [117458] {"event":"picture","look":1794,"ms":4154}
+    [117460] ok    now  (4163 ms)  {"app":"org.gnome.TextEditor","asks":["Save a File"],"changed_since":null,"chosen":[],"focus":{"about":"","in":"dialog","lines":false,"name":"What is it called?","on":false,"role":"field","web":false},"name":"Text Editor","panel":true,"private":false,"trouble":null}
+    [118268] {"event":"picture","look":59,"ms":808}
+    [120080] {"error":null,"event":"did","ok":true}
+    [120081] {"event":"picture","look":59,"ms":810}
+    [121887] ok    wait 1500  (4428 ms)  {"via":"noop"}
+    [121891] {"error":null,"event":"did","ok":true}
+    [121892] {"event":"picture","look":56,"ms":805}
+    [123615] ok    press ctrl+a  (1727 ms)  {"via":"hid-events"}
+    [123680] {"error":null,"event":"did","ok":true}
+    [123681] {"event":"picture","look":58,"ms":807}
+    [127031] ok    type "probe"  (3416 ms)  {"via":"hid-events"}
+    [127098] {"error":null,"event":"did","ok":true}
+    [127099] {"event":"picture","look":1690,"ms":2440}
+    [130640] ok    press [Save]  (3608 ms)  {"element":{"label":null,"role":"button","title":"Save"},"via":"ax-press"}
+    [130641] ok    has Replace  (0 ms)  button "Keep both apart · Replace “probe.txt”? There is already a file with this name in Documents. Its contents would be gone."
+    [130701] {"event":"picture","look":993,"ms":2707}
+    [130702] ok    now  (61 ms)  {"app":"org.gnome.TextEditor","asks":["Replace “probe.txt”?","There is already a file with this name in Documents. Its contents would be gone."],"changed_since":null,"chosen":[],"focus":null,"name":"Text Editor","panel":true,"private":false,"trouble":null}
+    [132534] {"error":null,"event":"did","ok":true}
+    [132535] {"event":"picture","look":58,"ms":892}
+    [134433] ok    wait 1500  (3732 ms)  {"via":"noop"}
+    [134440] {"error":null,"event":"did","ok":true}
+    [134441] {"event":"picture","look":60,"ms":897}
+    [137853] ok    press escape  (3420 ms)  {"via":"hid-events"}
+    [137855] ok    lacks Replace  (0 ms)  
+    [137914] {"event":"picture","look":1801,"ms":2549}
+    [137916] ok    now  (60 ms)  {"app":"org.gnome.TextEditor","asks":["Save a File"],"changed_since":null,"chosen":[],"focus":{"about":"","in":"dialog","lines":false,"name":"What is it called?","on":false,"role":"field","web":false},"name":"Text Editor","panel":true,"private":false,"trouble":null}
+    [137922] {"error":null,"event":"did","ok":true}
+    [139154] ok    press escape  (1239 ms)  {"via":"hid-events"}
+    [139204] {"event":"picture","look":724,"ms":902}
+    [140483] ok    lacks What is it called?  (1329 ms)  
+    [140539] {"event":"picture","look":72,"ms":296}
+    [140541] ok    now  (56 ms)  {"app":"org.gnome.TextEditor","asks":[],"changed_since":null,"chosen":[],"focus":{"about":"","in":null,"lines":true,"name":"","on":false,"role":"field","web":false},"name":"Text Editor","panel":false,"private":false,"trouble":null}
+    [140544] Done
+       2 [106312] (0+2 ms) on: org.gnome.TextEditor “two (Draft) - Text Editor” | 1901: | 1901: 1204x753, 1204x48, | 3317: “two (Draft) - Text Editor” 700x520 ACTIVE,
+    1861 [108171] (0+2 ms) on: org.gnome.TextEditor “New Document (Draft) - Text Editor” | 1901: | 1901: 1204x753, 1204x48, | 3317: “New Document (Draft) - Text Editor” 700x520 ACTIVE,
+    2569 [108879] (0+2 ms) on: org.gnome.TextEditor “two (Draft) - Text Editor” | 1901: | 1901: 1204x753, 1204x48, | 3317: “two (Draft) - Text Editor” 700x520 ACTIVE,
+    4162 [110472] (80+1002 ms) on: org.gnome.TextEditor “two (Draft) - Text Editor” | 1901: | 1901: 1204x753, 1204x48, 453x705 ACTIVE,
+    9463 [115773] (1566+880 ms) on: | 1901: | 1901: 1204x753, 1204x48, 453x705 ACTIVE,
+   22549 [128859] (811+929 ms) on: | 1901: | 1901: 1204x753, 1204x48, 453x705 ACTIVE, 1204x753,
+   29926 [136236] (829+934 ms) on: | 1901: | 1901: 1204x753, 1204x48, 453x705 ACTIVE,
+   32179 [138489] (0+546 ms) on: | 1901: | 1901: 1204x753, 1204x48, 453x705 ACTIVE, | 3317: “two (Draft) - Text Editor” 700x520 ACTIVE,
+   32595 [138905] (160+205 ms) on: | 1901: | 1901: 1204x753, 1204x48, 453x705, | 3317: “two (Draft) - Text Editor” 700x520 ACTIVE,
+   33011 [139321] (0+177 ms) on: org.gnome.TextEditor “two (Draft) - Text Editor” | 1901: | 1901: 1204x753, 1204x48, 453x705, | 3317: “two (Draft) - Text Editor” 700x520 ACTIVE,
+   33513 [139824] (114+338 ms) on: org.gnome.TextEditor “two (Draft) - Text Editor” | 1901: | 1901: 1204x753, 1204x48, | 3317: “two (Draft) - Text Editor” 700x520 ACTIVE,
+
+== the save panel, 5
+    [143506] {"event":"app","name":"Text Editor"}
+    [143635] {"error":null,"event":"did","ok":true}
+    [144065] ok    press ctrl+t  (436 ms)  {"via":"hid-events"}
+    [144364] {"error":null,"event":"did","ok":true}
+    [144366] {"event":"picture","look":58,"ms":128}
+    [144793] ok    type "two"  (727 ms)  {"via":"hid-events"}
+    [144798] {"error":null,"event":"did","ok":true}
+    [144800] {"event":"picture","look":58,"ms":127}
+    [148799] ok    press ctrl+s  (4005 ms)  {"via":"hid-events"}
+    [152195] {"event":"picture","look":1019,"ms":3280}
+    [152197] ok    now  (3396 ms)  {"app":"org.gnome.TextEditor","asks":["Save a File"],"changed_since":null,"chosen":[],"focus":{"about":"","in":"dialog","lines":false,"name":"What is it called?","on":false,"role":"field","web":false},"name":"Text Editor","panel":true,"private":false,"trouble":null}
+    [153747] {"event":"picture","look":61,"ms":810}
+    [155562] {"error":null,"event":"did","ok":true}
+    [155564] {"event":"picture","look":63,"ms":813}
+    [157372] ok    wait 1500  (5176 ms)  {"via":"noop"}
+    [157376] {"error":null,"event":"did","ok":true}
+    [157378] {"event":"picture","look":60,"ms":808}
+    [161377] ok    press ctrl+a  (4004 ms)  {"via":"hid-events"}
+    [162478] {"error":null,"event":"did","ok":true}
+    [162479] {"event":"picture","look":2504,"ms":4120}
+    [165829] ok    type "probe"  (4452 ms)  {"via":"hid-events"}
+    [165901] {"error":null,"event":"did","ok":true}
+    [165902] {"event":"picture","look":1693,"ms":2442}
+    [169444] ok    press [Save]  (3614 ms)  {"element":{"label":null,"role":"button","title":"Save"},"via":"ax-press"}
+    [169446] ok    has Replace  (0 ms)  button "Keep both apart · Replace “probe.txt”? There is already a file with this name in Documents. Its contents would be gone."
+    [169507] {"event":"picture","look":995,"ms":2708}
+    [169508] ok    now  (62 ms)  {"app":"org.gnome.TextEditor","asks":["Replace “probe.txt”?","There is already a file with this name in Documents. Its contents would be gone."],"changed_since":null,"chosen":[],"focus":null,"name":"Text Editor","panel":true,"private":false,"trouble":null}
+    [171341] {"error":null,"event":"did","ok":true}
+    [171342] {"event":"picture","look":61,"ms":895}
+    [173237] ok    wait 1500  (3730 ms)  {"via":"noop"}
+    [173244] {"error":null,"event":"did","ok":true}
+    [173245] {"event":"picture","look":62,"ms":895}
+    [176660] ok    press escape  (3422 ms)  {"via":"hid-events"}
+    [176662] ok    lacks Replace  (0 ms)  
+    [176722] {"event":"picture","look":1807,"ms":2555}
+    [176723] ok    now  (62 ms)  {"app":"org.gnome.TextEditor","asks":["Save a File"],"changed_since":null,"chosen":[],"focus":{"about":"","in":"dialog","lines":false,"name":"What is it called?","on":false,"role":"field","web":false},"name":"Text Editor","panel":true,"private":false,"trouble":null}
+    [176729] {"error":null,"event":"did","ok":true}
+    [177959] ok    press escape  (1236 ms)  {"via":"hid-events"}
+    [178009] {"event":"picture","look":712,"ms":892}
+    [179086] ok    lacks What is it called?  (1127 ms)  
+    [179145] {"event":"picture","look":56,"ms":124}
+    [179147] ok    now  (58 ms)  {"app":"org.gnome.TextEditor","asks":[],"changed_since":null,"chosen":[],"focus":{"about":"","in":null,"lines":true,"name":"","on":false,"role":"field","web":false},"name":"Text Editor","panel":false,"private":false,"trouble":null}
+    [179148] Done
+       2 [141832] (0+2 ms) on: org.gnome.TextEditor “two (Draft) - Text Editor” | 1901: | 1901: 1204x753, 1204x48, | 3317: “two (Draft) - Text Editor” 700x520 ACTIVE,
+    1831 [143662] (0+2 ms) on: org.gnome.TextEditor “New Document (Draft) - Text Editor” | 1901: | 1901: 1204x753, 1204x48, | 3317: “New Document (Draft) - Text Editor” 700x520 ACTIVE,
+    2537 [144367] (0+5 ms) on: org.gnome.TextEditor “New Document (Draft) - Text Editor” | 1901: | 1901: 1204x753, 1204x48, | 3317: “two (Draft) - Text Editor” 700x520 ACTIVE,
+    2589 [144419] (0+1 ms) on: org.gnome.TextEditor “two (Draft) - Text Editor” | 1901: | 1901: 1204x753, 1204x48, | 3317: “two (Draft) - Text Editor” 700x520 ACTIVE,
+    5337 [147167] (1412+738 ms) on: org.gnome.TextEditor “two (Draft) - Text Editor” | 1901: | 1901: 1204x753, 1204x48, 453x705 ACTIVE,
+    7251 [149081] (769+1094 ms) on: | 1901: | 1901: 1204x753, 1204x48, 453x705 ACTIVE,
+   25832 [167662] (815+927 ms) on: | 1901: | 1901: 1204x753, 1204x48, 453x705 ACTIVE, 1204x753,
+   33205 [175035] (827+932 ms) on: | 1901: | 1901: 1204x753, 1204x48, 453x705 ACTIVE,
+   35683 [177513] (0+763 ms) on: | 1901: | 1901: 1204x753, 1204x48, 453x705, | 3317: “two (Draft) - Text Editor” 700x520 ACTIVE,
+   36325 [178155] (0+199 ms) on: org.gnome.TextEditor “two (Draft) - Text Editor” | 1901: | 1901: 1204x753, 1204x48, 453x705, | 3317: “two (Draft) - Text Editor” 700x520 ACTIVE,
+   36612 [178442] (111+126 ms) on: org.gnome.TextEditor “two (Draft) - Text Editor” | 1901: | 1901: 1204x753, 1204x48, | 3317: “two (Draft) - Text Editor” 700x520 ACTIVE,
+
+== Files asks
+    [180661] {"event":"app","name":"Text Editor"}
+    [182699] {"event":"app","name":"Files"}
+    [182701] {"error":null,"event":"did","ok":true}
+    [184373] ok    open "Home"  (3580 ms)  {"open":"folder","opened_app":"Files","retargeted":true,"via":"launch"}
+    [184375] ok    has row:Shoot Day 3  (0 ms)  row "Shoot Day 3"
+    [184658] {"error":null,"event":"did","ok":true}
+    [184659] {"event":"picture","look":527,"ms":888}
+    [185665] ok    press [row:Shoot Day 3]  (1291 ms)  {"element":{"label":null,"role":"row","title":"Shoot Day 3"},"via":"ax-press"}
+    [185667] {"event":"picture","look":340,"ms":694}
+    [185668] Done
+
+== with the hands, 1
+    [186037] {"event":"app","name":"Files"}
+    [186251] {"error":null,"event":"did","ok":true}
+    [188515] ok    press shift+delete  (2268 ms)  {"via":"hid-events"}
+    [189235] {"event":"picture","look":587,"ms":1324}
+    [189237] ok    now  (720 ms)  {"app":"miracleos-files","asks":["Delete “Shoot Day 3” for good?","This can't be undone."],"changed_since":null,"chosen":["Shoot Day 3"],"focus":null,"name":"Files","panel":true,"private":false,"trouble":null}
+    [190918] {"error":null,"event":"did","ok":true}
+    [192670] ok    press [Keep it]  (3433 ms)  {"element":{"label":null,"role":"button","title":"Keep it"},"via":"ax-press"}
+    [192837] ok    now  (166 ms)  {"app":"miracleos-files","asks":[],"changed_since":null,"chosen":["Shoot Day 3"],"focus":null,"name":"Files","panel":false,"private":false,"trouble":null}
+    [192838] {"event":"picture","look":979,"ms":1592}
+    [193748] {"error":null,"event":"did","ok":true}
+    [195768] ok    press shift+delete  (2932 ms)  {"via":"hid-events"}
+    [196495] {"event":"picture","look":745,"ms":1484}
+    [196497] ok    now  (727 ms)  {"app":"miracleos-files","asks":["Delete “Shoot Day 3” for good?","This can't be undone."],"changed_since":null,"chosen":["Shoot Day 3"],"focus":null,"name":"Files","panel":true,"private":false,"trouble":null}
+    [197459] {"error":null,"event":"did","ok":true}
+    [198916] ok    press escape  (2420 ms)  {"via":"hid-events"}
+    [199086] {"event":"picture","look":225,"ms":724}
+    [199087] ok    now  (169 ms)  {"app":"miracleos-files","asks":[],"changed_since":null,"chosen":["Shoot Day 3"],"focus":null,"name":"Files","panel":false,"private":false,"trouble":null}
+    [199089] Done
+
+== with the hands, 2
+    [199431] {"event":"app","name":"Files"}
+    [199650] {"error":null,"event":"did","ok":true}
+    [201925] ok    press shift+delete  (2280 ms)  {"via":"hid-events"}
+    [202647] {"event":"picture","look":583,"ms":1325}
+    [202649] ok    now  (722 ms)  {"app":"miracleos-files","asks":["Delete “Shoot Day 3” for good?","This can't be undone."],"changed_since":null,"chosen":["Shoot Day 3"],"focus":null,"name":"Files","panel":true,"private":false,"trouble":null}
+    [204331] {"error":null,"event":"did","ok":true}
+    [205723] ok    press [Keep it]  (3075 ms)  {"element":{"label":null,"role":"button","title":"Keep it"},"via":"ax-press"}
+    [206460] {"event":"picture","look":643,"ms":1233}
+    [206461] ok    now  (736 ms)  {"app":"miracleos-files","asks":[],"changed_since":null,"chosen":["Shoot Day 3"],"focus":null,"name":"Files","panel":false,"private":false,"trouble":null}
+    [206834] {"error":null,"event":"did","ok":true}
+    [208893] ok    press shift+delete  (2432 ms)  {"via":"hid-events"}
+    [209614] {"event":"picture","look":745,"ms":1485}
+    [209616] ok    now  (721 ms)  {"app":"miracleos-files","asks":["Delete “Shoot Day 3” for good?","This can't be undone."],"changed_since":null,"chosen":["Shoot Day 3"],"focus":null,"name":"Files","panel":true,"private":false,"trouble":null}
+    [210572] {"error":null,"event":"did","ok":true}
+    [212339] ok    press escape  (2724 ms)  {"via":"hid-events"}
+    [212500] {"event":"picture","look":654,"ms":1038}
+    [212501] ok    now  (160 ms)  {"app":"miracleos-files","asks":[],"changed_since":null,"chosen":["Shoot Day 3"],"focus":null,"name":"Files","panel":false,"private":false,"trouble":null}
+    [212503] Done
+
+== with the hands, 3
+    [213155] {"event":"app","name":"Files"}
+    [214148] {"error":null,"event":"did","ok":true}
+    [216295] ok    press shift+delete  (2443 ms)  {"via":"hid-events"}
+    [216439] {"event":"picture","look":335,"ms":858}
+    [216440] ok    now  (143 ms)  {"app":"miracleos-files","asks":["Delete “Shoot Day 3” for good?","This can't be undone."],"changed_since":null,"chosen":["Shoot Day 3"],"focus":null,"name":"Files","panel":true,"private":false,"trouble":null}
+    [218021] {"error":null,"event":"did","ok":true}
+    [219391] ok    press [Keep it]  (2950 ms)  {"element":{"label":null,"role":"button","title":"Keep it"},"via":"ax-press"}
+    [219564] {"event":"picture","look":730,"ms":1113}
+    [219565] ok    now  (174 ms)  {"app":"miracleos-files","asks":[],"changed_since":null,"chosen":["Shoot Day 3"],"focus":null,"name":"Files","panel":false,"private":false,"trouble":null}
+    [220564] {"error":null,"event":"did","ok":true}
+    [222248] ok    press shift+delete  (2685 ms)  {"via":"hid-events"}
+    [222975] {"event":"picture","look":580,"ms":1316}
+    [222976] ok    now  (726 ms)  {"app":"miracleos-files","asks":["Delete “Shoot Day 3” for good?","This can't be undone."],"changed_since":null,"chosen":["Shoot Day 3"],"focus":null,"name":"Files","panel":true,"private":false,"trouble":null}
+    [223936] {"error":null,"event":"did","ok":true}
+    [225399] ok    press escape  (2423 ms)  {"via":"hid-events"}
+    [225562] {"event":"picture","look":229,"ms":731}
+    [225564] ok    now  (163 ms)  {"app":"miracleos-files","asks":[],"changed_since":null,"chosen":["Shoot Day 3"],"focus":null,"name":"Files","panel":false,"private":false,"trouble":null}
+    [225565] Done
+
+== with the hands, 4
+    [225958] {"event":"app","name":"Files"}
+    [226173] {"error":null,"event":"did","ok":true}
+    [228457] ok    press shift+delete  (2288 ms)  {"via":"hid-events"}
+    [229184] {"event":"picture","look":580,"ms":1333}
+    [229185] ok    now  (726 ms)  {"app":"miracleos-files","asks":["Delete “Shoot Day 3” for good?","This can't be undone."],"changed_since":null,"chosen":["Shoot Day 3"],"focus":null,"name":"Files","panel":true,"private":false,"trouble":null}
+    [230875] {"error":null,"event":"did","ok":true}
+    [232269] ok    press [Keep it]  (3085 ms)  {"element":{"label":null,"role":"button","title":"Keep it"},"via":"ax-press"}
+    [233009] {"event":"picture","look":635,"ms":1235}
+    [233011] ok    now  (739 ms)  {"app":"miracleos-files","asks":[],"changed_since":null,"chosen":["Shoot Day 3"],"focus":null,"name":"Files","panel":false,"private":false,"trouble":null}
+    [233386] {"error":null,"event":"did","ok":true}
+    [235351] ok    press shift+delete  (2341 ms)  {"via":"hid-events"}
+    [236073] {"event":"picture","look":742,"ms":1394}
+    [236075] ok    now  (722 ms)  {"app":"miracleos-files","asks":["Delete “Shoot Day 3” for good?","This can't be undone."],"changed_since":null,"chosen":["Shoot Day 3"],"focus":null,"name":"Files","panel":true,"private":false,"trouble":null}
+    [237033] {"error":null,"event":"did","ok":true}
+    [238493] ok    press escape  (2419 ms)  {"via":"hid-events"}
+    [238656] {"event":"picture","look":229,"ms":731}
+    [238658] ok    now  (163 ms)  {"app":"miracleos-files","asks":[],"changed_since":null,"chosen":["Shoot Day 3"],"focus":null,"name":"Files","panel":false,"private":false,"trouble":null}
+    [238660] Done
+
+== with the hands, 5
+    [239007] {"event":"app","name":"Files"}
+    [239224] {"error":null,"event":"did","ok":true}
+    [241379] ok    press shift+delete  (2158 ms)  {"via":"hid-events"}
+    [241515] {"event":"picture","look":332,"ms":868}
+    [241517] ok    now  (137 ms)  {"app":"miracleos-files","asks":["Delete “Shoot Day 3” for good?","This can't be undone."],"changed_since":null,"chosen":["Shoot Day 3"],"focus":null,"name":"Files","panel":true,"private":false,"trouble":null}
+    [243089] {"error":null,"event":"did","ok":true}
+    [244401] ok    press [Keep it]  (2885 ms)  {"element":{"label":null,"role":"button","title":"Keep it"},"via":"ax-press"}
+    [244553] {"event":"picture","look":699,"ms":1067}
+    [244554] ok    now  (151 ms)  {"app":"miracleos-files","asks":[],"changed_since":null,"chosen":["Shoot Day 3"],"focus":null,"name":"Files","panel":false,"private":false,"trouble":null}
+    [245353] {"error":null,"event":"did","ok":true}
+    [247361] ok    press shift+delete  (2808 ms)  {"via":"hid-events"}
+    [248084] {"event":"picture","look":731,"ms":1464}
+    [248086] ok    now  (722 ms)  {"app":"miracleos-files","asks":["Delete “Shoot Day 3” for good?","This can't be undone."],"changed_since":null,"chosen":["Shoot Day 3"],"focus":null,"name":"Files","panel":true,"private":false,"trouble":null}
+    [249042] {"error":null,"event":"did","ok":true}
+    [250500] ok    press escape  (2416 ms)  {"via":"hid-events"}
+    [250663] {"event":"picture","look":225,"ms":728}
+    [250665] ok    now  (162 ms)  {"app":"miracleos-files","asks":[],"changed_since":null,"chosen":["Shoot Day 3"],"focus":null,"name":"Files","panel":false,"private":false,"trouble":null}
+    [250667] Done
+
+== with the hands, 6
+    [251013] {"event":"app","name":"Files"}
+    [251230] {"error":null,"event":"did","ok":true}
+    [253397] ok    press shift+delete  (2171 ms)  {"via":"hid-events"}
+    [253519] {"event":"picture","look":334,"ms":882}
+    [253520] ok    now  (123 ms)  {"app":"miracleos-files","asks":["Delete “Shoot Day 3” for good?","This can't be undone."],"changed_since":null,"chosen":["Shoot Day 3"],"focus":null,"name":"Files","panel":true,"private":false,"trouble":null}
+    [255085] {"error":null,"event":"did","ok":true}
+    [256407] ok    press [Keep it]  (2883 ms)  {"element":{"label":null,"role":"button","title":"Keep it"},"via":"ax-press"}
+    [256548] {"event":"picture","look":698,"ms":1073}
+    [256549] ok    now  (143 ms)  {"app":"miracleos-files","asks":[],"changed_since":null,"chosen":["Shoot Day 3"],"focus":null,"name":"Files","panel":false,"private":false,"trouble":null}
+    [257445] {"error":null,"event":"did","ok":true}
+    [259448] ok    press shift+delete  (2900 ms)  {"via":"hid-events"}
+    [260169] {"event":"picture","look":742,"ms":1471}
+    [260171] ok    now  (721 ms)  {"app":"miracleos-files","asks":["Delete “Shoot Day 3” for good?","This can't be undone."],"changed_since":null,"chosen":["Shoot Day 3"],"focus":null,"name":"Files","panel":true,"private":false,"trouble":null}
+    [261128] {"error":null,"event":"did","ok":true}
+    [262583] ok    press escape  (2413 ms)  {"via":"hid-events"}
+    [262746] {"event":"picture","look":230,"ms":732}
+    [262748] ok    now  (162 ms)  {"app":"miracleos-files","asks":[],"changed_since":null,"chosen":["Shoot Day 3"],"focus":null,"name":"Files","panel":false,"private":false,"trouble":null}
+    [262750] Done
+
+== done, 0 problem(s)

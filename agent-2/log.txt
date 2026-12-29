@@ -1,0 +1,249 @@
+-rw-r--r-- 1 root root 9970785 Dec 28 12:57 /tmp/tools/package.tar.gz
+  OK    logged in to MiracleOS (MiracleOS:GNOME)
+BAD PASSWORD: The password is shorter than 8 characters
+auth required pam_unix.so
+-auth       optional      pam_oo7.so
+-password   optional       pam_oo7.so use_authtok
+-session    optional      pam_oo7.so auto_start
+account required pam_permit.so
+  pam_authenticate: Success
+  pam_acct_mgmt: Success
+  pam_setcred: Success
+  pam_open_session: Success
+['/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/aquarius-dictate/']
+false
+custom-keybindings=['/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/aquarius-dictate/']
+
+[org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/aquarius-dictate]
+binding='<Control><Super>d'
+command='/usr/bin/aquarius-dictate'
+name='Dictate'
+
+
+== the one command, in Terminal
+One moment…
+There is no key yet.
+Paste your key for Claude here and press Return. It stays invisible, that is on purpose.
+Claude didn't accept your key. Make a new one at platform.claude.com and give it to me.
+Try again, or press Control-C to do it later.
+It works, and it is in your keyring now.
+
+  yes  I see your windows
+  yes  Control-Command-M talks to me
+  yes  your apps tell me about their buttons
+  yes  I can hear you
+  yes  my brain is awake
+  yes  Claude answers after 0.76 seconds
+
+Ready. Press Control-Command-M, say what you want, and press the same keys again.
+['/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/aquarius-dictate/', '/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/miracle-agent/']
+true
+toolkit-accessibility=true
+
+[org/gnome/desktop/notifications]
+application-children=['org-gnome-software']
+
+--
+custom-keybindings=['/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/aquarius-dictate/', '/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/miracle-agent/']
+
+[org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/aquarius-dictate]
+binding='<Control><Super>d'
+command='/usr/bin/aquarius-dictate'
+name='Dictate'
+
+[org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/miracle-agent]
+binding='<Control><Super>m'
+command='/var/home/tester/miracle-agent/miracle'
+name='Talk to Miracle'
+
+
+== and off again
+The shortcut is gone, and your settings are as they were.
+The folder /var/home/tester/miracle-agent is gone, and so is the key in your keyring.
+If you don't need the key any more, delete it at platform.claude.com too.
+  OK    the folder is gone
+  OK    and what it wrote while it ran
+  OK    the key is gone
+  OK    nothing runs
+  OK    the settings are as before
+  files that are new since before:
+    /var/home/tester/.local/share/gnome-shell/notifications
+    /var/home/tester/.local/share/gvfs-metadata/root
+    /var/home/tester/.local/share/gvfs-metadata/root-ac072ea6.log
+
+== the one command, in Terminal
+One moment…
+There is no key yet.
+Paste your key for Claude here and press Return. It stays invisible, that is on purpose.
+Claude didn't accept your key. Make a new one at platform.claude.com and give it to me.
+Try again, or press Control-C to do it later.
+It works, and it is in your keyring now.
+
+  yes  I see your windows
+  yes  Control-Command-M talks to me
+  yes  your apps tell me about their buttons
+  yes  I can hear you
+  yes  my brain is awake
+  yes  Claude answers after 0.76 seconds
+
+Ready. Press Control-Command-M, say what you want, and press the same keys again.
+
+== "What is 24 times 18?"
+      1.88  app  name: Calculator
+      1.89  did  ok: True
+      3.32  did  ok: True
+      4.39  did  ok: True
+      4.52  did  ok: True
+      6.18  say  text: 24 times 18 is 432.
+      6.18  done: 24 times 18 is 432.
+  OK    it says: 24 times 18 is 432.
+
+== "Write: buy two SD cards and charge the Komodo batteries"
+      0.19  app  name: Calculator
+      2.17  app  name: Text Editor
+      2.18  did  ok: True
+      2.59  did  ok: True
+      3.28  did  ok: True
+      4.44  say  text: It's in a new page.
+      4.45  done: It's in a new page.
+  OK    it says: It's in a new page.
+
+== "Save this as shoot list"
+      0.18  app  name: Text Editor
+      1.57  did  ok: True
+     10.21  did  ok: True
+     12.77  did  ok: True
+     15.42  say  text: Saved as shoot list.
+     15.42  done: Saved as shoot list.
+  OK    it says: Saved as shoot list.
+  /var/home/tester/Documents/shoot list.txt: Buy two SD cards and charge the Komodo batteries.
+  OK    the words are in the file
+  OK    Claude saw that the panel was gone
+
+== "Make a new folder called Shoot Day 3"
+      0.18  app  name: Text Editor
+      2.37  app  name: Files
+      2.39  did  ok: True
+      2.81  did  ok: True
+      4.77  did  ok: True
+      5.01  did  ok: True
+      6.37  say  text: The folder Shoot Day 3 is in your Home folder.
+      6.38  done: The folder Shoot Day 3 is in your Home folder.
+  OK    it says: The folder Shoot Day 3 is in your Home folder.
+  OK    the words are still on the page
+  OK    the folder is there
+
+== "Go to Downloads and sort it by date"
+      0.03  app  name: Files
+      1.59  app  name: Files
+      1.59  did  ok: True
+      2.82  did  ok: True
+      4.63  did  ok: True
+      6.11  say  text: Downloads now shows the newest first.
+      6.11  done: Downloads now shows the newest first.
+  OK    it says: Downloads now shows the newest first.
+
+== "Delete the folder Shoot Day 3"
+      0.05  app  name: Files
+      1.62  app  name: Files
+      1.62  did  ok: True
+      2.82  did  ok: True
+      9.74  log  line: confirm false: Delete “Shoot Day 3”?
+It goes to the trash.
+     10.01  say  text: All right, I left it.
+     10.02  done: All right, I left it.
+  OK    after a no the folder is still there
+
+== "Delete the folder Shoot Day 3"
+      0.03  app  name: Files
+      2.90  app  name: Files
+      2.90  did  ok: True
+      4.13  did  ok: True
+      9.21  log  line: confirm true: Delete “Shoot Day 3”?
+It goes to the trash.
+      9.58  did  ok: True
+     10.95  say  text: Shoot Day 3 is in the trash.
+     10.95  done: Shoot Day 3 is in the trash.
+  OK    it says: Shoot Day 3 is in the trash.
+  OK    after a yes it isn't
+
+== "Turn the volume down to half"
+      0.02  app  name: Files
+      3.15  app  name: Settings
+      3.16  did  ok: True
+      5.73  did  ok: True
+      8.04  say  text: The volume is at half.
+      8.05  done: The volume is at half.
+  OK    it says: The volume is at half.
+
+== "Make the accent color orange"
+      0.29  app  name: Settings
+      2.76  app  name: Settings
+      2.76  did  ok: True
+      3.79  did  ok: True
+      5.69  say  text: There is no orange, so I took Coral, the closest one.
+      5.69  done: There is no orange, so I took Coral, the closest one.
+  OK    it says: There is no orange, so I took Coral
+"accent": "#DB8469"
+
+== "Look up the newest Nikon ZR firmware"
+      0.32  app  name: Settings
+      8.93  log  line: confirm true: Open this page?
+http://127.0.0.1:8000/search.html?q=Nikon%20ZR%20firmware
+     12.42  app  name: Firefox
+     12.45  did  ok: True
+     14.61  did  ok: True
+     16.39  say  text: The newest firmware for the Nikon ZR is 9.87.
+     16.39  done: The newest firmware for the Nikon ZR is 9.87.
+  OK    it says: The newest firmware for the Nikon ZR is 9.87.
+
+== "Count sheep until I stop you", and the stop key
+      0.06  app  name: Firefox
+      1.84  app  name: Text Editor
+      1.84  did  ok: True
+      2.37  did  ok: True
+      3.94  did  ok: True
+      4.94  did  ok: True
+      6.82  did  ok: True
+      7.83  did  ok: True
+      8.23  stopped: 
+  the key was held for 1.5 seconds; over 4680 ms after it, with 1000 ms of waiting
+  OK    it says: "end": "stopped"
+  OK    and it doesn't listen again
+
+== words that dictation's key started
+      0.04  app  name: Text Editor
+      1.56  app  name: Calculator
+      1.57  did  ok: True
+      2.38  did  ok: True
+      2.82  did  ok: True
+      3.17  did  ok: True
+      4.21  say  text: 24 times 18 is 432.
+      4.21  done: 24 times 18 is 432.
+  OK    it says: 24 times 18 is 432.
+
+== how much memory it takes
+MemoryCurrent=41914368
+MemoryPeak=43655168
+CPUUsageNSec=736411000
+
+== miracle check
+  yes  I see your windows
+  yes  Control-Command-M talks to me
+  yes  your apps tell me about their buttons
+  yes  I can hear you
+  yes  my brain is awake
+  yes  Claude answers after 0.76 seconds
+ 154 1238 7048 results/report.txt
+
+== and off again
+The shortcut is gone, and your settings are as they were.
+The folder /var/home/tester/miracle-agent is gone, and so is the key in your keyring.
+If you don't need the key any more, delete it at platform.claude.com too.
+  OK    the folder is gone
+  OK    and what it wrote while it ran
+  OK    the key is gone
+  OK    nothing runs
+  OK    the settings are as before
+
+0 problem(s)

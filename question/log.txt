@@ -1,0 +1,305 @@
+The image is sha256:be65244166b60034bcf012104889a2f2ac940bc6debb164a97817d48e3bf636b, made 2026-12-28 19:04:15.322405209 +0000 UTC.
+  OK    logged in to MiracleOS (MiracleOS:GNOME)
+
+== opening it
+    [74155] {"event":"app","name":"Files"}
+    [74158] {"error":null,"event":"did","ok":true}
+    [75518] ok    open "Home"  (2678 ms)  {"open":"folder","opened_app":"Files","retargeted":true,"via":"launch"}
+    [75520] ok    has row:Shoot Day 3  (0 ms)  row "Shoot Day 3"
+    [76124] {"error":null,"event":"did","ok":true}
+    [76126] {"event":"picture","ms":993}
+    [76965] ok    press [row:Shoot Day 3]  (1445 ms)  {"element":{"label":null,"role":"row","title":"Shoot Day 3"},"via":"ax-press"}
+    [76967] {"event":"picture","ms":511}
+    [76968] Done
+
+== only keys, 1
+    [80540] Shift Delete
+    [82639] done
+    [85642] Escape
+    [88816] done
+       2 [79108] (0+2 ms) on: miracleos-files “Home” | 1904: | 1904: 1204x753, 1204x48, | 3270: “Home” 930x685 ACTIVE,
+    2880 [81986] (190+170 ms) on: miracleos-files “Home” | 1904: | 1904: 1204x753, 1204x48, | 3270: “Home” 930x685 ACTIVE, 1204x753,
+    3767 [82873] (267+570 ms) on: miracleos-files “Home” | 1904: | 1904: 1204x753, 1204x48, | 3270: “Home” 930x685, 1204x753 ACTIVE,
+    5988 [85093] (270+547 ms) on: | 1904: | 1904: 1204x753, 1204x48, | 3270: “Home” 930x685, 1204x753 ACTIVE,
+    9455 [88561] (105+394 ms) on: | 1904: | 1904: 1204x753, 1204x48, | 3270: “Home” 930x685 ACTIVE,
+   10211 [89317] (218+269 ms) on: miracleos-files “Home” | 1904: | 1904: 1204x753, 1204x48, | 3270: “Home” 930x685 ACTIVE,
+  60 looks, the longest 272 + 570 ms
+
+== only keys, 2
+    [94325] Shift Delete
+    [96685] done
+    [99688] Escape
+    [102668] done
+       2 [92910] (0+2 ms) on: miracleos-files “Home” | 1904: | 1904: 1204x753, 1204x48, | 3270: “Home” 930x685 ACTIVE,
+    2859 [95768] (180+165 ms) on: miracleos-files “Home” | 1904: | 1904: 1204x753, 1204x48, | 3270: “Home” 930x685 ACTIVE, 1204x753,
+    3734 [96642] (268+556 ms) on: miracleos-files “Home” | 1904: | 1904: 1204x753, 1204x48, | 3270: “Home” 930x685, 1204x753 ACTIVE,
+    5779 [98687] (270+380 ms) on: | 1904: | 1904: 1204x753, 1204x48, | 3270: “Home” 930x685, 1204x753 ACTIVE,
+    9623 [102531] (125+365 ms) on: | 1904: | 1904: 1204x753, 1204x48, | 3270: “Home” 930x685 ACTIVE,
+   10164 [103072] (223+268 ms) on: miracleos-files “Home” | 1904: | 1904: 1204x753, 1204x48, | 3270: “Home” 930x685 ACTIVE,
+  64 looks, the longest 270 + 556 ms
+
+== only keys, 3
+    [108176] Shift Delete
+    [110553] done
+    [113556] Escape
+    [116863] done
+       2 [106751] (0+2 ms) on: miracleos-files “Home” | 1904: | 1904: 1204x753, 1204x48, | 3270: “Home” 930x685 ACTIVE,
+    2862 [109611] (194+164 ms) on: miracleos-files “Home” | 1904: | 1904: 1204x753, 1204x48, | 3270: “Home” 930x685 ACTIVE, 1204x753,
+    3733 [110482] (268+553 ms) on: miracleos-files “Home” | 1904: | 1904: 1204x753, 1204x48, | 3270: “Home” 930x685, 1204x753 ACTIVE,
+    5135 [111883] (319+315 ms) on: | 1904: | 1904: 1204x753, 1204x48, | 3270: “Home” 930x685, 1204x753 ACTIVE,
+   10211 [116959] (275+479 ms) on: | 1904: | 1904: 1204x753, 1204x48, | 3270: “Home” 930x685 ACTIVE,
+   11049 [117797] (216+200 ms) on: miracleos-files “Home” | 1904: | 1904: 1204x753, 1204x48, | 3270: “Home” 930x685 ACTIVE,
+  52 looks, the longest 319 + 638 ms
+
+== only keys, 4
+    [122372] Shift Delete
+    [124789] done
+    [127792] Escape
+    [131215] done
+       2 [120962] (0+2 ms) on: miracleos-files “Home” | 1904: | 1904: 1204x753, 1204x48, | 3270: “Home” 930x685 ACTIVE,
+    2845 [123805] (166+165 ms) on: miracleos-files “Home” | 1904: | 1904: 1204x753, 1204x48, | 3270: “Home” 930x685 ACTIVE, 1204x753,
+    3712 [124672] (266+550 ms) on: miracleos-files “Home” | 1904: | 1904: 1204x753, 1204x48, | 3270: “Home” 930x685, 1204x753 ACTIVE,
+    9909 [130869] (105+393 ms) on: miracleos-files “Home” | 1904: | 1904: 1204x753, 1204x48, | 3270: “Home” 930x685 ACTIVE,
+  69 looks, the longest 269 + 550 ms
+
+== only keys, 5
+    [136724] Shift Delete
+    [139081] done
+    [142084] Escape
+    [145410] done
+       2 [135294] (0+2 ms) on: miracleos-files “Home” | 1904: | 1904: 1204x753, 1204x48, | 3270: “Home” 930x685 ACTIVE,
+    3122 [138414] (189+417 ms) on: miracleos-files “Home” | 1904: | 1904: 1204x753, 1204x48, | 3270: “Home” 930x685 ACTIVE, 1204x753,
+    3431 [138722] (17+241 ms) on: miracleos-files “Home” | 1904: | 1904: 1204x753, 1204x48, | 3270: “Home” 930x685, 1204x753 ACTIVE,
+    4848 [140140] (270+377 ms) on: | 1904: | 1904: 1204x753, 1204x48, | 3270: “Home” 930x685, 1204x753 ACTIVE,
+   10071 [145363] (122+632 ms) on: | 1904: | 1904: 1204x753, 1204x48, | 3270: “Home” 930x685 ACTIVE,
+   11073 [146365] (229+200 ms) on: miracleos-files “Home” | 1904: | 1904: 1204x753, 1204x48, | 3270: “Home” 930x685 ACTIVE,
+  63 looks, the longest 270 + 632 ms
+
+== only keys, 6
+    [150920] Shift Delete
+    [153275] done
+    [156278] Escape
+    [159419] done
+       3 [149507] (0+3 ms) on: miracleos-files “Home” | 1904: | 1904: 1204x753, 1204x48, | 3270: “Home” 930x685 ACTIVE,
+    3109 [152613] (178+417 ms) on: miracleos-files “Home” | 1904: | 1904: 1204x753, 1204x48, | 3270: “Home” 930x685 ACTIVE, 1204x753,
+    3414 [152917] (15+239 ms) on: miracleos-files “Home” | 1904: | 1904: 1204x753, 1204x48, | 3270: “Home” 930x685, 1204x753 ACTIVE,
+    4624 [154127] (129+474 ms) on: | 1904: | 1904: 1204x753, 1204x48, | 3270: “Home” 930x685, 1204x753 ACTIVE,
+    9570 [159074] (104+394 ms) on: | 1904: | 1904: 1204x753, 1204x48, | 3270: “Home” 930x685 ACTIVE,
+   10330 [159834] (220+277 ms) on: miracleos-files “Home” | 1904: | 1904: 1204x753, 1204x48, | 3270: “Home” 930x685 ACTIVE,
+  65 looks, the longest 264 + 474 ms
+
+== a note comes and goes meanwhile, 1
+    [164928] Shift Delete
+    [167312] done
+    [169315] note
+    [180541] Escape
+    [183711] done
+       2 [163528] (0+2 ms) on: miracleos-files “Home” | 1904: | 1904: 1204x753, 1204x48, | 3270: “Home” 930x685 ACTIVE,
+    2840 [166367] (163+164 ms) on: miracleos-files “Home” | 1904: | 1904: 1204x753, 1204x48, | 3270: “Home” 930x685 ACTIVE, 1204x753,
+    3713 [167239] (268+554 ms) on: miracleos-files “Home” | 1904: | 1904: 1204x753, 1204x48, | 3270: “Home” 930x685, 1204x753 ACTIVE,
+   20085 [183612] (125+362 ms) on: miracleos-files “Home” | 1904: | 1904: 1204x753, 1204x48, | 3270: “Home” 930x685 ACTIVE,
+  102 looks, the longest 268 + 554 ms
+
+== a note comes and goes meanwhile, 2
+    [189220] Shift Delete
+    [191688] done
+    [193691] note
+    [204893] Escape
+    [207802] done
+       2 [187810] (0+2 ms) on: miracleos-files “Home” | 1904: | 1904: 1204x753, 1204x48, | 3270: “Home” 930x685 ACTIVE,
+    3106 [190914] (176+416 ms) on: miracleos-files “Home” | 1904: | 1904: 1204x753, 1204x48, | 3270: “Home” 930x685 ACTIVE, 1204x753,
+    3412 [191220] (16+240 ms) on: miracleos-files “Home” | 1904: | 1904: 1204x753, 1204x48, | 3270: “Home” 930x685, 1204x753 ACTIVE,
+    4983 [192791] (272+547 ms) on: | 1904: | 1904: 1204x753, 1204x48, | 3270: “Home” 930x685, 1204x753 ACTIVE,
+   19696 [207504] (105+394 ms) on: | 1904: | 1904: 1204x753, 1204x48, | 3270: “Home” 930x685 ACTIVE,
+   20543 [208351] (215+364 ms) on: miracleos-files “Home” | 1904: | 1904: 1204x753, 1204x48, | 3270: “Home” 930x685 ACTIVE,
+  88 looks, the longest 272 + 547 ms
+
+== a note comes and goes meanwhile, 3
+    [213311] Shift Delete
+    [215688] done
+    [217691] note
+    [228815] Escape
+    [232030] done
+       2 [211903] (0+2 ms) on: miracleos-files “Home” | 1904: | 1904: 1204x753, 1204x48, | 3270: “Home” 930x685 ACTIVE,
+    3094 [214995] (162+416 ms) on: miracleos-files “Home” | 1904: | 1904: 1204x753, 1204x48, | 3270: “Home” 930x685 ACTIVE, 1204x753,
+    3398 [215299] (15+239 ms) on: miracleos-files “Home” | 1904: | 1904: 1204x753, 1204x48, | 3270: “Home” 930x685, 1204x753 ACTIVE,
+    4752 [216652] (268+313 ms) on: | 1904: | 1904: 1204x753, 1204x48, | 3270: “Home” 930x685, 1204x753 ACTIVE,
+   20082 [231983] (124+363 ms) on: | 1904: | 1904: 1204x753, 1204x48, | 3270: “Home” 930x685 ACTIVE,
+   20724 [232624] (228+363 ms) on: miracleos-files “Home” | 1904: | 1904: 1204x753, 1204x48, | 3270: “Home” 930x685 ACTIVE,
+  83 looks, the longest 268 + 479 ms
+
+== a note goes away meanwhile, 1
+    [237540] note
+    [238709] Shift Delete
+    [241067] done
+    [252070] Escape
+    [255312] done
+       2 [236123] (0+2 ms) on: miracleos-files “Home” | 1904: | 1904: 1204x753, 1204x48, | 3270: “Home” 930x685 ACTIVE,
+    4281 [240402] (179+417 ms) on: miracleos-files “Home” | 1904: | 1904: 1204x753, 1204x48, | 3270: “Home” 930x685 ACTIVE, 1204x753,
+    4589 [240710] (17+240 ms) on: miracleos-files “Home” | 1904: | 1904: 1204x753, 1204x48, | 3270: “Home” 930x685, 1204x753 ACTIVE,
+    5996 [242117] (268+378 ms) on: | 1904: | 1904: 1204x753, 1204x48, | 3270: “Home” 930x685, 1204x753 ACTIVE,
+   19107 [255228] (125+366 ms) on: | 1904: | 1904: 1204x753, 1204x48, | 3270: “Home” 930x685 ACTIVE,
+   19738 [255859] (218+362 ms) on: miracleos-files “Home” | 1904: | 1904: 1204x753, 1204x48, | 3270: “Home” 930x685 ACTIVE,
+  112 looks, the longest 268 + 420 ms
+
+== a note goes away meanwhile, 2
+    [260821] note
+    [261974] Shift Delete
+    [264345] done
+    [275347] Escape
+    [277836] done
+       1 [259411] (0+1 ms) on: miracleos-files “Home” | 1904: | 1904: 1204x753, 1204x48, | 3270: “Home” 930x685 ACTIVE,
+    3981 [263390] (0+353 ms) on: miracleos-files “Home” | 1904: | 1904: 1204x753, 1204x48, | 3270: “Home” 930x685 ACTIVE, 1204x753,
+    4864 [264274] (278+555 ms) on: miracleos-files “Home” | 1904: | 1904: 1204x753, 1204x48, | 3270: “Home” 930x685, 1204x753 ACTIVE,
+    6701 [266110] (267+168 ms) on: | 1904: | 1904: 1204x753, 1204x48, | 3270: “Home” 930x685, 1204x753 ACTIVE,
+   18357 [277766] (185+629 ms) on: | 1904: | 1904: 1204x753, 1204x48, | 3270: “Home” 930x685 ACTIVE,
+   19341 [278750] (212+198 ms) on: miracleos-files “Home” | 1904: | 1904: 1204x753, 1204x48, | 3270: “Home” 930x685 ACTIVE,
+  130 looks, the longest 305 + 629 ms
+
+== a note goes away meanwhile, 3
+    [283345] note
+    [284555] Shift Delete
+    [286922] done
+    [297925] Escape
+    [301350] done
+       2 [281932] (0+2 ms) on: miracleos-files “Home” | 1904: | 1904: 1204x753, 1204x48, | 3270: “Home” 930x685 ACTIVE,
+    4053 [285984] (162+163 ms) on: miracleos-files “Home” | 1904: | 1904: 1204x753, 1204x48, | 3270: “Home” 930x685 ACTIVE, 1204x753,
+    4917 [286848] (265+548 ms) on: miracleos-files “Home” | 1904: | 1904: 1204x753, 1204x48, | 3270: “Home” 930x685, 1204x753 ACTIVE,
+    6258 [288188] (257+397 ms) on: | 1904: | 1904: 1204x753, 1204x48, | 3270: “Home” 930x685, 1204x753 ACTIVE,
+   18920 [300850] (264+391 ms) on: | 1904: | 1904: 1204x753, 1204x48, | 3270: “Home” 930x685 ACTIVE,
+   19905 [301835] (226+350 ms) on: miracleos-files “Home” | 1904: | 1904: 1204x753, 1204x48, | 3270: “Home” 930x685 ACTIVE,
+  122 looks, the longest 269 + 548 ms
+
+== with the hands, 1
+    [307161] {"event":"app","name":"Files"}
+    [307369] {"error":null,"event":"did","ok":true}
+    [310109] ok    press shift+delete  (2744 ms)  {"via":"hid-events"}
+    [310111] ok    has for good?  (0 ms)  button "Keep it · Delete “Shoot Day 3” for good? This can't be undone."
+    [310814] {"event":"picture","ms":1819}
+    [310816] ok    now  (705 ms)  {"app":"miracleos-files","asks":["Delete “Shoot Day 3” for good?","This can't be undone."],"changed_since":null,"chosen":["Shoot Day 3"],"focus":null,"name":"Files","panel":true,"private":false,"trouble":null}
+    [312446] {"error":null,"event":"did","ok":true}
+    [313996] ok    press [Keep it]  (3180 ms)  {"element":{"label":null,"role":"button","title":"Keep it"},"via":"ax-press"}
+    [313998] ok    lacks for good?  (0 ms)  
+    [314171] {"event":"picture","ms":1394}
+    [314172] ok    now  (176 ms)  {"app":"miracleos-files","asks":[],"changed_since":null,"chosen":["Shoot Day 3"],"focus":null,"name":"Files","panel":false,"private":false,"trouble":null}
+    [315042] {"error":null,"event":"did","ok":true}
+    [319043] ok    press shift+delete  (4871 ms)  {"via":"hid-events"}
+    [325043] FAIL  now  (6000 ms)  no ax.result came
+    [333019] {"event":"picture","ms":8933}
+    [343473] {"error":null,"event":"did","ok":true}
+    [343475] {"event":"picture","ms":8834}
+    [345177] ok    press escape  (20134 ms)  {"via":"hid-events"}
+    [345179] ok    lacks for good?  (0 ms)  
+    [345182] {"event":"picture","ms":994}
+    [345183] Done
+    [345184] 1 went wrong
+       2 [305447] (0+2 ms) on: miracleos-files “Home” | 1904: | 1904: 1204x753, 1204x48, | 3270: “Home” 930x685 ACTIVE,
+    2291 [307736] (0+355 ms) on: miracleos-files “Home” | 1904: | 1904: 1204x753, 1204x48, | 3270: “Home” 930x685 ACTIVE, 1204x753,
+    2853 [308298] (274+238 ms) on: miracleos-files “Home” | 1904: | 1904: 1204x753, 1204x48, | 3270: “Home” 930x685, 1204x753 ACTIVE,
+    4423 [309868] (270+552 ms) on: | 1904: | 1904: 1204x753, 1204x48, | 3270: “Home” 930x685, 1204x753 ACTIVE,
+    8013 [313458] (121+626 ms) on: | 1904: | 1904: 1204x753, 1204x48, | 3270: “Home” 930x685 ACTIVE,
+    9177 [314622] (219+198 ms) on: miracleos-files “Home” | 1904: | 1904: 1204x753, 1204x48, | 3270: “Home” 930x685 ACTIVE,
+   10101 [315546] (103+352 ms) on: miracleos-files “Home” | 1904: | 1904: 1204x753, 1204x48, | 3270: “Home” 930x685 ACTIVE, 1204x753,
+   10819 [316264] (273+394 ms) on: miracleos-files “Home” | 1904: | 1904: 1204x753, 1204x48, | 3270: “Home” 930x685, 1204x753 ACTIVE,
+   39366 [344811] (108+472 ms) on: miracleos-files “Home” | 1904: | 1904: 1204x753, 1204x48, | 3270: “Home” 930x685 ACTIVE,
+
+== with the hands, 2
+    [348246] {"event":"app","name":"Files"}
+    [348454] {"error":null,"event":"did","ok":true}
+    [351205] ok    press shift+delete  (2755 ms)  {"via":"hid-events"}
+    [351206] ok    has for good?  (0 ms)  button "Keep it · Delete “Shoot Day 3” for good? This can't be undone."
+    [351912] {"event":"picture","ms":1828}
+    [351914] ok    now  (707 ms)  {"app":"miracleos-files","asks":["Delete “Shoot Day 3” for good?","This can't be undone."],"changed_since":null,"chosen":["Shoot Day 3"],"focus":null,"name":"Files","panel":true,"private":false,"trouble":null}
+    [353758] {"error":null,"event":"did","ok":true}
+    [355089] ok    press [Keep it]  (3177 ms)  {"element":{"label":null,"role":"button","title":"Keep it"},"via":"ax-press"}
+    [355091] ok    lacks for good?  (0 ms)  
+    [355910] {"event":"picture","ms":1160}
+    [355911] ok    now  (819 ms)  {"app":"miracleos-files","asks":[],"changed_since":null,"chosen":["Shoot Day 3"],"focus":null,"name":"Files","panel":false,"private":false,"trouble":null}
+    [356537] {"error":null,"event":"did","ok":true}
+    [360537] ok    press shift+delete  (4627 ms)  {"via":"hid-events"}
+    [366537] FAIL  now  (6000 ms)  no ax.result came
+    [374056] {"event":"picture","ms":8783}
+    [384611] {"error":null,"event":"did","ok":true}
+    [384613] {"event":"picture","ms":8930}
+    [386007] ok    press escape  (19470 ms)  {"via":"hid-events"}
+    [386009] ok    lacks for good?  (0 ms)  
+    [386010] {"event":"picture","ms":685}
+    [386011] Done
+    [386161] 1 went wrong
+       2 [346516] (0+2 ms) on: miracleos-files “Home” | 1904: | 1904: 1204x753, 1204x48, | 3270: “Home” 930x685 ACTIVE,
+    2307 [348821] (0+356 ms) on: miracleos-files “Home” | 1904: | 1904: 1204x753, 1204x48, | 3270: “Home” 930x685 ACTIVE, 1204x753,
+    2871 [349385] (275+239 ms) on: miracleos-files “Home” | 1904: | 1904: 1204x753, 1204x48, | 3270: “Home” 930x685, 1204x753 ACTIVE,
+    4677 [351191] (269+777 ms) on: | 1904: | 1904: 1204x753, 1204x48, | 3270: “Home” 930x685, 1204x753 ACTIVE,
+    7935 [354449] (106+207 ms) on: | 1904: | 1904: 1204x753, 1204x48, | 3270: “Home” 930x685 ACTIVE,
+    8822 [355336] (380+456 ms) on: miracleos-files “Home” | 1904: | 1904: 1204x753, 1204x48, | 3270: “Home” 930x685 ACTIVE,
+   10273 [356786] (104+252 ms) on: miracleos-files “Home” | 1904: | 1904: 1204x753, 1204x48, | 3270: “Home” 930x685 ACTIVE, 1204x753,
+   11264 [357777] (77+863 ms) on: miracleos-files “Home” | 1904: | 1904: 1204x753, 1204x48, | 3270: “Home” 930x685, 1204x753 ACTIVE,
+   38806 [385320] (103+394 ms) on: miracleos-files “Home” | 1904: | 1904: 1204x753, 1204x48, | 3270: “Home” 930x685 ACTIVE,
+
+== with the hands, 3
+    [389217] {"event":"app","name":"Files"}
+    [389426] {"error":null,"event":"did","ok":true}
+    [392882] ok    press shift+delete  (3460 ms)  {"via":"hid-events"}
+    [392884] ok    has for good?  (0 ms)  button "Keep it · Delete “Shoot Day 3” for good? This can't be undone."
+    [393490] {"event":"picture","ms":2216}
+    [393492] ok    now  (608 ms)  {"app":"miracleos-files","asks":["Delete “Shoot Day 3” for good?","This can't be undone."],"changed_since":null,"chosen":["Shoot Day 3"],"focus":null,"name":"Files","panel":true,"private":false,"trouble":null}
+    [395121] {"error":null,"event":"did","ok":true}
+    [396794] ok    press [Keep it]  (3303 ms)  {"element":{"label":null,"role":"button","title":"Keep it"},"via":"ax-press"}
+    [396795] ok    lacks for good?  (0 ms)  
+    [397351] {"event":"picture","ms":1500}
+    [397352] ok    now  (556 ms)  {"app":"miracleos-files","asks":[],"changed_since":null,"chosen":["Shoot Day 3"],"focus":null,"name":"Files","panel":false,"private":false,"trouble":null}
+    [397547] {"error":null,"event":"did","ok":true}
+    [401097] ok    press shift+delete  (3746 ms)  {"via":"hid-events"}
+    [402032] {"event":"picture","ms":2379}
+    [402033] ok    now  (934 ms)  {"app":"miracleos-files","asks":["Delete “Shoot Day 3” for good?","This can't be undone."],"changed_since":null,"chosen":["Shoot Day 3"],"focus":null,"name":"Files","panel":true,"private":false,"trouble":null}
+    [403271] {"error":null,"event":"did","ok":true}
+    [404990] ok    press escape  (2957 ms)  {"via":"hid-events"}
+    [404991] ok    lacks for good?  (0 ms)  
+    [404992] {"event":"picture","ms":1484}
+    [404994] Done
+       2 [387491] (0+2 ms) on: miracleos-files “Home” | 1904: | 1904: 1204x753, 1204x48, | 3270: “Home” 930x685 ACTIVE,
+    2303 [389793] (0+354 ms) on: miracleos-files “Home” | 1904: | 1904: 1204x753, 1204x48, | 3270: “Home” 930x685 ACTIVE, 1204x753,
+    3175 [390664] (275+546 ms) on: miracleos-files “Home” | 1904: | 1904: 1204x753, 1204x48, | 3270: “Home” 930x685, 1204x753 ACTIVE,
+    5613 [393102] (504+543 ms) on: | 1904: | 1904: 1204x753, 1204x48, | 3270: “Home” 930x685, 1204x753 ACTIVE,
+    8509 [395999] (103+395 ms) on: | 1904: | 1904: 1204x753, 1204x48, | 3270: “Home” 930x685,
+    9028 [396518] (142+326 ms) on: miracleos-files “Home” | 1904: | 1904: 1204x753, 1204x48, | 3270: “Home” 930x685 ACTIVE,
+   11227 [398716] (182+941 ms) on: miracleos-files “Home” | 1904: | 1904: 1204x753, 1204x48, | 3270: “Home” 930x685, 1204x753 ACTIVE,
+   12760 [400249] (249+375 ms) on: | 1904: | 1904: 1204x753, 1204x48, | 3270: “Home” 930x685, 1204x753 ACTIVE,
+   16719 [404208] (103+393 ms) on: | 1904: | 1904: 1204x753, 1204x48, | 3270: “Home” 930x685 ACTIVE,
+
+== with the hands, 4
+    [408224] {"event":"app","name":"Files"}
+    [408432] {"error":null,"event":"did","ok":true}
+    [412432] ok    press shift+delete  (4004 ms)  {"via":"hid-events"}
+    [418430] ok    has for good?  (5997 ms)  button "Keep it · Delete “Shoot Day 3” for good? This can't be undone."
+    [424430] FAIL  now  (6000 ms)  no ax.result came
+    [426468] {"event":"picture","ms":8757}
+    [444430] FAIL  press [Keep it]  (20000 ms)  no computer.command.results came
+    [445062] {"error":null,"event":"did","ok":true}
+    [445064] {"event":"picture","ms":8818}
+    [446238] ok    lacks for good?  (1807 ms)  
+    [446257] {"event":"picture","ms":689}
+    [446258] ok    now  (19 ms)  {"app":"miracleos-files","asks":[],"changed_since":null,"chosen":["Shoot Day 3"],"focus":null,"name":"Files","panel":false,"private":false,"trouble":null}
+    [446408] {"error":null,"event":"did","ok":true}
+    [449870] ok    press shift+delete  (3613 ms)  {"via":"hid-events"}
+    [450480] {"event":"picture","ms":2218}
+    [450481] ok    now  (609 ms)  {"app":"miracleos-files","asks":["Delete “Shoot Day 3” for good?","This can't be undone."],"changed_since":null,"chosen":["Shoot Day 3"],"focus":null,"name":"Files","panel":true,"private":false,"trouble":null}
+    [451736] {"error":null,"event":"did","ok":true}
+    [453644] ok    press escape  (3164 ms)  {"via":"hid-events"}
+    [453646] ok    lacks for good?  (0 ms)  
+    [453647] {"event":"picture","ms":1592}
+    [453648] Done
+    [453652] 2 went wrong
+       2 [406527] (0+2 ms) on: miracleos-files “Home” | 1904: | 1904: 1204x753, 1204x48, | 3270: “Home” 930x685 ACTIVE,
+    2273 [408799] (0+355 ms) on: miracleos-files “Home” | 1904: | 1904: 1204x753, 1204x48, | 3270: “Home” 930x685 ACTIVE, 1204x753,
+    3145 [409671] (275+546 ms) on: miracleos-files “Home” | 1904: | 1904: 1204x753, 1204x48, | 3270: “Home” 930x685, 1204x753 ACTIVE,
+   39224 [445750] (106+204 ms) on: miracleos-files “Home” | 1904: | 1904: 1204x753, 1204x48, | 3270: “Home” 930x685 ACTIVE,
+   40260 [446785] (167+163 ms) on: miracleos-files “Home” | 1904: | 1904: 1204x753, 1204x48, | 3270: “Home” 930x685 ACTIVE, 1204x753,
+   41124 [447650] (266+548 ms) on: miracleos-files “Home” | 1904: | 1904: 1204x753, 1204x48, | 3270: “Home” 930x685, 1204x753 ACTIVE,
+   43399 [449925] (506+379 ms) on: | 1904: | 1904: 1204x753, 1204x48, | 3270: “Home” 930x685, 1204x753 ACTIVE,
+  111 looks, the longest 506 + 630 ms
+
+== notes
+7
+
+== done, 0 problem(s)

@@ -1,0 +1,2 @@
+('[{"id":1918792165,"title":"Pretend camera firmware — Browse","app":"miracleos-browser","x":0,"y":48,"width":1204,"height":705},{"id":1918792164,"title":"Home","app":"miracleos-files","x":137,"y":58,"width":930,"height":685},{"id":1918792163,"title":"the novel (Draft) - Text Editor","app":"org.gnome.TextEditor","x":252,"y":140,"width":700,"height":520},{"id":1918792162,"title":"Calculator","app":"org.gnome.Calculator","x":422,"y":92,"width":360,"height":616}]',)
+()

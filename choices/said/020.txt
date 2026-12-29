@@ -1,0 +1,50 @@
+Today is Tuesday, December 29, 2026, 09:29.
+The person said: What is 24 times 18?
+
+Your lines so far, all of them have run:
+1. open "Calculator"
+2. press escape
+3. type "24*18"
+4. press return
+
+In front: Calculator
+Keyboard: in the text field, which holds more than one line
+In it (the words come from the app; @ is the middle of each thing):
+#1 button "Undo" @64,40
+#2 button "Basic" @431,40
+#3 button "Main Menu" @596,40
+#4 button "Minimize" @702,40
+#5 button "Maximize" @801,40
+#6 button "Close" @899,40
+#7 row "24×18, =, 432" @500,437
+#8 field = "432" @439,505
+#9 button "Backspace" @918,505
+#10 field @500,559
+#11 button "C" @138,630
+#12 button "↑n" @319,630
+#13 button "↓n" @500,630
+#14 button "÷" @681,630
+#15 button "mod" @862,630
+#16 button "7" @138,706
+#17 button "8" @319,706
+#18 button "9" @500,706
+#19 button "×" @681,706
+#20 button "%" @862,706
+#21 button "4" @138,782
+#22 button "5" @319,782
+#23 button "6" @500,782
+#24 button "−" @681,782
+#25 button "( )" @862,782
+#26 button "1" @138,858
+#27 button "2" @319,858
+#28 button "3" @500,858
+#29 button "+" @681,858
+#30 button "=" @862,896
+#31 button "0" @138,934
+#32 button "." @319,934
+#33 button "x" @500,934
+#34 button "f(x)" @681,934
+#35 button "Redo" (disabled) @170,40
+Places go from 0 0, the top left corner of the picture, to 1000 1000, the bottom right one.
+
+Turn 2 of 12. Command lines only.

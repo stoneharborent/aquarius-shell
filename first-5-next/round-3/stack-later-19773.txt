@@ -1,0 +1,128 @@
+[New LWP 23699]
+[New LWP 22083]
+[New LWP 21672]
+[New LWP 20812]
+[New LWP 20808]
+[New LWP 20807]
+[New LWP 20806]
+[New LWP 20604]
+[New LWP 20227]
+[New LWP 19786]
+[New LWP 19783]
+[New LWP 19782]
+[New LWP 19781]
+[New LWP 19780]
+[New LWP 19779]
+[New LWP 19778]
+[New LWP 19776]
+[New LWP 19775]
+
+warning: "target:/proc/19773/exe": could not open as an executable file: Input/output error.
+
+warning: `target:/proc/19773/exe': can't open to read symbols: Input/output error.
+
+warning: Could not load vsyscall page because no executable was specified
+
+warning: Target and debugger are in different PID namespaces; thread lists and other data are likely unreliable.  Connect to gdbserver inside the container.
+0x0000ff290d52eb80 in ?? ()
+
+Thread 19 (LWP 19775 "pool-spawner"):
+#0  0x0000ff290d58a224 in ?? ()
+#1  0x0000ff290ded0f40 in ?? ()
+Backtrace stopped: previous frame inner to this frame (corrupt stack?)
+
+Thread 18 (LWP 19776 "gmain"):
+#0  0x0000ff290d528428 in ?? ()
+#1  0x0000000300000000 in ?? ()
+Backtrace stopped: previous frame identical to this frame (corrupt stack?)
+
+Thread 17 (LWP 19778 "gdbus"):
+#0  0x0000ff290d528428 in ?? ()
+#1  0x00000004e80008a0 in ?? ()
+Backtrace stopped: previous frame identical to this frame (corrupt stack?)
+
+Thread 16 (LWP 19779 "dconf worker"):
+#0  0x0000ff290d528428 in ?? ()
+#1  0x00000001dc0008a0 in ?? ()
+Backtrace stopped: previous frame identical to this frame (corrupt stack?)
+
+Thread 15 (LWP 19780 "JS Helper"):
+#0  0x0000ff290d528428 in ?? ()
+#1  0x0000ff28f195b068 in ?? ()
+#2  0x0000ab3d24d29e00 in ?? ()
+Backtrace stopped: previous frame inner to this frame (corrupt stack?)
+
+Thread 14 (LWP 19781 "JS Helper"):
+#0  0x0000ff290d528428 in ?? ()
+#1  0x0000ff28f174d068 in ?? ()
+#2  0x0000ab3d24d29e00 in ?? ()
+Backtrace stopped: previous frame inner to this frame (corrupt stack?)
+
+Thread 13 (LWP 19782 "JS Helper"):
+#0  0x0000ff290d528428 in ?? ()
+#1  0x0000ff28f153f068 in ?? ()
+#2  0x0000ab3d24d29e00 in ?? ()
+Backtrace stopped: previous frame inner to this frame (corrupt stack?)
+
+Thread 12 (LWP 19783 "JS Helper"):
+#0  0x0000ff290d528428 in ?? ()
+#1  0x0000ff28f1331068 in ?? ()
+#2  0x0000ab3d24d29e00 in ?? ()
+Backtrace stopped: previous frame inner to this frame (corrupt stack?)
+
+Thread 11 (LWP 19786 "Mutter Input Th"):
+#0  0x0000ff290d528428 in ?? ()
+#1  0x000000010d88fd84 in ?? ()
+Backtrace stopped: previous frame identical to this frame (corrupt stack?)
+
+Thread 10 (LWP 20227 "[pango] fontcon"):
+#0  0x0000ff290d58a224 in ?? ()
+#1  0x0000ff28e801ddb0 in ?? ()
+Backtrace stopped: previous frame identical to this frame (corrupt stack?)
+
+Thread 9 (LWP 20604 "module-rt"):
+#0  0x0000ff290d52842c in ?? ()
+#1  0x0000ff28f0851680 in ?? ()
+Backtrace stopped: previous frame identical to this frame (corrupt stack?)
+
+Thread 8 (LWP 20806 "blocking-1"):
+#0  0x0000ff290d58a224 in ?? ()
+#1  0x0000ff28ec0012e0 in ?? ()
+#2  0x0a76153d9f2fc7c8 in ?? ()
+Backtrace stopped: previous frame identical to this frame (corrupt stack?)
+
+Thread 7 (LWP 20807 "async-io"):
+#0  0x0000ff290d58a224 in ?? ()
+#1  0x0000ff28ec004290 in ?? ()
+Backtrace stopped: previous frame identical to this frame (corrupt stack?)
+
+Thread 6 (LWP 20808 "gly-global-exec"):
+#0  0x0000ff2909cca4d0 in ?? ()
+#1  0x0000000020039a5a in ?? ()
+Backtrace stopped: previous frame identical to this frame (corrupt stack?)
+
+Thread 5 (LWP 20812 "gly-hdl-editor"):
+#0  0x0000ff290d528428 in ?? ()
+#1  0x0000ff28ce790680 in ?? ()
+Backtrace stopped: previous frame identical to this frame (corrupt stack?)
+
+Thread 4 (LWP 21672 "pool-10"):
+#0  0x0000ff290d528428 in ?? ()
+#1  0x00000001ec004430 in ?? ()
+Backtrace stopped: previous frame identical to this frame (corrupt stack?)
+
+Thread 3 (LWP 22083 "futures-timer"):
+#0  0x0000ff290d58a224 in ?? ()
+#1  0x0000ff28cf1aff60 in ?? ()
+Backtrace stopped: previous frame inner to this frame (corrupt stack?)
+
+Thread 2 (LWP 23699 "pool-11"):
+#0  0x0000ff290d58a224 in ?? ()
+#1  0x0000ab3d27c14920 in ?? ()
+Backtrace stopped: previous frame inner to this frame (corrupt stack?)
+
+Thread 1 (LWP 19773 "gnome-shell"):
+#0  0x0000ff290d52eb80 in ?? ()
+#1  0x00000020d9788f04 in ?? ()
+Backtrace stopped: previous frame identical to this frame (corrupt stack?)
+[Inferior 1 (process 19773) detached]

@@ -1,0 +1,34 @@
+{"event":"app","name":"Browse"}
+{"event":"app","name":"Calculator"}
+{"error":null,"event":"did","ok":true}
+ok    open "Calculator"  (678 ms)  {"open":"app","opened_app":"Calculator","retargeted":true,"via":"activate"}
+{"error":null,"event":"did","ok":true}
+{"event":"picture","look":30,"ms":64}
+ok    click [C]  (371 ms)  {"via":"hid-events"}
+{"error":null,"event":"did","ok":true}
+{"event":"picture","look":30,"ms":63}
+ok    click [7]  (369 ms)  {"via":"hid-events"}
+ok    has field: 7  (0 ms)  field "7"
+{"event":"app","name":"Characters"}
+{"error":null,"event":"did","ok":true}
+{"event":"picture","look":28,"ms":62}
+{"event":"picture","look":41,"ms":128}
+ok    open "Characters"  (1108 ms)  {"open":"app","opened_app":"Characters","retargeted":true,"via":"launch"}
+ok    in Characters  (0 ms)  
+{"event":"app","name":"Text Editor"}
+{"error":null,"event":"did","ok":true}
+{"event":"picture","look":35,"ms":122}
+ok    open "Text Editor"  (750 ms)  {"open":"app","opened_app":"Text Editor","retargeted":true,"via":"activate"}
+{"error":null,"event":"did","ok":true}
+{"event":"picture","look":45,"ms":99}
+ok    press ctrl+t  (396 ms)  {"via":"hid-events"}
+{"error":null,"event":"did","ok":true}
+{"event":"picture","look":36,"ms":88}
+ok    type "the short film"  (642 ms)  {"via":"hid-events"}
+{"event":"app","name":"Files"}
+{"error":null,"event":"did","ok":true}
+{"event":"picture","look":35,"ms":87}
+{"event":"picture","look":6,"ms":165}
+ok    open "Files"  (1641 ms)  {"open":"app","opened_app":"Files","retargeted":true,"via":"activate"}
+{"event":"picture","look":7,"ms":169}
+Done

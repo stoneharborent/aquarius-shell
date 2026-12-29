@@ -1,0 +1,45 @@
+Miracle's test, 2026-12-29 07:32
+github.com/stoneharborent/aquarius-shell cc68644b363c, 2026-12-29
+
+2026-12-29 07:31:31  “What is 24 times 18?”
+    2.28  app  name: Calculator
+    2.80  did  ok: True
+    5.00  did  ok: True
+    5.39  did  ok: True
+    5.88  did  ok: True
+    7.09  say  text: 24 times 18 is 432.
+    7.09  done: 24 times 18 is 432.
+
+2026-12-29 07:32:33  “Write: buy two SD cards and charge the Komodo batteries”
+    2.95  app  name: Text Editor
+    2.97  did  ok: True
+    3.20  did  ok: True
+    4.42  did  ok: True
+    5.66  say  text: It's in a new page.
+    5.66  done: It's in a new page.
+
+2026-12-29 07:32:44  “Make a new folder called Shoot Day 3”
+    0.26  app  name: Text Editor
+    5.04  app  name: Files
+    5.05  did  ok: True
+    6.65  did  ok: True
+    9.13  did  ok: True
+    9.80  did  ok: True
+   13.12  say  text: The folder Shoot Day 3 is in your Home folder.
+   13.12  done: The folder Shoot Day 3 is in your Home folder.
+
+The brain:
+Started miracle-agent-brain.service - Miracle's brain.
+Claude thinks (claude, claude-haiku-5-5)
+turn 1: looked 0.00 s, first words after 0.77 s, 1540 tokens in (0 kept), 14 out, did open press type press
+turn 2: looked 0.43 s, first words after 0.73 s, 3017 tokens in (0 kept), None out, did nothing
+Stopping miracle-agent-brain.service - Miracle's brain...
+Stopped miracle-agent-brain.service - Miracle's brain.
+Started miracle-agent-brain.service - Miracle's brain.
+Claude thinks (claude, claude-haiku-5-5)
+turn 1: looked 0.00 s, first words after 0.77 s, 1548 tokens in (0 kept), 22 out, did open press type
+turn 2: looked 0.45 s, first words after 0.73 s, 2922 tokens in (0 kept), None out, did nothing
+turn 1: looked 0.60 s, first words after 0.73 s, 2922 tokens in (0 kept), 16 out, did open press type press
+turn 2: looked twice in 2.48 s, first words after 0.73 s, 3032 tokens in (0 kept), None out, did nothing
+
+All of this is on your clipboard now. Paste it into our chat.

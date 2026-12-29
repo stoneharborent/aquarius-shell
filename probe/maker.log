@@ -1,0 +1,61 @@
+{"event":"app","name":"Firefox"}
+{"event":"app","name":"Firefox"}
+{"error":null,"event":"did","ok":true}
+ok    open "https://downloadcenter.nikonimglib.com/en/index.html"  (1424 ms)  {"open":"url","opened_app":"Firefox","retargeted":true,"via":"launch"}
+{"event":"picture","ms":568}
+{"event":"picture","ms":253}
+{"event":"picture","ms":251}
+{"event":"picture","ms":251}
+{"event":"picture","ms":248}
+{"error":null,"event":"did","ok":true}
+{"event":"picture","ms":253}
+ok    wait 6000  (7539 ms)  {"via":"noop"}
+{"event":"picture","ms":260}
+ok    now  (41 ms)  {"app":"org.mozilla.firefox","asks":[],"chosen":[],"focus":null,"name":"Firefox","panel":false,"private":false,"trouble":null}
+ok    see  (0 ms)  Firefox: 
+    #1 tab "Nikon ZR firmware at DuckDuckGo"
+    #2 tab "Nikon | Download Center · selected"
+    #3 button "Open a new tab (Ctrl+T)"
+    #4 button "Search and manage tabs"
+    #5 button "Minimize"
+    #6 button "Restore Down"
+    #7 button "Close"
+    #8 button "Close tab"
+    #9 button "Close tab"
+    #10 button "Sidebars · Show sidebar (Alt+Ctrl+Z)"
+    #11 button "Reload"
+    #12 button "Account"
+    #13 button "Extensions"
+    #14 button "Firefox · Open application menu"
+    #15 field "Search with Google or enter address · downloadcenter.nikonimglib.com/en/index.html"
+    #16 button "View site information · Verified by: DigiCert Inc"
+    #17 button "Enter Reader View"
+    #18 button "Bookmark this page (Ctrl+D)"
+    #19 document "Nikon | Download Center"
+    #20 link "Nikon"
+    #21 link "Select language"
+    #22 link "List"
+    #23 link "ZR Firmware Version 2.00"
+    #24 row ""
+    #25 cell "Index of Nikon Online Documentation Online documentation for Nikon cameras and related products can also be accessed via the Index of Nikon Online Documentation"
+    #26 link "NIKKOR Z 24-70mm f/2.8 S II Firmware Version 1.10"
+    #27 link "Index of Nikon Online Documentation"
+    #28 link "Downloading RED LUTs Compatible with ZR"
+    #29 link "NIKKOR Z 14-24mm f/2.8 S Firmware Version 1.10"
+    #30 link "Z 9 Firmware Version 5.33"
+    #31 link "Z 8 Firmware Version 3.12"
+    #32 button "Back"
+    #33 button "Forward"
+    #34 text "English \u{f105}"
+    #35 text "English"
+    #36 text "Nikon"
+    #37 text "Download CenterDownload manuals, software, and firmware for digital cameras and other imaging devices. Before proceeding, read the description, cautions, and do"
+    #38 text "Download Center"
+    #39 text "What’s New\u{f105}"
+    #40 text "What’s New"
+    #41 text "\u{f105}List"
+    #42 text "Firmware"
+    #43 text "Download manuals, software, and firmware for digital cameras and other imaging devices. Before proceeding, read the description, cautions, and download and inst"
+    #44 text "Search by Product Name"
+    #45 text "Search by Product Name"
+Done

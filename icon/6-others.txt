@@ -1,0 +1,2 @@
+('[{"id":2141328059,"title":"New Document (Draft) - Text Editor","app":"org.gnome.TextEditor","x":252,"y":140,"width":700,"height":520},{"id":2141328058,"title":"Home","app":"miracleos-files","x":137,"y":58,"width":930,"height":685}]',)
+()

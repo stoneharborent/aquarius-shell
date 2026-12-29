@@ -1,0 +1,255 @@
+/usr/bin/gdb
+/usr/bin/strace
+The image is sha256:69337c3abe95e2589ba2035af70b328da20ad2f61b1faed2d7d980e122ffef62, made 2026-12-29 07:41:35.106082732 +0000 UTC.
+The MiracleOS desktop is in the image.
+  OK    logged in to MiracleOS (MiracleOS:GNOME)
+
+== At rest
+nothing is open: the engine paints 1 times a second
+     works:  quickshell 11%, gnome-shell 5%
+       0.3 pictures a second  miracle-backdrop “miracle-backdrop”
+       0.3 pictures a second  miracle-bar “miracle-bar”
+
+== The tries of hands.sh
+after calculator: the engine paints 0 times a second
+     works:  
+       0.0 pictures a second  miracle-backdrop “miracle-backdrop”
+       0.0 pictures a second  org.gnome.Calculator “Calculator” in front
+       0.0 pictures a second  null “”
+       0.0 pictures a second  miracle-bar “miracle-bar”
+after text: the engine paints 36 times a second
+     works:  quickshell 23%, gnome-shell 12%
+       0.3 pictures a second  miracle-backdrop “miracle-backdrop”
+       0.0 pictures a second  org.gnome.Calculator “Calculator”
+       0.0 pictures a second  null “”
+      31.3 pictures a second  org.gnome.TextEditor “shoot list.txt (~/Docume” in front
+       5.7 pictures a second  miracle-bar “miracle-bar”
+  /var/home/tester/Documents/shoot list.txt: buy two SD cards and charge the Komodo batteries
+after text-again: the engine paints 33 times a second
+     works:  
+       0.0 pictures a second  miracle-backdrop “miracle-backdrop”
+       0.0 pictures a second  org.gnome.Calculator “Calculator”
+      33.3 pictures a second  org.gnome.TextEditor “shoot list.txt (~/Docume” in front
+       0.0 pictures a second  miracle-bar “miracle-bar”
+  /var/home/tester/Documents/shoot list.txt: naïve café – “quoted”
+after files: the engine paints 0 times a second
+     works:  
+       0.0 pictures a second  miracle-backdrop “miracle-backdrop”
+       0.0 pictures a second  org.gnome.Calculator “Calculator”
+       0.0 pictures a second  org.gnome.TextEditor “shoot list.txt (~/Docume”
+       0.0 pictures a second  miracleos-files “Home” in front
+       0.0 pictures a second  miracle-bar “miracle-bar”
+after for-good: the engine paints 0 times a second
+     works:  
+       0.0 pictures a second  miracle-backdrop “miracle-backdrop”
+       0.0 pictures a second  org.gnome.Calculator “Calculator”
+       0.0 pictures a second  org.gnome.TextEditor “shoot list.txt (~/Docume”
+       0.0 pictures a second  miracleos-files “Home” in front
+       0.0 pictures a second  miracle-bar “miracle-bar”
+grep: results/for-good.log: No such file or directory
+  FAIL  its question isn't seen
+  OK    the folder is gone
+after downloads: the engine paints 6 times a second
+     works:  gnome-shell 100%, qs 48%
+       0.0 pictures a second  miracle-backdrop “miracle-backdrop”
+       0.0 pictures a second  org.gnome.Calculator “Calculator”
+       0.0 pictures a second  org.gnome.TextEditor “shoot list.txt (~/Docume”
+       3.0 pictures a second  miracleos-files “Home”
+       2.7 pictures a second  miracleos-files “Downloads” in front
+       0.0 pictures a second  miracle-bar “miracle-bar”
+     in two seconds it said:
+12
+            12 QQuickWindowPrivate::updateDirtyNodes():
+  14185 packer    20   0  829980 265228  83304 S  16.5   1.6   0:06.39 QSGRend+
+3083 results/downloads/strace.txt
+   1082 <...
+   1048 futex
+    245 write
+    239 ppoll
+    135 openat
+    112 recvmsg
+    108 getpid
+     83 read
+     29 sendmsg
+      1 restart_syscall
+      1 madvise
+after aside: the engine paints 0 times a second
+     works:  
+       0.0 pictures a second  miracle-backdrop “miracle-backdrop”
+       0.0 pictures a second  org.gnome.Calculator “Calculator”
+       0.0 pictures a second  miracleos-files “Home”
+       0.0 pictures a second  miracleos-files “Downloads”
+       0.0 pictures a second  org.gnome.TextEditor “left open (Draft) - Text” in front
+       0.0 pictures a second  miracle-bar “miracle-bar”
+after settings: the engine paints 7 times a second
+     works:  gnome-shell 100%, qs 54%
+       0.0 pictures a second  miracle-backdrop “miracle-backdrop”
+       0.0 pictures a second  org.gnome.Calculator “Calculator”
+       3.3 pictures a second  miracleos-files “Home”
+       3.3 pictures a second  miracleos-files “Downloads”
+       0.0 pictures a second  org.gnome.TextEditor “left open (Draft) - Text”
+       0.0 pictures a second  miracleos-settings “Settings” in front
+       0.0 pictures a second  miracle-bar “miracle-bar”
+     in two seconds it said:
+14
+            14 QQuickWindowPrivate::updateDirtyNodes():
+3626 results/said-all.txt
+
+== What changes it
+still: the engine paints 7 times a second
+     works:  gnome-shell 100%, qs 54%
+       0.0 pictures a second  miracle-backdrop “miracle-backdrop”
+       0.0 pictures a second  org.gnome.Calculator “Calculator”
+       3.3 pictures a second  miracleos-files “Home”
+       3.3 pictures a second  miracleos-files “Downloads”
+       0.0 pictures a second  org.gnome.TextEditor “left open (Draft) - Text”
+       0.0 pictures a second  miracleos-settings “Settings” in front
+       0.0 pictures a second  miracle-bar “miracle-bar”
+     in two seconds it said:
+14
+            14 QQuickWindowPrivate::updateDirtyNodes():
+{"app":"","held":false,"control":false} {'position': (0, 0), 'size': (1204, 753), 'output-name': 'Meta-0', 'mapping-id': '9c434d18-4373-429d-aa26-6c3c4cc28c16'}
+with the mouse in the corner: the engine paints 7 times a second
+     works:  gnome-shell 100%, qs 53%
+       0.0 pictures a second  miracle-backdrop “miracle-backdrop”
+       0.0 pictures a second  org.gnome.Calculator “Calculator”
+       3.3 pictures a second  miracleos-files “Home”
+       3.3 pictures a second  miracleos-files “Downloads”
+       0.0 pictures a second  org.gnome.TextEditor “left open (Draft) - Text”
+       0.0 pictures a second  miracleos-settings “Settings” in front
+       0.0 pictures a second  miracle-bar “miracle-bar”
+     in two seconds it said:
+14
+            14 QQuickWindowPrivate::updateDirtyNodes():
+Home
+with Files in front: the engine paints 3 times a second
+     works:  gnome-shell 66%, qs 33%
+       0.0 pictures a second  miracle-backdrop “miracle-backdrop”
+       0.0 pictures a second  org.gnome.Calculator “Calculator”
+       0.0 pictures a second  miracleos-files “Downloads”
+       0.0 pictures a second  org.gnome.TextEditor “left open (Draft) - Text”
+       0.0 pictures a second  miracleos-settings “Settings”
+       3.3 pictures a second  miracleos-files “Home” in front
+       0.0 pictures a second  miracle-bar “miracle-bar”
+     in two seconds it said:
+7
+             7 QQuickWindowPrivate::updateDirtyNodes():
+{"app":"miracleos-files","held":false,"control":false} {'position': (0, 0), 'size': (1204, 753), 'output-name': 'Meta-0', 'mapping-id': 'ae8367b1-241a-4dd1-a547-dde8c57540cd'}
+with Files in front, the mouse in it: the engine paints 3 times a second
+     works:  gnome-shell 67%, qs 33%
+       0.0 pictures a second  miracle-backdrop “miracle-backdrop”
+       0.0 pictures a second  org.gnome.Calculator “Calculator”
+       0.0 pictures a second  miracleos-files “Downloads”
+       0.0 pictures a second  org.gnome.TextEditor “left open (Draft) - Text”
+       0.0 pictures a second  miracleos-settings “Settings”
+       3.3 pictures a second  miracleos-files “Home” in front
+       0.0 pictures a second  miracle-bar “miracle-bar”
+     in two seconds it said:
+7
+             7 QQuickWindowPrivate::updateDirtyNodes():
+{"app":"","held":false,"control":false} {'position': (0, 0), 'size': (1204, 753), 'output-name': 'Meta-0', 'mapping-id': '058e559f-db12-4a12-b3cd-694818c24bbc'}
+left open (Draft) - Text Editor
+with the Text Editor in front: the engine paints 33 times a second
+     works:  
+       0.0 pictures a second  miracle-backdrop “miracle-backdrop”
+       0.0 pictures a second  org.gnome.Calculator “Calculator”
+       0.0 pictures a second  miracleos-files “Downloads”
+       0.0 pictures a second  miracleos-settings “Settings”
+       0.0 pictures a second  miracleos-files “Home”
+      33.3 pictures a second  org.gnome.TextEditor “left open (Draft) - Text” in front
+       0.0 pictures a second  miracle-bar “miracle-bar”
+
+== Browse's first window while Files paints
+ok    alone  (976 ms, listed after 976 ms)
+['1120x693 hidden']
+with Browse: the engine paints 1 times a second
+     works:  gnome-shell 3%, firefox 2%
+       0.0 pictures a second  miracle-backdrop “miracle-backdrop”
+       0.0 pictures a second  org.gnome.Calculator “Calculator”
+       0.0 pictures a second  miracleos-files “Downloads”
+       0.0 pictures a second  miracleos-settings “Settings”
+       0.0 pictures a second  miracleos-files “Home”
+       0.0 pictures a second  org.gnome.TextEditor “left open (Draft) - Text”
+       0.7 pictures a second  miracleos-browser “Browse” in front
+       0.0 pictures a second  miracle-bar “miracle-bar”
+Files stands still:
+['1204x705 seen maximized']
+
+== Files from the start
+  INFO: Launching config: "/usr/share/aquarius-shell/files.qml"
+  INFO: Shell ID: "232686040cbc12668a391d487b2d628d" Path ID "232686040cbc12668a391d487b2d628d"
+  INFO: Saving logs to "/run/user/1000/quickshell/by-id/0n3ql2tqt/log.qslog"
+  INFO: Configuration Loaded
+as always, one window: the engine paints 0 times a second
+     works:  
+       0.0 pictures a second  miracle-backdrop “miracle-backdrop”
+       0.0 pictures a second  org.gnome.Calculator “Calculator”
+       0.0 pictures a second  miracleos-settings “Settings”
+       0.0 pictures a second  org.gnome.TextEditor “left open (Draft) - Text”
+       0.0 pictures a second  miracleos-browser “Browse”
+       0.0 pictures a second  miracleos-files “Home” in front
+       0.0 pictures a second  miracle-bar “miracle-bar”
+as always, two windows: the engine paints 6 times a second
+     works:  gnome-shell 100%, qs 50%
+       0.0 pictures a second  miracle-backdrop “miracle-backdrop”
+       0.0 pictures a second  org.gnome.Calculator “Calculator”
+       0.0 pictures a second  miracleos-settings “Settings”
+       0.0 pictures a second  org.gnome.TextEditor “left open (Draft) - Text”
+       0.0 pictures a second  miracleos-browser “Browse”
+       3.0 pictures a second  miracleos-files “Home”
+       3.0 pictures a second  miracleos-files “Downloads” in front
+       0.0 pictures a second  miracle-bar “miracle-bar”
+     in two seconds it said:
+11
+            11 QQuickWindowPrivate::updateDirtyNodes():
+  INFO: Launching config: "/usr/share/aquarius-shell/files.qml"
+  INFO: Shell ID: "232686040cbc12668a391d487b2d628d" Path ID "232686040cbc12668a391d487b2d628d"
+  INFO: Saving logs to "/run/user/1000/quickshell/by-id/3p3dm2tqt/log.qslog"
+  INFO: Configuration Loaded
+painted by Qt itself, one window: the engine paints 0 times a second
+     works:  
+       0.0 pictures a second  miracle-backdrop “miracle-backdrop”
+       0.0 pictures a second  org.gnome.Calculator “Calculator”
+       0.0 pictures a second  miracleos-settings “Settings”
+       0.0 pictures a second  org.gnome.TextEditor “left open (Draft) - Text”
+       0.0 pictures a second  miracleos-browser “Browse”
+       0.0 pictures a second  miracleos-files “Home” in front
+       0.0 pictures a second  miracle-bar “miracle-bar”
+painted by Qt itself, two windows: the engine paints 0 times a second
+     works:  
+       0.0 pictures a second  miracle-backdrop “miracle-backdrop”
+       0.0 pictures a second  org.gnome.Calculator “Calculator”
+       0.0 pictures a second  miracleos-settings “Settings”
+       0.0 pictures a second  org.gnome.TextEditor “left open (Draft) - Text”
+       0.0 pictures a second  miracleos-browser “Browse”
+       0.0 pictures a second  miracleos-files “Home”
+       0.0 pictures a second  miracleos-files “Downloads” in front
+       0.0 pictures a second  miracle-bar “miracle-bar”
+  INFO: Launching config: "/usr/share/aquarius-shell/files.qml"
+  INFO: Shell ID: "232686040cbc12668a391d487b2d628d" Path ID "232686040cbc12668a391d487b2d628d"
+  INFO: Saving logs to "/run/user/1000/quickshell/by-id/qq3ym2tqt/log.qslog"
+  INFO: Configuration Loaded
+without our setting for hidden windows, one window: the engine paints 0 times a second
+     works:  
+       0.0 pictures a second  miracle-backdrop “miracle-backdrop”
+       0.0 pictures a second  org.gnome.Calculator “Calculator”
+       0.0 pictures a second  miracleos-settings “Settings”
+       0.0 pictures a second  org.gnome.TextEditor “left open (Draft) - Text”
+       0.0 pictures a second  miracleos-browser “Browse”
+       0.0 pictures a second  miracleos-files “Home” in front
+       0.0 pictures a second  miracle-bar “miracle-bar”
+without our setting for hidden windows, two windows: the engine paints 6 times a second
+     works:  gnome-shell 100%, qs 52%
+       0.0 pictures a second  miracle-backdrop “miracle-backdrop”
+       0.0 pictures a second  org.gnome.Calculator “Calculator”
+       0.0 pictures a second  miracleos-settings “Settings”
+       0.0 pictures a second  org.gnome.TextEditor “left open (Draft) - Text”
+       0.0 pictures a second  miracleos-browser “Browse”
+       3.0 pictures a second  miracleos-files “Home”
+       3.0 pictures a second  miracleos-files “Downloads” in front
+       0.0 pictures a second  miracle-bar “miracle-bar”
+     in two seconds it said:
+12
+            12 QQuickWindowPrivate::updateDirtyNodes():
+
+1 problem(s)

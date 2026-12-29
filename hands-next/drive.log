@@ -1,0 +1,114 @@
+{"event":"app","name":"Text Editor"}
+{"event":"app","name":"Settings"}
+{"error":null,"event":"did","ok":true}
+ok    open "Miracle Drive settings"  (1243 ms)  {"open":"app","opened_app":"Settings","retargeted":true,"via":"activate"}
+ok    in Settings  (0 ms)  
+{"event":"picture","look":7,"ms":164}
+{"event":"picture","look":6,"ms":164}
+{"event":"picture","look":6,"ms":166}
+{"error":null,"event":"did","ok":true}
+ok    wait 2000  (2662 ms)  {"via":"noop"}
+{"event":"picture","look":7,"ms":166}
+ok    now  (7 ms)  {"app":"miracleos-settings","asks":[],"changed_since":null,"chosen":[],"focus":{"about":"","in":null,"lines":false,"name":"Find a setting","on":false,"role":"field","web":false},"name":"Settings","panel":false,"private":false,"trouble":null}
+ok    see  (0 ms)  Settings: 
+    #1 button "Close"
+    #2 button "Put away"
+    #3 button "Fill the screen"
+    #4 field "Find a setting"
+    #5 tab "Color and look"
+    #6 tab "Screen"
+    #7 tab "Sound"
+    #8 tab "Networks"
+    #9 tab "Bluetooth"
+    #10 checkbox "Drops · on"
+    #11 tab "Notifications"
+    #12 checkbox "Exports · off"
+    #13 tab "Projects and apps"
+    #14 checkbox "Films · on"
+    #15 tab "Keyboard and trackpad"
+    #16 checkbox "Music · off"
+    #17 tab "Easier to use"
+    #18 checkbox "Story worlds · on"
+    #19 tab "You"
+    #20 button "Signed in · you@example.com"
+    #21 tab "Battery"
+    #22 tab "This computer"
+    #23 button "Where your Drive lives · Home, Miracle Drive"
+    #24 text "More than fits here"
+{"event":"app","name":"Files"}
+{"error":null,"event":"did","ok":true}
+ok    open "Miracle Drive"  (2542 ms)  {"open":"folder","opened_app":"Files","retargeted":true,"via":"launch"}
+ok    has row:Exports  (0 ms)  row "Exports · In your Drive, not here yet"
+{"error":null,"event":"did","ok":true}
+{"event":"picture","look":373,"ms":772}
+ok    press [row:Exports]  (889 ms)  {"element":{"label":"In your Drive, not here yet","role":"row","title":"Exports"},"via":"ax-press"}
+{"error":null,"event":"did","ok":true}
+{"event":"picture","look":7,"ms":217}
+ok    press return  (1011 ms)  {"via":"hid-events"}
+ok    has row:Horizon  (0 ms)  row "Horizon · In your Drive, not here yet"
+ok    see  (0 ms)  Files: 
+    #1 button "New"
+    #2 button "Exports"
+    #3 tab "Grid · selected"
+    #4 tab "List"
+    #5 tab "Columns"
+    #6 button "Close"
+    #7 button "Put away"
+    #8 button "Fill the screen"
+    #9 row "Horizon · In your Drive, not here yet"
+    #10 tab "Give it a folder"
+    #11 link "Miracle Drive"
+    #12 tab "Drops"
+    #13 tab "Films"
+    #14 tab "Story worlds"
+    #15 tab "Exports · In your Drive, not here yet · selected"
+    #16 tab "Music · In your Drive, not here yet"
+    #17 tab "Home"
+    #18 tab "Documents"
+    #19 tab "Downloads"
+    #20 tab "Trash"
+    #21 text "Short film"
+    #22 text "This computer"
+{"error":null,"event":"did","ok":true}
+{"event":"picture","look":9,"ms":383}
+ok    press [row:Horizon]  (1034 ms)  {"element":{"label":"In your Drive, not here yet","role":"row","title":"Horizon"},"via":"ax-press"}
+{"event":"log","line":"confirm true: Delete “Horizon” for good?"}
+{"event":"picture","look":8,"ms":383}
+ok    ask Delete “Horizon” for good?  (4489 ms)  yes
+{"error":null,"event":"did","ok":true}
+{"event":"picture","look":9,"ms":217}
+ok    press delete  (2665 ms)  {"via":"hid-events"}
+ok    has for good?  (0 ms)  button "Keep it · Delete “Horizon” for good? It is only in your Drive, and there is no Trash for that. It goes from all of your devices."
+{"event":"picture","look":618,"ms":1135}
+ok    now  (56 ms)  {"app":"miracleos-files","asks":["Delete “Horizon” for good?","It is only in your Drive, and there is no Trash for that. It goes from all of your devices."],"changed_since":null,"chosen":["Horizon"],"focus":null,"name":"Files","panel":true,"private":false,"trouble":null}
+ok    see  (0 ms)  Files: 
+    #1 button "Keep it · Delete “Horizon” for good? It is only in your Drive, and there is no Trash for that. It goes from all of your devices."
+    #2 button "Delete · Delete “Horizon” for good? It is only in your Drive, and there is no Trash for that. It goes from all of your devices."
+    #3 text "It is only in your Drive, and there is no Trash for that. It goes from all of your devices. · Delete “Horizon” for good? It is only in your Drive, and there is no Trash for that. It goes from all of your devices."
+{"error":null,"event":"did","ok":true}
+ok    press [button:Delete]  (2069 ms)  {"element":{"label":null,"role":"button","title":"Delete"},"via":"ax-press"}
+ok    lacks row:Horizon  (0 ms)  
+ok    see  (0 ms)  Files: 
+    #1 button "New"
+    #2 button "Exports"
+    #3 tab "Grid · selected"
+    #4 tab "List"
+    #5 tab "Columns"
+    #6 button "Close"
+    #7 button "Put away"
+    #8 button "Fill the screen"
+    #9 tab "Give it a folder"
+    #10 link "Miracle Drive"
+    #11 tab "Drops"
+    #12 tab "Films"
+    #13 tab "Story worlds"
+    #14 tab "Exports · In your Drive, not here yet · selected"
+    #15 tab "Music · In your Drive, not here yet"
+    #16 tab "Home"
+    #17 tab "Documents"
+    #18 tab "Downloads"
+    #19 tab "Trash"
+    #20 text "Short film"
+    #21 text "This computer"
+{"event":"picture","look":853,"ms":1286}
+Done

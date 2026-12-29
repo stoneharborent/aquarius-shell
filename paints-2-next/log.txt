@@ -1,0 +1,124 @@
+/usr/bin/gdb
+/usr/bin/strace
+The image is sha256:69337c3abe95e2589ba2035af70b328da20ad2f61b1faed2d7d980e122ffef62, made 2026-12-29 07:41:35.106082732 +0000 UTC.
+The MiracleOS desktop is in the image.
+  OK    logged in to MiracleOS (MiracleOS:GNOME)
+
+== At rest
+nothing is open: the engine paints 0 times a second
+     works:  gnome-software 27%
+       0.0 pictures a second  miracle-backdrop “miracle-backdrop”
+       0.0 pictures a second  miracle-bar “miracle-bar”
+
+== The tries of hands.sh
+after calculator: the engine paints 0 times a second
+     works:  
+       0.0 pictures a second  miracle-backdrop “miracle-backdrop”
+       0.0 pictures a second  org.gnome.Calculator “Calculator” in front
+       0.0 pictures a second  null “”
+       0.0 pictures a second  miracle-bar “miracle-bar”
+after text: the engine paints 32 times a second
+     works:  quickshell 25%, gnome-shell 21%
+       0.7 pictures a second  miracle-backdrop “miracle-backdrop”
+       0.0 pictures a second  org.gnome.Calculator “Calculator”
+       0.0 pictures a second  null “”
+      29.0 pictures a second  org.gnome.TextEditor “shoot list.txt (~/Docume” in front
+       6.3 pictures a second  miracle-bar “miracle-bar”
+  /var/home/tester/Documents/shoot list.txt: buy two SD cards and charge the Komodo batteries
+after text-again: the engine paints 33 times a second
+     works:  
+       0.0 pictures a second  miracle-backdrop “miracle-backdrop”
+       0.0 pictures a second  org.gnome.Calculator “Calculator”
+      33.3 pictures a second  org.gnome.TextEditor “shoot list.txt (~/Docume” in front
+       0.0 pictures a second  miracle-bar “miracle-bar”
+  /var/home/tester/Documents/shoot list.txt: naïve café – “quoted”
+after files: the engine paints 0 times a second
+     works:  
+       0.0 pictures a second  miracle-backdrop “miracle-backdrop”
+       0.0 pictures a second  org.gnome.Calculator “Calculator”
+       0.0 pictures a second  org.gnome.TextEditor “shoot list.txt (~/Docume”
+       0.0 pictures a second  miracleos-files “Home” in front
+       0.0 pictures a second  miracle-bar “miracle-bar”
+after for-good: the engine paints 0 times a second
+     works:  
+       0.0 pictures a second  miracle-backdrop “miracle-backdrop”
+       0.0 pictures a second  org.gnome.Calculator “Calculator”
+       0.0 pictures a second  org.gnome.TextEditor “shoot list.txt (~/Docume”
+       0.0 pictures a second  miracleos-files “Home” in front
+       0.0 pictures a second  miracle-bar “miracle-bar”
+grep: results/for-good.log: No such file or directory
+  FAIL  its question isn't seen
+  OK    the folder is gone
+after downloads: the engine paints 0 times a second
+     works:  
+       0.0 pictures a second  miracle-backdrop “miracle-backdrop”
+       0.0 pictures a second  org.gnome.Calculator “Calculator”
+       0.0 pictures a second  org.gnome.TextEditor “shoot list.txt (~/Docume”
+       0.0 pictures a second  miracleos-files “Home”
+       0.0 pictures a second  miracleos-files “Downloads” in front
+       0.0 pictures a second  miracle-bar “miracle-bar”
+after aside: the engine paints 3 times a second
+     works:  
+       0.0 pictures a second  miracle-backdrop “miracle-backdrop”
+       0.0 pictures a second  org.gnome.Calculator “Calculator”
+       0.0 pictures a second  miracleos-files “Home”
+       0.0 pictures a second  miracleos-files “Downloads”
+       2.7 pictures a second  org.gnome.TextEditor “left open (Draft) - Text” in front
+       0.0 pictures a second  miracle-bar “miracle-bar”
+after settings: the engine paints 0 times a second
+     works:  
+       0.0 pictures a second  miracle-backdrop “miracle-backdrop”
+       0.0 pictures a second  org.gnome.Calculator “Calculator”
+       0.0 pictures a second  miracleos-files “Home”
+       0.0 pictures a second  miracleos-files “Downloads”
+       0.0 pictures a second  org.gnome.TextEditor “left open (Draft) - Text”
+       0.0 pictures a second  miracleos-settings “Settings” in front
+       0.0 pictures a second  miracle-bar “miracle-bar”
+
+== Browse, opened for the first time, with two windows of Files behind it
+Files as my test started it so far: the engine paints 4 times a second
+     works:  gnome-shell 100%, qs 38%
+       0.0 pictures a second  miracle-backdrop “miracle-backdrop”
+       0.0 pictures a second  org.gnome.Calculator “Calculator”
+       0.0 pictures a second  org.gnome.TextEditor “left open (Draft) - Text”
+       0.0 pictures a second  miracleos-settings “Settings”
+       2.0 pictures a second  miracleos-files “Home”
+       2.3 pictures a second  miracleos-files “Downloads” in front
+       0.0 pictures a second  miracle-bar “miracle-bar”
+     in two seconds it said:
+9
+             9 QQuickWindowPrivate::updateDirtyNodes():
+     1: ['1120x693 hidden']
+     2: ['1204x705 seen maximized']
+     3: ['1120x693 hidden']
+     4: ['1120x693 hidden']
+     5: ['1120x693 hidden']
+     6: ['1120x693 hidden']
+     7: ['1120x693 hidden']
+     8: ['1120x693 hidden']
+     9: ['1120x693 hidden']
+     10: ['1120x693 hidden']
+  Files as my test started it so far: 9 of 10 hidden
+Files with the setting: the engine paints 0 times a second
+     works:  
+       0.0 pictures a second  miracle-backdrop “miracle-backdrop”
+       0.0 pictures a second  org.gnome.Calculator “Calculator”
+       0.0 pictures a second  org.gnome.TextEditor “left open (Draft) - Text”
+       0.0 pictures a second  miracleos-browser “Browse”
+       0.0 pictures a second  miracleos-settings “Settings”
+       0.0 pictures a second  miracleos-files “Home”
+       0.0 pictures a second  miracleos-files “Downloads” in front
+       0.0 pictures a second  miracle-bar “miracle-bar”
+     1: ['1204x705 seen maximized']
+     2: ['1204x705 seen maximized']
+     3: ['1204x705 seen maximized']
+     4: ['1204x705 seen maximized']
+     5: ['1204x705 seen maximized']
+     6: ['1204x705 seen maximized']
+     7: ['1204x705 seen maximized']
+     8: ['1204x705 seen maximized']
+     9: ['1204x705 seen maximized']
+     10: ['1204x705 seen maximized']
+  Files with the setting: 0 of 10 hidden
+
+1 problem(s)

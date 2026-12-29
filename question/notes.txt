@@ -1,0 +1,281 @@
+Monitoring bus message stream.
+‣ Type=method_call  Endian=l  Flags=2  Version=1 Cookie=550  Timestamp="Mon 2026-12-28 21:58:27.151073 UTC"
+  Sender=:1.14  Destination=org.freedesktop.Notifications  Path=/org/freedesktop/Notifications  Interface=org.freedesktop.Notifications  Member=Notify
+  UniqueName=:1.14
+  MESSAGE "susssasa{sv}i" {
+          STRING "Software";
+          UINT32 0;
+          STRING "org.gnome.Software";
+          STRING "Could Not Check for Updates Recently";
+          STRING "Updates may have been paused due to being on a metered network, power saver mode, or game mode";
+          ARRAY "s" {
+                  STRING "default";
+                  STRING "";
+                  STRING "button-0";
+                  STRING "Check for Updates";
+          };
+          ARRAY "{sv}" {
+                  DICT_ENTRY "sv" {
+                          STRING "urgency";
+                          VARIANT "y" {
+                                  BYTE 1;
+                          };
+                  };
+                  DICT_ENTRY "sv" {
+                          STRING "desktop-entry";
+                          VARIANT "s" {
+                                  STRING "org.gnome.Software";
+                          };
+                  };
+          };
+          INT32 -1;
+  };
+
+‣ Type=method_call  Endian=l  Flags=0  Version=1 Cookie=7  Timestamp="Mon 2026-12-28 21:59:29.413286 UTC"
+  Sender=:1.161  Destination=:1.60  Path=/org/freedesktop/Notifications  Interface=org.freedesktop.Notifications  Member=GetServerInformation
+  UniqueName=:1.161
+  MESSAGE "" {
+  };
+
+‣ Type=method_call  Endian=l  Flags=0  Version=1 Cookie=8  Timestamp="Mon 2026-12-28 21:59:29.413771 UTC"
+  Sender=:1.161  Destination=:1.60  Path=/org/freedesktop/Notifications  Interface=org.freedesktop.Notifications  Member=GetServerInformation
+  UniqueName=:1.161
+  MESSAGE "" {
+  };
+
+‣ Type=method_call  Endian=l  Flags=0  Version=1 Cookie=9  Timestamp="Mon 2026-12-28 21:59:29.414166 UTC"
+  Sender=:1.161  Destination=:1.60  Path=/org/freedesktop/Notifications  Interface=org.freedesktop.Notifications  Member=Notify
+  UniqueName=:1.161
+  MESSAGE "susssasa{sv}i" {
+          STRING "Probe";
+          UINT32 0;
+          STRING "";
+          STRING "A note";
+          STRING "that goes away by itself";
+          ARRAY "s" {
+          };
+          ARRAY "{sv}" {
+                  DICT_ENTRY "sv" {
+                          STRING "urgency";
+                          VARIANT "y" {
+                                  BYTE 1;
+                          };
+                  };
+                  DICT_ENTRY "sv" {
+                          STRING "sender-pid";
+                          VARIANT "x" {
+                                  INT64 3615;
+                          };
+                  };
+          };
+          INT32 1500;
+  };
+
+‣ Type=method_call  Endian=l  Flags=0  Version=1 Cookie=7  Timestamp="Mon 2026-12-28 21:59:53.786596 UTC"
+  Sender=:1.167  Destination=:1.60  Path=/org/freedesktop/Notifications  Interface=org.freedesktop.Notifications  Member=GetServerInformation
+  UniqueName=:1.167
+  MESSAGE "" {
+  };
+
+‣ Type=method_call  Endian=l  Flags=0  Version=1 Cookie=8  Timestamp="Mon 2026-12-28 21:59:53.787034 UTC"
+  Sender=:1.167  Destination=:1.60  Path=/org/freedesktop/Notifications  Interface=org.freedesktop.Notifications  Member=GetServerInformation
+  UniqueName=:1.167
+  MESSAGE "" {
+  };
+
+‣ Type=method_call  Endian=l  Flags=0  Version=1 Cookie=9  Timestamp="Mon 2026-12-28 21:59:53.787440 UTC"
+  Sender=:1.167  Destination=:1.60  Path=/org/freedesktop/Notifications  Interface=org.freedesktop.Notifications  Member=Notify
+  UniqueName=:1.167
+  MESSAGE "susssasa{sv}i" {
+          STRING "Probe";
+          UINT32 0;
+          STRING "";
+          STRING "A note";
+          STRING "that goes away by itself";
+          ARRAY "s" {
+          };
+          ARRAY "{sv}" {
+                  DICT_ENTRY "sv" {
+                          STRING "urgency";
+                          VARIANT "y" {
+                                  BYTE 1;
+                          };
+                  };
+                  DICT_ENTRY "sv" {
+                          STRING "sender-pid";
+                          VARIANT "x" {
+                                  INT64 3636;
+                          };
+                  };
+          };
+          INT32 1500;
+  };
+
+‣ Type=method_call  Endian=l  Flags=0  Version=1 Cookie=7  Timestamp="Mon 2026-12-28 22:00:17.786504 UTC"
+  Sender=:1.177  Destination=:1.60  Path=/org/freedesktop/Notifications  Interface=org.freedesktop.Notifications  Member=GetServerInformation
+  UniqueName=:1.177
+  MESSAGE "" {
+  };
+
+‣ Type=method_call  Endian=l  Flags=0  Version=1 Cookie=8  Timestamp="Mon 2026-12-28 22:00:17.786927 UTC"
+  Sender=:1.177  Destination=:1.60  Path=/org/freedesktop/Notifications  Interface=org.freedesktop.Notifications  Member=GetServerInformation
+  UniqueName=:1.177
+  MESSAGE "" {
+  };
+
+‣ Type=method_call  Endian=l  Flags=0  Version=1 Cookie=9  Timestamp="Mon 2026-12-28 22:00:17.787340 UTC"
+  Sender=:1.177  Destination=:1.60  Path=/org/freedesktop/Notifications  Interface=org.freedesktop.Notifications  Member=Notify
+  UniqueName=:1.177
+  MESSAGE "susssasa{sv}i" {
+          STRING "Probe";
+          UINT32 0;
+          STRING "";
+          STRING "A note";
+          STRING "that goes away by itself";
+          ARRAY "s" {
+          };
+          ARRAY "{sv}" {
+                  DICT_ENTRY "sv" {
+                          STRING "urgency";
+                          VARIANT "y" {
+                                  BYTE 1;
+                          };
+                  };
+                  DICT_ENTRY "sv" {
+                          STRING "sender-pid";
+                          VARIANT "x" {
+                                  INT64 3702;
+                          };
+                  };
+          };
+          INT32 1500;
+  };
+
+‣ Type=method_call  Endian=l  Flags=0  Version=1 Cookie=7  Timestamp="Mon 2026-12-28 22:00:37.623989 UTC"
+  Sender=:1.181  Destination=:1.60  Path=/org/freedesktop/Notifications  Interface=org.freedesktop.Notifications  Member=GetServerInformation
+  UniqueName=:1.181
+  MESSAGE "" {
+  };
+
+‣ Type=method_call  Endian=l  Flags=0  Version=1 Cookie=8  Timestamp="Mon 2026-12-28 22:00:37.624454 UTC"
+  Sender=:1.181  Destination=:1.60  Path=/org/freedesktop/Notifications  Interface=org.freedesktop.Notifications  Member=GetServerInformation
+  UniqueName=:1.181
+  MESSAGE "" {
+  };
+
+‣ Type=method_call  Endian=l  Flags=0  Version=1 Cookie=9  Timestamp="Mon 2026-12-28 22:00:37.624852 UTC"
+  Sender=:1.181  Destination=:1.60  Path=/org/freedesktop/Notifications  Interface=org.freedesktop.Notifications  Member=Notify
+  UniqueName=:1.181
+  MESSAGE "susssasa{sv}i" {
+          STRING "Probe";
+          UINT32 0;
+          STRING "";
+          STRING "A note";
+          STRING "that goes away by itself";
+          ARRAY "s" {
+          };
+          ARRAY "{sv}" {
+                  DICT_ENTRY "sv" {
+                          STRING "urgency";
+                          VARIANT "y" {
+                                  BYTE 1;
+                          };
+                  };
+                  DICT_ENTRY "sv" {
+                          STRING "sender-pid";
+                          VARIANT "x" {
+                                  INT64 3722;
+                          };
+                  };
+          };
+          INT32 4000;
+  };
+
+‣ Type=method_call  Endian=l  Flags=0  Version=1 Cookie=7  Timestamp="Mon 2026-12-28 22:01:00.916963 UTC"
+  Sender=:1.187  Destination=:1.60  Path=/org/freedesktop/Notifications  Interface=org.freedesktop.Notifications  Member=GetServerInformation
+  UniqueName=:1.187
+  MESSAGE "" {
+  };
+
+‣ Type=method_call  Endian=l  Flags=0  Version=1 Cookie=8  Timestamp="Mon 2026-12-28 22:01:00.917412 UTC"
+  Sender=:1.187  Destination=:1.60  Path=/org/freedesktop/Notifications  Interface=org.freedesktop.Notifications  Member=GetServerInformation
+  UniqueName=:1.187
+  MESSAGE "" {
+  };
+
+‣ Type=method_call  Endian=l  Flags=0  Version=1 Cookie=9  Timestamp="Mon 2026-12-28 22:01:00.917781 UTC"
+  Sender=:1.187  Destination=:1.60  Path=/org/freedesktop/Notifications  Interface=org.freedesktop.Notifications  Member=Notify
+  UniqueName=:1.187
+  MESSAGE "susssasa{sv}i" {
+          STRING "Probe";
+          UINT32 0;
+          STRING "";
+          STRING "A note";
+          STRING "that goes away by itself";
+          ARRAY "s" {
+          };
+          ARRAY "{sv}" {
+                  DICT_ENTRY "sv" {
+                          STRING "urgency";
+                          VARIANT "y" {
+                                  BYTE 1;
+                          };
+                  };
+                  DICT_ENTRY "sv" {
+                          STRING "sender-pid";
+                          VARIANT "x" {
+                                  INT64 3743;
+                          };
+                  };
+          };
+          INT32 4000;
+  };
+
+‣ Type=method_call  Endian=l  Flags=0  Version=1 Cookie=7  Timestamp="Mon 2026-12-28 22:01:23.429460 UTC"
+  Sender=:1.193  Destination=:1.60  Path=/org/freedesktop/Notifications  Interface=org.freedesktop.Notifications  Member=GetServerInformation
+  UniqueName=:1.193
+  MESSAGE "" {
+  };
+
+‣ Type=method_call  Endian=l  Flags=0  Version=1 Cookie=8  Timestamp="Mon 2026-12-28 22:01:23.429922 UTC"
+  Sender=:1.193  Destination=:1.60  Path=/org/freedesktop/Notifications  Interface=org.freedesktop.Notifications  Member=GetServerInformation
+  UniqueName=:1.193
+  MESSAGE "" {
+  };
+
+‣ Type=method_call  Endian=l  Flags=0  Version=1 Cookie=9  Timestamp="Mon 2026-12-28 22:01:23.430360 UTC"
+  Sender=:1.193  Destination=:1.60  Path=/org/freedesktop/Notifications  Interface=org.freedesktop.Notifications  Member=Notify
+  UniqueName=:1.193
+  MESSAGE "susssasa{sv}i" {
+          STRING "Probe";
+          UINT32 0;
+          STRING "";
+          STRING "A note";
+          STRING "that goes away by itself";
+          ARRAY "s" {
+          };
+          ARRAY "{sv}" {
+                  DICT_ENTRY "sv" {
+                          STRING "urgency";
+                          VARIANT "y" {
+                                  BYTE 1;
+                          };
+                  };
+                  DICT_ENTRY "sv" {
+                          STRING "sender-pid";
+                          VARIANT "x" {
+                                  INT64 3765;
+                          };
+                  };
+          };
+          INT32 4000;
+  };
+
+‣ Type=signal  Endian=l  Flags=1  Version=1 Cookie=-1  Timestamp="Mon 2026-12-28 22:04:15.739639 UTC"
+  Sender=org.freedesktop.DBus.Local  Path=/org/freedesktop/DBus/Local  Interface=org.freedesktop.DBus.Local  Member=Disconnected
+  Monotonic=1224293457  Realtime=1798495455739639
+  UniqueName=org.freedesktop.DBus.Local  WellKnownNames=org.freedesktop.DBus.Local
+  MESSAGE "" {
+  };
+
+Connection terminated, exiting.

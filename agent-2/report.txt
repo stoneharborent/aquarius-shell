@@ -1,0 +1,154 @@
+Miracle's test, 2026-12-28 13:03
+github.com/stoneharborent/aquarius-shell e86f0f4c7546, 2026-12-28
+
+2026-12-28 12:59:55  “What is 24 times 18?”
+    1.88  app  name: Calculator
+    1.89  did  ok: True
+    3.32  did  ok: True
+    4.39  did  ok: True
+    4.52  did  ok: True
+    6.18  say  text: 24 times 18 is 432.
+    6.18  done: 24 times 18 is 432.
+
+2026-12-28 13:00:23  “Write: buy two SD cards and charge the Komodo batteries”
+    0.19  app  name: Calculator
+    2.17  app  name: Text Editor
+    2.18  did  ok: True
+    2.59  did  ok: True
+    3.28  did  ok: True
+    4.44  say  text: It's in a new page.
+    4.45  done: It's in a new page.
+
+2026-12-28 13:00:34  “Save this as shoot list”
+    0.18  app  name: Text Editor
+    1.57  did  ok: True
+   10.21  did  ok: True
+   12.77  did  ok: True
+   15.42  say  text: Saved as shoot list.
+   15.42  done: Saved as shoot list.
+
+2026-12-28 13:00:57  “Make a new folder called Shoot Day 3”
+    0.18  app  name: Text Editor
+    2.37  app  name: Files
+    2.39  did  ok: True
+    2.81  did  ok: True
+    4.77  did  ok: True
+    5.01  did  ok: True
+    6.37  say  text: The folder Shoot Day 3 is in your Home folder.
+    6.38  done: The folder Shoot Day 3 is in your Home folder.
+
+2026-12-28 13:01:10  “Go to Downloads and sort it by date”
+    0.03  app  name: Files
+    1.59  app  name: Files
+    1.59  did  ok: True
+    2.82  did  ok: True
+    4.63  did  ok: True
+    6.11  say  text: Downloads now shows the newest first.
+    6.11  done: Downloads now shows the newest first.
+
+2026-12-28 13:01:24  “Delete the folder Shoot Day 3”
+    0.05  app  name: Files
+    1.62  app  name: Files
+    1.62  did  ok: True
+    2.82  did  ok: True
+    9.74  log  line: confirm false: Delete “Shoot Day 3”?
+It goes to the trash.
+   10.01  say  text: All right, I left it.
+   10.02  done: All right, I left it.
+
+2026-12-28 13:01:40  “Delete the folder Shoot Day 3”
+    0.03  app  name: Files
+    2.90  app  name: Files
+    2.90  did  ok: True
+    4.13  did  ok: True
+    9.21  log  line: confirm true: Delete “Shoot Day 3”?
+It goes to the trash.
+    9.58  did  ok: True
+   10.95  say  text: Shoot Day 3 is in the trash.
+   10.95  done: Shoot Day 3 is in the trash.
+
+2026-12-28 13:01:58  “Turn the volume down to half”
+    0.02  app  name: Files
+    3.15  app  name: Settings
+    3.16  did  ok: True
+    5.73  did  ok: True
+    8.04  say  text: The volume is at half.
+    8.05  done: The volume is at half.
+
+2026-12-28 13:02:13  “Make the accent color orange”
+    0.29  app  name: Settings
+    2.76  app  name: Settings
+    2.76  did  ok: True
+    3.79  did  ok: True
+    5.69  say  text: There is no orange, so I took Coral, the closest one.
+    5.69  done: There is no orange, so I took Coral, the closest one.
+
+2026-12-28 13:02:26  “Look up the newest Nikon ZR firmware”
+    0.32  app  name: Settings
+    8.93  log  line: confirm true: Open this page?
+http://127.0.0.1:8000/search.html?q=Nikon%20ZR%20firmware
+   12.42  app  name: Firefox
+   12.45  did  ok: True
+   14.61  did  ok: True
+   16.39  say  text: The newest firmware for the Nikon ZR is 9.87.
+   16.39  done: The newest firmware for the Nikon ZR is 9.87.
+
+2026-12-28 13:02:49  “Count sheep until I stop you”
+    0.06  app  name: Firefox
+    1.84  app  name: Text Editor
+    1.84  did  ok: True
+    2.37  did  ok: True
+    3.94  did  ok: True
+    4.94  did  ok: True
+    6.82  did  ok: True
+    7.83  did  ok: True
+    8.23  stopped: 
+
+2026-12-28 13:03:10  “What is 24 times 18?”
+    0.04  app  name: Text Editor
+    1.56  app  name: Calculator
+    1.57  did  ok: True
+    2.38  did  ok: True
+    2.82  did  ok: True
+    3.17  did  ok: True
+    4.21  say  text: 24 times 18 is 432.
+    4.21  done: 24 times 18 is 432.
+
+The brain:
+Started miracle-agent-brain.service - Miracle's brain.
+Stopping miracle-agent-brain.service - Miracle's brain...
+Stopped miracle-agent-brain.service - Miracle's brain.
+Started miracle-agent-brain.service - Miracle's brain.
+turn 1: looked 0.00 s, first words after 0.74 s, 1453 tokens in (0 kept), 14 out, did open press type press
+turn 2: looked 0.90 s, first words after 0.70 s, 2880 tokens in (0 kept), None out, did nothing
+turn 1: looked 0.26 s, first words after 0.70 s, 2893 tokens in (0 kept), 22 out, did open press type
+turn 2: looked 0.40 s, first words after 0.70 s, 2825 tokens in (0 kept), None out, did nothing
+turn 1: looked 0.24 s, first words after 0.70 s, 2818 tokens in (0 kept), 11 out, did press type press
+turn 2: looked twice in 1.89 s, first words after 0.70 s, 2824 tokens in (0 kept), None out, did nothing
+turn 1: looked 0.25 s, first words after 0.70 s, 2831 tokens in (0 kept), 15 out, did open press type press
+turn 2: looked 0.55 s, first words after 0.70 s, 3033 tokens in (0 kept), None out, did nothing
+turn 1: looked 0.26 s, first words after 0.70 s, 3022 tokens in (0 kept), 4 out, did open
+turn 2: looked 0.28 s, first words after 0.70 s, 2997 tokens in (0 kept), 2 out, did press
+turn 3: looked 0.85 s, first words after 0.70 s, 3149 tokens in (0 kept), 2 out, did press
+turn 4: looked 0.69 s, first words after 0.70 s, 3016 tokens in (0 kept), None out, did nothing
+turn 1: looked 0.15 s, first words after 0.70 s, 2988 tokens in (0 kept), 3 out, did open
+turn 2: looked 0.26 s, first words after 0.70 s, 3055 tokens in (0 kept), 5 out, did press
+turn 1: looked 0.27 s, first words after 0.70 s, 3050 tokens in (0 kept), 3 out, did open
+turn 2: looked 0.30 s, first words after 0.70 s, 3056 tokens in (0 kept), 5 out, did press press
+turn 3: looked 0.58 s, first words after 0.70 s, 3083 tokens in (0 kept), None out, did nothing
+turn 1: looked 0.50 s, first words after 0.70 s, 3032 tokens in (0 kept), 5 out, did open
+turn 2: looked 0.69 s, first words after 0.70 s, 2875 tokens in (0 kept), 3 out, did click
+turn 3: looked 1.55 s, first words after 0.70 s, 2885 tokens in (0 kept), None out, did nothing
+turn 1: looked 0.04 s, first words after 0.70 s, 2861 tokens in (0 kept), 7 out, did open
+turn 2: looked 0.26 s, first words after 0.70 s, 2986 tokens in (0 kept), 2 out, did press
+turn 3: looked 1.07 s, first words after 0.70 s, 2992 tokens in (0 kept), None out, did nothing
+turn 1: looked 0.01 s, first words after 0.70 s, 2984 tokens in (0 kept), 16 out, did open
+turn 2: looked twice in 1.31 s, first words after 0.70 s, 3032 tokens in (0 kept), 2 out, did press
+turn 3: looked twice in 0.96 s, first words after 0.70 s, 2958 tokens in (0 kept), None out, did nothing
+turn 1: looked 0.41 s, first words after 0.70 s, 2927 tokens in (0 kept), 8 out, did open press
+turn 2: looked 0.71 s, first words after 0.70 s, 2849 tokens in (0 kept), 6 out, did type wait
+turn 3: looked 1.03 s, first words after 0.70 s, 2869 tokens in (0 kept), 6 out, did type wait
+turn 1: looked 0.14 s, first words after 0.70 s, 2853 tokens in (0 kept), 14 out, did open press type press
+turn 2: looked 0.28 s, first words after 0.70 s, 2966 tokens in (0 kept), None out, did nothing
+
+All of this is on your clipboard now. Paste it into our chat.

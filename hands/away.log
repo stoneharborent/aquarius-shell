@@ -1,0 +1,10 @@
+{"event":"app","name":"Browse"}
+{"event":"picture","look":22,"ms":166}
+{"event":"picture","look":23,"ms":167}
+{"event":"picture","look":24,"ms":167}
+{"event":"picture","look":23,"ms":166}
+FAIL  in Calculator  (6000 ms)  "Browse" is in front
+{"event":"picture","look":24,"ms":275}
+Stopped("You went to Text Editor, so I stopped.")
+ok    fails the session is over: wait 9000  (1076 ms)  the session is over
+1 went wrong

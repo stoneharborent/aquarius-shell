@@ -1,0 +1,28 @@
+{"event":"app","name":"Files"}
+{"event":"app","name":"Files"}
+{"error":null,"event":"did","ok":true}
+{"event":"picture","look":9,"ms":380}
+ok    open "Miracle Drive"  (4332 ms)  {"open":"folder","opened_app":"Files","retargeted":true,"via":"launch"}
+ok    has row:Films  (0 ms)  row "Films"
+{"error":null,"event":"did","ok":true}
+{"event":"picture","look":9,"ms":380}
+ok    press [row:Films]  (1894 ms)  {"element":{"label":null,"role":"row","title":"Films"},"via":"ax-press"}
+{"event":"log","line":"confirm true: Delete “Films”?"}
+{"event":"picture","look":351,"ms":1049}
+ok    ask Delete “Films”?  (4167 ms)  yes
+{"error":null,"event":"did","ok":true}
+{"event":"picture","look":10,"ms":381}
+ok    press delete  (4003 ms)  {"via":"hid-events"}
+ok    has on all devices?  (0 ms)  button "Keep it · Delete “Films” on all devices? On this computer it goes to the Trash, so it can be brought back. From all others it is gone."
+{"event":"picture","look":894,"ms":2208}
+ok    now  (933 ms)  {"app":"miracleos-files","asks":["Delete “Films” on all devices?","On this computer it goes to the Trash, so it can be brought back. From all others it is gone."],"changed_since":null,"chosen":["Films"],"focus":null,"name":"Files","panel":true,"private":false,"trouble":null}
+ok    see  (0 ms)  Files: 
+    #1 button "Keep it · Delete “Films” on all devices? On this computer it goes to the Trash, so it can be brought back. From all others it is gone."
+    #2 button "Delete · Delete “Films” on all devices? On this computer it goes to the Trash, so it can be brought back. From all others it is gone."
+    #3 text "On this computer it goes to the Trash, so it can be brought back. From all others it is gone. · Delete “Films” on all devices? On this computer it goes to the Trash, so it can be brought back. From all others it is gone."
+{"error":null,"event":"did","ok":true}
+ok    press [Keep it]  (2073 ms)  {"element":{"label":null,"role":"button","title":"Keep it"},"via":"ax-press"}
+ok    lacks on all devices?  (0 ms)  
+ok    has row:Films  (0 ms)  row "Films · selected"
+{"event":"picture","look":809,"ms":1910}
+Done

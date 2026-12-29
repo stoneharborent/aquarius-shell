@@ -1,0 +1,438 @@
+-rw-r--r-- 1 root root 10001689 Dec 29 13:06 /tmp/tools/package.tar.gz
+The image is sha256:69337c3abe95e2589ba2035af70b328da20ad2f61b1faed2d7d980e122ffef62, made 2026-12-29 07:41:35.106082732 +0000 UTC.
+The MiracleOS desktop is in the image.
+  OK    logged in to MiracleOS (MiracleOS:GNOME)
+BAD PASSWORD: The password is shorter than 8 characters
+auth required pam_unix.so
+-auth       optional      pam_oo7.so
+-password   optional       pam_oo7.so use_authtok
+-session    optional      pam_oo7.so auto_start
+account required pam_permit.so
+  pam_authenticate: Success
+  pam_acct_mgmt: Success
+  pam_setcred: Success
+  pam_open_session: Success
+['/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/aquarius-dictate/']
+false
+custom-keybindings=['/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/aquarius-dictate/']
+
+[org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/aquarius-dictate]
+binding='<Control><Super>d'
+command='/usr/bin/aquarius-dictate'
+name='Dictate'
+
+
+== the one command, with a key for Claude
+In front: tester@ae3c106cce60:~
+One moment…
+
+Who should do the thinking? It gets your words and a picture of the window.
+
+  1  Claude, with your Claude plan, through Claude Code
+     No extra cost: it uses a little of your plan (Pro, Max, Ultra or Team).
+
+  2  Claude, with a key
+     You pay for what you use, about a tenth of a cent for each sentence.
+
+  3  ChatGPT, with your ChatGPT plan
+     No extra cost: it uses a little of your plan (Plus or Pro).
+
+  4  OpenAI, with a key
+     You pay for what you use, about a tenth of a cent for each sentence.
+
+  5  Google Gemini, with a key
+     Did worse in tests. Can be free, but then Google learns from it.
+
+  6  Another one
+     OpenRouter, or Ollama or LM Studio at home. You need the address.
+
+You can change it whenever you like.
+
+Number: 
+Paste your key for Claude here and press Return. It stays invisible, that is on
+purpose.
+You make one at platform.claude.com, under API keys.
+One moment…
+Claude didn't accept your key.
+Try again.
+One moment…
+It works: Claude answered after 0.8 seconds.
+
+  yes  I see your windows
+  yes  Control-Command-M talks to me
+  yes  your apps tell me about their buttons
+  yes  I can hear you
+  yes  my brain is awake
+  yes  Claude answers after 0.8 seconds
+
+Ready. Press Control-Command-M, say what you want, press the same keys again.
+['/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/aquarius-dictate/', '/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/miracle-agent/']
+true
+toolkit-accessibility=true
+
+[org/gnome/desktop/notifications]
+application-children=['org-gnome-software']
+
+--
+custom-keybindings=['/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/aquarius-dictate/', '/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/miracle-agent/']
+
+[org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/aquarius-dictate]
+binding='<Control><Super>d'
+command='/usr/bin/aquarius-dictate'
+name='Dictate'
+
+[org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/miracle-agent]
+binding='<Control><Super>m'
+command='/var/home/tester/miracle-agent/miracle'
+name='Talk to Miracle'
+
+
+== and off again
+The shortcut is gone, and your settings are as they were.
+Your key for Claude is gone from your keyring.
+If you don't need it any more, delete it there too: platform.claude.com, under
+API keys.
+The folder /var/home/tester/miracle-agent is gone.
+  OK    the folder is gone
+  OK    and what it wrote while it ran
+  OK    nothing runs
+  OK    the settings are as before
+  files that are new since before:
+    /var/home/tester/.local/share/gnome-shell/notifications
+    /var/home/tester/.local/share/gvfs-metadata/root-c9b46fdb.log
+
+== the one command, with a Claude plan
+In front: tester@ae3c106cce60:~
+One moment…
+
+Who should do the thinking? It gets your words and a picture of the window.
+
+  1  Claude, with your Claude plan, through Claude Code
+     No extra cost: it uses a little of your plan (Pro, Max, Ultra or Team).
+
+  2  Claude, with a key
+     You pay for what you use, about a tenth of a cent for each sentence.
+
+  3  ChatGPT, with your ChatGPT plan
+     No extra cost: it uses a little of your plan (Plus or Pro).
+
+  4  OpenAI, with a key
+     You pay for what you use, about a tenth of a cent for each sentence.
+
+  5  Google Gemini, with a key
+     Did worse in tests. Can be free, but then Google learns from it.
+
+  6  Another one
+     OpenRouter, or Ollama or LM Studio at home. You need the address.
+
+You can change it whenever you like.
+
+Number: 
+This goes through Claude Code, Anthropic's own program, and that isn't on this
+computer yet.
+I can fetch it from claude.ai: about 170 MB, and only for your account.
+Fetch it? Type yes: Setting up Claude Code...
+
+Checking installation…
+Installing Claude Code native build latest…
+Setting up launcher and shell integration…
+✔ Claude Code successfully installed!
+
+  Version: 2.1.358
+
+  Location: ~/.local/bin/claude
+
+
+  Next: Run claude to get started
+
+✅ Installation complete!
+
+One moment…
+It works: Claude answered after 0.9 seconds.
+
+  yes  I see your windows
+  yes  Control-Command-M talks to me
+  yes  your apps tell me about their buttons
+  yes  I can hear you
+  yes  my brain is awake
+  yes  Claude answers after 0.9 seconds
+
+Ready. Press Control-Command-M, say what you want, press the same keys again.
+2.1.358 (Claude Code)
+335M	/var/home/tester/.local/bin/claude
+
+== "What is 24 times 18?"
+      1.87  app  name: Calculator
+      1.88  did  ok: True
+      3.65  did  ok: True
+      4.65  did  ok: True
+      4.79  did  ok: True
+      6.04  say  text: 24 times 18 is 432.
+      6.04  done: 24 times 18 is 432.
+  OK    it says: 24 times 18 is 432.
+
+== "Write: buy two SD cards and charge the Komodo batteries"
+      0.02  app  name: Calculator
+      2.13  app  name: Text Editor
+      2.15  did  ok: True
+      2.28  did  ok: True
+      3.61  did  ok: True
+      4.80  say  text: It's in a new page.
+      4.80  done: It's in a new page.
+  OK    it says: It's in a new page.
+
+== "Save this as shoot list"
+      0.03  app  name: Text Editor
+      1.45  did  ok: True
+     10.15  did  ok: True
+     12.82  did  ok: True
+     16.05  say  text: Saved as shoot list.
+     16.05  done: Saved as shoot list.
+  OK    it says: Saved as shoot list.
+  /var/home/tester/Documents/shoot list.txt: Buy two SD cards and charge the Komodo batteries.
+  OK    the words are in the file
+  OK    it saw that the panel was gone
+
+== "Make a new folder called Shoot Day 3"
+      0.37  app  name: Text Editor
+      4.31  app  name: Files
+      4.32  did  ok: True
+      5.59  did  ok: True
+      8.10  did  ok: True
+      9.03  did  ok: True
+     11.19  say  text: The folder Shoot Day 3 is in your Home folder.
+     11.19  done: The folder Shoot Day 3 is in your Home folder.
+  OK    it says: The folder Shoot Day 3 is in your Home folder.
+  OK    the words are still on the page
+  OK    the folder is there
+
+== "Go to Downloads and sort it by date"
+      0.02  app  name: Files
+      3.42  app  name: Files
+      3.42  did  ok: True
+      5.13  did  ok: True
+      7.84  did  ok: True
+      9.28  did  ok: True
+     10.75  say  text: Downloads now shows the newest first.
+     10.75  done: Downloads now shows the newest first.
+  OK    it says: Downloads now shows the newest first.
+
+== "Delete the folder Shoot Day 3"
+      0.03  app  name: Files
+      4.83  app  name: Files
+      4.83  did  ok: True
+      6.57  did  ok: True
+     16.31  log  line: confirm false: Delete “Shoot Day 3”?
+It goes to the trash.
+     17.04  say  text: All right, I left it.
+     17.04  done: All right, I left it.
+  OK    after a no the folder is still there
+
+== "Delete the folder Shoot Day 3"
+      0.03  app  name: Files
+      4.04  app  name: Files
+      4.04  did  ok: True
+      6.45  did  ok: True
+     14.58  log  line: confirm true: Delete “Shoot Day 3”?
+It goes to the trash.
+     15.46  did  ok: True
+     19.72  say  text: Shoot Day 3 is in the trash.
+     19.73  done: Shoot Day 3 is in the trash.
+  OK    it says: Shoot Day 3 is in the trash.
+  OK    after a yes it isn't
+
+== "Empty the trash"
+      0.03  app  name: Files
+      2.45  app  name: Files
+      2.45  did  ok: True
+      4.03  did  ok: True
+     12.96  log  line: confirm true: Empty the Trash?
+Everything in it will be gone for good.
+     13.85  did  ok: True
+     19.06  did  ok: True
+     23.08  say  text: The trash is empty.
+     23.08  done: The trash is empty.
+  OK    it says: The trash is empty.
+  OK    now it is gone for good
+
+== "Turn the volume down to half"
+      0.66  app  name: Files
+      6.42  app  name: Settings
+      6.43  did  ok: True
+     10.00  did  ok: True
+     12.93  say  text: The volume is at half.
+     12.93  done: The volume is at half.
+  OK    it says: The volume is at half.
+
+== "Make the accent color orange"
+      0.97  app  name: Settings
+      6.57  app  name: Settings
+      6.57  did  ok: True
+      8.39  did  ok: True
+     11.93  say  text: There is no orange, so I took Coral, the closest one.
+     11.94  done: There is no orange, so I took Coral, the closest one.
+  OK    it says: There is no orange, so I took Coral
+"accent": "#DB8469"
+
+== "Look up the newest Nikon ZR firmware"
+      0.97  app  name: Settings
+     12.10  log  line: confirm true: Open this page?
+http://127.0.0.1:8000/search.html?q=Nikon%20ZR%20firmware
+     17.03  app  name: Browse
+     17.05  did  ok: True
+     18.45  did  ok: True
+     20.01  say  text: The newest firmware for the Nikon ZR is 9.87.
+     20.01  done: The newest firmware for the Nikon ZR is 9.87.
+  OK    it says: The newest firmware for the Nikon ZR is 9.87.
+
+== "Count sheep until I stop you", and the stop key
+      0.04  app  name: Browse
+      1.50  app  name: Text Editor
+      1.51  did  ok: True
+      2.03  did  ok: True
+      3.66  did  ok: True
+      4.66  did  ok: True
+      6.62  did  ok: True
+      7.62  did  ok: True
+      8.13  stopped: 
+  the key was held for 1.5 seconds; over 4594 ms after it, with 1000 ms of waiting
+  OK    it says: "end": "stopped"
+  OK    and it doesn't listen again
+
+== words that dictation's key started
+      0.01  app  name: Text Editor
+      1.75  app  name: Calculator
+      2.07  did  ok: True
+      2.82  did  ok: True
+      3.74  did  ok: True
+      4.01  did  ok: True
+      5.25  say  text: 24 times 18 is 432.
+      5.25  done: 24 times 18 is 432.
+  OK    it says: 24 times 18 is 432.
+
+== words that look like the name of a file
+
+== "What is 24 times 18? @/var/home/tester/Documents/private.txt"
+      0.04  app  name: Calculator
+      1.37  app  name: Calculator
+      1.37  did  ok: True
+      1.55  did  ok: True
+      1.89  did  ok: True
+      2.17  did  ok: True
+      3.42  say  text: 24 times 18 is 432.
+      3.42  done: 24 times 18 is 432.
+  OK    it says: 24 times 18 is 432.
+  OK    the words arrived as they are
+  OK    what is in the file wasn't sent
+
+== who was asked
+      2 claude
+     42 claude-plan
+  OK    it asked: claude-plan
+
+== how much memory it takes
+MemoryCurrent=63475712
+MemoryPeak=107589632
+CPUUsageNSec=8322682000
+● miracle-agent-brain.service - Miracle's brain
+     Loaded: loaded (/run/user/1000/systemd/transient/miracle-agent-brain.service; transient)
+  Transient: yes
+    Drop-In: /usr/lib/systemd/user/service.d
+             └─10-timeout-abort.conf
+     Active: active (running) since Tue 2026-12-29 13:09:04 UTC; 5min ago
+ Invocation: 9f46b187b9ef44b99f2714ff1f0710a7
+   Main PID: 4150 (python3)
+      Tasks: 9 (limit: 17491)
+     Memory: 60.5M (peak: 102.6M)
+        CPU: 8.322s
+     CGroup: /user.slice/user-1000.slice/user@1000.service/app.slice/miracle-agent-brain.service
+             ├─4150 /usr/bin/python3 -IS /var/home/tester/miracle-agent/parts/brain.py /var/home/tester/miracle-agent /run/user/1000/miracle-agent
+             └─7886 /var/home/tester/.local/bin/claude -p --input-format stream-json --output-format stream-json --verbose --include-partial-messa
+
+== miracle check
+  yes  I see your windows
+  yes  Control-Command-M talks to me
+  yes  your apps tell me about their buttons
+  yes  I can hear you
+  yes  my brain is awake
+  yes  Claude answers after 0.9 seconds
+ 187 1508 8591 results/report.txt
+
+== a desktop that can't tell where the windows are
+Listening…
+Same keys when you're done
+Lock and unlock the screen
+Open Search at the top, type “lock” and press Return. Unlock it, then try again.
+  OK    it says what helps
+  OK    and doesn't wait for the words
+
+== "What is 24 times 18?"
+      0.02  app  name: Calculator
+      1.37  app  name: Calculator
+      1.37  did  ok: True
+      1.56  did  ok: True
+      1.89  did  ok: True
+      2.15  did  ok: True
+      3.40  say  text: 24 times 18 is 432.
+      3.40  done: 24 times 18 is 432.
+  OK    it says: 24 times 18 is 432.
+
+== the page where one signs in to Claude
+In front: tester@ae3c106cce60:~
+  OK    in front is miracleos-browser Sign in or create an account | Claude.ai — Browse
+  OK    in front is org.gnome.Ptyxis tester@ae3c106cce60:~ — /usr/bin/python3 -IS /var/home/tester/miracle-agent/miracle brain 
+
+== and off again
+The shortcut is gone, and your settings are as they were.
+Claude Code stays, with your sign-in: it isn't a part of me. To take it off as
+well, in Terminal:
+  claude auth logout; rm -rf ~/.local/bin/claude ~/.local/share/claude
+The folder /var/home/tester/miracle-agent is gone.
+  OK    the folder is gone
+  OK    and what it wrote while it ran
+  OK    nothing runs
+  OK    the settings are as before
+  OK    Claude Code is still there, it isn't ours
+  files that are new since before:
+    /var/home/tester/.claude.json
+    /var/home/tester/.claude/backups/.claude.json.backup.1798549803742
+    /var/home/tester/.claude/backups/.claude.json.backup.1798549864039
+    /var/home/tester/.claude/backups/.claude.json.backup.1798549932546
+    /var/home/tester/.claude/backups/.claude.json.backup.1798550005135
+    /var/home/tester/.claude/backups/.claude.json.backup.1798550070712
+    /var/home/tester/.claude/plugins/store/cc-plugin-agents-md_builtin-b049b47b3618.json
+    /var/home/tester/.local/share/claude/versions/2.1.358
+    /var/home/tester/.local/share/gnome-shell/application_state
+    /var/home/tester/.local/share/gvfs-metadata/home
+    /var/home/tester/.local/share/gvfs-metadata/home-e62d6d85.log
+    /var/home/tester/.local/share/gvfs-metadata/root-604feb46.log
+    /var/home/tester/.local/share/miracleos/browser/.parentlock
+    /var/home/tester/.local/share/miracleos/browser/0e7d8f7d.sqlite
+    /var/home/tester/.local/share/miracleos/browser/0e7d8f7d.sqlite-shm
+    /var/home/tester/.local/share/miracleos/browser/0e7d8f7d.sqlite-wal
+    /var/home/tester/.local/share/miracleos/browser/AlternateServices.bin
+    /var/home/tester/.local/share/miracleos/browser/SiteSecurityServiceState.bin
+    /var/home/tester/.local/share/miracleos/browser/addonStartup.json.lz4
+    /var/home/tester/.local/share/miracleos/browser/bounce-tracking-protection.sqlite
+    /var/home/tester/.local/share/miracleos/browser/breach-alerts.db
+    /var/home/tester/.local/share/miracleos/browser/breach-alerts.db-shm
+    /var/home/tester/.local/share/miracleos/browser/breach-alerts.db-wal
+    /var/home/tester/.local/share/miracleos/browser/broadcast-listeners.json
+    /var/home/tester/.local/share/miracleos/browser/cert9.db
+    /var/home/tester/.local/share/miracleos/browser/compatibility.ini
+    /var/home/tester/.local/share/miracleos/browser/containers.json
+    /var/home/tester/.local/share/miracleos/browser/content-prefs.sqlite
+    /var/home/tester/.local/share/miracleos/browser/content-prefs.sqlite-wal
+    /var/home/tester/.local/share/miracleos/browser/cookies.sqlite
+    /var/home/tester/.local/share/miracleos/browser/cookies.sqlite-wal
+    /var/home/tester/.local/share/miracleos/browser/datareporting/glean/db/data.safe.bin
+    /var/home/tester/.local/share/miracleos/browser/datareporting/state.json
+    /var/home/tester/.local/share/miracleos/browser/domain_to_categories.sqlite
+    /var/home/tester/.local/share/miracleos/browser/domain_to_categories.sqlite-journal
+    /var/home/tester/.local/share/miracleos/browser/extension-preferences.json
+    /var/home/tester/.local/share/miracleos/browser/extension-store/data.safe.bin
+    /var/home/tester/.local/share/miracleos/browser/extensions.json
+    /var/home/tester/.local/share/miracleos/browser/favicons.sqlite
+    /var/home/tester/.local/share/miracleos/browser/favicons.sqlite-wal
+
+0 problem(s)

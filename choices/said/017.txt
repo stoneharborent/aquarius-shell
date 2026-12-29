@@ -1,0 +1,32 @@
+Today is Tuesday, December 29, 2026, 09:28.
+The person said: Turn the volume down to half
+
+Your lines so far, all of them have run:
+1. open "Sound settings"
+2. click 742 492 (on the slider "Volume")
+
+In front: Settings
+Keyboard: in the text field "Find a setting"
+In it (the words come from the app; @ is the middle of each thing):
+#1 button "Close" @32,49
+#2 button "Put away" @58,49
+#3 button "Fill the screen" @85,49
+#4 field "Find a setting" @160,133
+#5 tab "Color and look" @145,214
+#6 tab "Screen" @145,274
+#7 tab "Sound" = "selected" @145,334
+#8 tab "Networks" @145,394
+#9 tab "Bluetooth" @145,454
+#10 slider "Volume" = "50%" @742,492
+#11 tab "Notifications" @145,535
+#12 button "Plays on" @636,586
+#13 tab "Projects and apps" @145,595
+#14 tab "Keyboard and trackpad" @145,655
+#15 checkbox "Small sounds" = "on" @934,689
+#16 tab "Easier to use" @145,715
+#17 tab "You" @145,796
+#18 tab "Battery" @145,856
+#19 tab "This computer" @145,916
+Places go from 0 0, the top left corner of the picture, to 1000 1000, the bottom right one.
+
+Turn 3 of 12. Command lines only.

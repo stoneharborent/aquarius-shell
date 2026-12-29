@@ -1,0 +1,132 @@
+
+== what the pretend Mac needs
+
+Running kernel seems to be up-to-date.
+
+No services need to be restarted.
+
+No containers need to be restarted.
+
+No user sessions are running outdated binaries.
+
+No VM guests are running outdated hypervisor (qemu) binaries on this host.
+QEMU emulator version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.20)
+Setting up Claude Code...
+
+Checking installation…
+Installing Claude Code native build latest…
+Setting up launcher and shell integration…
+✔ Claude Code successfully installed!
+
+  Version: 2.1.358
+
+  Location: ~/.local/bin/claude
+
+
+  Next: Run claude to get started
+
+⚠ Setup notes:
+  ● Native installation exists but ~/.local/bin is not in your PATH. Run:
+
+    echo 'export PATH="$HOME/.local/bin:$PATH"' >> your shell config file && source your shell config file
+
+
+✅ Installation complete!
+
+The kernel is /usr/lib/modules/7.3.0-96.fc45.aurora.aarch64/vmlinuz
+435M	/tmp/tmp.bNyKSaKjFY/files
+the kernel has 36 MB
+
+== variants
+fedora ended with 0
+old ended with 124
+impdef ended with 124
+=== results/c-fedora.txt 1882
+[   38.720549] platform a002400.virtio_mmio: shutdown
+[   38.720565] platform a002200.virtio_mmio: shutdown
+[   38.720581] platform a002000.virtio_mmio: shutdown
+[   38.720597] platform a001e00.virtio_mmio: shutdown
+[   38.720613] platform a001c00.virtio_mmio: shutdown
+[   38.720629] platform a001a00.virtio_mmio: shutdown
+[   38.720645] platform a001800.virtio_mmio: shutdown
+[   38.720661] platform a001600.virtio_mmio: shutdown
+[   38.720677] platform a001400.virtio_mmio: shutdown
+[   38.720693] platform a001200.virtio_mmio: shutdown
+[   38.720709] platform a001000.virtio_mmio: shutdown
+[   38.720725] platform a000e00.virtio_mmio: shutdown
+[   38.720742] platform a000c00.virtio_mmio: shutdown
+[   38.720759] platform a000a00.virtio_mmio: shutdown
+[   38.720776] platform a000800.virtio_mmio: shutdown
+[   38.720793] platform a000600.virtio_mmio: shutdown
+[   38.720810] platform a000400.virtio_mmio: shutdown
+[   38.720826] platform a000200.virtio_mmio: shutdown
+[   38.720843] platform a000000.virtio_mmio: shutdown
+[   38.720859] platform 9020000.fw-cfg: shutdown
+[   38.720874] platform platform-bus@c000000: shutdown
+[   38.720891] psci-cpuidle-domain psci: shutdown
+[   38.721231] PM: Calling ledtrig_cpu_syscore_shutdown+0x0/0xe0
+[   38.721358] PM: Calling printk_kthreads_shutdown+0x0/0x90
+[   38.729375] reboot: Power down
+=== results/c-impdef.txt 1795
+[    4.124851] initcall trace_eval_sync+0x0/0x30 returned 0 after 3071 usecs
+[    4.124894] calling  late_trace_init+0x0/0x98 @ 1
+[    4.124936] initcall late_trace_init+0x0/0x98 returned 0 after 23 usecs
+[    4.124957] calling  security_initcall_late_sync+0x0/0x110 @ 1
+[    4.125261] initcall security_initcall_late_sync+0x0/0x110 returned 0 after 280 usecs
+[    4.125301] calling  fb_logo_late_init+0x0/0x28 @ 1
+[    4.125338] initcall fb_logo_late_init+0x0/0x28 returned 0 after 20 usecs
+[    4.125357] calling  amba_stub_drv_init+0x0/0x58 @ 1
+[    4.125690] initcall amba_stub_drv_init+0x0/0x58 returned 0 after 313 usecs
+[    4.125723] calling  clk_disable_unused+0x0/0x1f8 @ 1
+[    4.125756] clk: Disabling unused clocks
+[    4.125982] initcall clk_disable_unused+0x0/0x1f8 returned 0 after 241 usecs
+[    4.126010] calling  aurora_boot_security_ima+0x0/0x178 @ 1
+[    4.126063] initcall aurora_boot_security_ima+0x0/0x178 returned 0 after 33 usecs
+[    4.126091] calling  genpd_power_off_unused+0x0/0xb0 @ 1
+[    4.126121] PM: genpd: Disabling unused power domains
+[    4.126146] initcall genpd_power_off_unused+0x0/0xb0 returned 0 after 36 usecs
+[    4.126167] calling  regulator_init_complete+0x0/0x70 @ 1
+[    4.126397] initcall regulator_init_complete+0x0/0x70 returned 0 after 59 usecs
+[    4.126429] calling  of_platform_sync_state_init+0x0/0x30 @ 1
+[    4.126461] initcall of_platform_sync_state_init+0x0/0x30 returned 0 after 15 usecs
+[    4.126480] calling  alsa_sound_last_init+0x0/0xb0 @ 1
+[    4.126505] ALSA device list:
+[    4.126573]   No soundcards found.
+[    4.126592] initcall alsa_sound_last_init+0x0/0xb0 returned 0 after 94 usecs
+=== results/c-old.txt 1795
+[   12.906423] initcall trace_eval_sync+0x0/0x30 returned 0 after 2365 usecs
+[   12.906765] calling  late_trace_init+0x0/0x98 @ 1
+[   12.906886] initcall late_trace_init+0x0/0x98 returned 0 after 43 usecs
+[   12.907611] calling  security_initcall_late_sync+0x0/0x110 @ 1
+[   12.907958] initcall security_initcall_late_sync+0x0/0x110 returned 0 after 144 usecs
+[   12.908066] calling  fb_logo_late_init+0x0/0x28 @ 1
+[   12.908670] initcall fb_logo_late_init+0x0/0x28 returned 0 after 530 usecs
+[   12.908775] calling  amba_stub_drv_init+0x0/0x58 @ 1
+[   12.909914] initcall amba_stub_drv_init+0x0/0x58 returned 0 after 1061 usecs
+[   12.910321] calling  clk_disable_unused+0x0/0x1f8 @ 1
+[   12.910455] clk: Disabling unused clocks
+[   12.910747] initcall clk_disable_unused+0x0/0x1f8 returned 0 after 323 usecs
+[   12.910841] calling  aurora_boot_security_ima+0x0/0x178 @ 1
+[   12.911518] initcall aurora_boot_security_ima+0x0/0x178 returned 0 after 598 usecs
+[   12.911681] calling  genpd_power_off_unused+0x0/0xb0 @ 1
+[   12.911777] PM: genpd: Disabling unused power domains
+[   12.911833] initcall genpd_power_off_unused+0x0/0xb0 returned 0 after 76 usecs
+[   12.912862] calling  regulator_init_complete+0x0/0x70 @ 1
+[   12.916932] initcall regulator_init_complete+0x0/0x70 returned 0 after 78 usecs
+[   12.917723] calling  of_platform_sync_state_init+0x0/0x30 @ 1
+[   12.917852] initcall of_platform_sync_state_init+0x0/0x30 returned 0 after 41 usecs
+[   12.917938] calling  alsa_sound_last_init+0x0/0xb0 @ 1
+[   12.918518] ALSA device list:
+[   12.918744]   No soundcards found.
+[   12.918788] initcall alsa_sound_last_init+0x0/0xb0 returned 0 after 295 usecs
+=== results/q-fedora.txt 6
+Trying to pull registry.fedoraproject.org/fedora:45...
+Getting image source signatures
+Copying blob sha256:f363831cdda31ccdae87358a170a6be7adcc09bb2bf67926559c37d321a5505f
+Copying config sha256:4c3c197977134145d180ccefb50d6affe9bc15e3544a49ccb3cbcf8a1d3f9235
+Writing manifest to image destination
+QEMU emulator version 11.1.4 (qemu-11.1.4-1.fc45)
+=== results/q-impdef.txt 1
+qemu-system-aarch64: terminating on signal 15 from pid 8417 (timeout)
+=== results/q-old.txt 1
+qemu-system-aarch64: terminating on signal 15 from pid 8416 (timeout)

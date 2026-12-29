@@ -1,0 +1,112 @@
+{"event":"app","name":"Settings"}
+{"event":"app","name":"Browse"}
+{"error":null,"event":"did","ok":true}
+{"event":"picture","look":43,"ms":184}
+ok    open "web"  (2347 ms)  {"open":"app","opened_app":"Browse","retargeted":true,"via":"launch"}
+{"error":null,"event":"did","ok":true}
+{"event":"picture","look":7,"ms":127}
+ok    press ctrl+l  (431 ms)  {"via":"hid-events"}
+{"error":null,"event":"did","ok":true}
+{"event":"picture","look":7,"ms":123}
+ok    type "127.0.0.1:8000/page.html"  (438 ms)  {"via":"hid-events"}
+{"event":"picture","look":8,"ms":123}
+ok    now  (13 ms)  {"app":"miracleos-browser","asks":[],"changed_since":null,"chosen":["127.0.0.1:8000/page.htmlVisit, 127.0.0.1:8000/page.html, Visit"],"focus":{"about":"","in":null,"lines":false,"name":"Search, or type an address","on":false,"role":"field","web":false},"name":"Browse","panel":false,"private":false,"trouble":null}
+{"error":null,"event":"did","ok":true}
+ok    press enter  (448 ms)  {"via":"hid-events"}
+{"event":"picture","look":11,"ms":132}
+ok    has C 3.21  (444 ms)  text "The newest version for the pretend camera is C 3.21 from December 9."
+ok    see  (0 ms)  Browse: 
+    #1 button "Back"
+    #2 field "Search, or type an address · http://127.0.0.1:8000/page.html"
+    #3 button "Load it again"
+    #4 button "Share"
+    #5 button "New page"
+    #6 button "Short film"
+    #7 button "Close"
+    #8 button "Put away"
+    #9 button "Fill the screen"
+    #10 button "About this site"
+    #11 document "Pretend camera firmware"
+    #12 tab "Pretend camera firmware · Pretend camera firmware 127.0.0.1 · selected"
+    #13 button "Close: Pretend camera firmware · Close"
+    #14 button "New page"
+    #15 link "December 9"
+    #16 link "Older versions"
+    #17 link "how to put it on the camera"
+    #18 field "Email address"
+    #19 checkbox "Tell me about new versions · off"
+    #20 password ""
+    #21 combobox "Language"
+    #22 button "Send"
+    #23 button "New private window · Private"
+    #24 button "Forward"
+    #25 text "127.0.0.1"
+    #26 text "Short filmPagesNew page"
+    #27 text "Short film"
+    #28 text "Pretend camera firmware"
+    #29 text "The newest version for the pretend camera is C 3.21 from December 9."
+    #30 text "Older versions and how to put it on the camera."
+    #31 text "Email address"
+    #32 text "Tell me about new versions"
+    #33 text "Password"
+    #34 text "Language English"
+{"error":null,"event":"did","ok":true}
+{"event":"picture","look":10,"ms":126}
+{"event":"picture","look":10,"ms":137}
+ok    type [Email address] a@b.example  (941 ms)  {"element":{"label":null,"role":"field","title":"Email address"},"via":"hid-events"}
+{"event":"picture","look":10,"ms":125}
+ok    now  (10 ms)  {"app":"miracleos-browser","asks":[],"changed_since":null,"chosen":[],"focus":{"about":"","in":null,"lines":false,"name":"Email address","on":false,"role":"field","web":true},"name":"Browse","panel":false,"private":false,"trouble":null}
+{"error":null,"event":"did","ok":true}
+{"event":"picture","look":10,"ms":125}
+ok    press [Tell me about new versions]  (888 ms)  {"element":{"label":null,"role":"checkbox","title":"Tell me about new versions"},"via":"hid-events"}
+{"error":"secure_field","event":"did","ok":false}
+{"event":"picture","look":10,"ms":121}
+ok    fails secure_field: type [password:] secret  (11 ms)  secure_field
+{"error":null,"event":"did","ok":true}
+{"event":"picture","look":9,"ms":118}
+ok    scroll [document: Pretend camera firmware] 0 4000  (874 ms)  {"via":"hid-events"}
+ok    has Better sound  (0 ms)  text "Better sound over USB."
+{"error":null,"event":"did","ok":true}
+{"event":"picture","look":9,"ms":120}
+ok    scroll [document: Pretend camera firmware] 0 -4000  (456 ms)  {"via":"hid-events"}
+{"error":null,"event":"did","ok":true}
+{"event":"picture","look":12,"ms":151}
+ok    press [Send]  (439 ms)  {"element":{"label":null,"role":"button","title":"Send"},"via":"ax-press"}
+{"event":"picture","look":10,"ms":122}
+ok    now  (195 ms)  {"app":"miracleos-browser","asks":[],"changed_since":null,"chosen":[],"focus":{"about":"","in":null,"lines":false,"name":"Send","on":false,"role":"button","web":true},"name":"Browse","panel":false,"private":false,"trouble":null}
+ok    see  (0 ms)  Browse: 
+    #1 button "Back"
+    #2 field "Search, or type an address · http://127.0.0.1:8000/page.html"
+    #3 button "Load it again"
+    #4 button "Share"
+    #5 button "New page"
+    #6 button "Short film"
+    #7 button "Close"
+    #8 button "Put away"
+    #9 button "Fill the screen"
+    #10 button "About this site"
+    #11 document "Sent a@b.example"
+    #12 tab "Sent a@b.example · Sent a@b.example 127.0.0.1 · selected"
+    #13 button "Close: Sent a@b.example · Close"
+    #14 button "New page"
+    #15 link "December 9"
+    #16 link "Older versions"
+    #17 link "how to put it on the camera"
+    #18 field "Email address · a@b.example"
+    #19 checkbox "Tell me about new versions · on"
+    #20 password ""
+    #21 combobox "Language"
+    #22 button "Send"
+    #23 button "New private window · Private"
+    #24 button "Forward"
+    #25 text "127.0.0.1"
+    #26 text "Short filmPagesNew page"
+    #27 text "Short film"
+    #28 text "Pretend camera firmware"
+    #29 text "The newest version for the pretend camera is C 3.21 from December 9."
+    #30 text "Older versions and how to put it on the camera."
+    #31 text "Email address a@b.example"
+    #32 text "Tell me about new versions"
+    #33 text "Password"
+    #34 text "Language English"
+Done

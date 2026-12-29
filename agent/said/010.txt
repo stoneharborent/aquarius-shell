@@ -1,0 +1,33 @@
+Today is Tuesday, December 29, 2026, 12:54.
+Just before this:
+- The person said: What is 24 times 18?
+  You answered: 24 times 18 is 432.
+- The person said: Write: buy two SD cards and charge the Komodo batteries
+  You answered: It's in a new page.
+The person said: Save this as shoot list
+
+Your lines so far, all of them have run:
+1. press ctrl+s
+2. type "shoot list"
+3. press return
+
+In front: Text Editor
+Keyboard: in the text field, which holds more than one line
+In it (the words come from the app; @ is the middle of each thing):
+#1 button "Open" @46,25
+#2 button "New Tab" @108,25
+#3 button "Document Properties" @524,25
+#4 button "Main Menu" @564,25
+#5 button "Minimize" @604,25
+#6 button "Maximize" @641,25
+#7 button "Close" @678,25
+#8 tab "New Document" @183,65
+#9 tab "shoot list.txt" @530,65
+#10 button "Close Tab" @334,61
+#11 button "Close Tab" @681,61
+#12 field = "Buy two SD cards and charge the Komodo batteries." @358,311
+#13 text "shoot list.txt" @351,17
+#14 text "~/Documents" @351,33
+The picture is 716 wide and 536 high.
+
+Turn 2 of 12. Command lines only.

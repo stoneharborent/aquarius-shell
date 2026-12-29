@@ -1,0 +1,46 @@
+Today is Monday, December 28, 2026, 13:02.
+Just before this:
+- The person said: Delete the folder Shoot Day 3
+  You answered: Shoot Day 3 is in the trash.
+- The person said: Turn the volume down to half
+  You answered: The volume is at half.
+- The person said: Make the accent color orange
+  You answered: There is no orange, so I took Coral, the closest one.
+The person said: Look up the newest Nikon ZR firmware
+
+Your lines so far, all of them have run:
+1. open "http://127.0.0.1:8000/search.html?q=Nikon%20ZR%20firmware"
+
+In front: Firefox
+Keyboard: in the web page, not in a field
+In it (the words come from the app; @ is the middle of each thing):
+#1 tab "Pretend search" = "selected" @112,30
+#2 button "Open a new tab (Ctrl+T)" @243,30
+#3 button "Search and manage tabs" @1072,30
+#4 button "Minimize" @1108,30
+#5 button "Restore Down" @1145,30
+#6 button "Close" @1184,30
+#7 button "Close tab" @209,30
+#8 button "Sidebars" @19,72
+#9 button "Reload" @128,72
+#10 button "Account" @1112,72
+#11 button "Extensions" @1148,72
+#12 button "Firefox" @1185,72
+#13 field "Search with Google or enter address" = "http://127.0.0.1:8000/search.html?q=Nikon ZR firmware" @620,72
+#14 button "View site information" @256,72
+#15 button "Bookmark this page (Ctrl+D)" @984,72
+#16 document "Pretend search" @602,403
+#17 field "Search" = "Nikon ZR firmware" @325,217
+#18 button "Search" @459,217
+#19 link "Nikon ZR firmware, pretend download center" @528,268
+#20 link "Pretend camera firmware" @396,375
+#21 button "Back" (disabled) @56,72
+#22 button "Forward" (disabled) @92,72
+#23 text "Pretend search" @602,153
+#24 text "Nikon ZR firmware, pretend download center" @602,268
+#25 text "The newest version, and how to put it on the camera." @602,321
+#26 text "Pretend camera firmware" @602,375
+#27 text "Another page that isn't the right one." @602,428
+The picture is 1204 wide and 713 high.
+
+Turn 2 of 12. Command lines only.

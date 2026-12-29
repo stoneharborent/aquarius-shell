@@ -1,0 +1,2256 @@
+== at once 11:17:33.333
+    ('miracleos-settings', 'Settings', 2489315297, 930, 685)
+    ('org.gnome.TextEditor', 'left open (Draft) - Text Editor', 2489315286, 700, 520)
+    ('miracleos-files', 'Downloads', 2489315295, 930, 685)
+    ('miracleos-files', 'Home', 2489315291, 930, 685)
+    ('org.gnome.Calculator', 'Calculator', 2489315283, 360, 616)
+    ('miracleos-browser', 'Browse', 2489315299, 1120, 693)
+{
+ "now": 0,
+ "clock": 1134613,
+ "last_user_time": 1132119,
+ "space": 0,
+ "grabbed": false,
+ "focus": "miracleos-settings",
+ "modals": null,
+ "windows": [
+  {
+   "id": 2489315282,
+   "app": "miracle-bar",
+   "title": "miracle-bar",
+   "pid": 7357,
+   "type": 2,
+   "frame": "0 0 1204 48",
+   "buffer": "0 0 1204 48",
+   "minimized": false,
+   "hidden": false,
+   "showing": true,
+   "focus": false,
+   "shines": false,
+   "attention": false,
+   "over": null,
+   "modal": false,
+   "wants_keys": null,
+   "skipped": true,
+   "space": 0,
+   "user_time": 879505,
+   "can": false,
+   "actor": {
+    "mapped": true,
+    "visible": true,
+    "opacity": 255,
+    "scale": 1,
+    "size": "1204x48",
+    "at": "0 0",
+    "kids": [
+     "[0xab3d27c7b3e0 MetaSurfaceContainerActorWayland] 1204x48 mapped true content false"
+    ]
+   }
+  },
+  {
+   "id": 2489315281,
+   "app": "miracle-backdrop",
+   "title": "miracle-backdrop",
+   "pid": 7357,
+   "type": 1,
+   "frame": "0 0 1204 753",
+   "buffer": "0 0 1204 753",
+   "minimized": false,
+   "hidden": false,
+   "showing": true,
+   "focus": false,
+   "shines": false,
+   "attention": false,
+   "over": null,
+   "modal": false,
+   "wants_keys": null,
+   "skipped": true,
+   "space": 0,
+   "user_time": 879503,
+   "can": false,
+   "actor": {
+    "mapped": true,
+    "visible": true,
+    "opacity": 255,
+    "scale": 1,
+    "size": "1204x753",
+    "at": "0 0",
+    "kids": [
+     "[0xab3d27c6d040 MetaSurfaceContainerActorWayland] 1204x753 mapped true content false"
+    ]
+   }
+  },
+  {
+   "id": 2489315283,
+   "app": "org.gnome.Calculator",
+   "title": "Calculator",
+   "pid": 7869,
+   "type": 0,
+   "frame": "422 92 360 616",
+   "buffer": "397 67 410 666",
+   "minimized": false,
+   "hidden": false,
+   "showing": true,
+   "focus": false,
+   "shines": false,
+   "attention": false,
+   "over": null,
+   "modal": false,
+   "wants_keys": null,
+   "skipped": false,
+   "space": 0,
+   "user_time": 906967,
+   "can": true,
+   "actor": {
+    "mapped": true,
+    "visible": true,
+    "opacity": 255,
+    "scale": 1,
+    "size": "410x666",
+    "at": "397 67",
+    "kids": [
+     "[0xab3d26db2ce0 MetaSurfaceContainerActorWayland] 410x666 mapped true content false"
+    ]
+   }
+  },
+  {
+   "id": 2489315295,
+   "app": "miracleos-files",
+   "title": "Downloads",
+   "pid": 8187,
+   "type": 0,
+   "frame": "187 58 930 685",
+   "buffer": "187 58 930 685",
+   "minimized": false,
+   "hidden": false,
+   "showing": true,
+   "focus": false,
+   "shines": false,
+   "attention": false,
+   "over": null,
+   "modal": false,
+   "wants_keys": null,
+   "skipped": false,
+   "space": 0,
+   "user_time": 1057164,
+   "can": true,
+   "actor": {
+    "mapped": true,
+    "visible": true,
+    "opacity": 255,
+    "scale": 1,
+    "size": "930x685",
+    "at": "187 58",
+    "kids": [
+     "[0xab3d25b6ba90 MetaSurfaceContainerActorWayland] 930x685 mapped true content false"
+    ]
+   }
+  },
+  {
+   "id": 2489315297,
+   "app": "miracleos-settings",
+   "title": "Settings",
+   "pid": 7357,
+   "type": 0,
+   "frame": "237 58 930 685",
+   "buffer": "237 58 930 685",
+   "minimized": false,
+   "hidden": false,
+   "showing": true,
+   "focus": true,
+   "shines": true,
+   "attention": false,
+   "over": null,
+   "modal": false,
+   "wants_keys": null,
+   "skipped": false,
+   "space": 0,
+   "user_time": 1114364,
+   "can": true,
+   "actor": {
+    "mapped": true,
+    "visible": true,
+    "opacity": 255,
+    "scale": 1,
+    "size": "930x685",
+    "at": "237 58",
+    "kids": [
+     "[0xab3d260488e0 MetaSurfaceContainerActorWayland] 930x685 mapped true content false"
+    ]
+   }
+  },
+  {
+   "id": 2489315291,
+   "app": "miracleos-files",
+   "title": "Home",
+   "pid": 8187,
+   "type": 0,
+   "frame": "137 58 930 685",
+   "buffer": "137 58 930 685",
+   "minimized": false,
+   "hidden": false,
+   "showing": true,
+   "focus": false,
+   "shines": false,
+   "attention": false,
+   "over": null,
+   "modal": false,
+   "wants_keys": null,
+   "skipped": false,
+   "space": 0,
+   "user_time": 1010727,
+   "can": true,
+   "actor": {
+    "mapped": true,
+    "visible": true,
+    "opacity": 255,
+    "scale": 1,
+    "size": "930x685",
+    "at": "137 58",
+    "kids": [
+     "[0xab3d2622b6b0 MetaSurfaceContainerActorWayland] 930x685 mapped true content false"
+    ]
+   }
+  },
+  {
+   "id": 2489315286,
+   "app": "org.gnome.TextEditor",
+   "title": "left open (Draft) - Text Editor",
+   "pid": 7971,
+   "type": 0,
+   "frame": "252 140 700 520",
+   "buffer": "227 115 750 570",
+   "minimized": false,
+   "hidden": false,
+   "showing": true,
+   "focus": false,
+   "shines": false,
+   "attention": false,
+   "over": null,
+   "modal": false,
+   "wants_keys": null,
+   "skipped": false,
+   "space": 0,
+   "user_time": 1077728,
+   "can": true,
+   "actor": {
+    "mapped": true,
+    "visible": true,
+    "opacity": 255,
+    "scale": 1,
+    "size": "750x570",
+    "at": "227 115",
+    "kids": [
+     "[0xab3d262dd4b0 MetaSurfaceContainerActorWayland] 750x570 mapped true content false"
+    ]
+   }
+  },
+  {
+   "id": 2489315299,
+   "app": "miracleos-browser",
+   "title": "Browse",
+   "pid": 8669,
+   "type": 0,
+   "frame": "42 54 1120 693",
+   "buffer": "32 44 1140 713",
+   "minimized": false,
+   "hidden": true,
+   "showing": true,
+   "focus": false,
+   "shines": false,
+   "attention": false,
+   "over": null,
+   "modal": false,
+   "wants_keys": null,
+   "skipped": false,
+   "space": 0,
+   "user_time": 1132119,
+   "can": true,
+   "actor": {
+    "mapped": false,
+    "visible": false,
+    "opacity": 255,
+    "scale": 1,
+    "size": "1140x713",
+    "at": "32 44",
+    "kids": [
+     "[0xab3d2903ad20 MetaSurfaceContainerActorWayland] 1130x703 mapped false content false"
+    ]
+   }
+  }
+ ]
+}
+== ten seconds later 11:17:45.403
+    ('miracleos-settings', 'Settings', 2489315297, 930, 685)
+    ('org.gnome.TextEditor', 'left open (Draft) - Text Editor', 2489315286, 700, 520)
+    ('miracleos-files', 'Downloads', 2489315295, 930, 685)
+    ('miracleos-files', 'Home', 2489315291, 930, 685)
+    ('org.gnome.Calculator', 'Calculator', 2489315283, 360, 616)
+    ('miracleos-browser', 'Browse', 2489315299, 1120, 693)
+{
+ "now": 0,
+ "clock": 1146687,
+ "last_user_time": 1132119,
+ "space": 0,
+ "grabbed": false,
+ "focus": "miracleos-settings",
+ "modals": null,
+ "windows": [
+  {
+   "id": 2489315282,
+   "app": "miracle-bar",
+   "title": "miracle-bar",
+   "pid": 7357,
+   "type": 2,
+   "frame": "0 0 1204 48",
+   "buffer": "0 0 1204 48",
+   "minimized": false,
+   "hidden": false,
+   "showing": true,
+   "focus": false,
+   "shines": false,
+   "attention": false,
+   "over": null,
+   "modal": false,
+   "wants_keys": null,
+   "skipped": true,
+   "space": 0,
+   "user_time": 879505,
+   "can": false,
+   "actor": {
+    "mapped": true,
+    "visible": true,
+    "opacity": 255,
+    "scale": 1,
+    "size": "1204x48",
+    "at": "0 0",
+    "kids": [
+     "[0xab3d27c7b3e0 MetaSurfaceContainerActorWayland] 1204x48 mapped true content false"
+    ]
+   }
+  },
+  {
+   "id": 2489315281,
+   "app": "miracle-backdrop",
+   "title": "miracle-backdrop",
+   "pid": 7357,
+   "type": 1,
+   "frame": "0 0 1204 753",
+   "buffer": "0 0 1204 753",
+   "minimized": false,
+   "hidden": false,
+   "showing": true,
+   "focus": false,
+   "shines": false,
+   "attention": false,
+   "over": null,
+   "modal": false,
+   "wants_keys": null,
+   "skipped": true,
+   "space": 0,
+   "user_time": 879503,
+   "can": false,
+   "actor": {
+    "mapped": true,
+    "visible": true,
+    "opacity": 255,
+    "scale": 1,
+    "size": "1204x753",
+    "at": "0 0",
+    "kids": [
+     "[0xab3d27c6d040 MetaSurfaceContainerActorWayland] 1204x753 mapped true content false"
+    ]
+   }
+  },
+  {
+   "id": 2489315283,
+   "app": "org.gnome.Calculator",
+   "title": "Calculator",
+   "pid": 7869,
+   "type": 0,
+   "frame": "422 92 360 616",
+   "buffer": "397 67 410 666",
+   "minimized": false,
+   "hidden": false,
+   "showing": true,
+   "focus": false,
+   "shines": false,
+   "attention": false,
+   "over": null,
+   "modal": false,
+   "wants_keys": null,
+   "skipped": false,
+   "space": 0,
+   "user_time": 906967,
+   "can": true,
+   "actor": {
+    "mapped": true,
+    "visible": true,
+    "opacity": 255,
+    "scale": 1,
+    "size": "410x666",
+    "at": "397 67",
+    "kids": [
+     "[0xab3d26db2ce0 MetaSurfaceContainerActorWayland] 410x666 mapped true content false"
+    ]
+   }
+  },
+  {
+   "id": 2489315295,
+   "app": "miracleos-files",
+   "title": "Downloads",
+   "pid": 8187,
+   "type": 0,
+   "frame": "187 58 930 685",
+   "buffer": "187 58 930 685",
+   "minimized": false,
+   "hidden": false,
+   "showing": true,
+   "focus": false,
+   "shines": false,
+   "attention": false,
+   "over": null,
+   "modal": false,
+   "wants_keys": null,
+   "skipped": false,
+   "space": 0,
+   "user_time": 1057164,
+   "can": true,
+   "actor": {
+    "mapped": true,
+    "visible": true,
+    "opacity": 255,
+    "scale": 1,
+    "size": "930x685",
+    "at": "187 58",
+    "kids": [
+     "[0xab3d25b6ba90 MetaSurfaceContainerActorWayland] 930x685 mapped true content false"
+    ]
+   }
+  },
+  {
+   "id": 2489315297,
+   "app": "miracleos-settings",
+   "title": "Settings",
+   "pid": 7357,
+   "type": 0,
+   "frame": "237 58 930 685",
+   "buffer": "237 58 930 685",
+   "minimized": false,
+   "hidden": false,
+   "showing": true,
+   "focus": true,
+   "shines": true,
+   "attention": false,
+   "over": null,
+   "modal": false,
+   "wants_keys": null,
+   "skipped": false,
+   "space": 0,
+   "user_time": 1114364,
+   "can": true,
+   "actor": {
+    "mapped": true,
+    "visible": true,
+    "opacity": 255,
+    "scale": 1,
+    "size": "930x685",
+    "at": "237 58",
+    "kids": [
+     "[0xab3d260488e0 MetaSurfaceContainerActorWayland] 930x685 mapped true content false"
+    ]
+   }
+  },
+  {
+   "id": 2489315291,
+   "app": "miracleos-files",
+   "title": "Home",
+   "pid": 8187,
+   "type": 0,
+   "frame": "137 58 930 685",
+   "buffer": "137 58 930 685",
+   "minimized": false,
+   "hidden": false,
+   "showing": true,
+   "focus": false,
+   "shines": false,
+   "attention": false,
+   "over": null,
+   "modal": false,
+   "wants_keys": null,
+   "skipped": false,
+   "space": 0,
+   "user_time": 1010727,
+   "can": true,
+   "actor": {
+    "mapped": true,
+    "visible": true,
+    "opacity": 255,
+    "scale": 1,
+    "size": "930x685",
+    "at": "137 58",
+    "kids": [
+     "[0xab3d2622b6b0 MetaSurfaceContainerActorWayland] 930x685 mapped true content false"
+    ]
+   }
+  },
+  {
+   "id": 2489315286,
+   "app": "org.gnome.TextEditor",
+   "title": "left open (Draft) - Text Editor",
+   "pid": 7971,
+   "type": 0,
+   "frame": "252 140 700 520",
+   "buffer": "227 115 750 570",
+   "minimized": false,
+   "hidden": false,
+   "showing": true,
+   "focus": false,
+   "shines": false,
+   "attention": false,
+   "over": null,
+   "modal": false,
+   "wants_keys": null,
+   "skipped": false,
+   "space": 0,
+   "user_time": 1077728,
+   "can": true,
+   "actor": {
+    "mapped": true,
+    "visible": true,
+    "opacity": 255,
+    "scale": 1,
+    "size": "750x570",
+    "at": "227 115",
+    "kids": [
+     "[0xab3d262dd4b0 MetaSurfaceContainerActorWayland] 750x570 mapped true content false"
+    ]
+   }
+  },
+  {
+   "id": 2489315299,
+   "app": "miracleos-browser",
+   "title": "Browse",
+   "pid": 8669,
+   "type": 0,
+   "frame": "42 54 1120 693",
+   "buffer": "32 44 1140 713",
+   "minimized": false,
+   "hidden": true,
+   "showing": true,
+   "focus": false,
+   "shines": false,
+   "attention": false,
+   "over": null,
+   "modal": false,
+   "wants_keys": null,
+   "skipped": false,
+   "space": 0,
+   "user_time": 1132119,
+   "can": true,
+   "actor": {
+    "mapped": false,
+    "visible": false,
+    "opacity": 255,
+    "scale": 1,
+    "size": "1140x713",
+    "at": "32 44",
+    "kids": [
+     "[0xab3d2903ad20 MetaSurfaceContainerActorWayland] 1130x703 mapped false content false"
+    ]
+   }
+  }
+ ]
+}
+== after it was stopped for a moment 11:17:48.679
+    ('miracleos-settings', 'Settings', 2489315297, 930, 685)
+    ('org.gnome.TextEditor', 'left open (Draft) - Text Editor', 2489315286, 700, 520)
+    ('miracleos-files', 'Downloads', 2489315295, 930, 685)
+    ('miracleos-files', 'Home', 2489315291, 930, 685)
+    ('org.gnome.Calculator', 'Calculator', 2489315283, 360, 616)
+    ('miracleos-browser', 'Browse', 2489315299, 1120, 693)
+{
+ "now": 0,
+ "clock": 1150283,
+ "last_user_time": 1132119,
+ "space": 0,
+ "grabbed": false,
+ "focus": "miracleos-settings",
+ "modals": null,
+ "windows": [
+  {
+   "id": 2489315282,
+   "app": "miracle-bar",
+   "title": "miracle-bar",
+   "pid": 7357,
+   "type": 2,
+   "frame": "0 0 1204 48",
+   "buffer": "0 0 1204 48",
+   "minimized": false,
+   "hidden": false,
+   "showing": true,
+   "focus": false,
+   "shines": false,
+   "attention": false,
+   "over": null,
+   "modal": false,
+   "wants_keys": null,
+   "skipped": true,
+   "space": 0,
+   "user_time": 879505,
+   "can": false,
+   "actor": {
+    "mapped": true,
+    "visible": true,
+    "opacity": 255,
+    "scale": 1,
+    "size": "1204x48",
+    "at": "0 0",
+    "kids": [
+     "[0xab3d27c7b3e0 MetaSurfaceContainerActorWayland] 1204x48 mapped true content false"
+    ]
+   }
+  },
+  {
+   "id": 2489315281,
+   "app": "miracle-backdrop",
+   "title": "miracle-backdrop",
+   "pid": 7357,
+   "type": 1,
+   "frame": "0 0 1204 753",
+   "buffer": "0 0 1204 753",
+   "minimized": false,
+   "hidden": false,
+   "showing": true,
+   "focus": false,
+   "shines": false,
+   "attention": false,
+   "over": null,
+   "modal": false,
+   "wants_keys": null,
+   "skipped": true,
+   "space": 0,
+   "user_time": 879503,
+   "can": false,
+   "actor": {
+    "mapped": true,
+    "visible": true,
+    "opacity": 255,
+    "scale": 1,
+    "size": "1204x753",
+    "at": "0 0",
+    "kids": [
+     "[0xab3d27c6d040 MetaSurfaceContainerActorWayland] 1204x753 mapped true content false"
+    ]
+   }
+  },
+  {
+   "id": 2489315283,
+   "app": "org.gnome.Calculator",
+   "title": "Calculator",
+   "pid": 7869,
+   "type": 0,
+   "frame": "422 92 360 616",
+   "buffer": "397 67 410 666",
+   "minimized": false,
+   "hidden": false,
+   "showing": true,
+   "focus": false,
+   "shines": false,
+   "attention": false,
+   "over": null,
+   "modal": false,
+   "wants_keys": null,
+   "skipped": false,
+   "space": 0,
+   "user_time": 906967,
+   "can": true,
+   "actor": {
+    "mapped": true,
+    "visible": true,
+    "opacity": 255,
+    "scale": 1,
+    "size": "410x666",
+    "at": "397 67",
+    "kids": [
+     "[0xab3d26db2ce0 MetaSurfaceContainerActorWayland] 410x666 mapped true content false"
+    ]
+   }
+  },
+  {
+   "id": 2489315295,
+   "app": "miracleos-files",
+   "title": "Downloads",
+   "pid": 8187,
+   "type": 0,
+   "frame": "187 58 930 685",
+   "buffer": "187 58 930 685",
+   "minimized": false,
+   "hidden": false,
+   "showing": true,
+   "focus": false,
+   "shines": false,
+   "attention": false,
+   "over": null,
+   "modal": false,
+   "wants_keys": null,
+   "skipped": false,
+   "space": 0,
+   "user_time": 1057164,
+   "can": true,
+   "actor": {
+    "mapped": true,
+    "visible": true,
+    "opacity": 255,
+    "scale": 1,
+    "size": "930x685",
+    "at": "187 58",
+    "kids": [
+     "[0xab3d25b6ba90 MetaSurfaceContainerActorWayland] 930x685 mapped true content false"
+    ]
+   }
+  },
+  {
+   "id": 2489315297,
+   "app": "miracleos-settings",
+   "title": "Settings",
+   "pid": 7357,
+   "type": 0,
+   "frame": "237 58 930 685",
+   "buffer": "237 58 930 685",
+   "minimized": false,
+   "hidden": false,
+   "showing": true,
+   "focus": true,
+   "shines": true,
+   "attention": false,
+   "over": null,
+   "modal": false,
+   "wants_keys": null,
+   "skipped": false,
+   "space": 0,
+   "user_time": 1114364,
+   "can": true,
+   "actor": {
+    "mapped": true,
+    "visible": true,
+    "opacity": 255,
+    "scale": 1,
+    "size": "930x685",
+    "at": "237 58",
+    "kids": [
+     "[0xab3d260488e0 MetaSurfaceContainerActorWayland] 930x685 mapped true content false"
+    ]
+   }
+  },
+  {
+   "id": 2489315291,
+   "app": "miracleos-files",
+   "title": "Home",
+   "pid": 8187,
+   "type": 0,
+   "frame": "137 58 930 685",
+   "buffer": "137 58 930 685",
+   "minimized": false,
+   "hidden": false,
+   "showing": true,
+   "focus": false,
+   "shines": false,
+   "attention": false,
+   "over": null,
+   "modal": false,
+   "wants_keys": null,
+   "skipped": false,
+   "space": 0,
+   "user_time": 1010727,
+   "can": true,
+   "actor": {
+    "mapped": true,
+    "visible": true,
+    "opacity": 255,
+    "scale": 1,
+    "size": "930x685",
+    "at": "137 58",
+    "kids": [
+     "[0xab3d2622b6b0 MetaSurfaceContainerActorWayland] 930x685 mapped true content false"
+    ]
+   }
+  },
+  {
+   "id": 2489315286,
+   "app": "org.gnome.TextEditor",
+   "title": "left open (Draft) - Text Editor",
+   "pid": 7971,
+   "type": 0,
+   "frame": "252 140 700 520",
+   "buffer": "227 115 750 570",
+   "minimized": false,
+   "hidden": false,
+   "showing": true,
+   "focus": false,
+   "shines": false,
+   "attention": false,
+   "over": null,
+   "modal": false,
+   "wants_keys": null,
+   "skipped": false,
+   "space": 0,
+   "user_time": 1077728,
+   "can": true,
+   "actor": {
+    "mapped": true,
+    "visible": true,
+    "opacity": 255,
+    "scale": 1,
+    "size": "750x570",
+    "at": "227 115",
+    "kids": [
+     "[0xab3d262dd4b0 MetaSurfaceContainerActorWayland] 750x570 mapped true content false"
+    ]
+   }
+  },
+  {
+   "id": 2489315299,
+   "app": "miracleos-browser",
+   "title": "Browse",
+   "pid": 8669,
+   "type": 0,
+   "frame": "42 54 1120 693",
+   "buffer": "32 44 1140 713",
+   "minimized": false,
+   "hidden": true,
+   "showing": true,
+   "focus": false,
+   "shines": false,
+   "attention": false,
+   "over": null,
+   "modal": false,
+   "wants_keys": null,
+   "skipped": false,
+   "space": 0,
+   "user_time": 1132119,
+   "can": true,
+   "actor": {
+    "mapped": false,
+    "visible": false,
+    "opacity": 255,
+    "scale": 1,
+    "size": "1140x713",
+    "at": "32 44",
+    "kids": [
+     "[0xab3d2903ad20 MetaSurfaceContainerActorWayland] 1130x703 mapped false content false"
+    ]
+   }
+  }
+ ]
+}
+== after a key 11:17:55.193
+    ('miracleos-settings', 'Settings', 2489315297, 930, 685)
+    ('org.gnome.TextEditor', 'left open (Draft) - Text Editor', 2489315286, 700, 520)
+    ('miracleos-files', 'Downloads', 2489315295, 930, 685)
+    ('miracleos-files', 'Home', 2489315291, 930, 685)
+    ('org.gnome.Calculator', 'Calculator', 2489315283, 360, 616)
+    ('miracleos-browser', 'Browse', 2489315299, 1120, 693)
+{
+ "now": 0,
+ "clock": 1156749,
+ "last_user_time": 1152879,
+ "space": 0,
+ "grabbed": false,
+ "focus": "miracleos-settings",
+ "modals": null,
+ "windows": [
+  {
+   "id": 2489315282,
+   "app": "miracle-bar",
+   "title": "miracle-bar",
+   "pid": 7357,
+   "type": 2,
+   "frame": "0 0 1204 48",
+   "buffer": "0 0 1204 48",
+   "minimized": false,
+   "hidden": false,
+   "showing": true,
+   "focus": false,
+   "shines": false,
+   "attention": false,
+   "over": null,
+   "modal": false,
+   "wants_keys": null,
+   "skipped": true,
+   "space": 0,
+   "user_time": 879505,
+   "can": false,
+   "actor": {
+    "mapped": true,
+    "visible": true,
+    "opacity": 255,
+    "scale": 1,
+    "size": "1204x48",
+    "at": "0 0",
+    "kids": [
+     "[0xab3d27c7b3e0 MetaSurfaceContainerActorWayland] 1204x48 mapped true content false"
+    ]
+   }
+  },
+  {
+   "id": 2489315281,
+   "app": "miracle-backdrop",
+   "title": "miracle-backdrop",
+   "pid": 7357,
+   "type": 1,
+   "frame": "0 0 1204 753",
+   "buffer": "0 0 1204 753",
+   "minimized": false,
+   "hidden": false,
+   "showing": true,
+   "focus": false,
+   "shines": false,
+   "attention": false,
+   "over": null,
+   "modal": false,
+   "wants_keys": null,
+   "skipped": true,
+   "space": 0,
+   "user_time": 879503,
+   "can": false,
+   "actor": {
+    "mapped": true,
+    "visible": true,
+    "opacity": 255,
+    "scale": 1,
+    "size": "1204x753",
+    "at": "0 0",
+    "kids": [
+     "[0xab3d27c6d040 MetaSurfaceContainerActorWayland] 1204x753 mapped true content false"
+    ]
+   }
+  },
+  {
+   "id": 2489315283,
+   "app": "org.gnome.Calculator",
+   "title": "Calculator",
+   "pid": 7869,
+   "type": 0,
+   "frame": "422 92 360 616",
+   "buffer": "397 67 410 666",
+   "minimized": false,
+   "hidden": false,
+   "showing": true,
+   "focus": false,
+   "shines": false,
+   "attention": false,
+   "over": null,
+   "modal": false,
+   "wants_keys": null,
+   "skipped": false,
+   "space": 0,
+   "user_time": 906967,
+   "can": true,
+   "actor": {
+    "mapped": true,
+    "visible": true,
+    "opacity": 255,
+    "scale": 1,
+    "size": "410x666",
+    "at": "397 67",
+    "kids": [
+     "[0xab3d26db2ce0 MetaSurfaceContainerActorWayland] 410x666 mapped true content false"
+    ]
+   }
+  },
+  {
+   "id": 2489315295,
+   "app": "miracleos-files",
+   "title": "Downloads",
+   "pid": 8187,
+   "type": 0,
+   "frame": "187 58 930 685",
+   "buffer": "187 58 930 685",
+   "minimized": false,
+   "hidden": false,
+   "showing": true,
+   "focus": false,
+   "shines": false,
+   "attention": false,
+   "over": null,
+   "modal": false,
+   "wants_keys": null,
+   "skipped": false,
+   "space": 0,
+   "user_time": 1057164,
+   "can": true,
+   "actor": {
+    "mapped": true,
+    "visible": true,
+    "opacity": 255,
+    "scale": 1,
+    "size": "930x685",
+    "at": "187 58",
+    "kids": [
+     "[0xab3d25b6ba90 MetaSurfaceContainerActorWayland] 930x685 mapped true content false"
+    ]
+   }
+  },
+  {
+   "id": 2489315297,
+   "app": "miracleos-settings",
+   "title": "Settings",
+   "pid": 7357,
+   "type": 0,
+   "frame": "237 58 930 685",
+   "buffer": "237 58 930 685",
+   "minimized": false,
+   "hidden": false,
+   "showing": true,
+   "focus": true,
+   "shines": true,
+   "attention": false,
+   "over": null,
+   "modal": false,
+   "wants_keys": null,
+   "skipped": false,
+   "space": 0,
+   "user_time": 1152879,
+   "can": true,
+   "actor": {
+    "mapped": true,
+    "visible": true,
+    "opacity": 255,
+    "scale": 1,
+    "size": "930x685",
+    "at": "237 58",
+    "kids": [
+     "[0xab3d260488e0 MetaSurfaceContainerActorWayland] 930x685 mapped true content false"
+    ]
+   }
+  },
+  {
+   "id": 2489315291,
+   "app": "miracleos-files",
+   "title": "Home",
+   "pid": 8187,
+   "type": 0,
+   "frame": "137 58 930 685",
+   "buffer": "137 58 930 685",
+   "minimized": false,
+   "hidden": false,
+   "showing": true,
+   "focus": false,
+   "shines": false,
+   "attention": false,
+   "over": null,
+   "modal": false,
+   "wants_keys": null,
+   "skipped": false,
+   "space": 0,
+   "user_time": 1010727,
+   "can": true,
+   "actor": {
+    "mapped": true,
+    "visible": true,
+    "opacity": 255,
+    "scale": 1,
+    "size": "930x685",
+    "at": "137 58",
+    "kids": [
+     "[0xab3d2622b6b0 MetaSurfaceContainerActorWayland] 930x685 mapped true content false"
+    ]
+   }
+  },
+  {
+   "id": 2489315286,
+   "app": "org.gnome.TextEditor",
+   "title": "left open (Draft) - Text Editor",
+   "pid": 7971,
+   "type": 0,
+   "frame": "252 140 700 520",
+   "buffer": "227 115 750 570",
+   "minimized": false,
+   "hidden": false,
+   "showing": true,
+   "focus": false,
+   "shines": false,
+   "attention": false,
+   "over": null,
+   "modal": false,
+   "wants_keys": null,
+   "skipped": false,
+   "space": 0,
+   "user_time": 1077728,
+   "can": true,
+   "actor": {
+    "mapped": true,
+    "visible": true,
+    "opacity": 255,
+    "scale": 1,
+    "size": "750x570",
+    "at": "227 115",
+    "kids": [
+     "[0xab3d262dd4b0 MetaSurfaceContainerActorWayland] 750x570 mapped true content false"
+    ]
+   }
+  },
+  {
+   "id": 2489315299,
+   "app": "miracleos-browser",
+   "title": "Browse",
+   "pid": 8669,
+   "type": 0,
+   "frame": "42 54 1120 693",
+   "buffer": "32 44 1140 713",
+   "minimized": false,
+   "hidden": true,
+   "showing": true,
+   "focus": false,
+   "shines": false,
+   "attention": false,
+   "over": null,
+   "modal": false,
+   "wants_keys": null,
+   "skipped": false,
+   "space": 0,
+   "user_time": 1132119,
+   "can": true,
+   "actor": {
+    "mapped": false,
+    "visible": false,
+    "opacity": 255,
+    "scale": 1,
+    "size": "1140x713",
+    "at": "32 44",
+    "kids": [
+     "[0xab3d2903ad20 MetaSurfaceContainerActorWayland] 1130x703 mapped false content false"
+    ]
+   }
+  }
+ ]
+}
+== asked from inside the engine 11:17:58.731
+    ('miracleos-settings', 'Settings', 2489315297, 930, 685)
+    ('org.gnome.TextEditor', 'left open (Draft) - Text Editor', 2489315286, 700, 520)
+    ('miracleos-files', 'Downloads', 2489315295, 930, 685)
+    ('miracleos-files', 'Home', 2489315291, 930, 685)
+    ('org.gnome.Calculator', 'Calculator', 2489315283, 360, 616)
+    ('miracleos-browser', 'Browse', 2489315299, 1120, 693)
+{
+ "now": 0,
+ "clock": 1160166,
+ "last_user_time": 1157418,
+ "space": 0,
+ "grabbed": false,
+ "focus": "miracleos-settings",
+ "modals": null,
+ "windows": [
+  {
+   "id": 2489315282,
+   "app": "miracle-bar",
+   "title": "miracle-bar",
+   "pid": 7357,
+   "type": 2,
+   "frame": "0 0 1204 48",
+   "buffer": "0 0 1204 48",
+   "minimized": false,
+   "hidden": false,
+   "showing": true,
+   "focus": false,
+   "shines": false,
+   "attention": false,
+   "over": null,
+   "modal": false,
+   "wants_keys": null,
+   "skipped": true,
+   "space": 0,
+   "user_time": 879505,
+   "can": false,
+   "actor": {
+    "mapped": true,
+    "visible": true,
+    "opacity": 255,
+    "scale": 1,
+    "size": "1204x48",
+    "at": "0 0",
+    "kids": [
+     "[0xab3d27c7b3e0 MetaSurfaceContainerActorWayland] 1204x48 mapped true content false"
+    ]
+   }
+  },
+  {
+   "id": 2489315281,
+   "app": "miracle-backdrop",
+   "title": "miracle-backdrop",
+   "pid": 7357,
+   "type": 1,
+   "frame": "0 0 1204 753",
+   "buffer": "0 0 1204 753",
+   "minimized": false,
+   "hidden": false,
+   "showing": true,
+   "focus": false,
+   "shines": false,
+   "attention": false,
+   "over": null,
+   "modal": false,
+   "wants_keys": null,
+   "skipped": true,
+   "space": 0,
+   "user_time": 879503,
+   "can": false,
+   "actor": {
+    "mapped": true,
+    "visible": true,
+    "opacity": 255,
+    "scale": 1,
+    "size": "1204x753",
+    "at": "0 0",
+    "kids": [
+     "[0xab3d27c6d040 MetaSurfaceContainerActorWayland] 1204x753 mapped true content false"
+    ]
+   }
+  },
+  {
+   "id": 2489315283,
+   "app": "org.gnome.Calculator",
+   "title": "Calculator",
+   "pid": 7869,
+   "type": 0,
+   "frame": "422 92 360 616",
+   "buffer": "397 67 410 666",
+   "minimized": false,
+   "hidden": false,
+   "showing": true,
+   "focus": false,
+   "shines": false,
+   "attention": false,
+   "over": null,
+   "modal": false,
+   "wants_keys": null,
+   "skipped": false,
+   "space": 0,
+   "user_time": 906967,
+   "can": true,
+   "actor": {
+    "mapped": true,
+    "visible": true,
+    "opacity": 255,
+    "scale": 1,
+    "size": "410x666",
+    "at": "397 67",
+    "kids": [
+     "[0xab3d26db2ce0 MetaSurfaceContainerActorWayland] 410x666 mapped true content false"
+    ]
+   }
+  },
+  {
+   "id": 2489315295,
+   "app": "miracleos-files",
+   "title": "Downloads",
+   "pid": 8187,
+   "type": 0,
+   "frame": "187 58 930 685",
+   "buffer": "187 58 930 685",
+   "minimized": false,
+   "hidden": false,
+   "showing": true,
+   "focus": false,
+   "shines": false,
+   "attention": false,
+   "over": null,
+   "modal": false,
+   "wants_keys": null,
+   "skipped": false,
+   "space": 0,
+   "user_time": 1057164,
+   "can": true,
+   "actor": {
+    "mapped": true,
+    "visible": true,
+    "opacity": 255,
+    "scale": 1,
+    "size": "930x685",
+    "at": "187 58",
+    "kids": [
+     "[0xab3d25b6ba90 MetaSurfaceContainerActorWayland] 930x685 mapped true content false"
+    ]
+   }
+  },
+  {
+   "id": 2489315297,
+   "app": "miracleos-settings",
+   "title": "Settings",
+   "pid": 7357,
+   "type": 0,
+   "frame": "237 58 930 685",
+   "buffer": "237 58 930 685",
+   "minimized": false,
+   "hidden": false,
+   "showing": true,
+   "focus": true,
+   "shines": true,
+   "attention": false,
+   "over": null,
+   "modal": false,
+   "wants_keys": null,
+   "skipped": false,
+   "space": 0,
+   "user_time": 1152879,
+   "can": true,
+   "actor": {
+    "mapped": true,
+    "visible": true,
+    "opacity": 255,
+    "scale": 1,
+    "size": "930x685",
+    "at": "237 58",
+    "kids": [
+     "[0xab3d260488e0 MetaSurfaceContainerActorWayland] 930x685 mapped true content false"
+    ]
+   }
+  },
+  {
+   "id": 2489315291,
+   "app": "miracleos-files",
+   "title": "Home",
+   "pid": 8187,
+   "type": 0,
+   "frame": "137 58 930 685",
+   "buffer": "137 58 930 685",
+   "minimized": false,
+   "hidden": false,
+   "showing": true,
+   "focus": false,
+   "shines": false,
+   "attention": false,
+   "over": null,
+   "modal": false,
+   "wants_keys": null,
+   "skipped": false,
+   "space": 0,
+   "user_time": 1010727,
+   "can": true,
+   "actor": {
+    "mapped": true,
+    "visible": true,
+    "opacity": 255,
+    "scale": 1,
+    "size": "930x685",
+    "at": "137 58",
+    "kids": [
+     "[0xab3d2622b6b0 MetaSurfaceContainerActorWayland] 930x685 mapped true content false"
+    ]
+   }
+  },
+  {
+   "id": 2489315286,
+   "app": "org.gnome.TextEditor",
+   "title": "left open (Draft) - Text Editor",
+   "pid": 7971,
+   "type": 0,
+   "frame": "252 140 700 520",
+   "buffer": "227 115 750 570",
+   "minimized": false,
+   "hidden": false,
+   "showing": true,
+   "focus": false,
+   "shines": false,
+   "attention": false,
+   "over": null,
+   "modal": false,
+   "wants_keys": null,
+   "skipped": false,
+   "space": 0,
+   "user_time": 1077728,
+   "can": true,
+   "actor": {
+    "mapped": true,
+    "visible": true,
+    "opacity": 255,
+    "scale": 1,
+    "size": "750x570",
+    "at": "227 115",
+    "kids": [
+     "[0xab3d262dd4b0 MetaSurfaceContainerActorWayland] 750x570 mapped true content false"
+    ]
+   }
+  },
+  {
+   "id": 2489315299,
+   "app": "miracleos-browser",
+   "title": "Browse",
+   "pid": 8669,
+   "type": 0,
+   "frame": "42 54 1120 693",
+   "buffer": "32 44 1140 713",
+   "minimized": false,
+   "hidden": true,
+   "showing": true,
+   "focus": false,
+   "shines": false,
+   "attention": false,
+   "over": null,
+   "modal": false,
+   "wants_keys": null,
+   "skipped": false,
+   "space": 0,
+   "user_time": 1157418,
+   "can": true,
+   "actor": {
+    "mapped": false,
+    "visible": false,
+    "opacity": 255,
+    "scale": 1,
+    "size": "1140x713",
+    "at": "32 44",
+    "kids": [
+     "[0xab3d2903ad20 MetaSurfaceContainerActorWayland] 1130x703 mapped false content false"
+    ]
+   }
+  }
+ ]
+}
+== with a link 11:18:07.296
+    ('miracleos-settings', 'Settings', 2489315297, 930, 685)
+    ('org.gnome.TextEditor', 'left open (Draft) - Text Editor', 2489315286, 700, 520)
+    ('miracleos-files', 'Downloads', 2489315295, 930, 685)
+    ('miracleos-files', 'Home', 2489315291, 930, 685)
+    ('org.gnome.Calculator', 'Calculator', 2489315283, 360, 616)
+    ('miracleos-browser', 'Pretend camera firmware — Browse', 2489315299, 1120, 693)
+{
+ "now": 0,
+ "clock": 1168751,
+ "last_user_time": 1157418,
+ "space": 0,
+ "grabbed": false,
+ "focus": "miracleos-settings",
+ "modals": null,
+ "windows": [
+  {
+   "id": 2489315282,
+   "app": "miracle-bar",
+   "title": "miracle-bar",
+   "pid": 7357,
+   "type": 2,
+   "frame": "0 0 1204 48",
+   "buffer": "0 0 1204 48",
+   "minimized": false,
+   "hidden": false,
+   "showing": true,
+   "focus": false,
+   "shines": false,
+   "attention": false,
+   "over": null,
+   "modal": false,
+   "wants_keys": null,
+   "skipped": true,
+   "space": 0,
+   "user_time": 879505,
+   "can": false,
+   "actor": {
+    "mapped": true,
+    "visible": true,
+    "opacity": 255,
+    "scale": 1,
+    "size": "1204x48",
+    "at": "0 0",
+    "kids": [
+     "[0xab3d27c7b3e0 MetaSurfaceContainerActorWayland] 1204x48 mapped true content false"
+    ]
+   }
+  },
+  {
+   "id": 2489315281,
+   "app": "miracle-backdrop",
+   "title": "miracle-backdrop",
+   "pid": 7357,
+   "type": 1,
+   "frame": "0 0 1204 753",
+   "buffer": "0 0 1204 753",
+   "minimized": false,
+   "hidden": false,
+   "showing": true,
+   "focus": false,
+   "shines": false,
+   "attention": false,
+   "over": null,
+   "modal": false,
+   "wants_keys": null,
+   "skipped": true,
+   "space": 0,
+   "user_time": 879503,
+   "can": false,
+   "actor": {
+    "mapped": true,
+    "visible": true,
+    "opacity": 255,
+    "scale": 1,
+    "size": "1204x753",
+    "at": "0 0",
+    "kids": [
+     "[0xab3d27c6d040 MetaSurfaceContainerActorWayland] 1204x753 mapped true content false"
+    ]
+   }
+  },
+  {
+   "id": 2489315283,
+   "app": "org.gnome.Calculator",
+   "title": "Calculator",
+   "pid": 7869,
+   "type": 0,
+   "frame": "422 92 360 616",
+   "buffer": "397 67 410 666",
+   "minimized": false,
+   "hidden": false,
+   "showing": true,
+   "focus": false,
+   "shines": false,
+   "attention": false,
+   "over": null,
+   "modal": false,
+   "wants_keys": null,
+   "skipped": false,
+   "space": 0,
+   "user_time": 906967,
+   "can": true,
+   "actor": {
+    "mapped": true,
+    "visible": true,
+    "opacity": 255,
+    "scale": 1,
+    "size": "410x666",
+    "at": "397 67",
+    "kids": [
+     "[0xab3d26db2ce0 MetaSurfaceContainerActorWayland] 410x666 mapped true content false"
+    ]
+   }
+  },
+  {
+   "id": 2489315295,
+   "app": "miracleos-files",
+   "title": "Downloads",
+   "pid": 8187,
+   "type": 0,
+   "frame": "187 58 930 685",
+   "buffer": "187 58 930 685",
+   "minimized": false,
+   "hidden": false,
+   "showing": true,
+   "focus": false,
+   "shines": false,
+   "attention": false,
+   "over": null,
+   "modal": false,
+   "wants_keys": null,
+   "skipped": false,
+   "space": 0,
+   "user_time": 1057164,
+   "can": true,
+   "actor": {
+    "mapped": true,
+    "visible": true,
+    "opacity": 255,
+    "scale": 1,
+    "size": "930x685",
+    "at": "187 58",
+    "kids": [
+     "[0xab3d25b6ba90 MetaSurfaceContainerActorWayland] 930x685 mapped true content false"
+    ]
+   }
+  },
+  {
+   "id": 2489315297,
+   "app": "miracleos-settings",
+   "title": "Settings",
+   "pid": 7357,
+   "type": 0,
+   "frame": "237 58 930 685",
+   "buffer": "237 58 930 685",
+   "minimized": false,
+   "hidden": false,
+   "showing": true,
+   "focus": true,
+   "shines": true,
+   "attention": false,
+   "over": null,
+   "modal": false,
+   "wants_keys": null,
+   "skipped": false,
+   "space": 0,
+   "user_time": 1152879,
+   "can": true,
+   "actor": {
+    "mapped": true,
+    "visible": true,
+    "opacity": 255,
+    "scale": 1,
+    "size": "930x685",
+    "at": "237 58",
+    "kids": [
+     "[0xab3d260488e0 MetaSurfaceContainerActorWayland] 930x685 mapped true content false"
+    ]
+   }
+  },
+  {
+   "id": 2489315291,
+   "app": "miracleos-files",
+   "title": "Home",
+   "pid": 8187,
+   "type": 0,
+   "frame": "137 58 930 685",
+   "buffer": "137 58 930 685",
+   "minimized": false,
+   "hidden": false,
+   "showing": true,
+   "focus": false,
+   "shines": false,
+   "attention": false,
+   "over": null,
+   "modal": false,
+   "wants_keys": null,
+   "skipped": false,
+   "space": 0,
+   "user_time": 1010727,
+   "can": true,
+   "actor": {
+    "mapped": true,
+    "visible": true,
+    "opacity": 255,
+    "scale": 1,
+    "size": "930x685",
+    "at": "137 58",
+    "kids": [
+     "[0xab3d2622b6b0 MetaSurfaceContainerActorWayland] 930x685 mapped true content false"
+    ]
+   }
+  },
+  {
+   "id": 2489315286,
+   "app": "org.gnome.TextEditor",
+   "title": "left open (Draft) - Text Editor",
+   "pid": 7971,
+   "type": 0,
+   "frame": "252 140 700 520",
+   "buffer": "227 115 750 570",
+   "minimized": false,
+   "hidden": false,
+   "showing": true,
+   "focus": false,
+   "shines": false,
+   "attention": false,
+   "over": null,
+   "modal": false,
+   "wants_keys": null,
+   "skipped": false,
+   "space": 0,
+   "user_time": 1077728,
+   "can": true,
+   "actor": {
+    "mapped": true,
+    "visible": true,
+    "opacity": 255,
+    "scale": 1,
+    "size": "750x570",
+    "at": "227 115",
+    "kids": [
+     "[0xab3d262dd4b0 MetaSurfaceContainerActorWayland] 750x570 mapped true content false"
+    ]
+   }
+  },
+  {
+   "id": 2489315299,
+   "app": "miracleos-browser",
+   "title": "Pretend camera firmware \u2014 Browse",
+   "pid": 8669,
+   "type": 0,
+   "frame": "42 54 1120 693",
+   "buffer": "32 44 1140 713",
+   "minimized": false,
+   "hidden": true,
+   "showing": true,
+   "focus": false,
+   "shines": false,
+   "attention": false,
+   "over": null,
+   "modal": false,
+   "wants_keys": null,
+   "skipped": false,
+   "space": 0,
+   "user_time": 1157418,
+   "can": true,
+   "actor": {
+    "mapped": false,
+    "visible": false,
+    "opacity": 255,
+    "scale": 1,
+    "size": "1140x713",
+    "at": "32 44",
+    "kids": [
+     "[0xab3d2903ad20 MetaSurfaceContainerActorWayland] 1130x703 mapped false content false"
+    ]
+   }
+  }
+ ]
+}
+== with another link 11:18:15.845
+    ('miracleos-settings', 'Settings', 2489315297, 930, 685)
+    ('org.gnome.TextEditor', 'left open (Draft) - Text Editor', 2489315286, 700, 520)
+    ('miracleos-files', 'Downloads', 2489315295, 930, 685)
+    ('miracleos-files', 'Home', 2489315291, 930, 685)
+    ('org.gnome.Calculator', 'Calculator', 2489315283, 360, 616)
+    ('miracleos-browser', 'Pretend camera firmware — Browse', 2489315299, 1120, 693)
+{
+ "now": 0,
+ "clock": 1177365,
+ "last_user_time": 1157418,
+ "space": 0,
+ "grabbed": false,
+ "focus": "miracleos-settings",
+ "modals": null,
+ "windows": [
+  {
+   "id": 2489315282,
+   "app": "miracle-bar",
+   "title": "miracle-bar",
+   "pid": 7357,
+   "type": 2,
+   "frame": "0 0 1204 48",
+   "buffer": "0 0 1204 48",
+   "minimized": false,
+   "hidden": false,
+   "showing": true,
+   "focus": false,
+   "shines": false,
+   "attention": false,
+   "over": null,
+   "modal": false,
+   "wants_keys": null,
+   "skipped": true,
+   "space": 0,
+   "user_time": 879505,
+   "can": false,
+   "actor": {
+    "mapped": true,
+    "visible": true,
+    "opacity": 255,
+    "scale": 1,
+    "size": "1204x48",
+    "at": "0 0",
+    "kids": [
+     "[0xab3d27c7b3e0 MetaSurfaceContainerActorWayland] 1204x48 mapped true content false"
+    ]
+   }
+  },
+  {
+   "id": 2489315281,
+   "app": "miracle-backdrop",
+   "title": "miracle-backdrop",
+   "pid": 7357,
+   "type": 1,
+   "frame": "0 0 1204 753",
+   "buffer": "0 0 1204 753",
+   "minimized": false,
+   "hidden": false,
+   "showing": true,
+   "focus": false,
+   "shines": false,
+   "attention": false,
+   "over": null,
+   "modal": false,
+   "wants_keys": null,
+   "skipped": true,
+   "space": 0,
+   "user_time": 879503,
+   "can": false,
+   "actor": {
+    "mapped": true,
+    "visible": true,
+    "opacity": 255,
+    "scale": 1,
+    "size": "1204x753",
+    "at": "0 0",
+    "kids": [
+     "[0xab3d27c6d040 MetaSurfaceContainerActorWayland] 1204x753 mapped true content false"
+    ]
+   }
+  },
+  {
+   "id": 2489315283,
+   "app": "org.gnome.Calculator",
+   "title": "Calculator",
+   "pid": 7869,
+   "type": 0,
+   "frame": "422 92 360 616",
+   "buffer": "397 67 410 666",
+   "minimized": false,
+   "hidden": false,
+   "showing": true,
+   "focus": false,
+   "shines": false,
+   "attention": false,
+   "over": null,
+   "modal": false,
+   "wants_keys": null,
+   "skipped": false,
+   "space": 0,
+   "user_time": 906967,
+   "can": true,
+   "actor": {
+    "mapped": true,
+    "visible": true,
+    "opacity": 255,
+    "scale": 1,
+    "size": "410x666",
+    "at": "397 67",
+    "kids": [
+     "[0xab3d26db2ce0 MetaSurfaceContainerActorWayland] 410x666 mapped true content false"
+    ]
+   }
+  },
+  {
+   "id": 2489315295,
+   "app": "miracleos-files",
+   "title": "Downloads",
+   "pid": 8187,
+   "type": 0,
+   "frame": "187 58 930 685",
+   "buffer": "187 58 930 685",
+   "minimized": false,
+   "hidden": false,
+   "showing": true,
+   "focus": false,
+   "shines": false,
+   "attention": false,
+   "over": null,
+   "modal": false,
+   "wants_keys": null,
+   "skipped": false,
+   "space": 0,
+   "user_time": 1057164,
+   "can": true,
+   "actor": {
+    "mapped": true,
+    "visible": true,
+    "opacity": 255,
+    "scale": 1,
+    "size": "930x685",
+    "at": "187 58",
+    "kids": [
+     "[0xab3d25b6ba90 MetaSurfaceContainerActorWayland] 930x685 mapped true content false"
+    ]
+   }
+  },
+  {
+   "id": 2489315297,
+   "app": "miracleos-settings",
+   "title": "Settings",
+   "pid": 7357,
+   "type": 0,
+   "frame": "237 58 930 685",
+   "buffer": "237 58 930 685",
+   "minimized": false,
+   "hidden": false,
+   "showing": true,
+   "focus": true,
+   "shines": true,
+   "attention": false,
+   "over": null,
+   "modal": false,
+   "wants_keys": null,
+   "skipped": false,
+   "space": 0,
+   "user_time": 1152879,
+   "can": true,
+   "actor": {
+    "mapped": true,
+    "visible": true,
+    "opacity": 255,
+    "scale": 1,
+    "size": "930x685",
+    "at": "237 58",
+    "kids": [
+     "[0xab3d260488e0 MetaSurfaceContainerActorWayland] 930x685 mapped true content false"
+    ]
+   }
+  },
+  {
+   "id": 2489315291,
+   "app": "miracleos-files",
+   "title": "Home",
+   "pid": 8187,
+   "type": 0,
+   "frame": "137 58 930 685",
+   "buffer": "137 58 930 685",
+   "minimized": false,
+   "hidden": false,
+   "showing": true,
+   "focus": false,
+   "shines": false,
+   "attention": false,
+   "over": null,
+   "modal": false,
+   "wants_keys": null,
+   "skipped": false,
+   "space": 0,
+   "user_time": 1010727,
+   "can": true,
+   "actor": {
+    "mapped": true,
+    "visible": true,
+    "opacity": 255,
+    "scale": 1,
+    "size": "930x685",
+    "at": "137 58",
+    "kids": [
+     "[0xab3d2622b6b0 MetaSurfaceContainerActorWayland] 930x685 mapped true content false"
+    ]
+   }
+  },
+  {
+   "id": 2489315286,
+   "app": "org.gnome.TextEditor",
+   "title": "left open (Draft) - Text Editor",
+   "pid": 7971,
+   "type": 0,
+   "frame": "252 140 700 520",
+   "buffer": "227 115 750 570",
+   "minimized": false,
+   "hidden": false,
+   "showing": true,
+   "focus": false,
+   "shines": false,
+   "attention": false,
+   "over": null,
+   "modal": false,
+   "wants_keys": null,
+   "skipped": false,
+   "space": 0,
+   "user_time": 1077728,
+   "can": true,
+   "actor": {
+    "mapped": true,
+    "visible": true,
+    "opacity": 255,
+    "scale": 1,
+    "size": "750x570",
+    "at": "227 115",
+    "kids": [
+     "[0xab3d262dd4b0 MetaSurfaceContainerActorWayland] 750x570 mapped true content false"
+    ]
+   }
+  },
+  {
+   "id": 2489315299,
+   "app": "miracleos-browser",
+   "title": "Pretend camera firmware \u2014 Browse",
+   "pid": 8669,
+   "type": 0,
+   "frame": "42 54 1120 693",
+   "buffer": "32 44 1140 713",
+   "minimized": false,
+   "hidden": true,
+   "showing": true,
+   "focus": false,
+   "shines": false,
+   "attention": false,
+   "over": null,
+   "modal": false,
+   "wants_keys": null,
+   "skipped": false,
+   "space": 0,
+   "user_time": 1157418,
+   "can": true,
+   "actor": {
+    "mapped": false,
+    "visible": false,
+    "opacity": 255,
+    "scale": 1,
+    "size": "1140x713",
+    "at": "32 44",
+    "kids": [
+     "[0xab3d2903ad20 MetaSurfaceContainerActorWayland] 1130x703 mapped false content false"
+    ]
+   }
+  }
+ ]
+}
+== by the agent once more 11:18:35.429
+    ('miracleos-settings', 'Settings', 2489315297, 930, 685)
+    ('org.gnome.TextEditor', 'left open (Draft) - Text Editor', 2489315286, 700, 520)
+    ('miracleos-files', 'Downloads', 2489315295, 930, 685)
+    ('miracleos-files', 'Home', 2489315291, 930, 685)
+    ('org.gnome.Calculator', 'Calculator', 2489315283, 360, 616)
+    ('miracleos-browser', 'Pretend camera firmware — Browse', 2489315299, 1120, 693)
+{
+ "now": 0,
+ "clock": 1196872,
+ "last_user_time": 1193727,
+ "space": 0,
+ "grabbed": false,
+ "focus": "miracleos-settings",
+ "modals": null,
+ "windows": [
+  {
+   "id": 2489315282,
+   "app": "miracle-bar",
+   "title": "miracle-bar",
+   "pid": 7357,
+   "type": 2,
+   "frame": "0 0 1204 48",
+   "buffer": "0 0 1204 48",
+   "minimized": false,
+   "hidden": false,
+   "showing": true,
+   "focus": false,
+   "shines": false,
+   "attention": false,
+   "over": null,
+   "modal": false,
+   "wants_keys": null,
+   "skipped": true,
+   "space": 0,
+   "user_time": 879505,
+   "can": false,
+   "actor": {
+    "mapped": true,
+    "visible": true,
+    "opacity": 255,
+    "scale": 1,
+    "size": "1204x48",
+    "at": "0 0",
+    "kids": [
+     "[0xab3d27c7b3e0 MetaSurfaceContainerActorWayland] 1204x48 mapped true content false"
+    ]
+   }
+  },
+  {
+   "id": 2489315281,
+   "app": "miracle-backdrop",
+   "title": "miracle-backdrop",
+   "pid": 7357,
+   "type": 1,
+   "frame": "0 0 1204 753",
+   "buffer": "0 0 1204 753",
+   "minimized": false,
+   "hidden": false,
+   "showing": true,
+   "focus": false,
+   "shines": false,
+   "attention": false,
+   "over": null,
+   "modal": false,
+   "wants_keys": null,
+   "skipped": true,
+   "space": 0,
+   "user_time": 879503,
+   "can": false,
+   "actor": {
+    "mapped": true,
+    "visible": true,
+    "opacity": 255,
+    "scale": 1,
+    "size": "1204x753",
+    "at": "0 0",
+    "kids": [
+     "[0xab3d27c6d040 MetaSurfaceContainerActorWayland] 1204x753 mapped true content false"
+    ]
+   }
+  },
+  {
+   "id": 2489315283,
+   "app": "org.gnome.Calculator",
+   "title": "Calculator",
+   "pid": 7869,
+   "type": 0,
+   "frame": "422 92 360 616",
+   "buffer": "397 67 410 666",
+   "minimized": false,
+   "hidden": false,
+   "showing": true,
+   "focus": false,
+   "shines": false,
+   "attention": false,
+   "over": null,
+   "modal": false,
+   "wants_keys": null,
+   "skipped": false,
+   "space": 0,
+   "user_time": 906967,
+   "can": true,
+   "actor": {
+    "mapped": true,
+    "visible": true,
+    "opacity": 255,
+    "scale": 1,
+    "size": "410x666",
+    "at": "397 67",
+    "kids": [
+     "[0xab3d26db2ce0 MetaSurfaceContainerActorWayland] 410x666 mapped true content false"
+    ]
+   }
+  },
+  {
+   "id": 2489315295,
+   "app": "miracleos-files",
+   "title": "Downloads",
+   "pid": 8187,
+   "type": 0,
+   "frame": "187 58 930 685",
+   "buffer": "187 58 930 685",
+   "minimized": false,
+   "hidden": false,
+   "showing": true,
+   "focus": false,
+   "shines": false,
+   "attention": false,
+   "over": null,
+   "modal": false,
+   "wants_keys": null,
+   "skipped": false,
+   "space": 0,
+   "user_time": 1057164,
+   "can": true,
+   "actor": {
+    "mapped": true,
+    "visible": true,
+    "opacity": 255,
+    "scale": 1,
+    "size": "930x685",
+    "at": "187 58",
+    "kids": [
+     "[0xab3d25b6ba90 MetaSurfaceContainerActorWayland] 930x685 mapped true content false"
+    ]
+   }
+  },
+  {
+   "id": 2489315297,
+   "app": "miracleos-settings",
+   "title": "Settings",
+   "pid": 7357,
+   "type": 0,
+   "frame": "237 58 930 685",
+   "buffer": "237 58 930 685",
+   "minimized": false,
+   "hidden": false,
+   "showing": true,
+   "focus": true,
+   "shines": true,
+   "attention": false,
+   "over": null,
+   "modal": false,
+   "wants_keys": null,
+   "skipped": false,
+   "space": 0,
+   "user_time": 1152879,
+   "can": true,
+   "actor": {
+    "mapped": true,
+    "visible": true,
+    "opacity": 255,
+    "scale": 1,
+    "size": "930x685",
+    "at": "237 58",
+    "kids": [
+     "[0xab3d260488e0 MetaSurfaceContainerActorWayland] 930x685 mapped true content false"
+    ]
+   }
+  },
+  {
+   "id": 2489315291,
+   "app": "miracleos-files",
+   "title": "Home",
+   "pid": 8187,
+   "type": 0,
+   "frame": "137 58 930 685",
+   "buffer": "137 58 930 685",
+   "minimized": false,
+   "hidden": false,
+   "showing": true,
+   "focus": false,
+   "shines": false,
+   "attention": false,
+   "over": null,
+   "modal": false,
+   "wants_keys": null,
+   "skipped": false,
+   "space": 0,
+   "user_time": 1010727,
+   "can": true,
+   "actor": {
+    "mapped": true,
+    "visible": true,
+    "opacity": 255,
+    "scale": 1,
+    "size": "930x685",
+    "at": "137 58",
+    "kids": [
+     "[0xab3d2622b6b0 MetaSurfaceContainerActorWayland] 930x685 mapped true content false"
+    ]
+   }
+  },
+  {
+   "id": 2489315286,
+   "app": "org.gnome.TextEditor",
+   "title": "left open (Draft) - Text Editor",
+   "pid": 7971,
+   "type": 0,
+   "frame": "252 140 700 520",
+   "buffer": "227 115 750 570",
+   "minimized": false,
+   "hidden": false,
+   "showing": true,
+   "focus": false,
+   "shines": false,
+   "attention": false,
+   "over": null,
+   "modal": false,
+   "wants_keys": null,
+   "skipped": false,
+   "space": 0,
+   "user_time": 1077728,
+   "can": true,
+   "actor": {
+    "mapped": true,
+    "visible": true,
+    "opacity": 255,
+    "scale": 1,
+    "size": "750x570",
+    "at": "227 115",
+    "kids": [
+     "[0xab3d262dd4b0 MetaSurfaceContainerActorWayland] 750x570 mapped true content false"
+    ]
+   }
+  },
+  {
+   "id": 2489315299,
+   "app": "miracleos-browser",
+   "title": "Pretend camera firmware \u2014 Browse",
+   "pid": 8669,
+   "type": 0,
+   "frame": "42 54 1120 693",
+   "buffer": "32 44 1140 713",
+   "minimized": false,
+   "hidden": true,
+   "showing": true,
+   "focus": false,
+   "shines": false,
+   "attention": false,
+   "over": null,
+   "modal": false,
+   "wants_keys": null,
+   "skipped": false,
+   "space": 0,
+   "user_time": 1193727,
+   "can": true,
+   "actor": {
+    "mapped": false,
+    "visible": false,
+    "opacity": 255,
+    "scale": 1,
+    "size": "1140x713",
+    "at": "32 44",
+    "kids": [
+     "[0xab3d2903ad20 MetaSurfaceContainerActorWayland] 1130x703 mapped false content false"
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,8 @@
+Today is Tuesday, December 29, 2026, 13:09.
+The person said: What is 24 times 18?
+
+You haven't done anything yet.
+
+In front: Terminal. You never look into this app or work in it. Begin with open "Name".
+
+Turn 1 of 12. Command lines only.

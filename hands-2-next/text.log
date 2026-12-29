@@ -1,0 +1,43 @@
+{"event":"app","name":"Calculator"}
+{"event":"app","name":"Text Editor"}
+{"error":null,"event":"did","ok":true}
+ok    open "Text Editor"  (1283 ms)  {"open":"app","opened_app":"Text Editor","retargeted":true,"via":"launch"}
+{"error":null,"event":"did","ok":true}
+{"event":"picture","look":38,"ms":108}
+ok    type "buy two SD cards and charge the Komodo batteries"  (464 ms)  {"via":"hid-events"}
+ok    has Komodo  (0 ms)  field "buy two SD cards and charge the Komodo batteries"
+{"error":null,"event":"did","ok":true}
+{"event":"picture","look":55,"ms":124}
+ok    press ctrl+s  (4005 ms)  {"via":"hid-events"}
+{"error":null,"event":"did","ok":true}
+{"event":"picture","look":1724,"ms":4121}
+ok    press ctrl+a  (7650 ms)  {"via":"hid-events"}
+{"error":null,"event":"did","ok":true}
+{"event":"picture","look":1688,"ms":2333}
+ok    type "shoot list"  (4051 ms)  {"via":"hid-events"}
+{"event":"picture","look":1738,"ms":3185}
+ok    now  (168 ms)  {"app":"org.gnome.TextEditor","asks":["Save a File"],"changed_since":null,"chosen":[],"focus":{"about":"","in":"dialog","lines":false,"name":"What is it called?","on":false,"role":"field","web":false},"name":"Text Editor","panel":true,"private":false,"trouble":null}
+ok    see  (0 ms)  Text Editor: 
+    #1 field "What is it called? · shoot list · Save a File"
+    #2 radio "Documents · on · Save a File"
+    #3 radio "Downloads · off · Save a File"
+    #4 radio "Videos · off · Save a File"
+    #5 row "Another place · Save a File"
+    #6 button "Cancel · Save a File"
+    #7 button "Save · Save a File"
+{"error":null,"event":"did","ok":true}
+ok    press [Save]  (1483 ms)  {"element":{"label":null,"role":"button","title":"Save"},"via":"ax-press"}
+ok    lacks What is it called?  (0 ms)  
+ok    see  (0 ms)  Text Editor: 
+    #1 button "Open · Recently Used Documents"
+    #2 button "New Tab"
+    #3 button "Document Properties"
+    #4 button "Main Menu"
+    #5 button "Minimize · Minimize the window"
+    #6 button "Maximize · Maximize the window"
+    #7 button "Close · Close the window"
+    #8 field "buy two SD cards and charge the Komodo batteries"
+    #9 text "shoot list.txt"
+    #10 text "~/Documents"
+{"event":"picture","look":414,"ms":568}
+Done

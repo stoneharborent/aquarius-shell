@@ -1,0 +1,119 @@
+-rw-r--r-- 1 root root 9998809 Dec 29 07:29 /tmp/tools/package.tar.gz
+The image is sha256:be65244166b60034bcf012104889a2f2ac940bc6debb164a97817d48e3bf636b, made 2026-12-28 19:04:15.322405209 +0000 UTC.
+  OK    logged in to MiracleOS (MiracleOS:GNOME)
+BAD PASSWORD: The password is shorter than 8 characters
+auth required pam_unix.so
+-auth       optional      pam_oo7.so
+-password   optional       pam_oo7.so use_authtok
+-session    optional      pam_oo7.so auto_start
+account required pam_permit.so
+  pam_authenticate: Success
+  pam_acct_mgmt: Success
+  pam_setcred: Success
+  pam_open_session: Success
+  from github.com/stoneharborent/aquarius-shell d00470ac4b1b, 2026-12-28
+  to   github.com/stoneharborent/aquarius-shell cc68644b363c, 2026-12-29
+
+== the old one, with a key for Claude
+In front: tester@5662979aa75a:~
+One moment…
+
+Who should do the thinking? It gets your words and a picture of the window.
+
+  1  Claude, with your Claude plan, through Claude Code
+     No extra cost: it uses a little of your plan (Pro, Max, Ultra or Team).
+
+  2  Claude, with a key
+     You pay for what you use, about a tenth of a cent for each sentence.
+
+  3  ChatGPT, with your ChatGPT plan
+     No extra cost: it uses a little of your plan (Plus or Pro).
+
+  4  OpenAI, with a key
+     You pay for what you use, about a tenth of a cent for each sentence.
+
+  5  Google Gemini, with a key
+     Did worse in tests. Can be free, but then Google learns from it.
+
+  6  Another one
+     OpenRouter, or Ollama or LM Studio at home. You need the address.
+
+You can change it whenever you like.
+
+Number: 
+Paste your key for Claude here and press Return. It stays invisible, that is on
+purpose.
+You make one at platform.claude.com, under API keys.
+One moment…
+It works: Claude answered after 0.8 seconds.
+
+  yes  I see your windows
+  yes  Control-Command-M talks to me
+  yes  your apps tell me about their buttons
+  yes  I can hear you
+  yes  my brain is awake
+  yes  Claude answers after 0.8 seconds
+
+Ready. Press Control-Command-M, say what you want, press the same keys again.
+  OK    it is the old one
+
+== "What is 24 times 18?"
+      2.28  app  name: Calculator
+      2.80  did  ok: True
+      5.00  did  ok: True
+      5.39  did  ok: True
+      5.88  did  ok: True
+      7.09  say  text: 24 times 18 is 432.
+      7.09  done: 24 times 18 is 432.
+  OK    it says: 24 times 18 is 432.
+  OK    it asked: claude
+
+== the same line again, and it brings the new one
+In front: tester@5662979aa75a:~
+One moment…
+
+  yes  I see your windows
+  yes  Control-Command-M talks to me
+  yes  your apps tell me about their buttons
+  yes  I can hear you
+  yes  my brain is awake
+  yes  Claude answers after 0.8 seconds
+
+Ready. Press Control-Command-M, say what you want, press the same keys again.
+  OK    it asks nothing
+  OK    it is the new one
+
+== "Write: buy two SD cards and charge the Komodo batteries"
+      2.95  app  name: Text Editor
+      2.97  did  ok: True
+      3.20  did  ok: True
+      4.42  did  ok: True
+      5.66  say  text: It's in a new page.
+      5.66  done: It's in a new page.
+  OK    it says: It's in a new page.
+  OK    it asked: claude
+
+== "Make a new folder called Shoot Day 3"
+      0.26  app  name: Text Editor
+      5.04  app  name: Files
+      5.05  did  ok: True
+      6.65  did  ok: True
+      9.13  did  ok: True
+      9.80  did  ok: True
+     13.12  say  text: The folder Shoot Day 3 is in your Home folder.
+     13.12  done: The folder Shoot Day 3 is in your Home folder.
+  OK    it says: The folder Shoot Day 3 is in your Home folder.
+  OK    the folder is there
+  OK    the report names the new one
+
+== and off again
+The shortcut is gone, and your settings are as they were.
+Your key for Claude is gone from your keyring.
+If you don't need it any more, delete it there too: platform.claude.com, under
+API keys.
+The folder /var/home/tester/miracle-agent is gone.
+  OK    the folder is gone
+  OK    and what it wrote while it ran
+  OK    nothing runs
+
+0 problem(s)

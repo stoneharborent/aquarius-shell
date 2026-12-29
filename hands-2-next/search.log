@@ -1,0 +1,77 @@
+{"event":"app","name":"Browse"}
+{"event":"app","name":"Browse"}
+{"error":null,"event":"did","ok":true}
+ok    open "https://duckduckgo.com/?q=Nikon%20ZR%20firmware"  (1211 ms)  {"open":"url","opened_app":"Browse","retargeted":true,"via":"launch"}
+{"event":"picture","look":46,"ms":363}
+{"event":"picture","look":57,"ms":361}
+{"event":"picture","look":61,"ms":355}
+{"event":"picture","look":53,"ms":206}
+{"event":"picture","look":55,"ms":209}
+{"event":"picture","look":55,"ms":208}
+{"error":null,"event":"did","ok":true}
+ok    wait 6000  (6760 ms)  {"via":"noop"}
+{"event":"picture","look":52,"ms":206}
+ok    now  (53 ms)  {"app":"miracleos-browser","asks":[],"changed_since":null,"chosen":[],"focus":{"about":"","in":null,"lines":true,"name":"Nikon ZR firmware at DuckDuckGo","on":false,"role":"document","web":true},"name":"Browse","panel":false,"private":false,"trouble":null}
+ok    see  (0 ms)  Browse: 
+    #1 field "Search, or type an address · Nikon ZR firmware"
+    #2 button "Load it again"
+    #3 button "Share"
+    #4 button "New page"
+    #5 button "Short film"
+    #6 button "Close"
+    #7 button "Put away"
+    #8 button "Fill the screen"
+    #9 button "About this site"
+    #10 document "Nikon ZR firmware at DuckDuckGo"
+    #11 link "DuckDuckGo home"
+    #12 field "Search privately · Nikon ZR firmware"
+    #13 button "Open menu"
+    #14 button "Search"
+    #15 tab "Sent a@b.example · Sent a@b.example 127.0.0.1"
+    #16 link "All"
+    #17 link "Images"
+    #18 link "Videos"
+    #19 link "News"
+    #20 button "More"
+    #21 link "Search Assist"
+    #22 link "Ask Duck.ai"
+    #23 button "Search Settings ✀"
+    #24 link "✀"
+    #25 tab "Pretend camera firmware · Pretend camera firmware 127.0.0.1"
+    #26 button "Private"
+    #27 button "All regions"
+    #28 button "Safe search: moderate"
+    #29 button "Any time"
+    #30 tab "Pretend camera firmware · Pretend camera firmware 127.0.0.1"
+    #31 row "Search domain downloadcenter.nikonimglib.com, Nikon Download Centerhttps://downloadcenter.nikonimglib.com › en › download › fw › 611.html, Nikon Download Center"
+    #32 tab "Nikon ZR firmware at DuckDuckGo · Nikon ZR firmware at DuckDuckGo duckduckgo.com · selected"
+    #33 link "Search domain downloadcenter.nikonimglib.com"
+    #34 button ""
+    #35 button "Close: Nikon ZR firmware at DuckDuckGo · Close"
+    #36 link "https://downloadcenter.nikonimglib.com › en › download › fw › 611.html"
+    #37 button "New page"
+    #38 link "Nikon | Download center | ZR Firmware"
+    #39 row "Search domain downloadcenter.nikonimglib.com, Nikon Download Centerhttps://downloadcenter.nikonimglib.com › en › products › 659 › ZR.html, Nikon Download Center"
+    #40 link "Search domain downloadcenter.nikonimglib.com"
+    #41 button ""
+    #42 link "https://downloadcenter.nikonimglib.com › en › products › 659 › ZR.html"
+    #43 link "Nikon | Download center | ZR"
+    #44 row "Search domain nikon.co.uk, Nikonhttps://www.nikon.co.uk › en_GB › help-and-support › firmware › zr-firmware-2.00, Nikon, ZR cinema camera Firmware 2.00 update |"
+    #45 link "Search domain nikon.co.uk"
+    #46 button ""
+    #47 link "https://www.nikon.co.uk › en_GB › help-and-support › firmware › zr-firmware-2.00"
+    #48 link "ZR cinema camera Firmware 2.00 update | Nikon"
+    #49 button "Share Feedback"
+    #50 button "New private window · Private"
+    #51 button "Back"
+    #52 button "Forward"
+    #53 text "duckduckgo.com"
+    #54 text "Short filmPagesNew page"
+    #55 text "Short film"
+    #56 text "DuckDuckGo home"
+    #57 text "Open menu"
+    #58 text "Private"
+    #59 text "Safe search: moderate"
+    #60 text "Any time"
+    #61 text "Share Feedback"
+Done

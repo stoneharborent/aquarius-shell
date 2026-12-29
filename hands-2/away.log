@@ -1,0 +1,9 @@
+{"event":"app","name":"Calculator"}
+ok    in Calculator  (0 ms)  
+{"event":"picture","ms":65}
+{"event":"picture","ms":65}
+{"event":"picture","ms":64}
+{"event":"picture","ms":74}
+{"event":"picture","ms":70}
+Stopped("You went to Text Editor, so I stopped.")
+ok    fails the session is over: wait 9000  (6365 ms)  the session is over

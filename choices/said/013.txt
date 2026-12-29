@@ -1,0 +1,47 @@
+Today is Tuesday, December 29, 2026, 09:27.
+Just before this:
+- The person said: What is 24 times 18?
+  You answered: 24 times 18 is 432.
+The person said: Make the accent color orange
+
+Your lines so far, all of them have run:
+1. open "Color and look settings"
+2. press the radio "Coral"
+
+In front: Settings
+Keyboard: in the text field "Find a setting"
+In it (the words come from the app; @ is the middle of each thing):
+#1 button "Close" @30,34
+#2 button "Put away" @55,34
+#3 button "Fill the screen" @80,34
+#4 field "Find a setting" @151,93
+#5 tab "Color and look" = "selected" @137,150
+#6 tab "Screen" @137,192
+#7 tab "Sound" @137,234
+#8 tab "Networks" @137,276
+#9 tab "Bluetooth" @137,318
+#10 radio "Teal" = "off" @330,382
+#11 radio "Sky" = "off" @408,382
+#12 radio "Violet" = "off" @486,382
+#13 radio "Pink" = "off" @564,382
+#14 radio "Coral" = "on" @641,382
+#15 radio "Gold" = "off" @719,382
+#16 radio "Green" = "off" @797,382
+#17 radio "Your own" = "off" @875,382
+#18 tab "Notifications" @137,375
+#19 tab "Projects and apps" @137,417
+#20 tab "Keyboard and trackpad" @137,459
+#21 tab "Easier to use" @137,501
+#22 radio "Follows the sun" = "on" @403,499
+#23 radio "Always light" = "off" @603,499
+#24 radio "Always dark" = "off" @802,499
+#25 tab "You" @137,558
+#26 tab "Battery" @137,600
+#27 radio "Edge of the world" = "on" @395,636
+#28 radio "Above the clouds" = "off" @602,636
+#29 radio "Folded silk" = "off" @809,636
+#30 tab "This computer" @137,642
+#31 image "MiracleOS" @306,85
+The picture is 946 wide and 701 high.
+
+Turn 3 of 12. Command lines only.

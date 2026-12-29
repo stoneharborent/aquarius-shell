@@ -1,0 +1,67 @@
+Today is Monday, December 28, 2026, 13:01.
+Just before this:
+- The person said: Write: buy two SD cards and charge the Komodo batteries
+  You answered: It's in a new page.
+- The person said: Save this as shoot list
+  You answered: Saved as shoot list.
+- The person said: Make a new folder called Shoot Day 3
+  You answered: The folder Shoot Day 3 is in your Home folder.
+The person said: Go to Downloads and sort it by date
+
+Your lines so far, all of them have run:
+1. open "Downloads"
+2. press the button "View Options"
+
+In front: Files
+Keyboard: in the button "Zoom Out"
+In it (the words come from the app; @ is the middle of each thing):
+#1 button "Zoom Out" (in open menu) @820,96
+#2 button "Zoom In" (in open menu) @854,96
+#3 menuitem "A-Z" (in open menu) @778,168
+#4 menuitem "Z-A" (in open menu) @778,200
+#5 menuitem "Last Modified" (in open menu) @778,232
+#6 menuitem "First Modified" (in open menu) @778,264
+#7 menuitem "Size" (in open menu) @778,296
+#8 menuitem "Type" (in open menu) @778,328
+#9 menuitem "Show Hidden Files" = "off" (in open menu) @778,373
+#10 menuitem "Captions…" (in open menu) @778,418
+#11 button "Search Everywhere" @24,25
+#12 button "Main Menu" @158,25
+#13 button "Current Folder Menu" @650,25
+#14 button "Search Current Folder" @691,25
+#15 button "List View" @731,25
+#16 button "View Options" = "on" @759,25
+#17 button "Minimize" @794,25
+#18 button "Maximize" @831,25
+#19 button "Close" @868,25
+#20 button "Home" @312,25
+#21 button "Downloads" @498,25
+#22 tab "Home" @366,65
+#23 tab "Downloads" @717,65
+#24 button "Close Tab" @519,61
+#25 button "Close Tab" @871,61
+#26 row "Home" @98,72
+#27 row "Recent" @98,110
+#28 cell "clip-006.txt. File" @270,160
+#29 cell "clip-005.txt. File" @440,160
+#30 cell "clip-004.txt. File" @610,160
+#31 cell "clip-003.txt. File" @780,160
+#32 row "Starred" @98,148
+#33 row "Network" @98,186
+#34 row "Trash" @98,224
+#35 cell "clip-002.txt. File" @270,298
+#36 cell "clip-001.txt. File" @440,298
+#37 row "Documents" @98,275
+#38 row "Music" @98,313
+#39 row "Pictures" @98,351
+#40 row "Videos" @98,389
+#41 row "Downloads" = "selected" @98,427
+#42 button "Back" (disabled) @204,25
+#43 button "Forward" (disabled) @244,25
+#44 text "Icon Size" (in open menu) @716,96
+#45 text "Sort" (in open menu) @709,139
+#46 text "/" @361,25
+#47 text "Files" @91,25
+The picture is 938 wide and 566 high.
+
+Turn 3 of 12. Command lines only.

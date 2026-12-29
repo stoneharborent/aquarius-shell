@@ -1,0 +1,205 @@
+-rw-r--r-- 1 root root 9998788 Dec 29 09:23 /tmp/tools/package.tar.gz
+The image is sha256:69337c3abe95e2589ba2035af70b328da20ad2f61b1faed2d7d980e122ffef62, made 2026-12-29 07:41:35.106082732 +0000 UTC.
+  OK    logged in to MiracleOS (MiracleOS:GNOME)
+BAD PASSWORD: The password is shorter than 8 characters
+auth required pam_unix.so
+-auth       optional      pam_oo7.so
+-password   optional       pam_oo7.so use_authtok
+-session    optional      pam_oo7.so auto_start
+account required pam_permit.so
+  pam_authenticate: Success
+  pam_acct_mgmt: Success
+  pam_setcred: Success
+  pam_open_session: Success
+
+== the one command, with a key for OpenAI
+In front: tester@bea7afeab754:~
+One moment…
+
+Who should do the thinking? It gets your words and a picture of the window.
+
+  1  Claude, with your Claude plan, through Claude Code
+     No extra cost: it uses a little of your plan (Pro, Max, Ultra or Team).
+
+  2  Claude, with a key
+     You pay for what you use, about a tenth of a cent for each sentence.
+
+  3  ChatGPT, with your ChatGPT plan
+     No extra cost: it uses a little of your plan (Plus or Pro).
+
+  4  OpenAI, with a key
+     You pay for what you use, about a tenth of a cent for each sentence.
+
+  5  Google Gemini, with a key
+     Did worse in tests. Can be free, but then Google learns from it.
+
+  6  Another one
+     OpenRouter, or Ollama or LM Studio at home. You need the address.
+
+You can change it whenever you like.
+
+Number: 
+Paste your key for OpenAI here and press Return. It stays invisible, that is on
+purpose.
+You make one at platform.openai.com/api-keys.
+That isn't a key for OpenAI. Try again.
+One moment…
+OpenAI didn't accept your key.
+Try again.
+One moment…
+It works: OpenAI answered after 0.7 seconds.
+
+  yes  I see your windows
+  yes  Control-Command-M talks to me
+  yes  your apps tell me about their buttons
+  yes  I can hear you
+  yes  my brain is awake
+  yes  OpenAI answers after 0.8 seconds
+
+Ready. Press Control-Command-M, say what you want, press the same keys again.
+  chosen: { "who": "openai", "model": "gpt-6-luna"}
+
+== "What is 24 times 18?"
+      1.88  app  name: Calculator
+      1.90  did  ok: True
+      2.23  did  ok: True
+      4.02  did  ok: True
+      4.24  did  ok: True
+      5.45  say  text: 24 times 18 is 432.
+      5.45  done: 24 times 18 is 432.
+  OK    it says: 24 times 18 is 432.
+  OK    it asked: openai
+
+== "Turn the volume down to half"
+      0.04  app  name: Calculator
+      2.36  app  name: Settings
+      2.37  did  ok: True
+      4.77  did  ok: True
+      8.14  say  text: The volume is at half.
+      8.15  done: The volume is at half.
+  OK    it says: The volume is at half.
+
+== Web is open already
+  OK    in front is miracleos-browser Pretend camera firmware — Browse
+
+== somebody else: a ChatGPT plan
+In front: tester@bea7afeab754:~
+  OK    in front is miracleos-browser Sign in with ChatGPT — Browse
+  OK    in front is org.gnome.Ptyxis tester@bea7afeab754:~ — /usr/bin/python3 -IS /var/home/tester/miracle-agent/miracle brain 
+  chosen: { "who": "chatgpt", "model": "gpt-6-luna"}
+
+== "What is 24 times 18?"
+      1.40  app  name: Calculator
+      1.72  did  ok: True
+      2.48  did  ok: True
+      3.27  did  ok: True
+      3.50  did  ok: True
+      4.71  say  text: 24 times 18 is 432.
+      4.71  done: 24 times 18 is 432.
+  OK    it says: 24 times 18 is 432.
+  OK    it asked: chatgpt
+
+== "Make the accent color orange"
+      0.05  app  name: Calculator
+      2.76  app  name: Settings
+      2.77  did  ok: True
+      3.79  did  ok: True
+      5.75  say  text: There is no orange, so I took Coral, the closest one.
+      5.76  done: There is no orange, so I took Coral, the closest one.
+  OK    it says: There is no orange, so I took Coral
+  OK    it asked: chatgpt
+  OK    it got a new pass by itself
+  OK    and the keyring has the new one
+
+== somebody else: Google
+In front: tester@bea7afeab754:~
+  chosen: { "who": "google", "model": "gemini-3.8-flash"}
+
+== "Turn the volume down to half"
+      2.75  app  name: Settings
+      2.76  did  ok: True
+      5.38  did  ok: True
+      8.12  say  text: The volume is at half.
+      8.12  done: The volume is at half.
+  OK    it says: The volume is at half.
+  OK    it asked: google
+016 google turn 2 2933 tokens: 'click 742 492'
+  OK    with a click on its own grid
+
+== somebody else: a model at home
+In front: tester@bea7afeab754:~
+  chosen: { "who": "other", "model": "qwen3.5-vl", "address": "http://127.0.0.1:8090/own/v1"}
+
+== "What is 24 times 18?"
+      1.43  app  name: Calculator
+      1.44  did  ok: True
+      2.07  did  ok: True
+      2.42  did  ok: True
+      2.66  did  ok: True
+      3.91  say  text: 24 times 18 is 432.
+      3.91  done: 24 times 18 is 432.
+  OK    it says: 24 times 18 is 432.
+  OK    it asked: own
+
+== the same once more, now that the calculator is in front already
+
+== "What is 24 times 18?"
+      0.06  app  name: Calculator
+      1.45  app  name: Calculator
+      1.45  did  ok: True
+      1.61  did  ok: True
+      1.93  did  ok: True
+      2.16  did  ok: True
+      3.36  say  text: 24 times 18 is 432.
+      3.37  done: 24 times 18 is 432.
+  OK    it says: 24 times 18 is 432.
+  OK    it asked: own
+
+== somebody else: nobody, with Control-C
+In front: tester@bea7afeab754:~
+  chosen: { "who": "other", "model": "qwen3.5-vl", "address": "http://127.0.0.1:8090/own/v1"}
+
+== somebody else: a Claude plan, but no to the program that it needs
+In front: tester@bea7afeab754:~
+  OK    nothing was fetched
+
+== "What is 24 times 18?"
+      1.44  app  name: Calculator
+      1.45  did  ok: True
+      2.08  did  ok: True
+      2.44  did  ok: True
+      2.68  did  ok: True
+      3.92  say  text: 24 times 18 is 432.
+      3.92  done: 24 times 18 is 432.
+  OK    it says: 24 times 18 is 432.
+  OK    it asked: own
+
+== miracle check
+  yes  I see your windows
+  yes  Control-Command-M talks to me
+  yes  your apps tell me about their buttons
+  yes  I can hear you
+  yes  my brain is awake
+  yes  127.0.0.1:8090 answers after 0.8 seconds
+OpenAI thinks (openai, gpt-6-luna)
+ChatGPT thinks (chatgpt, gpt-6-luna)
+Google thinks (google, gemini-3.8-flash)
+127.0.0.1:8090 thinks (other, qwen3.5-vl)
+127.0.0.1:8090 thinks (other, qwen3.5-vl)
+  OK    no secret is in the report
+
+== and off again
+The shortcut is gone, and your settings are as they were.
+Your sign-in for ChatGPT is gone from your keyring, and ChatGPT knows.
+Your key for OpenAI is gone from your keyring.
+If you don't need it any more, delete it there too:
+platform.openai.com/api-keys.
+Your key for Google is gone from your keyring.
+If you don't need it any more, delete it there too: aistudio.google.com/apikey.
+The folder /var/home/tester/miracle-agent is gone.
+  OK    the folder is gone
+  OK    and what it wrote while it ran
+  OK    nothing runs
+  OK    ChatGPT knows that the sign-in is over
+
+0 problem(s)

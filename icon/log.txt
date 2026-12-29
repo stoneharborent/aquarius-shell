@@ -1,0 +1,104 @@
+The image is sha256:d382d6d50565b2b9803f4567f2b88e50a606844cb23999bfeebadf2d9309c457, made 2026-12-29 11:49:20.605970243 +0000 UTC.
+  OK    logged in to MiracleOS (MiracleOS:GNOME)
+
+== Browse's icon as it is
+package systemd is not installed
+systemd 262 (262.2-1.fc45)
+  state: Novel | windows {'Short film': 0, 'Novel': 0} | hidden 0 | here {} | notices []
+  tops: 
+  door: 
+  place: run-.containerenv.mount                           loaded active mounted /run/.containerenv
+  place: run-credentials-systemd\x2djournald.service.mount loaded active mounted /run/credentials/systemd-journald.service
+  place: run-credentials-systemd\x2dresolved.service.mount loaded active mounted /run/credentials/systemd-resolved.service
+  place: run-fex\x2demu-rootfs.mount                       loaded active mounted /run/fex-emu/rootfs
+  place: run-lock.mount                                    loaded active mounted /run/lock
+  place: run-systemd-resolve-stub\x2dresolv.conf.mount     loaded active mounted /run/systemd/resolve/stub-resolv.conf
+  place: run-user-1000-doc.mount                           loaded active mounted /run/user/1000/doc
+  place: run-user-1000-gvfs.mount                          loaded active mounted /run/user/1000/gvfs
+  place: run-user-1000.mount                               loaded active mounted /run/user/1000
+  place: run-user-60578-doc.mount                          loaded active mounted /run/user/60578/doc
+  place: run-user-60578.mount                              loaded active mounted /run/user/60578
+  the same words as the desktop has them, and what they say:
+Failed to start transient scope unit: Unit app-miracleos\x2dbrowser-3358.scope was already loaded or has a fragment file.
+  ended with 0
+  firefox: 
+  state: Novel | windows {'Short film': 0, 'Novel': 0} | hidden 0 | here {} | notices []
+  tops: 
+  door: 
+
+== the same with another name for its own place
+44:: "$(systemd-run --user --scope --quiet --collect --slice=app.slice --unit="app-miracleos\\x2dbrowser-b$$.scope" -- \
+  state: Novel | windows {'Short film': 0, 'Novel': 1} | hidden 0 | here {'miracleos-browser': ('front', 1)} | notices []
+  tops: miracleos-browser “Browse” front
+  door: miracleos-browser “Browse”
+  place: run-.containerenv.mount                           loaded active mounted /run/.containerenv
+  place: run-credentials-systemd\x2djournald.service.mount loaded active mounted /run/credentials/systemd-journald.service
+  place: run-credentials-systemd\x2dresolved.service.mount loaded active mounted /run/credentials/systemd-resolved.service
+  place: run-fex\x2demu-rootfs.mount                       loaded active mounted /run/fex-emu/rootfs
+  place: run-lock.mount                                    loaded active mounted /run/lock
+  place: run-systemd-resolve-stub\x2dresolv.conf.mount     loaded active mounted /run/systemd/resolve/stub-resolv.conf
+  place: run-user-1000-doc.mount                           loaded active mounted /run/user/1000/doc
+  place: run-user-1000-gvfs.mount                          loaded active mounted /run/user/1000/gvfs
+  place: run-user-1000.mount                               loaded active mounted /run/user/1000
+  place: run-user-60578-doc.mount                          loaded active mounted /run/user/60578/doc
+  place: run-user-60578.mount                              loaded active mounted /run/user/60578
+  place: app-miracleos\x2dbrowser-b3378.scope              loaded active running [systemd-run] /usr/bin/systemd-cat --identifier=miracleos-browser /usr/lib/mir
+  firefox lives in: 0::/user.slice/user-1000.slice/user@1000.service/app.slice/app-miracleos\x2dbrowser-b3378.scope
+ok    press ctrl+l  (435 ms)  {"via":"hid-events"}
+ok    type "127.0.0.1:8000/page.html"  (428 ms)  {"via":"hid-events"}
+ok    press enter  (431 ms)  {"via":"hid-events"}
+ok    has C 3.21  (452 ms)  text "The newest version for the pretend camera is C 3.21 from December 9."
+Done
+
+== ended while its project isn't open, as when the computer is restarted
+  state: Short film | windows {'Short film': 0, 'Novel': 1} | hidden 1 | here {} | notices [{'project': '', 'titles': ['Could Not Check for Updates Recently']}]
+  tops: miracleos-browser “Pretend camera firmware — ” AWAY
+  door: 
+  kept: recovery.jsonlz4 [('maximized', '{2c168c59-1f91-447e-ad78-84c0fc15c2de}', 1)] closed 0
+  still running: 
+  kept: recovery.jsonlz4 [('maximized', '{2c168c59-1f91-447e-ad78-84c0fc15c2de}', 1)] closed 0
+  state: Novel | windows {'Short film': 0, 'Novel': 1} | hidden 0 | here {'miracleos-browser': ('', 1)} | notices [{'project': '', 'titles': ['Could Not Check for Updates Recently']}]
+  tops: miracleos-browser “Pretend camera firmware — ” AWAY
+  door: 
+  kept: recovery.jsonlz4 [('maximized', '{2c168c59-1f91-447e-ad78-84c0fc15c2de}', 1)] closed 0
+  state: Novel | windows {'Short film': 0, 'Novel': 1} | hidden 0 | here {'miracleos-browser': ('front', 1)} | notices [{'project': '', 'titles': ['Could Not Check for Updates Recently']}]
+  tops: miracleos-browser “Pretend camera firmware — ” front
+  door: miracleos-browser “Pretend camera firmware — ”
+
+== ended while somebody has put it away with Command-H
+  state: Novel | windows {'Short film': 0, 'Novel': 1} | hidden 0 | here {'miracleos-browser': ('', 1)} | notices [{'project': '', 'titles': ['Could Not Check for Updates Recently']}]
+  tops: miracleos-browser “Pretend camera firmware — ” AWAY
+  door: 
+  still running: 
+  state: Novel | windows {'Short film': 0, 'Novel': 1} | hidden 0 | here {'miracleos-browser': ('', 1)} | notices [{'project': '', 'titles': ['Could Not Check for Updates Recently']}]
+  tops: miracleos-browser “Pretend camera firmware — ” AWAY
+  door: 
+  state: Novel | windows {'Short film': 0, 'Novel': 1} | hidden 0 | here {'miracleos-browser': ('front', 1)} | notices [{'project': '', 'titles': ['Could Not Check for Updates Recently']}]
+  tops: miracleos-browser “Pretend camera firmware — ” front
+  door: miracleos-browser “Pretend camera firmware — ”
+
+== ended while it can be seen
+  still running: 
+  state: Novel | windows {'Short film': 0, 'Novel': 1} | hidden 0 | here {'miracleos-browser': ('front', 1)} | notices [{'project': '', 'titles': ['Could Not Check for Updates Recently']}]
+  tops: miracleos-browser “Pretend camera firmware — ” front
+  door: miracleos-browser “Pretend camera firmware — ”
+
+== without that memory of the engine's
+  still running: 
+  state: Novel | windows {'Short film': 0, 'Novel': 1} | hidden 0 | here {'miracleos-browser': ('front', 1)} | notices [{'project': '', 'titles': ['Could Not Check for Updates Recently']}]
+  tops: miracleos-browser “Pretend camera firmware — ” front
+  door: miracleos-browser “Pretend camera firmware — ”
+  still running: 
+  state: Novel | windows {'Short film': 0, 'Novel': 1} | hidden 0 | here {'miracleos-browser': ('front', 1)} | notices [{'project': '', 'titles': ['Could Not Check for Updates Recently']}]
+  tops: miracleos-browser “Pretend camera firmware — ” front
+  door: miracleos-browser “Pretend camera firmware — ”
+
+== Text Editor and Files, ended while they are put away
+  state: Short film | windows {'Short film': 2, 'Novel': 1} | hidden 1 | here {'miracleos-files': ('', 1), 'org.gnome.texteditor': ('front', 1)} | notices [{'project': '', 'titles': ['Could Not Check for Updates Recently']}]
+  tops: miracleos-browser “Pretend camera firmware — ” AWAY / miracleos-files “Home” / TextEditor “New Document (Draft) - Tex” front
+  door: TextEditor “New Document (Draft) - Tex” / miracleos-files “Home”
+  state: Short film | windows {'Short film': 2, 'Novel': 1} | hidden 1 | here {'miracleos-files': ('', 1), 'org.gnome.texteditor': ('front', 1)} | notices [{'project': '', 'titles': ['Could Not Check for Updates Recently']}]
+  tops: miracleos-browser “Pretend camera firmware — ” AWAY / miracleos-files “Home” / TextEditor “New Document (Draft) - Tex” front
+  door: TextEditor “New Document (Draft) - Tex” / miracleos-files “Home”
+
+0 problem(s)

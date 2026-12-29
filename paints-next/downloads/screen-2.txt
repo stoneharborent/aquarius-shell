@@ -1,0 +1,2 @@
+('[{"id":2557045783,"title":"Downloads","app":"miracleos-files","x":187,"y":58,"width":930,"height":685},{"id":2557045779,"title":"Home","app":"miracleos-files","x":137,"y":58,"width":930,"height":685},{"id":2557045774,"title":"shoot list.txt (~/Documents) - Text Editor","app":"org.gnome.TextEditor","x":252,"y":140,"width":700,"height":520},{"id":2557045771,"title":"Calculator","app":"org.gnome.Calculator","x":422,"y":92,"width":360,"height":616}]',)
+()

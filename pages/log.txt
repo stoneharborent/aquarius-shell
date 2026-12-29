@@ -1,0 +1,54 @@
+
+== what the pretend Mac needs
+Setting up Claude Code...
+
+Checking installation…
+Installing Claude Code native build latest…
+Setting up launcher and shell integration…
+✔ Claude Code successfully installed!
+
+  Version: 2.1.358
+
+  Location: ~/.local/bin/claude
+
+
+  Next: Run claude to get started
+
+⚠ Setup notes:
+  ● Native installation exists but ~/.local/bin is not in your PATH. Run:
+
+    echo 'export PATH="$HOME/.local/bin:$PATH"' >> your shell config file && source your shell config file
+
+
+✅ Installation complete!
+
+The kernel is /usr/lib/modules/7.3.0-96.fc45.aurora.aarch64/vmlinuz
+435M	/tmp/tmp.zHNJJlu2TQ/files
+the kernel has 36 MB
+
+== the pretend Mac
+Trying to pull registry.fedoraproject.org/fedora:45...
+Getting image source signatures
+Copying blob sha256:6540256570a31d87a69822f2dadd0429e0d54ed9d760431bd5e3bc78a6f15ac8
+Copying config sha256:56217716cc06a544a8d9a2bef7b0229d010d921b400d2be47a0a1507a2c2cb4b
+Writing manifest to image destination
+QEMU emulator version 11.1.4 (qemu-11.1.4-1.fc45)
+== a computer with the memory of a Mac
+  OK    pages of 16384 bytes, Linux 7.3.0-96.fc45.aurora.aarch64
+        its chip has sme, sme2, sme2p1, smeaes, smeb16b16, smeb16f32, smebi32i32, smef16f16, smef16f32, smef32f32, smef64f64, smef8f16, smef8f32, smei16i32, smei16i64, smei8i32, smelutv2, smesf8dp2, smesf8dp4, smesf8fma, smesfexpa, smesmop4
+== the agent on it
+  OK    26 libraries of the brain
+  OK    the hands start (0.0 seconds, it ended with 0)
+listening on 8090
+  OK    Claude Code starts: 2.1.358 (Claude Code) (0.7 seconds, it ended with 0)
+001 claude-plan turn 0 1716 tokens: 'Orange'
+        You can change it whenever you like.
+        
+        Number: One moment…
+        It works: Claude answered after 5.3 seconds.
+  OK    and it asks for the agent (23.7 seconds, it ended with 0)
+  OK    the choice is kept
+== the pretend Mac is done, 0 problem(s)
+[   41.615797] reboot: Power down
+
+0 problem(s)

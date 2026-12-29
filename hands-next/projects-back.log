@@ -1,0 +1,17 @@
+{"event":"app","name":"Files"}
+{"event":"app","name":"Calculator"}
+{"error":null,"event":"did","ok":true}
+ok    open "Calculator"  (968 ms)  {"open":"app","opened_app":"Calculator","retargeted":true,"via":"activate"}
+ok    has field: 7  (0 ms)  field "7"
+{"event":"app","name":"Text Editor"}
+{"error":null,"event":"did","ok":true}
+{"event":"picture","look":29,"ms":67}
+ok    open "Text Editor"  (764 ms)  {"open":"app","opened_app":"Text Editor","retargeted":true,"via":"activate"}
+ok    has the short film  (0 ms)  tab "the short film"
+{"event":"app","name":"Files"}
+{"error":null,"event":"did","ok":true}
+{"event":"picture","look":45,"ms":101}
+ok    open "Files"  (902 ms)  {"open":"app","opened_app":"Files","retargeted":true,"via":"activate"}
+ok    has tab:List  (0 ms)  tab "List"
+{"event":"picture","look":8,"ms":159}
+Done

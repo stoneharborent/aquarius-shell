@@ -1,0 +1,75 @@
+{"event":"app","name":"Desktop"}
+{"event":"app","name":"Firefox"}
+{"error":null,"event":"did","ok":true}
+ok    open "https://duckduckgo.com/?q=Nikon%20ZR%20firmware"  (4331 ms)  {"open":"url","opened_app":"Firefox","retargeted":true,"via":"launch"}
+{"event":"picture","ms":1161}
+{"event":"picture","ms":308}
+{"event":"picture","ms":274}
+{"event":"picture","ms":273}
+{"event":"picture","ms":278}
+{"error":null,"event":"did","ok":true}
+{"event":"picture","ms":275}
+ok    wait 6000  (7724 ms)  {"via":"noop"}
+{"event":"picture","ms":273}
+ok    now  (52 ms)  {"app":"org.mozilla.firefox","asks":[],"chosen":[],"focus":null,"name":"Firefox","panel":false,"private":false,"trouble":null}
+ok    see  (0 ms)  Firefox: 
+    #1 tab "Nikon ZR firmware at DuckDuckGo · selected"
+    #2 button "Open a new tab (Ctrl+T)"
+    #3 button "Search and manage tabs"
+    #4 button "Minimize"
+    #5 button "Restore Down"
+    #6 button "Close"
+    #7 button "Close tab"
+    #8 button "Sidebars · Show sidebar (Alt+Ctrl+Z)"
+    #9 button "Reload"
+    #10 button "Account"
+    #11 button "Extensions"
+    #12 button "Firefox · Open application menu"
+    #13 field "Search with Google or enter address · duckduckgo.com/?q=Nikon+ZR+firmware&ia=web"
+    #14 button "View site information · Verified by: DigiCert Inc"
+    #15 button "Bookmark this page (Ctrl+D)"
+    #16 document "Nikon ZR firmware at DuckDuckGo"
+    #17 link "DuckDuckGo home"
+    #18 field "Search privately · Nikon ZR firmware"
+    #19 link "Protection. Privacy. Peace of mind."
+    #20 button "Open menu"
+    #21 button "Search"
+    #22 link "All"
+    #23 link "Images"
+    #24 link "Videos"
+    #25 link "News"
+    #26 button "More"
+    #27 link "Search Assist"
+    #28 link "Ask Duck.ai"
+    #29 button "Search Settings ✀"
+    #30 link "✀"
+    #31 button "Private"
+    #32 button "All regions"
+    #33 button "Safe search: moderate"
+    #34 button "Any time"
+    #35 row "Search domain downloadcenter.nikonimglib.com, Nikon Download Centerhttps://downloadcenter.nikonimglib.com › en › download › fw › 611.html, Nikon Download Center"
+    #36 link "Search domain downloadcenter.nikonimglib.com"
+    #37 button ""
+    #38 link "https://downloadcenter.nikonimglib.com › en › download › fw › 611.html"
+    #39 link "Nikon | Download center | ZR Firmware"
+    #40 row "Search domain nikon.co.uk, Nikonhttps://www.nikon.co.uk › en_GB › help-and-support › firmware › zr-firmware-2.00, Nikon, ZR cinema camera Firmware 2.00 update |"
+    #41 link "Search domain nikon.co.uk"
+    #42 button ""
+    #43 link "https://www.nikon.co.uk › en_GB › help-and-support › firmware › zr-firmware-2.00"
+    #44 link "ZR cinema camera Firmware 2.00 update | Nikon"
+    #45 row "Search domain onlinemanual.nikonimglib.com, Nikon Online Documentationhttps://onlinemanual.nikonimglib.com › zr › en › 09-06-35.html, Nikon Online Documentation"
+    #46 link "Search domain onlinemanual.nikonimglib.com"
+    #47 button ""
+    #48 link "https://onlinemanual.nikonimglib.com › zr › en › 09-06-35.html"
+    #49 link "Firmware version - onlinemanual.nikonimglib.com"
+    #50 button "Share Feedback"
+    #51 button "Back"
+    #52 button "Forward"
+    #53 text "DuckDuckGo home"
+    #54 text "Open menu"
+    #55 text "Protection. Privacy. Peace of mind."
+    #56 text "Private"
+    #57 text "Safe search: moderate"
+    #58 text "Any time"
+    #59 text "Share Feedback"
+Done

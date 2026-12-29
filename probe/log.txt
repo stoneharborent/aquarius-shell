@@ -1,0 +1,161 @@
+  OK    logged in to MiracleOS (MiracleOS:GNOME)
+
+== notes
+  ids 1 2
+
+== the shortcut
+['/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/aquarius-dictate/']
+  a short press: 1 /tmp/presses
+  and one of two seconds: 53 /tmp/presses
+1798456974.608094255
+1798456977.599927452
+1798456978.085832262
+1798456978.115141618
+1798456978.145370751
+1798456978.175469741
+1798456978.205438508
+1798456978.235489541
+1798456978.265570581
+1798456978.299366884
+1798456978.418215726
+1798456978.420009363
+1798456978.423306031
+1798456978.426338990
+1798456978.445742661
+1798456978.476447418
+1798456978.506484116
+1798456978.536565483
+1798456978.566761858
+1798456978.596510776
+1798456978.626492814
+1798456978.656736242
+1798456978.686780132
+1798456978.717118770
+1798456978.747216320
+1798456978.777142329
+1798456978.807138118
+1798456978.837056289
+1798456978.867284830
+1798456978.897583622
+1798456978.927562652
+1798456978.957718102
+1798456978.987644952
+1798456979.017570050
+1798456979.047531506
+1798456979.077994974
+1798456979.108065590
+1798456979.138024262
+1798456979.167760045
+1798456979.197755682
+1798456979.227838585
+1798456979.257947366
+1798456979.288297803
+1798456979.318438445
+1798456979.348333207
+1798456979.378475760
+1798456979.408594595
+1798456979.438761483
+1798456979.468836129
+1798456979.498750706
+1798456979.529020058
+1798456979.558691908
+1798456979.589046510
+    DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus
+    DCONF_PROFILE=miracleos
+    DEBUGINFOD_IMA_CERT_PATH=/etc/keys/ima:
+    DEBUGINFOD_URLS=ima:enforcing https://debuginfod.fedoraproject.org/ ima:ignore 
+    DESKTOP_SESSION=miracleos
+    DISPLAY=:0
+    EDITOR=/usr/bin/nano
+    ELECTRON_OZONE_PLATFORM_HINT=auto
+    FLATPAK_GL_DRIVERS=aurora:default:host
+    GIO_LAUNCHED_DESKTOP_FILE_PID=3783
+    GNOME_SETUP_DISPLAY=unix:/tmp/.X11-unix/X1
+    GSK_RENDERER=cairo
+    GST_VA_ALL_DRIVERS=1
+    GTK_USE_PORTAL=1
+    HISTCONTROL=ignoredups
+    HISTSIZE=1000
+    HOMEBREW_CELLAR=/home/linuxbrew/.linuxbrew/Cellar
+    HOMEBREW_PREFIX=/home/linuxbrew/.linuxbrew
+    HOMEBREW_REPOSITORY=/home/linuxbrew/.linuxbrew/Homebrew
+    HOME=/var/home/tester
+    HOSTNAME=6990d8b7dbcf
+    INFOPATH=/home/linuxbrew/.linuxbrew/share/info:/home/linuxbrew/.linuxbrew/share/info:
+    INVOCATION_ID=b9a7b8fe9c59445fa763f01ca3eaedde
+    JOURNAL_STREAM=10:29176
+    LANG=en_US.UTF-8
+    LESSOPEN=||/usr/bin/lesspipe.sh %s
+    LIBGL_ALWAYS_SOFTWARE=1
+    LOGNAME=tester
+    MAIL=/var/spool/mail/tester
+    MANAGERPID=1444
+    MANAGERPIDFDID=1638
+    MEMORY_PRESSURE_WATCH=/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/session.slice/org.gnome.SettingsDaemon.MediaKeys.service/memory.pressure
+    MEMORY_PRESSURE_WRITE=c29tZSAyMDAwMDAgMjAwMDAwMAA=
+    MOZ_GMP_PATH=/usr/lib64/mozilla/plugins/gmp-gmpopenh264/system-installed
+    PATH=/var/home/tester/.local/bin:/var/home/tester/bin:/usr/local/bin:/usr/bin:/usr/local/sbin:/home/linuxbrew/.linuxbrew/bin:/home/linuxbrew/.linuxbrew/sbin
+    PWD=/var/home/tester
+    QT_IM_MODULE=ibus
+    QT_IM_MODULES=wayland;ibus
+    QT_WAYLAND_FRAME_CALLBACK_TIMEOUT=0
+    SHELL=/bin/bash
+    SHLVL=1
+    SSH_AUTH_SOCK=/run/user/1000/gcr/ssh
+    SYSTEMD_EXEC_PID=1707
+    USER=tester
+    _=/usr/bin/env
+    WAYLAND_DISPLAY=wayland-0
+    XAUTHORITY=/run/user/1000/.mutter-Xwaylandauth.MW4I13
+    XDG_CURRENT_DESKTOP=MiracleOS:GNOME
+    XDG_DATA_DIRS=/var/home/tester/.local/share/flatpak/exports/share:/var/lib/flatpak/exports/share:/usr/local/share/:/usr/share/
+    XDG_MENU_PREFIX=gnome-
+    XDG_RUNTIME_DIR=/run/user/1000
+    XDG_SESSION_CLASS=user
+    XDG_SESSION_DESKTOP=miracleos
+    XDG_SESSION_TYPE=wayland
+    XMODIFIERS=@im=ibus
+
+== the keyring
+store: 124
+ lookup: 1
+clear: 1
+after: 1
+Dec 28 11:22:59 6990d8b7dbcf gsd-media-keys[1707]: Failed to call GetEnvironment on keyring daemon: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name is not activatable
+Dec 28 11:22:59 6990d8b7dbcf gsd-media-keys[1707]: Failed to call GetEnvironment on keyring daemon: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name is not activatable
+Dec 28 11:22:59 6990d8b7dbcf gsd-media-keys[1707]: Failed to call GetEnvironment on keyring daemon: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name is not activatable
+Dec 28 11:22:59 6990d8b7dbcf gsd-media-keys[1707]: Failed to call GetEnvironment on keyring daemon: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name is not activatable
+Dec 28 11:22:59 6990d8b7dbcf gsd-media-keys[1707]: Failed to call GetEnvironment on keyring daemon: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name is not activatable
+Dec 28 11:22:59 6990d8b7dbcf gsd-media-keys[1707]: Failed to call GetEnvironment on keyring daemon: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name is not activatable
+Dec 28 11:22:59 6990d8b7dbcf gsd-media-keys[1707]: Failed to call GetEnvironment on keyring daemon: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name is not activatable
+Dec 28 11:22:59 6990d8b7dbcf gsd-media-keys[1707]: Failed to call GetEnvironment on keyring daemon: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name is not activatable
+Dec 28 11:22:59 6990d8b7dbcf gsd-media-keys[1707]: Failed to call GetEnvironment on keyring daemon: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name is not activatable
+Dec 28 11:22:59 6990d8b7dbcf gsd-media-keys[1707]: Failed to call GetEnvironment on keyring daemon: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name is not activatable
+Dec 28 11:22:59 6990d8b7dbcf gsd-media-keys[1707]: Failed to call GetEnvironment on keyring daemon: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name is not activatable
+Dec 28 11:22:59 6990d8b7dbcf gsd-media-keys[1707]: Failed to call GetEnvironment on keyring daemon: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name is not activatable
+Dec 28 11:22:59 6990d8b7dbcf gsd-media-keys[1707]: Failed to call GetEnvironment on keyring daemon: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name is not activatable
+Dec 28 11:23:02 6990d8b7dbcf gsd-media-keys[1707]: Failed to call GetEnvironment on keyring daemon: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name is not activatable
+Dec 28 11:23:06 6990d8b7dbcf oo7-daemon[1610]: 2026-12-28T11:23:06.174295Z  INFO oo7_daemon::service: Client :1.140 (secret-tool[3815]) connected, session: /org/freedesktop/secrets/session/s0
+Dec 28 11:23:31 6990d8b7dbcf oo7-daemon[1610]: 2026-12-28T11:23:31.160697Z  INFO oo7_daemon::service::lifecycle: Client :1.140 (secret-tool[3815]) disconnected. Session: /org/freedesktop/secrets/session/s0 marked for cleanup.
+Dec 28 11:23:32 6990d8b7dbcf oo7-daemon[1610]: 2026-12-28T11:23:32.041105Z  INFO oo7_daemon::service: Client :1.143 (secret-tool[3872]) connected, session: /org/freedesktop/secrets/session/s1
+Dec 28 11:23:32 6990d8b7dbcf oo7-daemon[1610]: 2026-12-28T11:23:32.058679Z  INFO oo7_daemon::service::lifecycle: Client :1.143 (secret-tool[3872]) disconnected. Session: /org/freedesktop/secrets/session/s1 marked for cleanup.
+Dec 28 11:23:32 6990d8b7dbcf oo7-daemon[1610]: 2026-12-28T11:23:32.075527Z  INFO oo7_daemon::service: Client :1.146 (secret-tool[3888]) connected, session: /org/freedesktop/secrets/session/s2
+Dec 28 11:23:32 6990d8b7dbcf oo7-daemon[1610]: 2026-12-28T11:23:32.077300Z  INFO oo7_daemon::service::lifecycle: Client :1.146 (secret-tool[3888]) disconnected. Session: /org/freedesktop/secrets/session/s2 marked for cleanup.
+
+== a program that systemd keeps
+ActiveState=active
+SubState=running
+MainPID=3935
+MemoryCurrent=4083712
+LoadState=not-found
+ActiveState=inactive
+
+== the internet
+[Resolve]
+DNS=168.63.129.16
+  example.com: 200 after 0.044445 s
+  api.anthropic.com without a key: 401 after 0.091583 s
+59
+45
+
+0 problem(s)

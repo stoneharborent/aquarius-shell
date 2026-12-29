@@ -1,0 +1,267 @@
+/usr/bin/gdb
+The image is sha256:69337c3abe95e2589ba2035af70b328da20ad2f61b1faed2d7d980e122ffef62, made 2026-12-29 07:41:35.106082732 +0000 UTC.
+  OK    logged in to MiracleOS (MiracleOS:GNOME)
+ok    open "Calculator"  (2209 ms)  {"open":"app","opened_app":"Calculator","retargeted":true,"via":"launch"}
+ok    open "Text Editor"  (1517 ms)  {"open":"app","opened_app":"Text Editor","retargeted":true,"via":"launch"}
+ok    open "Home"  (2622 ms)  {"open":"folder","opened_app":"Files","retargeted":true,"via":"launch"}
+ok    open "Color and look settings"  (3083 ms)  {"open":"app","opened_app":"Settings","retargeted":true,"via":"launch"}
+ok    press [Coral]  (1684 ms)  {"element":{"label":null,"role":"radio","title":"Coral"},"via":"ax-press"}
+ok    press [Screen]  (1956 ms)  {"element":{"label":null,"role":"tab","title":"Screen"},"via":"ax-press"}
+ok    open "Settings"  (1656 ms)  {"open":"app","opened_app":"Settings","retargeted":true,"via":"activate"}
+It tells everything.
+round 1 10:07:09 : ok    alone  (968 ms, listed after 968 ms)
+round 2 10:07:10 : ok    open "web"  (2523 ms)  {"open":"app","opened_app":"Browse","retargeted":true,"via":"launch"}
+round 3 10:07:15 nothing in memory: ok    alone  (1818 ms, listed after 1539 ms)
+round 4 10:07:17 : ok    open "web"  (2466 ms)  {"open":"app","opened_app":"Browse","retargeted":true,"via":"launch"}
+round 5 10:07:21 : ok    alone  (1630 ms, listed after 1356 ms)
+round 6 10:07:23 nothing in memory: ok    open "web"  (2834 ms)  {"open":"app","opened_app":"Browse","retargeted":true,"via":"launch"}
+round 7 10:07:28 : ok    alone  (2139 ms, listed after 1852 ms)
+round 8 10:07:30 : ok    open "web"  (2460 ms)  {"open":"app","opened_app":"Browse","retargeted":true,"via":"launch"}
+round 9 10:07:34 nothing in memory: ok    alone  (2190 ms, listed after 1914 ms)
+round 10 10:07:37 : ok    open "web"  (2497 ms)  {"open":"app","opened_app":"Browse","retargeted":true,"via":"launch"}
+round 11 10:07:42 : ok    alone  (1956 ms, listed after 1687 ms)
+round 12 10:07:44 nothing in memory: ok    open "web"  (2959 ms)  {"open":"app","opened_app":"Browse","retargeted":true,"via":"launch"}
+round 13 10:07:49 : ok    alone  (1965 ms, listed after 1685 ms)
+round 14 10:07:51 : ok    open "web"  (2353 ms)  {"open":"app","opened_app":"Browse","retargeted":true,"via":"launch"}
+round 15 10:07:55 nothing in memory: ok    alone  (2002 ms, listed after 1730 ms)
+round 16 10:07:58 : ok    open "web"  (2590 ms)  {"open":"app","opened_app":"Browse","retargeted":true,"via":"launch"}
+round 17 10:08:02 : ok    alone  (1795 ms, listed after 1521 ms)
+round 18 10:08:04 nothing in memory: ok    open "web"  (2837 ms)  {"open":"app","opened_app":"Browse","retargeted":true,"via":"launch"}
+round 19 10:08:08 : ok    alone  (1945 ms, listed after 1672 ms)
+round 20 10:08:11 : ok    open "web"  (2375 ms)  {"open":"app","opened_app":"Browse","retargeted":true,"via":"launch"}
+round 21 10:08:15 nothing in memory: ok    alone  (2254 ms, listed after 1984 ms)
+round 22 10:08:18 : ok    open "web"  (2414 ms)  {"open":"app","opened_app":"Browse","retargeted":true,"via":"launch"}
+round 23 10:08:21 : ok    alone  (1975 ms, listed after 1701 ms)
+round 24 10:08:24 nothing in memory: ok    open "web"  (2827 ms)  {"open":"app","opened_app":"Browse","retargeted":true,"via":"launch"}
+round 25 10:08:28 : ok    alone  (1895 ms, listed after 1617 ms)
+round 26 10:08:31 : ok    open "web"  (2346 ms)  {"open":"app","opened_app":"Browse","retargeted":true,"via":"launch"}
+round 27 10:08:34 nothing in memory: ok    alone  (2239 ms, listed after 1963 ms)
+round 28 10:08:37 : ok    open "web"  (2425 ms)  {"open":"app","opened_app":"Browse","retargeted":true,"via":"launch"}
+round 29 10:08:41 : ok    alone  (1760 ms, listed after 1490 ms)
+round 30 10:08:43 nothing in memory: ok    open "web"  (2866 ms)  {"open":"app","opened_app":"Browse","retargeted":true,"via":"launch"}
+round 31 10:08:48 : ok    alone  (1787 ms, listed after 1517 ms)
+round 32 10:08:50 : ok    open "web"  (2376 ms)  {"open":"app","opened_app":"Browse","retargeted":true,"via":"launch"}
+round 33 10:08:54 nothing in memory: ok    alone  (2053 ms, listed after 1781 ms)
+round 34 10:08:57 : ok    open "web"  (2718 ms)  {"open":"app","opened_app":"Browse","retargeted":true,"via":"launch"}
+round 35 10:09:01 : ok    alone  (1587 ms, listed after 1315 ms)
+round 36 10:09:03 nothing in memory: ok    open "web"  (2809 ms)  {"open":"app","opened_app":"Browse","retargeted":true,"via":"launch"}
+round 37 10:09:07 : ok    alone  (1720 ms, listed after 1448 ms)
+round 38 10:09:10 : ok    open "web"  (2396 ms)  {"open":"app","opened_app":"Browse","retargeted":true,"via":"launch"}
+round 39 10:09:14 nothing in memory: ok    alone  (2143 ms, listed after 1866 ms)
+round 40 10:09:16 : ok    open "web"  (2376 ms)  {"open":"app","opened_app":"Browse","retargeted":true,"via":"launch"}
+round 41 10:09:20 : ok    alone  (1602 ms, listed after 1318 ms)
+round 42 10:09:22 nothing in memory: ok    open "web"  (2879 ms)  {"open":"app","opened_app":"Browse","retargeted":true,"via":"launch"}
+round 43 10:09:26 : ok    alone  (1776 ms, listed after 1502 ms)
+round 44 10:09:29 : ok    open "web"  (2373 ms)  {"open":"app","opened_app":"Browse","retargeted":true,"via":"launch"}
+round 45 10:09:33 nothing in memory: ok    alone  (2105 ms, listed after 1822 ms)
+round 46 10:09:35 : ok    open "web"  (2463 ms)  {"open":"app","opened_app":"Browse","retargeted":true,"via":"launch"}
+round 47 10:09:39 : ok    alone  (1820 ms, listed after 1550 ms)
+round 48 10:09:42 nothing in memory: ok    open "web"  (2952 ms)  {"open":"app","opened_app":"Browse","retargeted":true,"via":"launch"}
+round 49 10:09:46 : ok    alone  (1725 ms, listed after 1453 ms)
+round 50 10:09:48 : ok    open "web"  (2495 ms)  {"open":"app","opened_app":"Browse","retargeted":true,"via":"launch"}
+round 51 10:09:52 nothing in memory: ok    alone  (2138 ms, listed after 1863 ms)
+round 52 10:09:55 : ok    open "web"  (2660 ms)  {"open":"app","opened_app":"Browse","retargeted":true,"via":"launch"}
+round 53 10:10:00 : ok    alone  (1801 ms, listed after 1523 ms)
+round 54 10:10:02 nothing in memory: ok    open "web"  (2905 ms)  {"open":"app","opened_app":"Browse","retargeted":true,"via":"launch"}
+round 55 10:10:06 : ok    alone  (1948 ms, listed after 1675 ms)
+round 56 10:10:09 : ok    open "web"  (2424 ms)  {"open":"app","opened_app":"Browse","retargeted":true,"via":"launch"}
+round 57 10:10:13 nothing in memory: ok    alone  (2141 ms, listed after 1861 ms)
+round 58 10:10:16 : ok    open "web"  (2437 ms)  {"open":"app","opened_app":"Browse","retargeted":true,"via":"launch"}
+round 59 10:10:19 : ok    alone  (2017 ms, listed after 1739 ms)
+round 60 10:10:22 nothing in memory: ok    open "web"  (3103 ms)  {"open":"app","opened_app":"Browse","retargeted":true,"via":"launch"}
+round 61 10:10:26 : ok    alone  (1814 ms, listed after 1539 ms)
+round 62 10:10:29 : ok    open "web"  (2429 ms)  {"open":"app","opened_app":"Browse","retargeted":true,"via":"launch"}
+round 63 10:10:33 nothing in memory: ok    alone  (2186 ms, listed after 1912 ms)
+round 64 10:10:35 : ok    open "web"  (2478 ms)  {"open":"app","opened_app":"Browse","retargeted":true,"via":"launch"}
+round 65 10:10:39 : ok    alone  (1949 ms, listed after 1679 ms)
+round 66 10:10:42 nothing in memory: ok    open "web"  (2825 ms)  {"open":"app","opened_app":"Browse","retargeted":true,"via":"launch"}
+round 67 10:10:46 : ok    alone  (1938 ms, listed after 1664 ms)
+round 68 10:10:49 : ok    open "web"  (2402 ms)  {"open":"app","opened_app":"Browse","retargeted":true,"via":"launch"}
+round 69 10:10:53 nothing in memory: ok    alone  (2186 ms, listed after 1903 ms)
+round 70 10:10:56 : ok    open "web"  (2411 ms)  {"open":"app","opened_app":"Browse","retargeted":true,"via":"launch"}
+round 71 10:11:00 : ok    alone  (1972 ms, listed after 1692 ms)
+round 72 10:11:03 nothing in memory: ok    open "web"  (2829 ms)  {"open":"app","opened_app":"Browse","retargeted":true,"via":"launch"}
+round 73 10:11:07 : ok    alone  (1941 ms, listed after 1668 ms)
+round 74 10:11:10 : ok    open "web"  (2385 ms)  {"open":"app","opened_app":"Browse","retargeted":true,"via":"launch"}
+round 75 10:11:13 nothing in memory: ok    alone  (2153 ms, listed after 1880 ms)
+round 76 10:11:16 : ok    open "web"  (2423 ms)  {"open":"app","opened_app":"Browse","retargeted":true,"via":"launch"}
+round 77 10:11:20 : ok    alone  (1967 ms, listed after 1694 ms)
+round 78 10:11:22 nothing in memory: ok    open "web"  (2794 ms)  {"open":"app","opened_app":"Browse","retargeted":true,"via":"launch"}
+round 79 10:11:27 : ok    alone  (1907 ms, listed after 1636 ms)
+round 80 10:11:29 : ok    open "web"  (2457 ms)  {"open":"app","opened_app":"Browse","retargeted":true,"via":"launch"}
+round 81 10:11:33 nothing in memory: ok    alone  (2135 ms, listed after 1862 ms)
+round 82 10:11:36 : ok    open "web"  (2535 ms)  {"open":"app","opened_app":"Browse","retargeted":true,"via":"launch"}
+round 83 10:11:40 : ok    alone  (1971 ms, listed after 1698 ms)
+round 84 10:11:43 nothing in memory: ok    open "web"  (2836 ms)  {"open":"app","opened_app":"Browse","retargeted":true,"via":"launch"}
+round 85 10:11:47 : ok    alone  (1807 ms, listed after 1534 ms)
+round 86 10:11:49 : ok    open "web"  (2445 ms)  {"open":"app","opened_app":"Browse","retargeted":true,"via":"launch"}
+round 87 10:11:53 nothing in memory: ok    alone  (2144 ms, listed after 1870 ms)
+round 88 10:11:56 : ok    open "web"  (2412 ms)  {"open":"app","opened_app":"Browse","retargeted":true,"via":"launch"}
+round 89 10:12:00 : ok    alone  (2119 ms, listed after 1834 ms)
+round 90 10:12:02 nothing in memory: ok    open "web"  (2833 ms)  {"open":"app","opened_app":"Browse","retargeted":true,"via":"launch"}
+round 91 10:12:06 : ok    alone  (1259 ms, listed after 1259 ms)
+round 92 10:12:08 : ok    open "web"  (2542 ms)  {"open":"app","opened_app":"Browse","retargeted":true,"via":"launch"}
+round 93 10:12:12 nothing in memory: ok    alone  (2225 ms, listed after 1941 ms)
+round 94 10:12:15 : ok    open "web"  (2423 ms)  {"open":"app","opened_app":"Browse","retargeted":true,"via":"launch"}
+round 95 10:12:18 : ok    alone  (1678 ms, listed after 1404 ms)
+round 96 10:12:20 nothing in memory: ok    open "web"  (2903 ms)  {"open":"app","opened_app":"Browse","retargeted":true,"via":"launch"}
+round 97 10:12:25 : ok    alone  (1785 ms, listed after 1509 ms)
+round 98 10:12:28 : ok    open "web"  (2400 ms)  {"open":"app","opened_app":"Browse","retargeted":true,"via":"launch"}
+round 99 10:12:32 nothing in memory: ok    alone  (2172 ms, listed after 1900 ms)
+round 100 10:12:35 : ok    open "web"  (2544 ms)  {"open":"app","opened_app":"Browse","retargeted":true,"via":"launch"}
+round 101 10:12:38 : ok    alone  (1974 ms, listed after 1703 ms)
+round 102 10:12:41 nothing in memory: ok    open "web"  (2904 ms)  {"open":"app","opened_app":"Browse","retargeted":true,"via":"launch"}
+round 103 10:12:45 : ok    alone  (1654 ms, listed after 1379 ms)
+round 104 10:12:47 : ok    open "web"  (2410 ms)  {"open":"app","opened_app":"Browse","retargeted":true,"via":"launch"}
+round 105 10:12:51 nothing in memory: ok    alone  (2147 ms, listed after 1878 ms)
+round 106 10:12:54 : ok    open "web"  (2447 ms)  {"open":"app","opened_app":"Browse","retargeted":true,"via":"launch"}
+round 107 10:12:58 : ok    alone  (2052 ms, listed after 1769 ms)
+round 108 10:13:01 nothing in memory: ok    open "web"  (2831 ms)  {"open":"app","opened_app":"Browse","retargeted":true,"via":"launch"}
+round 109 10:13:05 : ok    alone  (1795 ms, listed after 1509 ms)
+round 110 10:13:08 : ok    open "web"  (2540 ms)  {"open":"app","opened_app":"Browse","retargeted":true,"via":"launch"}
+round 111 10:13:13 nothing in memory: ok    alone  (2119 ms, listed after 1843 ms)
+round 112 10:13:15 : ok    open "web"  (2487 ms)  {"open":"app","opened_app":"Browse","retargeted":true,"via":"launch"}
+round 113 10:13:19 : ok    alone  (1986 ms, listed after 1703 ms)
+round 114 10:13:22 nothing in memory: ok    open "web"  (2809 ms)  {"open":"app","opened_app":"Browse","retargeted":true,"via":"launch"}
+round 115 10:13:26 : ok    alone  (1968 ms, listed after 1698 ms)
+round 116 10:13:28 : ok    open "web"  (2409 ms)  {"open":"app","opened_app":"Browse","retargeted":true,"via":"launch"}
+round 117 10:13:33 nothing in memory: ok    alone  (2058 ms, listed after 1782 ms)
+round 118 10:13:36 : ok    open "web"  (2531 ms)  {"open":"app","opened_app":"Browse","retargeted":true,"via":"launch"}
+round 119 10:13:40 : ok    alone  (1649 ms, listed after 1649 ms)
+round 120 10:13:42 nothing in memory: ok    open "web"  (2848 ms)  {"open":"app","opened_app":"Browse","retargeted":true,"via":"launch"}
+round 121 10:13:45 : ok    alone  (1881 ms, listed after 1607 ms)
+round 122 10:13:48 : ok    open "web"  (2431 ms)  {"open":"app","opened_app":"Browse","retargeted":true,"via":"launch"}
+round 123 10:13:52 nothing in memory: ok    alone  (2100 ms, listed after 1811 ms)
+round 124 10:13:55 : ok    open "web"  (2457 ms)  {"open":"app","opened_app":"Browse","retargeted":true,"via":"launch"}
+round 125 10:13:59 : ok    alone  (1801 ms, listed after 1533 ms)
+round 126 10:14:02 nothing in memory: ok    open "web"  (2831 ms)  {"open":"app","opened_app":"Browse","retargeted":true,"via":"launch"}
+round 127 10:14:06 : ok    alone  (1886 ms, listed after 1613 ms)
+round 128 10:14:08 : ok    open "web"  (2389 ms)  {"open":"app","opened_app":"Browse","retargeted":true,"via":"launch"}
+round 129 10:14:13 nothing in memory: ok    alone  (2073 ms, listed after 1798 ms)
+round 130 10:14:15 : ok    open "web"  (2402 ms)  {"open":"app","opened_app":"Browse","retargeted":true,"via":"launch"}
+round 131 10:14:19 : ok    alone  (1621 ms, listed after 1352 ms)
+round 132 10:14:21 nothing in memory: ok    open "web"  (2817 ms)  {"open":"app","opened_app":"Browse","retargeted":true,"via":"launch"}
+round 133 10:14:25 : ok    alone  (1790 ms, listed after 1520 ms)
+round 134 10:14:28 : ok    open "web"  (2422 ms)  {"open":"app","opened_app":"Browse","retargeted":true,"via":"launch"}
+round 135 10:14:32 nothing in memory: ok    alone  (2141 ms, listed after 1869 ms)
+round 136 10:14:34 : ok    open "web"  (2504 ms)  {"open":"app","opened_app":"Browse","retargeted":true,"via":"launch"}
+round 137 10:14:38 : ok    alone  (1973 ms, listed after 1703 ms)
+round 138 10:14:42 nothing in memory: ok    open "web"  (2820 ms)  {"open":"app","opened_app":"Browse","retargeted":true,"via":"launch"}
+round 139 10:14:46 : ok    alone  (1932 ms, listed after 1656 ms)
+round 140 10:14:48 : ok    open "web"  (2419 ms)  {"open":"app","opened_app":"Browse","retargeted":true,"via":"launch"}
+round 141 10:14:52 nothing in memory: ok    alone  (2237 ms, listed after 1950 ms)
+round 142 10:14:55 : ok    open "web"  (2384 ms)  {"open":"app","opened_app":"Browse","retargeted":true,"via":"launch"}
+round 143 10:14:59 : ok    alone  (2133 ms, listed after 1856 ms)
+round 144 10:15:01 nothing in memory: ok    open "web"  (2856 ms)  {"open":"app","opened_app":"Browse","retargeted":true,"via":"launch"}
+round 145 10:15:06 : ok    alone  (1641 ms, listed after 1366 ms)
+round 146 10:15:09 : ok    open "web"  (2456 ms)  {"open":"app","opened_app":"Browse","retargeted":true,"via":"launch"}
+round 147 10:15:13 nothing in memory: ok    alone  (2126 ms, listed after 1851 ms)
+round 148 10:15:16 : ok    open "web"  (2410 ms)  {"open":"app","opened_app":"Browse","retargeted":true,"via":"launch"}
+round 149 10:15:20 : ok    alone  (1659 ms, listed after 1385 ms)
+round 150 10:15:22 nothing in memory: ok    open "web"  (2809 ms)  {"open":"app","opened_app":"Browse","retargeted":true,"via":"launch"}
+round 151 10:15:27 : ok    alone  (1944 ms, listed after 1674 ms)
+round 152 10:15:29 : ok    open "web"  (2356 ms)  {"open":"app","opened_app":"Browse","retargeted":true,"via":"launch"}
+round 153 10:15:33 nothing in memory: ok    alone  (1504 ms, listed after 1504 ms)
+round 154 10:15:36 : ok    open "web"  (2529 ms)  {"open":"app","opened_app":"Browse","retargeted":true,"via":"launch"}
+round 155 10:15:39 : ok    alone  (1618 ms, listed after 1348 ms)
+round 156 10:15:41 nothing in memory: ok    open "web"  (2821 ms)  {"open":"app","opened_app":"Browse","retargeted":true,"via":"launch"}
+round 157 10:15:46 : ok    alone  (1958 ms, listed after 1676 ms)
+round 158 10:15:48 : ok    open "web"  (2419 ms)  {"open":"app","opened_app":"Browse","retargeted":true,"via":"launch"}
+round 159 10:15:52 nothing in memory: ok    alone  (2181 ms, listed after 1907 ms)
+round 160 10:15:55 : ok    open "web"  (2375 ms)  {"open":"app","opened_app":"Browse","retargeted":true,"via":"launch"}
+round 161 10:15:59 : ok    alone  (2016 ms, listed after 1562 ms)
+round 162 10:16:01 nothing in memory: ok    open "web"  (2811 ms)  {"open":"app","opened_app":"Browse","retargeted":true,"via":"launch"}
+round 163 10:16:06 : ok    alone  (1908 ms, listed after 1635 ms)
+round 164 10:16:08 : ok    open "web"  (2397 ms)  {"open":"app","opened_app":"Browse","retargeted":true,"via":"launch"}
+round 165 10:16:13 nothing in memory: ok    alone  (2144 ms, listed after 1871 ms)
+round 166 10:16:16 : ok    open "web"  (2395 ms)  {"open":"app","opened_app":"Browse","retargeted":true,"via":"launch"}
+round 167 10:16:19 : ok    alone  (1793 ms, listed after 1516 ms)
+round 168 10:16:22 nothing in memory: ok    open "web"  (2874 ms)  {"open":"app","opened_app":"Browse","retargeted":true,"via":"launch"}
+round 169 10:16:26 : ok    alone  (1995 ms, listed after 1720 ms)
+round 170 10:16:29 : ok    open "web"  (2484 ms)  {"open":"app","opened_app":"Browse","retargeted":true,"via":"launch"}
+round 171 10:16:33 nothing in memory: ok    alone  (1786 ms, listed after 1786 ms)
+round 172 10:16:35 : ok    open "web"  (2671 ms)  {"open":"app","opened_app":"Browse","retargeted":true,"via":"launch"}
+round 173 10:16:38 : ok    alone  (1719 ms, listed after 1439 ms)
+round 174 10:16:41 nothing in memory: ok    open "web"  (2995 ms)  {"open":"app","opened_app":"Browse","retargeted":true,"via":"launch"}
+round 175 10:16:45 : ok    alone  (2012 ms, listed after 1733 ms)
+round 176 10:16:48 : ok    open "web"  (2473 ms)  {"open":"app","opened_app":"Browse","retargeted":true,"via":"launch"}
+round 177 10:16:52 nothing in memory: ok    alone  (2179 ms, listed after 1904 ms)
+round 178 10:16:55 : ok    open "web"  (2539 ms)  {"open":"app","opened_app":"Browse","retargeted":true,"via":"launch"}
+round 179 10:16:58 : ok    alone  (2116 ms, listed after 1836 ms)
+round 180 10:17:01 nothing in memory: ok    open "web"  (2980 ms)  {"open":"app","opened_app":"Browse","retargeted":true,"via":"launch"}
+round 181 10:17:06 : ok    alone  (1976 ms, listed after 1695 ms)
+round 182 10:17:08 : ok    open "web"  (2755 ms)  {"open":"app","opened_app":"Browse","retargeted":true,"via":"launch"}
+round 183 10:17:13 nothing in memory: ok    alone  (2210 ms, listed after 1923 ms)
+round 184 10:17:16 : ok    open "web"  (2613 ms)  {"open":"app","opened_app":"Browse","retargeted":true,"via":"launch"}
+round 185 10:17:20 : ok    alone  (2046 ms, listed after 1769 ms)
+round 186 10:17:22 nothing in memory: ok    open "web"  (2933 ms)  {"open":"app","opened_app":"Browse","retargeted":true,"via":"launch"}
+round 187 10:17:27 : ok    alone  (2022 ms, listed after 1744 ms)
+round 188 10:17:29 : ok    open "web"  (3069 ms)  {"open":"app","opened_app":"Browse","retargeted":true,"via":"launch"}
+round 189 10:17:34 nothing in memory: ok    alone  (2194 ms, listed after 1922 ms)
+round 190 10:17:37 : ok    open "web"  (2514 ms)  {"open":"app","opened_app":"Browse","retargeted":true,"via":"launch"}
+round 191 10:17:41 : ok    alone  (1739 ms, listed after 1456 ms)
+round 192 10:17:43 nothing in memory: ok    open "web"  (2970 ms)  {"open":"app","opened_app":"Browse","retargeted":true,"via":"launch"}
+round 193 10:17:48 : ok    alone  (1917 ms, listed after 1635 ms)
+round 194 10:17:50 : ok    open "web"  (2636 ms)  {"open":"app","opened_app":"Browse","retargeted":true,"via":"launch"}
+round 195 10:17:55 nothing in memory: ok    alone  (2345 ms, listed after 2046 ms)
+round 196 10:17:58 : ok    open "web"  (2607 ms)  {"open":"app","opened_app":"Browse","retargeted":true,"via":"launch"}
+round 197 10:18:02 : ok    alone  (2079 ms, listed after 1798 ms)
+round 198 10:18:05 nothing in memory: ok    open "web"  (3081 ms)  {"open":"app","opened_app":"Browse","retargeted":true,"via":"launch"}
+round 199 10:18:09 : ok    alone  (1902 ms, listed after 1624 ms)
+round 200 10:18:12 : ok    open "web"  (2535 ms)  {"open":"app","opened_app":"Browse","retargeted":true,"via":"launch"}
+round 201 10:18:16 nothing in memory: ok    alone  (1790 ms, listed after 1790 ms)
+round 202 10:18:18 : ok    open "web"  (2574 ms)  {"open":"app","opened_app":"Browse","retargeted":true,"via":"launch"}
+round 203 10:18:22 : ok    alone  (1715 ms, listed after 1437 ms)
+round 204 10:18:24 nothing in memory: ok    open "web"  (2940 ms)  {"open":"app","opened_app":"Browse","retargeted":true,"via":"launch"}
+round 205 10:18:28 : ok    alone  (1812 ms, listed after 1523 ms)
+round 206 10:18:31 : ok    open "web"  (2469 ms)  {"open":"app","opened_app":"Browse","retargeted":true,"via":"launch"}
+round 207 10:18:34 nothing in memory: ok    alone  (2149 ms, listed after 1873 ms)
+round 208 10:18:37 : ok    open "web"  (2574 ms)  {"open":"app","opened_app":"Browse","retargeted":true,"via":"launch"}
+round 209 10:18:41 : ok    alone  (1872 ms, listed after 1599 ms)
+round 210 10:18:44 nothing in memory: ok    open "web"  (2833 ms)  {"open":"app","opened_app":"Browse","retargeted":true,"via":"launch"}
+round 211 10:18:48 : ok    alone  (1939 ms, listed after 1668 ms)
+round 212 10:18:50 : ok    open "web"  (2385 ms)  {"open":"app","opened_app":"Browse","retargeted":true,"via":"launch"}
+round 213 10:18:54 nothing in memory: ok    alone  (2221 ms, listed after 1950 ms)
+round 214 10:18:57 : ok    open "web"  (2322 ms)  {"open":"app","opened_app":"Browse","retargeted":true,"via":"launch"}
+round 215 10:19:01 : ok    alone  (2005 ms, listed after 1732 ms)
+round 216 10:19:03 nothing in memory: ok    open "web"  (2841 ms)  {"open":"app","opened_app":"Browse","retargeted":true,"via":"launch"}
+round 217 10:19:08 : ok    alone  (1790 ms, listed after 1518 ms)
+round 218 10:19:10 : ok    open "web"  (2359 ms)  {"open":"app","opened_app":"Browse","retargeted":true,"via":"launch"}
+round 219 10:19:14 nothing in memory: ok    alone  (2493 ms, listed after 2188 ms)
+round 220 10:19:17 : ok    open "web"  (2473 ms)  {"open":"app","opened_app":"Browse","retargeted":true,"via":"launch"}
+round 221 10:19:21 : ok    alone  (1595 ms, listed after 1326 ms)
+round 222 10:19:23 nothing in memory: ok    open "web"  (2990 ms)  {"open":"app","opened_app":"Browse","retargeted":true,"via":"launch"}
+round 223 10:19:27 : ok    alone  (1900 ms, listed after 1623 ms)
+round 224 10:19:30 : ok    open "web"  (2360 ms)  {"open":"app","opened_app":"Browse","retargeted":true,"via":"launch"}
+round 225 10:19:34 nothing in memory: ok    alone  (2189 ms, listed after 1914 ms)
+round 226 10:19:37 : ok    open "web"  (2517 ms)  {"open":"app","opened_app":"Browse","retargeted":true,"via":"launch"}
+round 227 10:19:42 : ok    alone  (1611 ms, listed after 1332 ms)
+round 228 10:19:44 nothing in memory: ok    open "web"  (2779 ms)  {"open":"app","opened_app":"Browse","retargeted":true,"via":"launch"}
+round 229 10:19:48 : ok    alone  (1664 ms, listed after 1383 ms)
+round 230 10:19:50 : ok    open "web"  (2441 ms)  {"open":"app","opened_app":"Browse","retargeted":true,"via":"launch"}
+round 231 10:19:54 nothing in memory: ok    alone  (2056 ms, listed after 1785 ms)
+round 232 10:19:57 : ok    open "web"  (2409 ms)  {"open":"app","opened_app":"Browse","retargeted":true,"via":"launch"}
+round 233 10:20:00 : ok    alone  (1604 ms, listed after 1332 ms)
+round 234 10:20:03 nothing in memory: ok    open "web"  (2810 ms)  {"open":"app","opened_app":"Browse","retargeted":true,"via":"launch"}
+round 235 10:20:07 : ok    alone  (1610 ms, listed after 1334 ms)
+round 236 10:20:09 : ok    open "web"  (2346 ms)  {"open":"app","opened_app":"Browse","retargeted":true,"via":"launch"}
+round 237 10:20:13 nothing in memory: ok    alone  (2140 ms, listed after 1864 ms)
+round 238 10:20:16 : ok    open "web"  (2417 ms)  {"open":"app","opened_app":"Browse","retargeted":true,"via":"launch"}
+round 239 10:20:21 : ok    alone  (1585 ms, listed after 1312 ms)
+round 240 10:20:23 nothing in memory: ok    open "web"  (2707 ms)  {"open":"app","opened_app":"Browse","retargeted":true,"via":"launch"}
+round 241 10:20:27 : ok    alone  (1947 ms, listed after 1662 ms)
+round 242 10:20:29 : ok    open "web"  (2330 ms)  {"open":"app","opened_app":"Browse","retargeted":true,"via":"launch"}
+round 243 10:20:33 nothing in memory: ok    alone  (1977 ms, listed after 1706 ms)
+round 244 10:20:36 : ok    open "web"  (2546 ms)  {"open":"app","opened_app":"Browse","retargeted":true,"via":"launch"}
+round 245 10:20:40 : ok    alone  (1948 ms, listed after 1660 ms)
+round 246 10:20:42 nothing in memory: ok    open "web"  (2887 ms)  {"open":"app","opened_app":"Browse","retargeted":true,"via":"launch"}
+round 247 10:20:47 : ok    alone  (1704 ms, listed after 1436 ms)
+round 248 10:20:49 : ok    open "web"  (2407 ms)  {"open":"app","opened_app":"Browse","retargeted":true,"via":"launch"}
+round 249 10:20:53 nothing in memory: ok    alone  (2089 ms, listed after 1816 ms)
+round 250 10:20:56 : ok    open "web"  (2436 ms)  {"open":"app","opened_app":"Browse","retargeted":true,"via":"launch"}
+round 251 10:20:59 : ok    alone  (2080 ms, listed after 1798 ms)
+round 252 10:21:02 nothing in memory: ok    open "web"  (2809 ms)  {"open":"app","opened_app":"Browse","retargeted":true,"via":"launch"}
+round 253 10:21:06 : ok    alone  (1771 ms, listed after 1500 ms)
+
+0 of 253 rounds without a window
+0 problem(s)

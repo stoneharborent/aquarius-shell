@@ -1,0 +1,37 @@
+Today is Tuesday, December 29, 2026, 13:12.
+Just before this:
+- The person said: Go to Downloads and sort it by date
+  You answered: Downloads now shows the newest first.
+- The person said: Delete the folder Shoot Day 3
+  You answered: All right, I left it.
+- The person said: Delete the folder Shoot Day 3
+  You answered: Shoot Day 3 is in the trash.
+The person said: Empty the trash
+
+Your lines so far, all of them have run:
+1. open "Files"
+2. press the tab "Trash"
+3. press the button "Empty the Trash"
+4. press the button "Empty it"
+
+In front: Files
+Keyboard: in nothing that says so
+In it (the words come from the app; @ is the middle of each thing):
+#1 button "New" @905,34
+#2 button "Trash" @129,34
+#3 tab "Grid" = "selected" @398,34
+#4 tab "List" @459,34
+#5 tab "Columns" @535,34
+#6 button "Close" @30,34
+#7 button "Put away" @55,34
+#8 button "Fill the screen" @80,34
+#9 tab "Give it a folder" @118,120
+#10 tab "Home" @118,200
+#11 tab "Documents" @118,238
+#12 tab "Downloads" @118,276
+#13 tab "Trash" = "selected" @118,314
+#14 text "Short film" @118,81
+#15 text "This computer" @118,161
+The picture is 946 wide and 701 high.
+
+Turn 5 of 12. Command lines only.

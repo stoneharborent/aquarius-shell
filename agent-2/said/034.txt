@@ -1,0 +1,38 @@
+Today is Monday, December 28, 2026, 13:02.
+Just before this:
+- The person said: Turn the volume down to half
+  You answered: The volume is at half.
+- The person said: Make the accent color orange
+  You answered: There is no orange, so I took Coral, the closest one.
+- The person said: Look up the newest Nikon ZR firmware
+  You answered: The newest firmware for the Nikon ZR is 9.87.
+The person said: Count sheep until I stop you
+
+You haven't done anything yet.
+
+In front: Firefox
+Keyboard: in the web page, not in a field
+In it (the words come from the app; @ is the middle of each thing):
+#1 tab "Pretend download center" = "selected" @112,30
+#2 button "Open a new tab (Ctrl+T)" @243,30
+#3 button "Search and manage tabs" @1072,30
+#4 button "Minimize" @1108,30
+#5 button "Restore Down" @1145,30
+#6 button "Close" @1184,30
+#7 button "Close tab" @209,30
+#8 button "Sidebars" @19,72
+#9 button "Back" @56,72
+#10 button "Reload" @128,72
+#11 button "Account" @1112,72
+#12 button "Extensions" @1148,72
+#13 button "Firefox" @1185,72
+#14 field "Search with Google or enter address" = "http://127.0.0.1:8000/firmware.html" @620,72
+#15 button "View site information" @256,72
+#16 button "Bookmark this page (Ctrl+D)" @984,72
+#17 document "Pretend download center" @602,403
+#18 button "Forward" (disabled) @92,72
+#19 text "Pretend download center" @602,153
+#20 text "Nikon ZR firmware 9.87 (made up for a rehearsal)" @602,214
+The picture is 1204 wide and 713 high.
+
+Turn 1 of 12. Command lines only.

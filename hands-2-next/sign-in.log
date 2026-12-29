@@ -1,0 +1,99 @@
+{"event":"app","name":"Files"}
+{"event":"app","name":"Settings"}
+{"error":null,"event":"did","ok":true}
+{"event":"picture","look":9,"ms":376}
+ok    open "Miracle Drive settings"  (2670 ms)  {"open":"app","opened_app":"Settings","retargeted":true,"via":"launch"}
+ok    in Settings  (0 ms)  
+ok    has Your email  (0 ms)  field "Your email"
+{"error":null,"event":"did","ok":true}
+{"event":"picture","look":9,"ms":376}
+ok    type [Your email] you@example.com  (1971 ms)  {"element":{"label":null,"role":"field","title":"Your email"},"via":"hid-events"}
+ok    has you@example.com  (0 ms)  field "Your email · you@example.com"
+{"error":"secure_field","event":"did","ok":false}
+{"event":"picture","look":485,"ms":1166}
+ok    fails secure_field: type [password:] a-good-password  (9 ms)  secure_field
+ok    now  (8 ms)  {"app":"miracleos-settings","asks":[],"changed_since":null,"chosen":[],"focus":{"about":"","in":null,"lines":false,"name":"Your email","on":false,"role":"field","web":false},"name":"Settings","panel":false,"private":false,"trouble":null}
+ok    see  (0 ms)  Settings: 
+    #1 button "Close"
+    #2 button "Put away"
+    #3 button "Fill the screen"
+    #4 field "Find a setting"
+    #5 tab "Color and look"
+    #6 field "Your email · you@example.com"
+    #7 tab "Screen"
+    #8 password ""
+    #9 tab "Sound"
+    #10 tab "Networks"
+    #11 button "Change"
+    #12 tab "Bluetooth"
+    #13 button "Sign in"
+    #14 tab "Notifications"
+    #15 tab "Projects and apps"
+    #16 button "Create an account"
+    #17 tab "Keyboard and trackpad"
+    #18 tab "Easier to use"
+    #19 tab "You"
+    #20 tab "Battery"
+    #21 tab "This computer"
+    #22 image "A code for the camera of your phone"
+{"error":null,"event":"did","ok":true}
+ok    press [Create an account]  (1906 ms)  {"element":{"label":null,"role":"button","title":"Create an account"},"via":"ax-press"}
+ok    has password:  (0 ms)  password ""
+ok    see  (0 ms)  Settings: 
+    #1 button "Close"
+    #2 button "Put away"
+    #3 button "Fill the screen"
+    #4 field "Find a setting"
+    #5 tab "Color and look"
+    #6 field "Your email · you@example.com"
+    #7 tab "Screen"
+    #8 password ""
+    #9 tab "Sound"
+    #10 tab "Networks"
+    #11 button "Change"
+    #12 tab "Bluetooth"
+    #13 tab "Notifications"
+    #14 button "Back"
+    #15 button "Make account"
+    #16 tab "Projects and apps"
+    #17 tab "Keyboard and trackpad"
+    #18 tab "Easier to use"
+    #19 tab "You"
+    #20 tab "Battery"
+    #21 tab "This computer"
+{"event":"app","name":"Files"}
+{"error":null,"event":"did","ok":true}
+{"event":"picture","look":343,"ms":1022}
+ok    open "Files"  (1723 ms)  {"open":"app","opened_app":"Files","retargeted":true,"via":"activate"}
+{"error":null,"event":"did","ok":true}
+{"event":"picture","look":9,"ms":379}
+ok    press [Sign in]  (1904 ms)  {"element":{"label":null,"role":"tab","title":"Sign in"},"via":"ax-press"}
+ok    has Your email  (0 ms)  field "Your email"
+{"error":"secure_field","event":"did","ok":false}
+{"event":"picture","look":353,"ms":1053}
+ok    fails secure_field: type [password:] a-good-password  (10 ms)  secure_field
+ok    see  (0 ms)  Files: 
+    #1 button "New"
+    #2 button "Miracle Drive"
+    #3 tab "Grid · selected"
+    #4 tab "List"
+    #5 tab "Columns"
+    #6 button "Close"
+    #7 button "Put away"
+    #8 button "Fill the screen"
+    #9 tab "Give it a folder"
+    #10 tab "Sign in · selected"
+    #11 tab "Home"
+    #12 tab "Documents"
+    #13 field "Your email"
+    #14 tab "Downloads"
+    #15 tab "Trash"
+    #16 password ""
+    #17 button "Change"
+    #18 button "Sign in"
+    #19 button "Create an account"
+    #20 text "Short film"
+    #21 text "Miracle Drive"
+    #22 text "This computer"
+    #23 image "A code for the camera of your phone"
+Done

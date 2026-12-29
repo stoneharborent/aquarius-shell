@@ -1,0 +1,30 @@
+{"event":"app","name":"Calculator"}
+{"error":null,"event":"did","ok":true}
+ok    open "Calculator"  (1512 ms)  {"open":"app","opened_app":"Calculator","retargeted":true,"via":"launch"}
+ok    lacks field: 7  (0 ms)  
+{"error":null,"event":"did","ok":true}
+{"event":"picture","look":355,"ms":394}
+ok    click [8]  (642 ms)  {"via":"hid-events"}
+ok    has field: 8  (0 ms)  field "8"
+{"event":"app","name":"Text Editor"}
+{"error":null,"event":"did","ok":true}
+{"event":"picture","look":163,"ms":198}
+{"event":"picture","look":31,"ms":199}
+ok    open "Text Editor"  (1122 ms)  {"open":"app","opened_app":"Text Editor","retargeted":true,"via":"launch"}
+ok    lacks the short film  (0 ms)  
+{"error":null,"event":"did","ok":true}
+{"event":"picture","look":25,"ms":78}
+ok    type "the novel"  (416 ms)  {"via":"hid-events"}
+{"event":"app","name":"Files"}
+{"error":null,"event":"did","ok":true}
+{"event":"picture","look":28,"ms":83}
+ok    open "Files"  (2214 ms)  {"open":"app","opened_app":"Files","retargeted":true,"via":"launch"}
+ok    has tab:List  (0 ms)  tab "List"
+{"event":"app","name":"Browse"}
+{"error":null,"event":"did","ok":true}
+{"event":"picture","look":284,"ms":669}
+{"event":"picture","look":15,"ms":145}
+ok    open "http://127.0.0.1:8000/page.html?novel"  (1661 ms)  {"open":"url","opened_app":"Browse","retargeted":true,"via":"launch"}
+ok    has C 3.21  (0 ms)  text "The newest version for the pretend camera is C 3.21 from December 9."
+{"event":"picture","look":11,"ms":133}
+Done

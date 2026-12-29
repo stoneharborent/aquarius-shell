@@ -1,0 +1,13 @@
+{"event":"app","name":"Characters"}
+ok    now  (58 ms)  {"app":"org.gnome.Characters","asks":[],"changed_since":null,"chosen":["Smileys & Emotion"],"focus":{"about":"","in":null,"lines":false,"name":"Smileys & Emotion","on":false,"role":"row","web":false},"name":"Characters","panel":false,"private":false,"trouble":null}
+{"event":"app","name":"Text Editor"}
+{"error":null,"event":"did","ok":true}
+ok    open "Text Editor"  (1263 ms)  {"open":"app","opened_app":"Text Editor","retargeted":true,"via":"activate"}
+ok    has the short film  (0 ms)  tab "the short film"
+{"event":"app","name":"Files"}
+{"error":null,"event":"did","ok":true}
+{"event":"picture","look":70,"ms":170}
+ok    open "Files"  (1590 ms)  {"open":"app","opened_app":"Files","retargeted":true,"via":"activate"}
+ok    has tab:List  (0 ms)  tab "List"
+{"event":"picture","look":28,"ms":405}
+Done

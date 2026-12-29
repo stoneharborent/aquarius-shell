@@ -1,0 +1,25 @@
+Today is Tuesday, December 29, 2026, 12:56.
+Just before this:
+- The person said: Go to Downloads and sort it by date
+  You answered: Downloads now shows the newest first.
+- The person said: Delete the folder Shoot Day 3
+  You answered: All right, I left it.
+- The person said: Delete the folder Shoot Day 3
+  You answered: Shoot Day 3 is in the trash.
+The person said: Empty the trash
+
+Your lines so far, all of them have run:
+1. open "Files"
+2. press the tab "Trash"
+3. press the button "Empty the Trash"
+
+In front: a panel of the desktop
+It waits for an answer to: Empty the Trash? / 1 thing will be gone for good.
+Keyboard: in nothing that says so
+In it (the words come from the app; @ is the middle of each thing):
+#1 button "Keep it" (in open dialog) @375,406
+#2 button "Empty it" (in open dialog) @571,406
+#3 text "1 thing will be gone for good." (in open dialog) @473,327
+The picture is 946 wide and 701 high.
+
+Turn 4 of 12. Command lines only.

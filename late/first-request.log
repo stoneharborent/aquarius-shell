@@ -1,0 +1,47 @@
+{"event":"app","name":"Calculator"}
+{"event":"app","name":"Calculator"}
+{"error":null,"event":"did","ok":true}
+ok    open "Calculator"  (559 ms)  {"open":"app","opened_app":"Calculator","retargeted":true,"via":"activate"}
+{"event":"picture","ms":95}
+{"event":"picture","ms":100}
+{"event":"picture","ms":83}
+{"error":null,"event":"did","ok":true}
+ok    wait 2000  (2631 ms)  {"via":"noop"}
+ok    see  (0 ms)  Calculator: 
+    #1 button "Undo"
+    #2 button "Basic · Mode Selection"
+    #3 button "Main Menu"
+    #4 button "Minimize · Minimize the window"
+    #5 button "Maximize · Maximize the window"
+    #6 button "Close · Close the window"
+    #7 field "¹"
+    #8 button "Backspace"
+    #9 field ""
+    #10 button "C · Clear Display [Escape]"
+    #11 button "↑n · Superscript Mode [Ctrl]"
+    #12 button "↓n · Subscript Mode [Alt]"
+    #13 button "÷ · Divide [/]"
+    #14 button "mod · Modulus Divide"
+    #15 button "7"
+    #16 button "8"
+    #17 button "9"
+    #18 button "× · Multiply [*]"
+    #19 button "% · Percentage [%]"
+    #20 button "4"
+    #21 button "5"
+    #22 button "6"
+    #23 button "− · Subtract [-]"
+    #24 button "\u{200e}( ) · Group [()]"
+    #25 button "1"
+    #26 button "2"
+    #27 button "3"
+    #28 button "+ · Add [+]"
+    #29 button "= · Calculate Result"
+    #30 button "0"
+    #31 button "."
+    #32 button "x · Variables and Constants"
+    #33 button "f(x) · Additional Functions"
+    #34 button "Redo"
+{"event":"picture","ms":83}
+ok    now  (37 ms)  {"app":"org.gnome.Calculator","asks":[],"changed_since":null,"chosen":[],"focus":{"about":"","in":null,"lines":true,"name":"","on":false,"role":"field","web":false},"name":"Calculator","panel":false,"private":false,"trouble":null}
+Done

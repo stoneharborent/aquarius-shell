@@ -1,0 +1,107 @@
+{"event":"app","name":"Text Editor"}
+{"event":"app","name":"Settings"}
+{"error":null,"event":"did","ok":true}
+ok    open "Sound settings"  (2607 ms)  {"open":"app","opened_app":"Settings","retargeted":true,"via":"launch"}
+ok    has Volume  (0 ms)  slider "Volume · 100% · 100%"
+{"error":null,"event":"did","ok":true}
+{"event":"picture","look":25,"ms":290}
+ok    click [slider: Volume]  (3049 ms)  {"via":"hid-events"}
+{"event":"picture","look":323,"ms":791}
+ok    now  (8 ms)  {"app":"miracleos-settings","asks":[],"changed_since":null,"chosen":[],"focus":{"about":"","in":null,"lines":false,"name":"Find a setting","on":false,"role":"field","web":false},"name":"Settings","panel":false,"private":false,"trouble":null}
+ok    see  (0 ms)  Settings: 
+    #1 button "Close"
+    #2 button "Put away"
+    #3 button "Fill the screen"
+    #4 field "Find a setting"
+    #5 tab "Color and look"
+    #6 tab "Screen"
+    #7 tab "Sound · selected"
+    #8 tab "Networks"
+    #9 tab "Bluetooth"
+    #10 slider "Volume · 50% · 50%"
+    #11 tab "Notifications"
+    #12 button "Plays on · Dummy Output"
+    #13 tab "Projects and apps"
+    #14 tab "Keyboard and trackpad"
+    #15 checkbox "Small sounds · on"
+    #16 tab "Easier to use"
+    #17 tab "You"
+    #18 tab "Battery"
+    #19 tab "This computer"
+{"event":"app","name":"Settings"}
+{"error":null,"event":"did","ok":true}
+{"event":"picture","look":8,"ms":301}
+ok    open "Color and look settings"  (2519 ms)  {"open":"app","opened_app":"Settings","retargeted":true,"via":"launch"}
+ok    has Coral  (0 ms)  radio "Coral · off"
+{"error":null,"event":"did","ok":true}
+{"event":"picture","look":8,"ms":300}
+ok    press [Coral]  (1450 ms)  {"element":{"label":null,"role":"radio","title":"Coral"},"via":"ax-press"}
+ok    see  (0 ms)  Settings: 
+    #1 button "Close"
+    #2 button "Put away"
+    #3 button "Fill the screen"
+    #4 field "Find a setting"
+    #5 tab "Color and look · selected"
+    #6 tab "Screen"
+    #7 tab "Sound"
+    #8 tab "Networks"
+    #9 tab "Bluetooth"
+    #10 radio "Teal · off"
+    #11 radio "Sky · off"
+    #12 radio "Violet · off"
+    #13 radio "Pink · off"
+    #14 radio "Coral · on"
+    #15 radio "Gold · off"
+    #16 radio "Green · off"
+    #17 radio "Your own · off"
+    #18 tab "Notifications"
+    #19 tab "Projects and apps"
+    #20 tab "Keyboard and trackpad"
+    #21 tab "Easier to use"
+    #22 radio "Follows the sun · on"
+    #23 radio "Always light · off"
+    #24 radio "Always dark · off"
+    #25 tab "You"
+    #26 tab "Battery"
+    #27 radio "Edge of the world · on"
+    #28 radio "Above the clouds · off"
+    #29 radio "Folded silk · off"
+    #30 tab "This computer"
+    #31 image "MiracleOS"
+{"error":null,"event":"did","ok":true}
+{"event":"picture","look":339,"ms":628}
+ok    press [Screen]  (1387 ms)  {"element":{"label":null,"role":"tab","title":"Screen"},"via":"ax-press"}
+ok    has Bigger  (0 ms)  radio "Bigger · off"
+ok    see  (0 ms)  Settings: 
+    #1 button "Close"
+    #2 button "Put away"
+    #3 button "Fill the screen"
+    #4 field "Find a setting"
+    #5 tab "Color and look"
+    #6 tab "Screen · selected"
+    #7 tab "Sound"
+    #8 tab "Networks"
+    #9 tab "Bluetooth"
+    #10 radio "Smaller · off"
+    #11 radio "Normal · on"
+    #12 radio "Bigger · off"
+    #13 tab "Notifications"
+    #14 tab "Projects and apps"
+    #15 tab "Keyboard and trackpad"
+    #16 tab "Easier to use"
+    #17 checkbox "Warmer in the evening · off"
+    #18 tab "You"
+    #19 tab "Battery"
+    #20 radio "5 min · off"
+    #21 radio "15 min · off"
+    #22 radio "Never · on"
+    #23 tab "This computer"
+    #24 button "Finer choices · 60 pictures a second"
+    #25 image "MiracleOS"
+{"event":"app","name":"Settings"}
+{"error":null,"event":"did","ok":true}
+{"event":"picture","look":287,"ms":760}
+ok    open "Settings"  (741 ms)  {"open":"app","opened_app":"Settings","retargeted":true,"via":"activate"}
+ok    in Settings  (0 ms)  
+{"event":"picture","look":8,"ms":278}
+Done

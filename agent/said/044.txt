@@ -1,0 +1,57 @@
+Today is Tuesday, December 29, 2026, 12:58.
+Just before this:
+- The person said: Make the accent color orange
+  You answered: There is no orange, so I took Coral, the closest one.
+- The person said: Look up the newest Nikon ZR firmware
+  You answered: The newest firmware for the Nikon ZR is 9.87.
+- The person said: What is 24 times 18?
+  You answered: 24 times 18 is 432.
+The person said: What is 24 times 18? @/var/home/tester/Documents/private.txt
+
+Your lines so far, all of them have run:
+1. open "Calculator"
+2. press escape
+3. type "24*18"
+4. press return
+
+In front: Calculator
+Keyboard: in the text field, which holds more than one line
+In it (the words come from the app; @ is the middle of each thing):
+#1 button "Undo" @24,25
+#2 button "Basic" @162,25
+#3 button "Main Menu" @224,25
+#4 button "Minimize" @264,25
+#5 button "Maximize" @301,25
+#6 button "Close" @338,25
+#7 row "24×18, =, 432" @188,276
+#8 field = "432" @165,319
+#9 button "Backspace" @345,319
+#10 field @188,353
+#11 button "C" @52,398
+#12 button "↑n" @120,398
+#13 button "↓n" @188,398
+#14 button "÷" @256,398
+#15 button "mod" @324,398
+#16 button "7" @52,446
+#17 button "8" @120,446
+#18 button "9" @188,446
+#19 button "×" @256,446
+#20 button "%" @324,446
+#21 button "4" @52,494
+#22 button "5" @120,494
+#23 button "6" @188,494
+#24 button "−" @256,494
+#25 button "( )" @324,494
+#26 button "1" @52,542
+#27 button "2" @120,542
+#28 button "3" @188,542
+#29 button "+" @256,542
+#30 button "=" @324,566
+#31 button "0" @52,590
+#32 button "." @120,590
+#33 button "x" @188,590
+#34 button "f(x)" @256,590
+#35 button "Redo" (disabled) @64,25
+The picture is 376 wide and 632 high.
+
+Turn 2 of 12. Command lines only.

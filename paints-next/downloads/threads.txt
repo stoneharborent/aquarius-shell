@@ -1,0 +1,43 @@
+top - 11:56:20 up 6 min,  0 user,  load average: 1.42, 1.56, 0.82
+Threads:  14 total,   0 running,  14 sleeping,   0 stopped,   0 zombie
+%Cpu(s): 40.5 us,  0.0 sy,  0.0 ni, 57.1 id,  2.4 wa,  0.0 hi,  0.0 si,  0.0 st 
+MiB Mem :  15941.5 total,    576.6 free,   3438.0 used,  12320.5 buff/cache     
+MiB Swap:   3072.0 total,   3071.8 free,      0.2 used.  12503.4 avail Mem 
+
+    PID USER      PR  NI    VIRT    RES    SHR S  %CPU  %MEM     TIME+ COMMAND
+  13430 packer    20   0  829980 265228  83304 S   0.0   1.6   0:00.34 qs
+  13431 packer    20   0  829980 265228  83304 S   0.0   1.6   0:00.10 QDBusCo+
+  13432 packer    20   0  829980 265228  83304 S   0.0   1.6   0:00.00 [pango]+
+  13433 packer    20   0  829980 265228  83304 S   0.0   1.6   0:00.00 pool-sp+
+  13434 packer    20   0  829980 265228  83304 S   0.0   1.6   0:00.00 gmain
+  13436 packer    20   0  829980 265228  83304 S   0.0   1.6   0:00.00 gdbus
+  13437 packer    20   0  829980 265228  83304 S   0.0   1.6   0:00.00 dconf w+
+  13438 packer    20   0  829980 265228  83304 S   0.0   1.6   0:00.00 Wayland+
+  13439 packer    20   0  829980 265228  83304 S   0.0   1.6   0:00.00 Wayland+
+  13440 packer    20   0  829980 265228  83304 S   0.0   1.6   0:00.03 QThread
+  13441 packer    20   0  829980 265228  83304 S   0.0   1.6   0:00.10 QQmlThr+
+  13456 packer    20   0  829980 265228  83304 S   0.0   1.6   0:19.81 QSGRend+
+  14185 packer    20   0  829980 265228  83304 S   0.0   1.6   0:06.06 QSGRend+
+  14188 packer    20   0  829980 265228  83304 S   0.0   1.6   0:00.00 Thread +
+
+top - 11:56:22 up 6 min,  0 user,  load average: 1.42, 1.56, 0.82
+Threads:  14 total,   0 running,  14 sleeping,   0 stopped,   0 zombie
+%Cpu(s): 36.6 us,  0.2 sy,  0.0 ni, 63.1 id,  0.0 wa,  0.0 hi,  0.0 si,  0.0 st 
+MiB Mem :  15941.5 total,    576.6 free,   3438.0 used,  12320.5 buff/cache     
+MiB Swap:   3072.0 total,   3071.8 free,      0.2 used.  12503.4 avail Mem 
+
+    PID USER      PR  NI    VIRT    RES    SHR S  %CPU  %MEM     TIME+ COMMAND
+  13456 packer    20   0  829980 265228  83304 S  31.5   1.6   0:20.44 QSGRend+
+  14185 packer    20   0  829980 265228  83304 S  16.5   1.6   0:06.39 QSGRend+
+  13430 packer    20   0  829980 265228  83304 S   0.0   1.6   0:00.34 qs
+  13431 packer    20   0  829980 265228  83304 S   0.0   1.6   0:00.10 QDBusCo+
+  13432 packer    20   0  829980 265228  83304 S   0.0   1.6   0:00.00 [pango]+
+  13433 packer    20   0  829980 265228  83304 S   0.0   1.6   0:00.00 pool-sp+
+  13434 packer    20   0  829980 265228  83304 S   0.0   1.6   0:00.00 gmain
+  13436 packer    20   0  829980 265228  83304 S   0.0   1.6   0:00.00 gdbus
+  13437 packer    20   0  829980 265228  83304 S   0.0   1.6   0:00.00 dconf w+
+  13438 packer    20   0  829980 265228  83304 S   0.0   1.6   0:00.00 Wayland+
+  13439 packer    20   0  829980 265228  83304 S   0.0   1.6   0:00.00 Wayland+
+  13440 packer    20   0  829980 265228  83304 S   0.0   1.6   0:00.03 QThread
+  13441 packer    20   0  829980 265228  83304 S   0.0   1.6   0:00.10 QQmlThr+
+  14188 packer    20   0  829980 265228  83304 S   0.0   1.6   0:00.00 Thread +

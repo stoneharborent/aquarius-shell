@@ -1,0 +1,9 @@
+
+== away
+{"event":"app","name":"Browse"}
+FAIL  in Calculator  (6000 ms)  "Browse" is in front
+Stopped("You went to Text Editor, so I stopped.")
+ok    fails the session is over: wait 9000  (1076 ms)  the session is over
+1 went wrong
+  FAIL  away
+  pictures took 166 166 167 167 275 ms, the looks in that 22 23 23 24 24 ms

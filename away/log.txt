@@ -1,0 +1,104 @@
+The image is sha256:d382d6d50565b2b9803f4567f2b88e50a606844cb23999bfeebadf2d9309c457, made 2026-12-29 11:49:20.605970243 +0000 UTC.
+  OK    logged in to MiracleOS (MiracleOS:GNOME)
+
+== in the first project
+ok    open "Text Editor"  (2012 ms)  {"open":"app","opened_app":"Text Editor","retargeted":true,"via":"launch"}
+ok    type "first project"  (776 ms)  {"via":"hid-events"}
+ok    open "Calculator"  (1332 ms)  {"open":"app","opened_app":"Calculator","retargeted":true,"via":"launch"}
+ok    press [2]  (441 ms)  {"element":{"label":null,"role":"button","title":"2"},"via":"ax-press"}
+ok    open "Files"  (3291 ms)  {"open":"app","opened_app":"Files","retargeted":true,"via":"launch"}
+ok    open "web"  (3282 ms)  {"open":"app","opened_app":"Browse","retargeted":true,"via":"launch"}
+  state: Short film | windows {'Short film': 4, 'Novel': 0} | hidden 0 | here {'miracleos-files': ('', 1), 'org.gnome.texteditor': ('', 1), 'org.gnome.calculator': ('', 1), 'miracleos-browser': ('front', 1)} | notices []
+  tops: TextEditor “first project (Draft) - Te” / Calculator “Calculator” / miracleos-files “Home” / miracleos-browser “Browse” front
+  door: miracleos-browser “Browse” / miracleos-files “Home” / Calculator “Calculator” / TextEditor “first project (Draft) - Te”
+
+== in the second one
+ok    open "Text Editor"  (1855 ms)  {"open":"app","opened_app":"Text Editor","retargeted":true,"via":"launch"}
+ok    lacks first project  (0 ms)  
+ok    type "second project"  (805 ms)  {"via":"hid-events"}
+ok    open "Calculator"  (1294 ms)  {"open":"app","opened_app":"Calculator","retargeted":true,"via":"launch"}
+ok    lacks field: 2  (0 ms)  
+ok    press [3]  (440 ms)  {"element":{"label":null,"role":"button","title":"3"},"via":"ax-press"}
+ok    open "Files"  (2491 ms)  {"open":"app","opened_app":"Files","retargeted":true,"via":"launch"}
+ok    open "web"  (2090 ms)  {"open":"app","opened_app":"Browse","retargeted":true,"via":"launch"}
+ok    press ctrl+l  (468 ms)  {"via":"hid-events"}
+ok    type "127.0.0.1:8000/page.html?second"  (525 ms)  {"via":"hid-events"}
+ok    press enter  (637 ms)  {"via":"hid-events"}
+ok    has C 3.21  (307 ms)  text "The newest version for the pretend camera is C 3.21 from December 9."
+  state: Novel | windows {'Short film': 4, 'Novel': 4} | hidden 4 | here {'org.gnome.texteditor': ('', 1), 'miracleos-browser': ('front', 1), 'org.gnome.calculator': ('', 1), 'miracleos-files': ('', 1)} | notices []
+  tops: TextEditor “first project (Draft) - Te” AWAY / Calculator “Calculator” AWAY / miracleos-files “Home” AWAY / miracleos-browser “Browse” AWAY / TextEditor “second project (Draft) - T” / Calculator “Calculator” / miracleos-files “Home” / miracleos-browser “Pretend camera firmware — ” front
+  door: miracleos-browser “Pretend camera firmware — ” / miracleos-files “Home” / Calculator “Calculator” / TextEditor “second project (Draft) - T”
+  state: Short film | windows {'Short film': 4, 'Novel': 4} | hidden 4 | here {'miracleos-files': ('', 1), 'org.gnome.texteditor': ('', 1), 'org.gnome.calculator': ('', 1), 'miracleos-browser': ('', 1)} | notices [{'project': '', 'titles': ['Could Not Check for Updates Recently']}]
+  tops: TextEditor “first project (Draft) - Te” AWAY / Calculator “Calculator” AWAY / miracleos-files “Home” AWAY / miracleos-browser “Browse” AWAY / TextEditor “second project (Draft) - T” AWAY / Calculator “Calculator” AWAY / miracleos-files “Home” AWAY / miracleos-browser “Pretend camera firmware — ” AWAY
+  door: 
+
+== all of them away, and nobody has clicked in the desktop yet
+ok    open "Text Editor"  (5584 ms)  {"open":"app","opened_app":"Text Editor","retargeted":true,"via":"activate"}
+ok    now  (203 ms)  {"app":"org.gnome.TextEditor","asks":[],"changed_since":null,"chosen":[],"focus":{"about":"","in":null,"lines":true,"name":"","on":false,"role":"field","web":false},"name":"Text E
+  state: Short film | windows {'Short film': 4, 'Novel': 4} | hidden 4 | here {'miracleos-files': ('', 1), 'org.gnome.texteditor': ('', 1), 'org.gnome.calculator': ('', 1), 'miracleos-browser': ('', 1)} | notices [{'project': '', 'titles': ['Could Not Check for Updates Recently']}]
+  tops: TextEditor “first project (Draft) - Te” AWAY / Calculator “Calculator” AWAY / miracleos-files “Home” AWAY / miracleos-browser “Browse” AWAY / TextEditor “second project (Draft) - T” front / Calculator “Calculator” AWAY / miracleos-files “Home” AWAY / miracleos-browser “Pretend camera firmware — ” AWAY
+  door: TextEditor “second project (Draft) - T”
+  state: Short film | windows {'Short film': 4, 'Novel': 4} | hidden 4 | here {'miracleos-files': ('', 1), 'org.gnome.texteditor': ('', 1), 'org.gnome.calculator': ('', 1), 'miracleos-browser': ('', 1)} | notices [{'project': '', 'titles': ['Could Not Check for Updates Recently']}]
+  tops: TextEditor “first project (Draft) - Te” AWAY / Calculator “Calculator” AWAY / miracleos-files “Home” AWAY / miracleos-browser “Browse” AWAY / TextEditor “second project (Draft) - T” AWAY / Calculator “Calculator” AWAY / miracleos-files “Home” AWAY / miracleos-browser “Pretend camera firmware — ” AWAY
+  door: 
+  state: Short film | windows {'Short film': 4, 'Novel': 4} | hidden 4 | here {'miracleos-files': ('', 1), 'org.gnome.texteditor': ('', 1), 'org.gnome.calculator': ('', 1), 'miracleos-browser': ('', 1)} | notices [{'project': '', 'titles': ['Could Not Check for Updates Recently']}]
+  tops: TextEditor “first project (Draft) - Te” AWAY / Calculator “Calculator” AWAY / miracleos-files “Home” AWAY / miracleos-browser “Browse” AWAY / TextEditor “second project (Draft) - T” AWAY / Calculator “Calculator” AWAY / miracleos-files “Home” AWAY / miracleos-browser “Pretend camera firmware — ” AWAY
+  door: 
+
+== all of them away, after a click in the bar
+ok    open "Text Editor"  (1547 ms)  {"open":"app","opened_app":"Text Editor","retargeted":true,"via":"activate"}
+ok    has first project  (0 ms)  text "first project"
+ok    open "Calculator"  (1219 ms)  {"open":"app","opened_app":"Calculator","retargeted":true,"via":"activate"}
+ok    has field: 2  (0 ms)  field "2"
+ok    open "Files"  (1556 ms)  {"open":"app","opened_app":"Files","retargeted":true,"via":"activate"}
+ok    open "web"  (1033 ms)  {"open":"app","opened_app":"Browse","retargeted":true,"via":"activate"}
+  state: Short film | windows {'Short film': 4, 'Novel': 4} | hidden 4 | here {'miracleos-files': ('', 1), 'org.gnome.texteditor': ('', 1), 'org.gnome.calculator': ('', 1), 'miracleos-browser': ('front', 1)} | notices [{'project': '', 'titles': ['Could Not Check for Updates Recently']}]
+  tops: TextEditor “first project (Draft) - Te” / Calculator “Calculator” / miracleos-files “Home” / miracleos-browser “Browse” front / TextEditor “second project (Draft) - T” AWAY / Calculator “Calculator” AWAY / miracleos-files “Home” AWAY / miracleos-browser “Pretend camera firmware — ” AWAY
+  door: miracleos-browser “Browse” / miracleos-files “Home” / Calculator “Calculator” / TextEditor “first project (Draft) - Te”
+
+== a page, while Browse is put away here and in the other project
+  state: Short film | windows {'Short film': 4, 'Novel': 4} | hidden 4 | here {'miracleos-files': ('front', 1), 'org.gnome.texteditor': ('', 1), 'org.gnome.calculator': ('', 1), 'miracleos-browser': ('', 1)} | notices [{'project': '', 'titles': ['Could Not Check for Updates Recently']}]
+  tops: TextEditor “first project (Draft) - Te” / Calculator “Calculator” / miracleos-files “Home” front / miracleos-browser “Browse” AWAY / TextEditor “second project (Draft) - T” AWAY / Calculator “Calculator” AWAY / miracleos-files “Home” AWAY / miracleos-browser “Pretend camera firmware — ” AWAY
+  door: miracleos-files “Home” / Calculator “Calculator” / TextEditor “first project (Draft) - Te”
+ok    open "http://127.0.0.1:8000/page.html?first"  (2338 ms)  {"open":"url","opened_app":"Browse","retargeted":true,"via":"launch"}
+ok    has C 3.21  (0 ms)  text "The newest version for the pretend camera is C 3.21 from December 9."
+ok    now  (59 ms)  {"app":"miracleos-browser","asks":[],"changed_since":null,"chosen":[],"focus":{"about":"","in":null,"lines":true,"name":"Pretend camera firmware","on":false,"role":"document","web"
+  state: Short film | windows {'Short film': 4, 'Novel': 4} | hidden 4 | here {'miracleos-files': ('', 1), 'org.gnome.texteditor': ('', 1), 'org.gnome.calculator': ('', 1), 'miracleos-browser': ('front', 1)} | notices [{'project': '', 'titles': ['Could Not Check for Updates Recently']}]
+  tops: TextEditor “first project (Draft) - Te” / Calculator “Calculator” / miracleos-files “Home” / miracleos-browser “Pretend camera firmware — ” front / TextEditor “second project (Draft) - T” AWAY / Calculator “Calculator” AWAY / miracleos-files “Home” AWAY / miracleos-browser “Pretend camera firmware — ” AWAY
+  door: miracleos-browser “Pretend camera firmware — ” / miracleos-files “Home” / Calculator “Calculator” / TextEditor “first project (Draft) - Te”
+ok    open "http://127.0.0.1:8000/page.html?once-more"  (4924 ms)  {"open":"url","opened_app":"Browse","retargeted":true,"via":"launch"}
+ok    has C 3.21  (0 ms)  text "The newest version for the pretend camera is C 3.21 from December 9."
+ok    now  (28 ms)  {"app":"miracleos-browser","asks":[],"changed_since":null,"chosen":[],"focus":{"about":"","in":null,"lines":true,"name":"Pretend camera firmware","on":false,"role":"document","web"
+  state: Short film | windows {'Short film': 4, 'Novel': 4} | hidden 4 | here {'miracleos-files': ('', 1), 'org.gnome.texteditor': ('', 1), 'org.gnome.calculator': ('', 1), 'miracleos-browser': ('', 1)} | notices [{'project': 'Short film', 'titles': ['Browse']}, {'project': '', 'titles': ['Could Not Check for Updates Recently']}]
+  tops: TextEditor “first project (Draft) - Te” / Calculator “Calculator” / miracleos-files “Home” / miracleos-browser “Pretend camera firmware — ” AWAY / TextEditor “second project (Draft) - T” AWAY / Calculator “Calculator” AWAY / miracleos-files “Home” AWAY / miracleos-browser “Pretend camera firmware — ” front
+  door: miracleos-browser “Pretend camera firmware — ” / miracleos-files “Home” / Calculator “Calculator” / TextEditor “first project (Draft) - Te”
+
+== a folder, while everything is put away
+ok    open "Downloads"  (2638 ms)  {"open":"folder","opened_app":"Files","retargeted":true,"via":"launch"}
+ok    now  (9 ms)  {"app":"miracleos-files","asks":[],"changed_since":null,"chosen":[],"focus":null,"name":"Files","panel":false,"private":false,"trouble":null}
+  state: Short film | windows {'Short film': 5, 'Novel': 4} | hidden 4 | here {'miracleos-files': ('front', 2), 'org.gnome.texteditor': ('', 1), 'org.gnome.calculator': ('', 1), 'miracleos-browser': ('', 1)} | notices [{'project': 'Short film', 'titles': ['Browse']}, {'project': '', 'titles': ['Could Not Check for Updates Recently']}]
+  tops: TextEditor “first project (Draft) - Te” AWAY / Calculator “Calculator” AWAY / miracleos-files “Home” AWAY / miracleos-browser “Pretend camera firmware — ” AWAY / TextEditor “second project (Draft) - T” AWAY / Calculator “Calculator” AWAY / miracleos-files “Home” AWAY / miracleos-browser “Pretend camera firmware — ” AWAY / miracleos-files “Downloads” front
+  door: miracleos-files “Downloads”
+
+== Browse was put away when it ended
+ok    open "web"  (844 ms)  {"open":"app","opened_app":"Browse","retargeted":true,"via":"activate"}
+ok    now  (22 ms)  {"app":"miracleos-browser","asks":[],"changed_since":null,"chosen":[],"focus":{"about":"","in":null,"lines":true,"name":"Pretend camera firmware","on":false,"role":"document","web"
+  state: Short film | windows {'Short film': 5, 'Novel': 4} | hidden 4 | here {'miracleos-files': ('front', 2), 'org.gnome.texteditor': ('', 1), 'org.gnome.calculator': ('', 1), 'miracleos-browser': ('', 1)} | notices [{'project': '', 'titles': ['Could Not Check for Updates Recently']}]
+  tops: TextEditor “first project (Draft) - Te” AWAY / Calculator “Calculator” AWAY / miracleos-files “Home” AWAY / miracleos-browser “Pretend camera firmware — ” AWAY / TextEditor “second project (Draft) - T” AWAY / Calculator “Calculator” AWAY / miracleos-files “Home” AWAY / miracleos-browser “Pretend camera firmware — ” AWAY / miracleos-files “Downloads” front
+  door: miracleos-files “Downloads”
+ok    open "web"  (5078 ms)  {"open":"app","opened_app":"Browse","retargeted":true,"via":"launch"}
+ok    now  (21 ms)  {"app":"miracleos-browser","asks":[],"changed_since":null,"chosen":[],"focus":{"about":"","in":null,"lines":true,"name":"Pretend camera firmware","on":false,"role":"document","web"
+  state: Short film | windows {'Short film': 5, 'Novel': 3} | hidden 3 | here {'miracleos-files': ('', 2), 'org.gnome.texteditor': ('', 1), 'org.gnome.calculator': ('', 1), 'miracleos-browser': ('front', 1)} | notices [{'project': '', 'titles': ['Could Not Check for Updates Recently']}]
+  tops: TextEditor “first project (Draft) - Te” AWAY / Calculator “Calculator” AWAY / miracleos-files “Home” AWAY / TextEditor “second project (Draft) - T” AWAY / Calculator “Calculator” AWAY / miracleos-files “Home” AWAY / miracleos-files “Downloads” / miracleos-browser “Pretend camera firmware — ” front
+  door: miracleos-browser “Pretend camera firmware — ” / miracleos-files “Downloads”
+
+== and the other project is as it was
+  state: Novel | windows {'Short film': 5, 'Novel': 3} | hidden 2 | here {'org.gnome.texteditor': ('front', 1), 'org.gnome.calculator': ('', 1), 'miracleos-files': ('', 1)} | notices [{'project': '', 'titles': ['Could Not Check for Updates Recently']}]
+  tops: TextEditor “first project (Draft) - Te” AWAY / Calculator “Calculator” AWAY / miracleos-files “Home” AWAY / TextEditor “second project (Draft) - T” front / Calculator “Calculator” / miracleos-files “Home” / miracleos-files “Downloads” AWAY / miracleos-browser “Pretend camera firmware — ” AWAY
+  door: TextEditor “second project (Draft) - T” / miracleos-files “Home” / Calculator “Calculator”
+ok    open "Text Editor"  (570 ms)  {"open":"app","opened_app":"Text Editor","retargeted":true,"via":"activate"}
+ok    has second project  (0 ms)  text "second project"
+ok    open "Calculator"  (1104 ms)  {"open":"app","opened_app":"Calculator","retargeted":true,"via":"activate"}
+ok    has field: 3  (0 ms)  field "3"
+
+0 problem(s)

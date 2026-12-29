@@ -1,0 +1,9 @@
+['/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/aquarius-dictate/']
+false
+custom-keybindings=['/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/aquarius-dictate/']
+
+[org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/aquarius-dictate]
+binding='<Control><Super>d'
+command='/usr/bin/aquarius-dictate'
+name='Dictate'
+

@@ -1,0 +1,108 @@
+/usr/bin/gdb
+The image is sha256:69337c3abe95e2589ba2035af70b328da20ad2f61b1faed2d7d980e122ffef62, made 2026-12-29 07:41:35.106082732 +0000 UTC.
+The MiracleOS desktop is in the image.
+With all the tries before it.
+[Service]
+ExecStart=
+ExecStart=/usr/bin/gnome-shell --mode=%i --headless --unsafe-mode --virtual-monitor 1204x753
+TimeoutStartSec=120
+Environment=MUTTER_DEBUG=focus,stack,placement,window-state,window-ops,wayland,startup
+  aside: FAIL  has tab:List  (6000 ms)  nothing says "tab:List"
+  settings: FAIL  open "Sound settings"  (0 ms)  open_not_found: there is no app or folder called "Sound settings" here
+  settings: FAIL  has Volume  (6000 ms)  nothing says "Volume"
+  settings: FAIL  click [slider: Volume]  (6000 ms)  nothing is called that: click [slider: Volume]
+  settings: FAIL  open "Color and look settings"  (0 ms)  open_not_found: there is no app or folder called "Color and look settings" here
+  settings: FAIL  has Coral  (6000 ms)  nothing says "Coral"
+  settings: FAIL  press [Coral]  (6000 ms)  nothing is called that: press [Coral]
+  settings: FAIL  press [Screen]  (6000 ms)  nothing is called that: press [Screen]
+  settings: FAIL  has Bigger  (6000 ms)  nothing says "Bigger"
+  settings: FAIL  open "Settings"  (0 ms)  open_not_found: there is no app or folder called "Settings" here
+  settings: FAIL  in Settings  (6000 ms)  "Text Editor" is in front
+round 1 10:43:41: ok    open "web"  (2034 ms)  {"open":"app","opened_app":"Firefox","retargeted":true,"via":"launch"}
+  aside: FAIL  has tab:List  (6000 ms)  nothing says "tab:List"
+  settings: FAIL  open "Sound settings"  (0 ms)  open_not_found: there is no app or folder called "Sound settings" here
+  settings: FAIL  has Volume  (6000 ms)  nothing says "Volume"
+  settings: FAIL  click [slider: Volume]  (6000 ms)  nothing is called that: click [slider: Volume]
+  settings: FAIL  open "Color and look settings"  (0 ms)  open_not_found: there is no app or folder called "Color and look settings" here
+  settings: FAIL  has Coral  (6000 ms)  nothing says "Coral"
+  settings: FAIL  press [Coral]  (6000 ms)  nothing is called that: press [Coral]
+  settings: FAIL  press [Screen]  (6000 ms)  nothing is called that: press [Screen]
+  settings: FAIL  has Bigger  (6000 ms)  nothing says "Bigger"
+  settings: FAIL  open "Settings"  (0 ms)  open_not_found: there is no app or folder called "Settings" here
+  settings: FAIL  in Settings  (6000 ms)  "Text Editor" is in front
+round 2 10:46:18: ok    open "web"  (2764 ms)  {"open":"app","opened_app":"Firefox","retargeted":true,"via":"launch"}
+  aside: FAIL  has tab:List  (6000 ms)  nothing says "tab:List"
+  settings: FAIL  open "Sound settings"  (0 ms)  open_not_found: there is no app or folder called "Sound settings" here
+  settings: FAIL  has Volume  (6000 ms)  nothing says "Volume"
+  settings: FAIL  click [slider: Volume]  (6000 ms)  nothing is called that: click [slider: Volume]
+  settings: FAIL  open "Color and look settings"  (0 ms)  open_not_found: there is no app or folder called "Color and look settings" here
+  settings: FAIL  has Coral  (6000 ms)  nothing says "Coral"
+  settings: FAIL  press [Coral]  (6000 ms)  nothing is called that: press [Coral]
+  settings: FAIL  press [Screen]  (6000 ms)  nothing is called that: press [Screen]
+  settings: FAIL  has Bigger  (6000 ms)  nothing says "Bigger"
+  settings: FAIL  open "Settings"  (0 ms)  open_not_found: there is no app or folder called "Settings" here
+  settings: FAIL  in Settings  (6000 ms)  "Text Editor" is in front
+round 3 10:48:57: ok    open "web"  (2115 ms)  {"open":"app","opened_app":"Firefox","retargeted":true,"via":"launch"}
+  aside: FAIL  has tab:List  (6000 ms)  nothing says "tab:List"
+  settings: FAIL  open "Sound settings"  (0 ms)  open_not_found: there is no app or folder called "Sound settings" here
+  settings: FAIL  has Volume  (6000 ms)  nothing says "Volume"
+  settings: FAIL  click [slider: Volume]  (6000 ms)  nothing is called that: click [slider: Volume]
+  settings: FAIL  open "Color and look settings"  (0 ms)  open_not_found: there is no app or folder called "Color and look settings" here
+  settings: FAIL  has Coral  (6000 ms)  nothing says "Coral"
+  settings: FAIL  press [Coral]  (6000 ms)  nothing is called that: press [Coral]
+  settings: FAIL  press [Screen]  (6000 ms)  nothing is called that: press [Screen]
+  settings: FAIL  has Bigger  (6000 ms)  nothing says "Bigger"
+  settings: FAIL  open "Settings"  (0 ms)  open_not_found: there is no app or folder called "Settings" here
+  settings: FAIL  in Settings  (6000 ms)  "Text Editor" is in front
+round 4 10:51:34: ok    open "web"  (2732 ms)  {"open":"app","opened_app":"Firefox","retargeted":true,"via":"launch"}
+  aside: FAIL  has tab:List  (6000 ms)  nothing says "tab:List"
+  settings: FAIL  open "Sound settings"  (0 ms)  open_not_found: there is no app or folder called "Sound settings" here
+  settings: FAIL  has Volume  (6000 ms)  nothing says "Volume"
+  settings: FAIL  click [slider: Volume]  (6000 ms)  nothing is called that: click [slider: Volume]
+  settings: FAIL  open "Color and look settings"  (0 ms)  open_not_found: there is no app or folder called "Color and look settings" here
+  settings: FAIL  has Coral  (6000 ms)  nothing says "Coral"
+  settings: FAIL  press [Coral]  (6000 ms)  nothing is called that: press [Coral]
+  settings: FAIL  press [Screen]  (6000 ms)  nothing is called that: press [Screen]
+  settings: FAIL  has Bigger  (6000 ms)  nothing says "Bigger"
+  settings: FAIL  open "Settings"  (0 ms)  open_not_found: there is no app or folder called "Settings" here
+  settings: FAIL  in Settings  (6000 ms)  "Text Editor" is in front
+round 5 10:54:10: ok    open "web"  (2937 ms)  {"open":"app","opened_app":"Firefox","retargeted":true,"via":"launch"}
+  aside: FAIL  has tab:List  (6000 ms)  nothing says "tab:List"
+  settings: FAIL  open "Sound settings"  (0 ms)  open_not_found: there is no app or folder called "Sound settings" here
+  settings: FAIL  has Volume  (6000 ms)  nothing says "Volume"
+  settings: FAIL  click [slider: Volume]  (6000 ms)  nothing is called that: click [slider: Volume]
+  settings: FAIL  open "Color and look settings"  (0 ms)  open_not_found: there is no app or folder called "Color and look settings" here
+  settings: FAIL  has Coral  (6000 ms)  nothing says "Coral"
+  settings: FAIL  press [Coral]  (6000 ms)  nothing is called that: press [Coral]
+  settings: FAIL  press [Screen]  (6000 ms)  nothing is called that: press [Screen]
+  settings: FAIL  has Bigger  (6000 ms)  nothing says "Bigger"
+  settings: FAIL  open "Settings"  (0 ms)  open_not_found: there is no app or folder called "Settings" here
+  settings: FAIL  in Settings  (6000 ms)  "Text Editor" is in front
+round 6 10:56:45: ok    open "web"  (2811 ms)  {"open":"app","opened_app":"Firefox","retargeted":true,"via":"launch"}
+  aside: FAIL  has tab:List  (6000 ms)  nothing says "tab:List"
+  settings: FAIL  open "Sound settings"  (0 ms)  open_not_found: there is no app or folder called "Sound settings" here
+  settings: FAIL  has Volume  (6000 ms)  nothing says "Volume"
+  settings: FAIL  click [slider: Volume]  (6000 ms)  nothing is called that: click [slider: Volume]
+  settings: FAIL  open "Color and look settings"  (0 ms)  open_not_found: there is no app or folder called "Color and look settings" here
+  settings: FAIL  has Coral  (6000 ms)  nothing says "Coral"
+  settings: FAIL  press [Coral]  (6000 ms)  nothing is called that: press [Coral]
+  settings: FAIL  press [Screen]  (6000 ms)  nothing is called that: press [Screen]
+  settings: FAIL  has Bigger  (6000 ms)  nothing says "Bigger"
+  settings: FAIL  open "Settings"  (0 ms)  open_not_found: there is no app or folder called "Settings" here
+  settings: FAIL  in Settings  (6000 ms)  "Text Editor" is in front
+round 7 10:59:21: ok    open "web"  (2092 ms)  {"open":"app","opened_app":"Firefox","retargeted":true,"via":"launch"}
+  aside: FAIL  has tab:List  (6000 ms)  nothing says "tab:List"
+  settings: FAIL  open "Sound settings"  (0 ms)  open_not_found: there is no app or folder called "Sound settings" here
+  settings: FAIL  has Volume  (6000 ms)  nothing says "Volume"
+  settings: FAIL  click [slider: Volume]  (6000 ms)  nothing is called that: click [slider: Volume]
+  settings: FAIL  open "Color and look settings"  (0 ms)  open_not_found: there is no app or folder called "Color and look settings" here
+  settings: FAIL  has Coral  (6000 ms)  nothing says "Coral"
+  settings: FAIL  press [Coral]  (6000 ms)  nothing is called that: press [Coral]
+  settings: FAIL  press [Screen]  (6000 ms)  nothing is called that: press [Screen]
+  settings: FAIL  has Bigger  (6000 ms)  nothing says "Bigger"
+  settings: FAIL  open "Settings"  (0 ms)  open_not_found: there is no app or folder called "Settings" here
+  settings: FAIL  in Settings  (6000 ms)  "Text Editor" is in front
+round 8 11:01:58: ok    open "web"  (2758 ms)  {"open":"app","opened_app":"Firefox","retargeted":true,"via":"launch"}
+
+0 of 8 first starts without a window
+0 problem(s)

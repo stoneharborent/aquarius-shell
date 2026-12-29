@@ -1,0 +1,813 @@
+{
+ "apps": [
+  {
+   "id": "miracleos-browser",
+   "name": "Browse",
+   "classes": [
+    "miracleos-browser"
+   ],
+   "run": [
+    "systemd-run",
+    "--user",
+    "--quiet",
+    "--collect",
+    "--scope",
+    "--slice=app.slice",
+    "gtk-launch",
+    "miracleos-browser"
+   ],
+   "also": [
+    "web",
+    "browser",
+    "web browser",
+    "internet"
+   ]
+  },
+  {
+   "id": "org.gnome.Calculator",
+   "name": "Calculator",
+   "classes": [
+    "org.gnome.Calculator"
+   ],
+   "run": [
+    "systemd-run",
+    "--user",
+    "--quiet",
+    "--collect",
+    "--scope",
+    "--slice=app.slice",
+    "gtk-launch",
+    "org.gnome.Calculator"
+   ],
+   "also": []
+  },
+  {
+   "id": "org.gnome.Characters",
+   "name": "Characters",
+   "classes": [
+    "org.gnome.Characters"
+   ],
+   "run": [
+    "systemd-run",
+    "--user",
+    "--quiet",
+    "--collect",
+    "--scope",
+    "--slice=app.slice",
+    "gtk-launch",
+    "org.gnome.Characters"
+   ],
+   "also": []
+  },
+  {
+   "id": "ca.desrt.dconf-editor",
+   "name": "dconf Editor",
+   "classes": [
+    "ca.desrt.dconf-editor"
+   ],
+   "run": [
+    "systemd-run",
+    "--user",
+    "--quiet",
+    "--collect",
+    "--scope",
+    "--slice=app.slice",
+    "gtk-launch",
+    "ca.desrt.dconf-editor"
+   ],
+   "also": []
+  },
+  {
+   "id": "org.gnome.baobab",
+   "name": "Disk Usage Analyzer",
+   "classes": [
+    "org.gnome.baobab"
+   ],
+   "run": [
+    "systemd-run",
+    "--user",
+    "--quiet",
+    "--collect",
+    "--scope",
+    "--slice=app.slice",
+    "gtk-launch",
+    "org.gnome.baobab"
+   ],
+   "also": []
+  },
+  {
+   "id": "org.gnome.DiskUtility",
+   "name": "Disks",
+   "classes": [
+    "org.gnome.DiskUtility"
+   ],
+   "run": [
+    "systemd-run",
+    "--user",
+    "--quiet",
+    "--collect",
+    "--scope",
+    "--slice=app.slice",
+    "gtk-launch",
+    "org.gnome.DiskUtility"
+   ],
+   "also": []
+  },
+  {
+   "id": "org.gnome.Papers",
+   "name": "Document Viewer",
+   "classes": [
+    "org.gnome.Papers"
+   ],
+   "run": [
+    "systemd-run",
+    "--user",
+    "--quiet",
+    "--collect",
+    "--scope",
+    "--slice=app.slice",
+    "gtk-launch",
+    "org.gnome.Papers"
+   ],
+   "also": []
+  },
+  {
+   "id": "aquarius-mode-edit",
+   "name": "Edit Mode",
+   "classes": [
+    "aquarius-mode-edit"
+   ],
+   "run": [
+    "systemd-run",
+    "--user",
+    "--quiet",
+    "--collect",
+    "--scope",
+    "--slice=app.slice",
+    "gtk-launch",
+    "aquarius-mode-edit"
+   ],
+   "also": []
+  },
+  {
+   "id": "org.gnome.FileRoller",
+   "name": "File Roller",
+   "classes": [
+    "org.gnome.FileRoller"
+   ],
+   "run": [
+    "systemd-run",
+    "--user",
+    "--quiet",
+    "--collect",
+    "--scope",
+    "--slice=app.slice",
+    "gtk-launch",
+    "org.gnome.FileRoller"
+   ],
+   "also": []
+  },
+  {
+   "id": "miracleos-files",
+   "name": "Files",
+   "classes": [
+    "miracleos-files"
+   ],
+   "run": [
+    "systemd-run",
+    "--user",
+    "--quiet",
+    "--collect",
+    "--scope",
+    "--slice=app.slice",
+    "gtk-launch",
+    "miracleos-files"
+   ],
+   "also": [
+    "file manager",
+    "finder"
+   ]
+  },
+  {
+   "id": "org.mozilla.firefox",
+   "name": "Firefox",
+   "classes": [
+    "org.mozilla.firefox"
+   ],
+   "run": [
+    "systemd-run",
+    "--user",
+    "--quiet",
+    "--collect",
+    "--scope",
+    "--slice=app.slice",
+    "gtk-launch",
+    "org.mozilla.firefox"
+   ],
+   "also": []
+  },
+  {
+   "id": "org.gnome.font-viewer",
+   "name": "Fonts",
+   "classes": [
+    "org.gnome.font-viewer"
+   ],
+   "run": [
+    "systemd-run",
+    "--user",
+    "--quiet",
+    "--collect",
+    "--scope",
+    "--slice=app.slice",
+    "gtk-launch",
+    "org.gnome.font-viewer"
+   ],
+   "also": []
+  },
+  {
+   "id": "aquarius-game-mode",
+   "name": "Game Mode",
+   "classes": [
+    "aquarius-game-mode"
+   ],
+   "run": [
+    "systemd-run",
+    "--user",
+    "--quiet",
+    "--collect",
+    "--scope",
+    "--slice=app.slice",
+    "gtk-launch",
+    "aquarius-game-mode"
+   ],
+   "also": []
+  },
+  {
+   "id": "htop",
+   "name": "Htop",
+   "classes": [
+    "htop"
+   ],
+   "run": [
+    "systemd-run",
+    "--user",
+    "--quiet",
+    "--collect",
+    "--scope",
+    "--slice=app.slice",
+    "gtk-launch",
+    "htop"
+   ],
+   "also": []
+  },
+  {
+   "id": "org.gnome.Loupe",
+   "name": "Image Viewer",
+   "classes": [
+    "org.gnome.Loupe"
+   ],
+   "run": [
+    "systemd-run",
+    "--user",
+    "--quiet",
+    "--collect",
+    "--scope",
+    "--slice=app.slice",
+    "gtk-launch",
+    "org.gnome.Loupe"
+   ],
+   "also": []
+  },
+  {
+   "id": "org.gnome.Logs",
+   "name": "Logs",
+   "classes": [
+    "org.gnome.Logs"
+   ],
+   "run": [
+    "systemd-run",
+    "--user",
+    "--quiet",
+    "--collect",
+    "--scope",
+    "--slice=app.slice",
+    "gtk-launch",
+    "org.gnome.Logs"
+   ],
+   "also": []
+  },
+  {
+   "id": "org.miracleos.Games",
+   "name": "Miracle Games",
+   "classes": [
+    "org.miracleos.Games"
+   ],
+   "run": [
+    "systemd-run",
+    "--user",
+    "--quiet",
+    "--collect",
+    "--scope",
+    "--slice=app.slice",
+    "gtk-launch",
+    "org.miracleos.Games"
+   ],
+   "also": []
+  },
+  {
+   "id": "aquarius-installer",
+   "name": "Miracle Installer",
+   "classes": [
+    "aquarius-installer",
+    "org.aquariusos.Installer"
+   ],
+   "run": [
+    "systemd-run",
+    "--user",
+    "--quiet",
+    "--collect",
+    "--scope",
+    "--slice=app.slice",
+    "gtk-launch",
+    "aquarius-installer"
+   ],
+   "also": []
+  },
+  {
+   "id": "aquarius-mode-normal",
+   "name": "Normal Mode",
+   "classes": [
+    "aquarius-mode-normal"
+   ],
+   "run": [
+    "systemd-run",
+    "--user",
+    "--quiet",
+    "--collect",
+    "--scope",
+    "--slice=app.slice",
+    "gtk-launch",
+    "aquarius-mode-normal"
+   ],
+   "also": []
+  },
+  {
+   "id": "org.freedesktop.MalcontentControl",
+   "name": "Parental Controls",
+   "classes": [
+    "org.freedesktop.MalcontentControl"
+   ],
+   "run": [
+    "systemd-run",
+    "--user",
+    "--quiet",
+    "--collect",
+    "--scope",
+    "--slice=app.slice",
+    "gtk-launch",
+    "org.freedesktop.MalcontentControl"
+   ],
+   "also": []
+  },
+  {
+   "id": "aquarius-mode-play",
+   "name": "Play Mode",
+   "classes": [
+    "aquarius-mode-play"
+   ],
+   "run": [
+    "systemd-run",
+    "--user",
+    "--quiet",
+    "--collect",
+    "--scope",
+    "--slice=app.slice",
+    "gtk-launch",
+    "aquarius-mode-play"
+   ],
+   "also": []
+  },
+  {
+   "id": "miracleos-settings",
+   "name": "Settings",
+   "classes": [
+    "miracleos-settings"
+   ],
+   "run": [
+    "systemd-run",
+    "--user",
+    "--quiet",
+    "--collect",
+    "--scope",
+    "--slice=app.slice",
+    "gtk-launch",
+    "miracleos-settings"
+   ],
+   "also": [
+    "system settings",
+    "preferences"
+   ]
+  },
+  {
+   "id": "org.gnome.Software",
+   "name": "Software",
+   "classes": [
+    "org.gnome.Software"
+   ],
+   "run": [
+    "systemd-run",
+    "--user",
+    "--quiet",
+    "--collect",
+    "--scope",
+    "--slice=app.slice",
+    "gtk-launch",
+    "org.gnome.Software"
+   ],
+   "also": []
+  },
+  {
+   "id": "steam",
+   "name": "Steam",
+   "classes": [
+    "steam",
+    "Steam"
+   ],
+   "run": [
+    "systemd-run",
+    "--user",
+    "--quiet",
+    "--collect",
+    "--scope",
+    "--slice=app.slice",
+    "gtk-launch",
+    "steam"
+   ],
+   "also": []
+  },
+  {
+   "id": "aquarius-steam-bigpicture",
+   "name": "Steam (Big Picture)",
+   "classes": [
+    "aquarius-steam-bigpicture"
+   ],
+   "run": [
+    "systemd-run",
+    "--user",
+    "--quiet",
+    "--collect",
+    "--scope",
+    "--slice=app.slice",
+    "gtk-launch",
+    "aquarius-steam-bigpicture"
+   ],
+   "also": []
+  },
+  {
+   "id": "org.gnome.SystemMonitor",
+   "name": "System Monitor",
+   "classes": [
+    "org.gnome.SystemMonitor",
+    "gnome-system-monitor"
+   ],
+   "run": [
+    "systemd-run",
+    "--user",
+    "--quiet",
+    "--collect",
+    "--scope",
+    "--slice=app.slice",
+    "gtk-launch",
+    "org.gnome.SystemMonitor"
+   ],
+   "also": []
+  },
+  {
+   "id": "org.gnome.Ptyxis",
+   "name": "Terminal",
+   "classes": [
+    "org.gnome.Ptyxis"
+   ],
+   "run": [
+    "systemd-run",
+    "--user",
+    "--quiet",
+    "--collect",
+    "--scope",
+    "--slice=app.slice",
+    "gtk-launch",
+    "org.gnome.Ptyxis"
+   ],
+   "also": []
+  },
+  {
+   "id": "org.gnome.TextEditor",
+   "name": "Text Editor",
+   "classes": [
+    "org.gnome.TextEditor"
+   ],
+   "run": [
+    "systemd-run",
+    "--user",
+    "--quiet",
+    "--collect",
+    "--scope",
+    "--slice=app.slice",
+    "gtk-launch",
+    "org.gnome.TextEditor"
+   ],
+   "also": [
+    "text",
+    "notepad",
+    "textedit"
+   ]
+  },
+  {
+   "id": "org.gnome.tweaks",
+   "name": "Tweaks",
+   "classes": [
+    "org.gnome.tweaks",
+    "gnome-tweaks"
+   ],
+   "run": [
+    "systemd-run",
+    "--user",
+    "--quiet",
+    "--collect",
+    "--scope",
+    "--slice=app.slice",
+    "gtk-launch",
+    "org.gnome.tweaks"
+   ],
+   "also": []
+  },
+  {
+   "id": "aquarius-update-notes",
+   "name": "What's New in MiracleOS",
+   "classes": [
+    "aquarius-update-notes",
+    "org.aquariusos.UpdateNotes"
+   ],
+   "run": [
+    "systemd-run",
+    "--user",
+    "--quiet",
+    "--collect",
+    "--scope",
+    "--slice=app.slice",
+    "gtk-launch",
+    "aquarius-update-notes"
+   ],
+   "also": []
+  },
+  {
+   "id": "miracleos-settings",
+   "name": "Color and look settings",
+   "classes": [
+    "miracleos-settings"
+   ],
+   "page": true,
+   "run": [
+    "miracleos-desktop",
+    "settings",
+    "color"
+   ],
+   "also": [
+    "Color and look",
+    "appearance",
+    "accent color",
+    "wallpaper",
+    "dark mode"
+   ]
+  },
+  {
+   "id": "miracleos-settings",
+   "name": "Screen settings",
+   "classes": [
+    "miracleos-settings"
+   ],
+   "page": true,
+   "run": [
+    "miracleos-desktop",
+    "settings",
+    "screen"
+   ],
+   "also": [
+    "Screen",
+    "display",
+    "brightness"
+   ]
+  },
+  {
+   "id": "miracleos-settings",
+   "name": "Sound settings",
+   "classes": [
+    "miracleos-settings"
+   ],
+   "page": true,
+   "run": [
+    "miracleos-desktop",
+    "settings",
+    "sound"
+   ],
+   "also": [
+    "Sound",
+    "volume"
+   ]
+  },
+  {
+   "id": "miracleos-settings",
+   "name": "Networks settings",
+   "classes": [
+    "miracleos-settings"
+   ],
+   "page": true,
+   "run": [
+    "miracleos-desktop",
+    "settings",
+    "networks"
+   ],
+   "also": [
+    "Networks",
+    "wifi",
+    "wi-fi",
+    "network"
+   ]
+  },
+  {
+   "id": "miracleos-settings",
+   "name": "Bluetooth settings",
+   "classes": [
+    "miracleos-settings"
+   ],
+   "page": true,
+   "run": [
+    "miracleos-desktop",
+    "settings",
+    "bluetooth"
+   ],
+   "also": [
+    "Bluetooth"
+   ]
+  },
+  {
+   "id": "miracleos-settings",
+   "name": "Notifications settings",
+   "classes": [
+    "miracleos-settings"
+   ],
+   "page": true,
+   "run": [
+    "miracleos-desktop",
+    "settings",
+    "notices"
+   ],
+   "also": [
+    "Notifications"
+   ]
+  },
+  {
+   "id": "miracleos-settings",
+   "name": "Projects and apps settings",
+   "classes": [
+    "miracleos-settings"
+   ],
+   "page": true,
+   "run": [
+    "miracleos-desktop",
+    "settings",
+    "projects"
+   ],
+   "also": [
+    "Projects and apps",
+    "default apps"
+   ]
+  },
+  {
+   "id": "miracleos-settings",
+   "name": "Keyboard and trackpad settings",
+   "classes": [
+    "miracleos-settings"
+   ],
+   "page": true,
+   "run": [
+    "miracleos-desktop",
+    "settings",
+    "keys"
+   ],
+   "also": [
+    "Keyboard and trackpad",
+    "keyboard",
+    "trackpad"
+   ]
+  },
+  {
+   "id": "miracleos-settings",
+   "name": "Easier to use settings",
+   "classes": [
+    "miracleos-settings"
+   ],
+   "page": true,
+   "run": [
+    "miracleos-desktop",
+    "settings",
+    "easier"
+   ],
+   "also": [
+    "Easier to use",
+    "accessibility"
+   ]
+  },
+  {
+   "id": "miracleos-settings",
+   "name": "You settings",
+   "classes": [
+    "miracleos-settings"
+   ],
+   "page": true,
+   "run": [
+    "miracleos-desktop",
+    "settings",
+    "you"
+   ],
+   "also": [
+    "You",
+    "account",
+    "password"
+   ]
+  },
+  {
+   "id": "miracleos-settings",
+   "name": "Battery settings",
+   "classes": [
+    "miracleos-settings"
+   ],
+   "page": true,
+   "run": [
+    "miracleos-desktop",
+    "settings",
+    "battery"
+   ],
+   "also": [
+    "Battery"
+   ]
+  },
+  {
+   "id": "miracleos-settings",
+   "name": "This computer settings",
+   "classes": [
+    "miracleos-settings"
+   ],
+   "page": true,
+   "run": [
+    "miracleos-desktop",
+    "settings",
+    "computer"
+   ],
+   "also": [
+    "This computer",
+    "updates",
+    "about this computer"
+   ]
+  }
+ ],
+ "folders": {
+  "classes": [
+   "miracleos-files"
+  ],
+  "run": [
+   "systemd-run",
+   "--user",
+   "--quiet",
+   "--collect",
+   "--scope",
+   "--slice=app.slice",
+   "gio",
+   "open"
+  ]
+ },
+ "links": {
+  "classes": [
+   "miracleos-browser"
+  ],
+  "run": [
+   "systemd-run",
+   "--user",
+   "--quiet",
+   "--collect",
+   "--scope",
+   "--slice=app.slice",
+   "gio",
+   "open"
+  ]
+ },
+ "places": {
+  "Desktop": "/var/home/tester/Desktop",
+  "Documents": "/var/home/tester/Documents",
+  "Downloads": "/var/home/tester/Downloads",
+  "Music": "/var/home/tester/Music",
+  "Pictures": "/var/home/tester/Pictures",
+  "Videos": "/var/home/tester/Videos",
+  "Home": "/var/home/tester"
+ }
+}

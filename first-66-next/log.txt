@@ -1,0 +1,82 @@
+/usr/bin/gdb
+The image is sha256:69337c3abe95e2589ba2035af70b328da20ad2f61b1faed2d7d980e122ffef62, made 2026-12-29 07:41:35.106082732 +0000 UTC.
+The MiracleOS desktop is in the image.
+With exactly the tries of hands.sh before it.
+[Service]
+ExecStart=
+ExecStart=/usr/bin/gnome-shell --mode=%i --headless --unsafe-mode --virtual-monitor 1204x753
+TimeoutStartSec=120
+round 1 11:10:06: ok    open "web"  (4236 ms)  {"open":"app","opened_app":"Browse","retargeted":true,"via":"launch"}
+  -- a good one
+    ('miracleos-browser', 'Browse', 3039857060, 1204, 705)
+    ('miracleos-settings', 'Settings', 3039857058, 930, 685)
+    ('org.gnome.TextEditor', 'left open (Draft) - Text Editor', 3039857047, 700, 520)
+    ('miracleos-files', 'Downloads', 3039857056, 930, 685)
+    ('miracleos-files', 'Home', 3039857052, 930, 685)
+    ('org.gnome.Calculator', 'Calculator', 3039857044, 360, 616)
+round 2 11:14:33: FAIL  open "web"  (12997 ms)  open_failed: Browse has a window, but Settings stays in front of it
+  -- at once
+    ('miracleos-settings', 'Settings', 3335380085, 930, 685)
+    ('org.gnome.TextEditor', 'left open (Draft) - Text Editor', 3335380074, 700, 520)
+    ('miracleos-files', 'Downloads', 3335380083, 930, 685)
+    ('miracleos-files', 'Home', 3335380079, 930, 685)
+    ('org.gnome.Calculator', 'Calculator', 3335380071, 360, 616)
+    ('miracleos-browser', 'Browse', 3335380087, 1120, 693)
+  -- ten seconds later
+    ('miracleos-settings', 'Settings', 3335380085, 930, 685)
+    ('org.gnome.TextEditor', 'left open (Draft) - Text Editor', 3335380074, 700, 520)
+    ('miracleos-files', 'Downloads', 3335380083, 930, 685)
+    ('miracleos-files', 'Home', 3335380079, 930, 685)
+    ('org.gnome.Calculator', 'Calculator', 3335380071, 360, 616)
+    ('miracleos-browser', 'Browse', 3335380087, 1120, 693)
+  -- after it was stopped for a moment
+    ('miracleos-settings', 'Settings', 3335380085, 930, 685)
+    ('org.gnome.TextEditor', 'left open (Draft) - Text Editor', 3335380074, 700, 520)
+    ('miracleos-files', 'Downloads', 3335380083, 930, 685)
+    ('miracleos-files', 'Home', 3335380079, 930, 685)
+    ('org.gnome.Calculator', 'Calculator', 3335380071, 360, 616)
+    ('miracleos-browser', 'Browse', 3335380087, 1120, 693)
+  -- after a key
+    ('miracleos-settings', 'Settings', 3335380085, 930, 685)
+    ('org.gnome.TextEditor', 'left open (Draft) - Text Editor', 3335380074, 700, 520)
+    ('miracleos-files', 'Downloads', 3335380083, 930, 685)
+    ('miracleos-files', 'Home', 3335380079, 930, 685)
+    ('org.gnome.Calculator', 'Calculator', 3335380071, 360, 616)
+    ('miracleos-browser', 'Browse', 3335380087, 1120, 693)
+asked for 3335380087 Browse
+  -- asked from inside the engine
+    ('miracleos-settings', 'Settings', 3335380085, 930, 685)
+    ('org.gnome.TextEditor', 'left open (Draft) - Text Editor', 3335380074, 700, 520)
+    ('miracleos-files', 'Downloads', 3335380083, 930, 685)
+    ('miracleos-files', 'Home', 3335380079, 930, 685)
+    ('org.gnome.Calculator', 'Calculator', 3335380071, 360, 616)
+    ('miracleos-browser', 'Browse', 3335380087, 1120, 693)
+  -- with a link
+    ('miracleos-settings', 'Settings', 3335380085, 930, 685)
+    ('org.gnome.TextEditor', 'left open (Draft) - Text Editor', 3335380074, 700, 520)
+    ('miracleos-files', 'Downloads', 3335380083, 930, 685)
+    ('miracleos-files', 'Home', 3335380079, 930, 685)
+    ('org.gnome.Calculator', 'Calculator', 3335380071, 360, 616)
+    ('miracleos-browser', 'Pretend camera firmware — Browse', 3335380087, 1120, 693)
+  -- with another link
+    ('miracleos-settings', 'Settings', 3335380085, 930, 685)
+    ('org.gnome.TextEditor', 'left open (Draft) - Text Editor', 3335380074, 700, 520)
+    ('miracleos-files', 'Downloads', 3335380083, 930, 685)
+    ('miracleos-files', 'Home', 3335380079, 930, 685)
+    ('org.gnome.Calculator', 'Calculator', 3335380071, 360, 616)
+    ('miracleos-browser', 'Pretend camera firmware — Browse', 3335380087, 1120, 693)
+FAIL  open "web"  (12798 ms)  open_failed: Browse has a window, but Settings stays in front of it
+ok    now  (2002 ms)  {"app":"miracleos-settings","asks":[],"changed_since":null,"chosen":[],"focus":{"about":"","in":null,"lines":false,"name":"Find a setting","on":false,"role":"field","web":false},
+  -- by the agent once more
+    ('miracleos-settings', 'Settings', 3335380085, 930, 685)
+    ('org.gnome.TextEditor', 'left open (Draft) - Text Editor', 3335380074, 700, 520)
+    ('miracleos-files', 'Downloads', 3335380083, 930, 685)
+    ('miracleos-files', 'Home', 3335380079, 930, 685)
+    ('org.gnome.Calculator', 'Calculator', 3335380071, 360, 616)
+    ('miracleos-browser', 'Pretend camera firmware — Browse', 3335380087, 1120, 693)
+round 3 11:19:47: ok    open "web"  (6028 ms)  {"open":"app","opened_app":"Browse","retargeted":true,"via":"launch"}
+round 4 11:23:43: ok    open "web"  (3762 ms)  {"open":"app","opened_app":"Browse","retargeted":true,"via":"launch"}
+round 5 11:27:40: ok    open "web"  (5219 ms)  {"open":"app","opened_app":"Browse","retargeted":true,"via":"launch"}
+
+1 of 5 first starts without a window
+5 problem(s)

@@ -1,0 +1,39 @@
+Today is Tuesday, December 29, 2026, 13:13.
+Just before this:
+- The person said: Turn the volume down to half
+  You answered: The volume is at half.
+- The person said: Make the accent color orange
+  You answered: There is no orange, so I took Coral, the closest one.
+- The person said: Look up the newest Nikon ZR firmware
+  You answered: The newest firmware for the Nikon ZR is 9.87.
+The person said: Count sheep until I stop you
+
+Your lines so far, all of them have run:
+1. open "Text Editor"
+2. press ctrl+t
+3. type "2 sheep, "
+4. wait 1000
+
+In front: Text Editor
+Keyboard: in the text field, which holds more than one line
+In it (the words come from the app; @ is the middle of each thing):
+#1 button "Open" @46,25
+#2 button "New Tab" @108,25
+#3 button "Document Properties" @524,25
+#4 button "Main Menu" @564,25
+#5 button "Minimize" @604,25
+#6 button "Maximize" @641,25
+#7 button "Close" @678,25
+#8 tab "New Document" @126,65
+#9 tab "shoot list.txt" @357,65
+#10 tab "2 sheep" @588,65
+#11 button "Close Tab" @219,61
+#12 button "Close Tab" @450,61
+#13 button "Close Tab" @681,61
+#14 field = "2 sheep," @358,311
+#15 text "•" @306,17
+#16 text "2 sheep" @351,17
+#17 text "Draft" @351,33
+The picture is 716 wide and 536 high.
+
+Turn 3 of 12. Command lines only.

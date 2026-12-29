@@ -1,0 +1,6 @@
+Trying to pull registry.fedoraproject.org/fedora:45...
+Getting image source signatures
+Copying blob sha256:f363831cdda31ccdae87358a170a6be7adcc09bb2bf67926559c37d321a5505f
+Copying config sha256:4c3c197977134145d180ccefb50d6affe9bc15e3544a49ccb3cbcf8a1d3f9235
+Writing manifest to image destination
+QEMU emulator version 11.1.4 (qemu-11.1.4-1.fc45)

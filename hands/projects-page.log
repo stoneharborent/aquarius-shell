@@ -1,0 +1,7 @@
+{"event":"app","name":"Files"}
+{"event":"app","name":"Browse"}
+{"error":null,"event":"did","ok":true}
+ok    open "http://127.0.0.1:8000/page.html?away"  (5078 ms)  {"open":"url","opened_app":"Browse","retargeted":true,"via":"launch"}
+ok    has C 3.21  (0 ms)  text "The newest version for the pretend camera is C 3.21 from December 9."
+{"event":"picture","look":67,"ms":223}
+Done

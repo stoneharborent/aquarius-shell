@@ -1,0 +1,7 @@
+{"event":"app","name":"Calculator"}
+{"event":"app","name":"Browse"}
+{"error":null,"event":"did","ok":true}
+ok    open "web"  (764 ms)  {"open":"app","opened_app":"Browse","retargeted":true,"via":"activate"}
+ok    has field:  (0 ms)  field "Search, or type an address · downloadcenter.nikonimglib.com/en/index.html"
+{"event":"picture","look":17,"ms":139}
+Done

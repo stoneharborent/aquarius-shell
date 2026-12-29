@@ -1,0 +1,282 @@
+== a good one 11:07:45.852
+    ('miracleos-browser', 'Browse', 1204003044, 1204, 705)
+    ('miracleos-settings', 'Settings', 1204003042, 930, 685)
+    ('org.gnome.TextEditor', 'left open (Draft) - Text Editor', 1204003031, 700, 520)
+    ('miracleos-files', 'Downloads', 1204003040, 930, 685)
+    ('miracleos-files', 'Home', 1204003036, 930, 685)
+    ('org.gnome.Calculator', 'Calculator', 1204003028, 360, 616)
+{
+ "now": 0,
+ "clock": 454451,
+ "last_user_time": 452116,
+ "space": 0,
+ "grabbed": false,
+ "focus": "miracleos-browser",
+ "modals": null,
+ "windows": [
+  {
+   "id": 1204003027,
+   "app": "miracle-bar",
+   "title": "miracle-bar",
+   "pid": 2041,
+   "type": 2,
+   "frame": "0 0 1204 48",
+   "buffer": "0 0 1204 48",
+   "minimized": false,
+   "hidden": false,
+   "showing": true,
+   "focus": false,
+   "shines": false,
+   "attention": false,
+   "over": null,
+   "modal": false,
+   "wants_keys": null,
+   "skipped": true,
+   "space": 0,
+   "user_time": 272185,
+   "can": false,
+   "actor": {
+    "mapped": true,
+    "visible": true,
+    "opacity": 255,
+    "scale": 1,
+    "size": "1204x48",
+    "at": "0 0",
+    "kids": [
+     "[0xaaaee580f360 MetaSurfaceContainerActorWayland] 1204x48 mapped true content false"
+    ]
+   }
+  },
+  {
+   "id": 1204003026,
+   "app": "miracle-backdrop",
+   "title": "miracle-backdrop",
+   "pid": 2041,
+   "type": 1,
+   "frame": "0 0 1204 753",
+   "buffer": "0 0 1204 753",
+   "minimized": false,
+   "hidden": false,
+   "showing": true,
+   "focus": false,
+   "shines": false,
+   "attention": false,
+   "over": null,
+   "modal": false,
+   "wants_keys": null,
+   "skipped": true,
+   "space": 0,
+   "user_time": 272184,
+   "can": false,
+   "actor": {
+    "mapped": true,
+    "visible": true,
+    "opacity": 255,
+    "scale": 1,
+    "size": "1204x753",
+    "at": "0 0",
+    "kids": [
+     "[0xaaaee58027c0 MetaSurfaceContainerActorWayland] 1204x753 mapped true content false"
+    ]
+   }
+  },
+  {
+   "id": 1204003044,
+   "app": "miracleos-browser",
+   "title": "Browse",
+   "pid": 4200,
+   "type": 0,
+   "frame": "0 48 1204 705",
+   "buffer": "0 48 1204 705",
+   "minimized": false,
+   "hidden": false,
+   "showing": true,
+   "focus": true,
+   "shines": true,
+   "attention": false,
+   "over": null,
+   "modal": false,
+   "wants_keys": null,
+   "skipped": false,
+   "space": 0,
+   "user_time": 452116,
+   "can": true,
+   "actor": {
+    "mapped": true,
+    "visible": true,
+    "opacity": 255,
+    "scale": 1,
+    "size": "1204x705",
+    "at": "0 48",
+    "kids": [
+     "[0xaaaee6254580 MetaSurfaceContainerActorWayland] 1204x705 mapped true content false"
+    ]
+   }
+  },
+  {
+   "id": 1204003028,
+   "app": "org.gnome.Calculator",
+   "title": "Calculator",
+   "pid": 3382,
+   "type": 0,
+   "frame": "422 92 360 616",
+   "buffer": "397 67 410 666",
+   "minimized": false,
+   "hidden": false,
+   "showing": true,
+   "focus": false,
+   "shines": false,
+   "attention": false,
+   "over": null,
+   "modal": false,
+   "wants_keys": null,
+   "skipped": false,
+   "space": 0,
+   "user_time": 298463,
+   "can": true,
+   "actor": {
+    "mapped": true,
+    "visible": true,
+    "opacity": 255,
+    "scale": 1,
+    "size": "410x666",
+    "at": "397 67",
+    "kids": [
+     "[0xaaaee4c479e0 MetaSurfaceContainerActorWayland] 410x666 mapped true content false"
+    ]
+   }
+  },
+  {
+   "id": 1204003040,
+   "app": "miracleos-files",
+   "title": "Downloads",
+   "pid": 3750,
+   "type": 0,
+   "frame": "187 58 930 685",
+   "buffer": "187 58 930 685",
+   "minimized": false,
+   "hidden": false,
+   "showing": true,
+   "focus": false,
+   "shines": false,
+   "attention": false,
+   "over": null,
+   "modal": false,
+   "wants_keys": null,
+   "skipped": false,
+   "space": 0,
+   "user_time": 411488,
+   "can": true,
+   "actor": {
+    "mapped": true,
+    "visible": true,
+    "opacity": 255,
+    "scale": 1,
+    "size": "930x685",
+    "at": "187 58",
+    "kids": [
+     "[0xaaaee37dc0e0 MetaSurfaceContainerActorWayland] 930x685 mapped true content false"
+    ]
+   }
+  },
+  {
+   "id": 1204003036,
+   "app": "miracleos-files",
+   "title": "Home",
+   "pid": 3750,
+   "type": 0,
+   "frame": "137 58 930 685",
+   "buffer": "137 58 930 685",
+   "minimized": false,
+   "hidden": false,
+   "showing": true,
+   "focus": false,
+   "shines": false,
+   "attention": false,
+   "over": null,
+   "modal": false,
+   "wants_keys": null,
+   "skipped": false,
+   "space": 0,
+   "user_time": 375935,
+   "can": true,
+   "actor": {
+    "mapped": true,
+    "visible": true,
+    "opacity": 255,
+    "scale": 1,
+    "size": "930x685",
+    "at": "137 58",
+    "kids": [
+     "[0xaaaee3e76860 MetaSurfaceContainerActorWayland] 930x685 mapped true content false"
+    ]
+   }
+  },
+  {
+   "id": 1204003031,
+   "app": "org.gnome.TextEditor",
+   "title": "left open (Draft) - Text Editor",
+   "pid": 3505,
+   "type": 0,
+   "frame": "252 140 700 520",
+   "buffer": "227 115 750 570",
+   "minimized": false,
+   "hidden": false,
+   "showing": true,
+   "focus": false,
+   "shines": false,
+   "attention": false,
+   "over": null,
+   "modal": false,
+   "wants_keys": null,
+   "skipped": false,
+   "space": 0,
+   "user_time": 426892,
+   "can": true,
+   "actor": {
+    "mapped": true,
+    "visible": true,
+    "opacity": 255,
+    "scale": 1,
+    "size": "750x570",
+    "at": "227 115",
+    "kids": [
+     "[0xaaaee3867550 MetaSurfaceContainerActorWayland] 750x570 mapped true content false"
+    ]
+   }
+  },
+  {
+   "id": 1204003042,
+   "app": "miracleos-settings",
+   "title": "Settings",
+   "pid": 2041,
+   "type": 0,
+   "frame": "237 58 930 685",
+   "buffer": "237 58 930 685",
+   "minimized": false,
+   "hidden": false,
+   "showing": true,
+   "focus": false,
+   "shines": false,
+   "attention": false,
+   "over": null,
+   "modal": false,
+   "wants_keys": null,
+   "skipped": false,
+   "space": 0,
+   "user_time": 449684,
+   "can": true,
+   "actor": {
+    "mapped": true,
+    "visible": true,
+    "opacity": 255,
+    "scale": 1,
+    "size": "930x685",
+    "at": "237 58",
+    "kids": [
+     "[0xaaaee3c96800 MetaSurfaceContainerActorWayland] 930x685 mapped true content false"
+    ]
+   }
+  }
+ ]
+}

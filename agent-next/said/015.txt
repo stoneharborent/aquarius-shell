@@ -1,0 +1,44 @@
+Today is Tuesday, December 29, 2026, 13:10.
+Just before this:
+- The person said: Write: buy two SD cards and charge the Komodo batteries
+  You answered: It's in a new page.
+- The person said: Save this as shoot list
+  You answered: Saved as shoot list.
+- The person said: Make a new folder called Shoot Day 3
+  You answered: The folder Shoot Day 3 is in your Home folder.
+The person said: Go to Downloads and sort it by date
+
+Your lines so far, all of them have run:
+1. open "Downloads"
+2. press the tab "List"
+
+In front: Files
+Keyboard: in nothing that says so
+In it (the words come from the app; @ is the middle of each thing):
+#1 button "New" @905,34
+#2 button "Downloads" @147,34
+#3 tab "Grid" @398,34
+#4 tab "List" = "selected" @459,34
+#5 tab "Columns" @535,34
+#6 button "Close" @30,34
+#7 button "Put away" @55,34
+#8 button "Fill the screen" @80,34
+#9 cell "Name" @271,85
+#10 cell "Size" @558,85
+#11 cell "Changed" @646,85
+#12 tab "Give it a folder" @118,120
+#13 row "clip-006.txt" @464,127
+#14 row "clip-005.txt" @464,177
+#15 tab "Home" @118,200
+#16 row "clip-004.txt" @464,227
+#17 tab "Documents" @118,238
+#18 row "clip-003.txt" @464,277
+#19 tab "Downloads" = "selected" @118,276
+#20 tab "Trash" @118,314
+#21 row "clip-002.txt" @464,327
+#22 row "clip-001.txt" @464,377
+#23 text "Short film" @118,81
+#24 text "This computer" @118,161
+The picture is 946 wide and 701 high.
+
+Turn 3 of 12. Command lines only.

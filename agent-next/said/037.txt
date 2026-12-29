@@ -1,0 +1,41 @@
+Today is Tuesday, December 29, 2026, 13:13.
+Just before this:
+- The person said: Empty the trash
+  You answered: The trash is empty.
+- The person said: Turn the volume down to half
+  You answered: The volume is at half.
+- The person said: Make the accent color orange
+  You answered: There is no orange, so I took Coral, the closest one.
+The person said: Look up the newest Nikon ZR firmware
+
+Your lines so far, all of them have run:
+1. open "http://127.0.0.1:8000/search.html?q=Nikon%20ZR%20firmware"
+2. press the link "Nikon ZR firmware, pretend download center"
+
+In front: Browse
+Keyboard: in the web page, not in a field
+In it (the words come from the app; @ is the middle of each thing):
+#1 button "Back" @252,33
+#2 field "Search, or type an address" = "http://127.0.0.1:8000/firmware.html" @683,33
+#3 button "Load it again" @1076,33
+#4 button "Share" @1122,33
+#5 button "New page" @1172,33
+#6 button "Short film" @137,33
+#7 button "Close" @21,33
+#8 button "Put away" @46,33
+#9 button "Fill the screen" @71,33
+#10 button "About this site" @674,33
+#11 document "Pretend download center" @712,386
+#12 tab "Pretend download center" = "selected" @109,123
+#13 button "Close: Pretend download center" @190,123
+#14 button "New page" @109,161
+#15 button "New private window" @109,681
+#16 button "Forward" (disabled) @284,33
+#17 text "127.0.0.1" @716,33
+#18 text "Short filmPagesNew page" @110,359
+#19 text "Short film" @109,82
+#20 text "Pretend download center" @713,120
+#21 text "Nikon ZR firmware 9.87 (made up for a rehearsal)" @713,181
+The picture is 1204 wide and 713 high.
+
+Turn 3 of 12. Command lines only.

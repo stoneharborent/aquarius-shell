@@ -1,0 +1,66 @@
+{"event":"app","name":"Firefox"}
+{"event":"app","name":"Firefox"}
+{"error":null,"event":"did","ok":true}
+ok    open "https://downloadcenter.nikonimglib.com/en/index.html"  (1021 ms)  {"open":"url","opened_app":"Firefox","retargeted":true,"via":"launch"}
+{"event":"picture","ms":283}
+{"event":"picture","ms":248}
+{"event":"picture","ms":211}
+{"event":"picture","ms":133}
+{"event":"picture","ms":133}
+{"event":"picture","ms":133}
+{"error":null,"event":"did","ok":true}
+{"event":"picture","ms":132}
+ok    wait 6000  (7300 ms)  {"via":"noop"}
+{"event":"picture","ms":133}
+ok    now  (16 ms)  {"app":"org.mozilla.firefox","asks":[],"changed_since":null,"chosen":[],"focus":{"about":"","in":null,"lines":true,"name":"Nikon | Download Center","on":false,"role":"document","web":true},"name":"Firefox","panel":false,"private":false,"trouble":null}
+ok    see  (0 ms)  Firefox: 
+    #1 tab "Sent a@b.example"
+    #2 tab "Pretend camera firmware"
+    #3 tab "Nikon ZR firmware at DuckDuckGo"
+    #4 tab "Nikon | Download Center · selected"
+    #5 button "Open a new tab (Ctrl+T)"
+    #6 button "Search and manage tabs"
+    #7 button "Minimize"
+    #8 button "Restore Down"
+    #9 button "Close"
+    #10 button "Close tab"
+    #11 button "Close tab"
+    #12 button "Close tab"
+    #13 button "Close tab"
+    #14 button "Sidebars · Show sidebar (Alt+Ctrl+Z)"
+    #15 button "Reload"
+    #16 button "Account"
+    #17 button "Extensions"
+    #18 button "Firefox · Open application menu"
+    #19 field "Search with Google or enter address · downloadcenter.nikonimglib.com/en/index.html"
+    #20 button "View site information · Verified by: DigiCert Inc"
+    #21 button "Enter Reader View"
+    #22 button "Bookmark this page (Ctrl+D)"
+    #23 document "Nikon | Download Center"
+    #24 link "Nikon"
+    #25 link "Select language"
+    #26 link "List"
+    #27 link "ZR Firmware Version 2.00"
+    #28 row ""
+    #29 cell "Index of Nikon Online Documentation Online documentation for Nikon cameras and related products can also be accessed via the Index of Nikon Online Documentation"
+    #30 link "NIKKOR Z 24-70mm f/2.8 S II Firmware Version 1.10"
+    #31 link "Index of Nikon Online Documentation"
+    #32 link "Downloading RED LUTs Compatible with ZR"
+    #33 link "NIKKOR Z 14-24mm f/2.8 S Firmware Version 1.10"
+    #34 link "Z 9 Firmware Version 5.33"
+    #35 link "Z 8 Firmware Version 3.12"
+    #36 button "Back"
+    #37 button "Forward"
+    #38 text "English \u{f105}"
+    #39 text "English"
+    #40 text "Nikon"
+    #41 text "Download CenterDownload manuals, software, and firmware for digital cameras and other imaging devices. Before proceeding, read the description, cautions, and do"
+    #42 text "Download Center"
+    #43 text "What’s New\u{f105}"
+    #44 text "What’s New"
+    #45 text "\u{f105}List"
+    #46 text "Firmware"
+    #47 text "Download manuals, software, and firmware for digital cameras and other imaging devices. Before proceeding, read the description, cautions, and download and inst"
+    #48 text "Search by Product Name"
+    #49 text "Search by Product Name"
+Done

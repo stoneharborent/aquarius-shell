@@ -1,0 +1,7 @@
+ready
+POST /link {"id":"f4dc0ac9-5824-4d5e-a20f-fa91dcaae84d","prefer":"proxy"}
+POST /link {"id":"f4dc0ac9-5824-4d5e-a20f-fa91dcaae84d","prefer":"proxy"}
+POST /link {"id":"f4dc0ac9-5824-4d5e-a20f-fa91dcaae84d","prefer":"proxy"}
+GET /about {"id":"f4dc0ac9-5824-4d5e-a20f-fa91dcaae84d"}
+POST /link {"id":"f4dc0ac9-5824-4d5e-a20f-fa91dcaae84d","prefer":"original"}
+POST /delete {"ids":["f4dc0ac9-5824-4d5e-a20f-fa91dcaae84d"],"whole":false}

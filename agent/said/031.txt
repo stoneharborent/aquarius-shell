@@ -1,0 +1,37 @@
+Today is Tuesday, December 29, 2026, 12:56.
+Just before this:
+- The person said: Delete the folder Shoot Day 3
+  You answered: Shoot Day 3 is in the trash.
+- The person said: Empty the trash
+  You answered: The trash is empty.
+- The person said: Turn the volume down to half
+  You answered: The volume is at half.
+The person said: Make the accent color orange
+
+You haven't done anything yet.
+
+In front: Settings
+Keyboard: in the text field "Find a setting"
+In it (the words come from the app; @ is the middle of each thing):
+#1 button "Close" @30,34
+#2 button "Put away" @55,34
+#3 button "Fill the screen" @80,34
+#4 field "Find a setting" @151,93
+#5 tab "Color and look" @137,150
+#6 tab "Screen" @137,192
+#7 tab "Sound" = "selected" @137,234
+#8 tab "Networks" @137,276
+#9 tab "Bluetooth" @137,318
+#10 slider "Volume" = "50%" @702,345
+#11 tab "Notifications" @137,375
+#12 button "Plays on" @602,411
+#13 tab "Projects and apps" @137,417
+#14 tab "Keyboard and trackpad" @137,459
+#15 checkbox "Small sounds" = "on" @884,483
+#16 tab "Easier to use" @137,501
+#17 tab "You" @137,558
+#18 tab "Battery" @137,600
+#19 tab "This computer" @137,642
+The picture is 946 wide and 701 high.
+
+Turn 1 of 12. Command lines only.

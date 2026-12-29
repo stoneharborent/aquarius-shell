@@ -1,0 +1,112 @@
+Miracle's test, 2026-12-29 09:30
+github.com/stoneharborent/aquarius-shell 343cc6c4399c, 2026-12-29
+
+2026-12-29 09:25:30  “What is 24 times 18?”
+    1.88  app  name: Calculator
+    1.90  did  ok: True
+    2.23  did  ok: True
+    4.02  did  ok: True
+    4.24  did  ok: True
+    5.45  say  text: 24 times 18 is 432.
+    5.45  done: 24 times 18 is 432.
+
+2026-12-29 09:25:42  “Turn the volume down to half”
+    0.04  app  name: Calculator
+    2.36  app  name: Settings
+    2.37  did  ok: True
+    4.77  did  ok: True
+    8.14  say  text: The volume is at half.
+    8.15  done: The volume is at half.
+
+2026-12-29 09:26:29  “What is 24 times 18?”
+    1.40  app  name: Calculator
+    1.72  did  ok: True
+    2.48  did  ok: True
+    3.27  did  ok: True
+    3.50  did  ok: True
+    4.71  say  text: 24 times 18 is 432.
+    4.71  done: 24 times 18 is 432.
+
+2026-12-29 09:27:35  “Make the accent color orange”
+    0.05  app  name: Calculator
+    2.76  app  name: Settings
+    2.77  did  ok: True
+    3.79  did  ok: True
+    5.75  say  text: There is no orange, so I took Coral, the closest one.
+    5.76  done: There is no orange, so I took Coral, the closest one.
+
+2026-12-29 09:28:20  “Turn the volume down to half”
+    2.75  app  name: Settings
+    2.76  did  ok: True
+    5.38  did  ok: True
+    8.12  say  text: The volume is at half.
+    8.12  done: The volume is at half.
+
+2026-12-29 09:29:09  “What is 24 times 18?”
+    1.43  app  name: Calculator
+    1.44  did  ok: True
+    2.07  did  ok: True
+    2.42  did  ok: True
+    2.66  did  ok: True
+    3.91  say  text: 24 times 18 is 432.
+    3.91  done: 24 times 18 is 432.
+
+2026-12-29 09:29:20  “What is 24 times 18?”
+    0.06  app  name: Calculator
+    1.45  app  name: Calculator
+    1.45  did  ok: True
+    1.61  did  ok: True
+    1.93  did  ok: True
+    2.16  did  ok: True
+    3.36  say  text: 24 times 18 is 432.
+    3.37  done: 24 times 18 is 432.
+
+2026-12-29 09:30:20  “What is 24 times 18?”
+    1.44  app  name: Calculator
+    1.45  did  ok: True
+    2.08  did  ok: True
+    2.44  did  ok: True
+    2.68  did  ok: True
+    3.92  say  text: 24 times 18 is 432.
+    3.92  done: 24 times 18 is 432.
+
+The brain:
+Started miracle-agent-brain.service - Miracle's brain.
+OpenAI thinks (openai, gpt-6-luna)
+turn 1: looked 0.00 s, first words after 0.78 s, 1535 tokens in (0 kept), 14 out, did open press type press
+turn 2: looked 0.44 s, first words after 0.72 s, None tokens in (0 kept), None out, did nothing
+turn 1: looked 0.07 s, first words after 0.72 s, 3017 tokens in (0 kept), 6 out, did open
+turn 2: looked 0.51 s, first words after 0.72 s, 2942 tokens in (0 kept), 4 out, did click
+turn 3: looked 2.58 s, first words after 0.72 s, None tokens in (0 kept), None out, did nothing
+Stopping miracle-agent-brain.service - Miracle's brain...
+Stopped miracle-agent-brain.service - Miracle's brain.
+Started miracle-agent-brain.service - Miracle's brain.
+ChatGPT thinks (chatgpt, gpt-6-luna)
+turn 1: looked 0.00 s, first words after 0.77 s, 1529 tokens in (0 kept), 14 out, did open press type press
+turn 2: looked 0.44 s, first words after 0.72 s, None tokens in (0 kept), None out, did nothing
+turn 1: looked 0.12 s, first words after 0.72 s, 3011 tokens in (0 kept), 8 out, did open
+turn 2: looked 0.27 s, first words after 0.72 s, 3067 tokens in (0 kept), 3 out, did press
+turn 3: looked 1.11 s, first words after 0.72 s, None tokens in (0 kept), None out, did nothing
+Stopping miracle-agent-brain.service - Miracle's brain...
+Stopped miracle-agent-brain.service - Miracle's brain.
+Started miracle-agent-brain.service - Miracle's brain.
+Google thinks (google, gemini-3.8-flash)
+turn 1: looked 0.00 s, first words after 0.76 s, 1536 tokens in (0 kept), 6 out, did open
+turn 2: looked 0.74 s, first words after 0.71 s, 2933 tokens in (0 kept), 4 out, did click
+turn 3: looked 1.96 s, first words after 0.71 s, None tokens in (0 kept), None out, did nothing
+Stopping miracle-agent-brain.service - Miracle's brain...
+Stopped miracle-agent-brain.service - Miracle's brain.
+Started miracle-agent-brain.service - Miracle's brain.
+127.0.0.1:8090 thinks (other, qwen3.5-vl)
+turn 1: looked 0.00 s, first words after 0.76 s, 1525 tokens in (0 kept), 14 out, did open press type press
+turn 2: looked 0.48 s, first words after 0.71 s, None tokens in (0 kept), None out, did nothing
+turn 1: looked 0.13 s, first words after 0.71 s, 3023 tokens in (0 kept), 14 out, did open press type press
+turn 2: looked 0.44 s, first words after 0.71 s, None tokens in (0 kept), None out, did nothing
+Stopping miracle-agent-brain.service - Miracle's brain...
+Stopped miracle-agent-brain.service - Miracle's brain.
+Started miracle-agent-brain.service - Miracle's brain.
+127.0.0.1:8090 thinks (other, qwen3.5-vl)
+turn 1: looked 0.00 s, first words after 0.75 s, 1525 tokens in (0 kept), 14 out, did open press type press
+turn 2: looked 0.48 s, first words after 0.71 s, None tokens in (0 kept), None out, did nothing
+
+All of this is on your clipboard now. Paste it into our chat.

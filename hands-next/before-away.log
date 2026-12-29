@@ -1,0 +1,7 @@
+{"event":"app","name":"Browse"}
+{"event":"app","name":"Calculator"}
+{"error":null,"event":"did","ok":true}
+ok    open "Calculator"  (969 ms)  {"open":"app","opened_app":"Calculator","retargeted":true,"via":"activate"}
+ok    in Calculator  (0 ms)  
+{"event":"picture","look":30,"ms":64}
+Done

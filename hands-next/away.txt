@@ -1,0 +1,7 @@
+
+== away
+{"event":"app","name":"Calculator"}
+ok    in Calculator  (0 ms)  
+ok    fails the session is over: wait 9000  (6340 ms)  the session is over
+Stopped("You went to Text Editor, so I stopped.")
+  pictures took 63 63 63 63 64 ms, the looks in that 29 29 29 30 30 ms

@@ -1,0 +1,33 @@
+listening on 8090
+no: (401, 'invalid_api_key', 'Incorrect API key provided.')
+001 openai turn 0 1243 tokens: 'Orange'
+002 openai turn 0 1243 tokens: 'Orange'
+003 openai turn 1 1535 tokens: 'open "Calculator"\npress escape\ntype "24*18"\npress return'
+004 openai turn 2 3013 tokens: 'done "24 times 18 is 432."'
+005 openai turn 1 3017 tokens: 'open "Sound settings"'
+006 openai turn 2 2942 tokens: 'click 702 345'
+007 openai turn 3 2953 tokens: 'done "The volume is at half."'
+the page of ChatGPT is open
+ChatGPT: pass number 1 for authorization_code
+008 chatgpt turn 0 1236 tokens: 'Orange'
+009 chatgpt turn 1 1529 tokens: 'open "Calculator"\npress escape\ntype "24*18"\npress return'
+010 chatgpt turn 2 3006 tokens: 'done "24 times 18 is 432."'
+ChatGPT: pass number 2 for refresh_token
+011 chatgpt turn 1 3011 tokens: 'open "Color and look settings"'
+012 chatgpt turn 2 3067 tokens: 'press #14'
+013 chatgpt turn 3 3074 tokens: 'done "There is no orange, so I took Coral, the closest one."'
+no: (400, 'INVALID_ARGUMENT', 'API key not valid. Please pass a valid API key.')
+014 google turn 0 1245 tokens: 'Orange'
+015 google turn 1 1536 tokens: 'open "Sound settings"'
+016 google turn 2 2933 tokens: 'click 742 492'
+017 google turn 3 2944 tokens: 'done "The volume is at half."'
+018 own turn 0 1236 tokens: 'Orange'
+019 own turn 1 1525 tokens: 'open "Calculator"\npress escape\ntype "24*18"\npress return'
+020 own turn 2 3021 tokens: 'done "24 times 18 is 432."'
+021 own turn 1 3023 tokens: 'open "Calculator"\npress escape\ntype "24*18"\npress return'
+022 own turn 2 3045 tokens: 'done "24 times 18 is 432."'
+023 own turn 1 1525 tokens: 'open "Calculator"\npress escape\ntype "24*18"\npress return'
+024 own turn 2 3021 tokens: 'done "24 times 18 is 432."'
+025 own turn 0 1236 tokens: 'Orange'
+ChatGPT: the sign-in is over
+Error: container has already been removed

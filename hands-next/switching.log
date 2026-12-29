@@ -1,0 +1,26 @@
+{"event":"app","name":"Browse"}
+{"event":"app","name":"Calculator"}
+{"error":null,"event":"did","ok":true}
+ok    open "Calculator"  (747 ms)  {"open":"app","opened_app":"Calculator","retargeted":true,"via":"activate"}
+ok    in Calculator  (0 ms)  
+{"event":"app","name":"Files"}
+{"error":null,"event":"did","ok":true}
+{"event":"picture","look":31,"ms":66}
+{"event":"picture","look":7,"ms":255}
+ok    open "Files"  (1501 ms)  {"open":"app","opened_app":"Files","retargeted":true,"via":"activate"}
+ok    in Files  (0 ms)  
+{"event":"app","name":"Text Editor"}
+{"error":null,"event":"did","ok":true}
+{"event":"picture","look":6,"ms":150}
+ok    open "Text Editor"  (988 ms)  {"open":"app","opened_app":"Text Editor","retargeted":true,"via":"activate"}
+ok    in Text Editor  (0 ms)  
+{"event":"app","name":"Calculator"}
+{"error":null,"event":"did","ok":true}
+{"event":"picture","look":34,"ms":88}
+{"event":"picture","look":31,"ms":67}
+ok    open "Calculator"  (964 ms)  {"open":"app","opened_app":"Calculator","retargeted":true,"via":"activate"}
+ok    in Calculator  (0 ms)  
+{"error":"open_not_found: there is no app or folder called \"Photoshop\" here","event":"did","ok":false}
+{"event":"picture","look":30,"ms":65}
+ok    fails open_not_found: open "Photoshop"  (0 ms)  open_not_found: there is no app or folder called "Photoshop" here
+Done

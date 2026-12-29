@@ -1,0 +1,45 @@
+{"event":"app","name":"Calculator"}
+{"event":"app","name":"Firefox"}
+{"error":null,"event":"did","ok":true}
+{"event":"picture","ms":206}
+ok    open "http://127.0.0.1:8000/page.html?second"  (1886 ms)  {"open":"url","opened_app":"Firefox","retargeted":true,"via":"launch"}
+ok    see  (0 ms)  Firefox: 
+    #1 tab "Pretend camera firmware"
+    #2 tab "Pretend camera firmware · selected"
+    #3 button "Open a new tab (Ctrl+T)"
+    #4 button "Search and manage tabs"
+    #5 button "Minimize"
+    #6 button "Restore Down"
+    #7 button "Close"
+    #8 button "Close tab"
+    #9 button "Close tab"
+    #10 button "Sidebars · Show sidebar (Alt+Ctrl+Z)"
+    #11 button "Reload"
+    #12 button "Account"
+    #13 button "Extensions"
+    #14 button "Firefox · Open application menu"
+    #15 field "Search with Google or enter address · http://127.0.0.1:8000/page.html?second"
+    #16 button "View site information"
+    #17 button "Bookmark this page (Ctrl+D)"
+    #18 document "Pretend camera firmware"
+    #19 link "December 9"
+    #20 link "Older versions"
+    #21 link "how to put it on the camera"
+    #22 field "Email address"
+    #23 checkbox "Tell me about new versions · off"
+    #24 password ""
+    #25 combobox "Language"
+    #26 button "Send"
+    #27 button "Back"
+    #28 button "Forward"
+    #29 text "Pretend camera firmware"
+    #30 text "The newest version for the pretend camera is C 3.21 from December 9."
+    #31 text "Older versions and how to put it on the camera."
+    #32 text "Email address"
+    #33 text "Tell me about new versions"
+    #34 text "Password"
+    #35 text "Language English"
+{"event":"picture","ms":252}
+ok    now  (295 ms)  {"app":"org.mozilla.firefox","asks":[],"changed_since":null,"chosen":[],"focus":{"about":"","in":null,"lines":true,"name":"Pretend camera firmware","on":false,"role":"document","web":true},"name":"Firefox","panel":false,"private":false,"trouble":null}
+{"event":"picture","ms":174}
+Done

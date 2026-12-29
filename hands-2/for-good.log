@@ -1,0 +1,91 @@
+{"event":"app","name":"Files"}
+{"error":null,"event":"did","ok":true}
+ok    press [row:Shoot Day 3]  (703 ms)  {"element":{"label":null,"role":"row","title":"Shoot Day 3"},"via":"ax-press"}
+{"error":null,"event":"did","ok":true}
+{"event":"picture","ms":160}
+ok    press shift+delete  (4005 ms)  {"via":"hid-events"}
+ok    has for good?  (5688 ms)  button "Keep it · Delete “Shoot Day 3” for good? This can't be undone."
+FAIL  now  (6000 ms)  no ax.result came
+ok    see  (0 ms)  Files: 
+    #1 button "Keep it · Delete “Shoot Day 3” for good? This can't be undone."
+    #2 button "Delete · Delete “Shoot Day 3” for good? This can't be undone."
+    #3 button "New"
+    #4 button "Home"
+    #5 tab "Grid · selected"
+    #6 tab "List"
+    #7 tab "Columns"
+    #8 button "Close"
+    #9 button "Put away"
+    #10 button "Fill the screen"
+    #11 row "Desktop"
+    #12 row "Documents"
+    #13 row "Downloads"
+    #14 tab "Give it a folder"
+    #15 tab "Home · selected"
+    #16 tab "Documents"
+    #17 row "Music"
+    #18 row "Pictures"
+    #19 row "Projects"
+    #20 tab "Downloads"
+    #21 tab "Trash"
+    #22 button "Open"
+    #23 button "Share"
+    #24 row "Public"
+    #25 row "Shoot Day 3 · selected"
+    #26 row "Templates"
+    #27 row "Videos"
+    #28 text "This can't be undone. · Delete “Shoot Day 3” for good? This can't be undone."
+    #29 text "Short film"
+    #30 text "This computer"
+{"event":"picture","ms":8769}
+{"error":null,"event":"did","ok":true}
+{"event":"picture","ms":8712}
+ok    press [Keep it]  (20756 ms)  {"element":{"label":null,"role":"button","title":"Keep it"},"via":"ax-press"}
+ok    lacks for good?  (0 ms)  
+{"event":"picture","ms":559}
+ok    now  (1278 ms)  {"app":"miracleos-files","asks":[],"changed_since":null,"chosen":["Shoot Day 3"],"focus":null,"name":"Files","panel":false,"private":false,"trouble":null}
+{"error":null,"event":"did","ok":true}
+{"event":"picture","ms":161}
+ok    press shift+delete  (4166 ms)  {"via":"hid-events"}
+FAIL  now  (6000 ms)  no ax.result came
+{"event":"picture","ms":8513}
+{"error":null,"event":"did","ok":true}
+{"event":"picture","ms":8892}
+ok    press escape  (19868 ms)  {"via":"hid-events"}
+ok    lacks for good?  (0 ms)  
+{"error":null,"event":"did","ok":true}
+{"event":"picture","ms":692}
+ok    press shift+delete  (4221 ms)  {"via":"hid-events"}
+ok    has for good?  (5848 ms)  button "Keep it · Delete “Shoot Day 3” for good? This can't be undone."
+{"error":null,"event":"did","ok":true}
+{"event":"picture","ms":8870}
+ok    press [button:Delete]  (10086 ms)  {"element":{"label":null,"role":"button","title":"Delete"},"via":"ax-press"}
+ok    lacks row:Shoot Day 3  (0 ms)  
+ok    see  (0 ms)  Files: 
+    #1 button "New"
+    #2 button "Home"
+    #3 tab "Grid · selected"
+    #4 tab "List"
+    #5 tab "Columns"
+    #6 button "Close"
+    #7 button "Put away"
+    #8 button "Fill the screen"
+    #9 row "Desktop"
+    #10 row "Documents"
+    #11 row "Downloads"
+    #12 tab "Give it a folder"
+    #13 tab "Home · selected"
+    #14 tab "Documents"
+    #15 row "Music"
+    #16 row "Pictures"
+    #17 row "Projects"
+    #18 tab "Downloads"
+    #19 tab "Trash"
+    #20 row "Public"
+    #21 row "Templates"
+    #22 row "Videos"
+    #23 text "Short film"
+    #24 text "This computer"
+{"event":"picture","ms":813}
+Done
+2 went wrong

@@ -1,0 +1,97 @@
+[New LWP 14188]
+[New LWP 14185]
+[New LWP 13456]
+[New LWP 13441]
+[New LWP 13440]
+[New LWP 13439]
+[New LWP 13438]
+[New LWP 13437]
+[New LWP 13436]
+[New LWP 13434]
+[New LWP 13433]
+[New LWP 13432]
+[New LWP 13431]
+
+warning: "target:/proc/13430/exe": could not open as an executable file: Input/output error.
+
+warning: `target:/proc/13430/exe': can't open to read symbols: Input/output error.
+
+warning: Could not load vsyscall page because no executable was specified
+
+warning: Target and debugger are in different PID namespaces; thread lists and other data are likely unreliable.  Connect to gdbserver inside the container.
+0x0000ffa0e4198428 in ?? ()
+
+Thread 14 (LWP 13431 "QDBusConnection"):
+#0  0x0000ffa0e4198428 in ?? ()
+#1  0x00000003d02139f0 in ?? ()
+Backtrace stopped: previous frame identical to this frame (corrupt stack?)
+
+Thread 13 (LWP 13432 "[pango] fontcon"):
+#0  0x0000ffa0e41fa224 in ?? ()
+#1  0x0000ffa0df417c80 in ?? ()
+Backtrace stopped: previous frame identical to this frame (corrupt stack?)
+
+Thread 12 (LWP 13433 "pool-spawner"):
+#0  0x0000ffa0e41fa224 in ?? ()
+#1  0x0000ffa0e7750f40 in ?? ()
+Backtrace stopped: previous frame identical to this frame (corrupt stack?)
+
+Thread 11 (LWP 13434 "gmain"):
+#0  0x0000ffa0e4198428 in ?? ()
+#1  0x0000000100000000 in ?? ()
+Backtrace stopped: previous frame identical to this frame (corrupt stack?)
+
+Thread 10 (LWP 13436 "gdbus"):
+#0  0x0000ffa0e4198428 in ?? ()
+#1  0x00000003e764719c in ?? ()
+Backtrace stopped: previous frame identical to this frame (corrupt stack?)
+
+Thread 9 (LWP 13437 "dconf worker"):
+#0  0x0000ffa0e4198428 in ?? ()
+#1  0x00000001e764719c in ?? ()
+Backtrace stopped: previous frame identical to this frame (corrupt stack?)
+
+Thread 8 (LWP 13438 "WaylandEventThr"):
+#0  0x0000ffa0e4198428 in ?? ()
+#1  0x0000ffa0c7dfdfe8 in ?? ()
+#2  0x0000ffa0df57a3f8 in ?? ()
+Backtrace stopped: previous frame identical to this frame (corrupt stack?)
+
+Thread 7 (LWP 13439 "WaylandEventThr"):
+#0  0x0000ffa0e4198428 in ?? ()
+#1  0x0000000100000006 in ?? ()
+Backtrace stopped: previous frame identical to this frame (corrupt stack?)
+
+Thread 6 (LWP 13440 "QThread"):
+#0  0x0000ffa0e4198428 in ?? ()
+#1  0x00000001c5efd480 in ?? ()
+Backtrace stopped: previous frame identical to this frame (corrupt stack?)
+
+Thread 5 (LWP 13441 "QQmlThread"):
+#0  0x0000ffa0e4198428 in ?? ()
+#1  0x00000001c0bcd480 in ?? ()
+Backtrace stopped: previous frame identical to this frame (corrupt stack?)
+
+Thread 4 (LWP 13456 "QSGRenderThread"):
+#0  0x0000ffa0e4198428 in ?? ()
+#1  0x0000ffa0bbffdfe8 in ?? ()
+#2  0x0000ffa0c6461c00 in ?? ()
+Backtrace stopped: previous frame identical to this frame (corrupt stack?)
+
+Thread 3 (LWP 14185 "QSGRenderThread"):
+#0  0x0000ffa0c1334a38 in ?? ()
+#1  0x000000000000000f in ?? ()
+Backtrace stopped: previous frame identical to this frame (corrupt stack?)
+
+Thread 2 (LWP 14188 "Thread (pooled)"):
+#0  0x0000ffa0e4198428 in ?? ()
+#1  0x0000ffa0beafdfe8 in ?? ()
+#2  0x0000ffa0def70978 in ?? ()
+Backtrace stopped: previous frame identical to this frame (corrupt stack?)
+
+Thread 1 (LWP 13430 "qs"):
+#0  0x0000ffa0e4198428 in ?? ()
+#1  0x0000ffa0e7d54128 in ?? ()
+#2  0x0000ffa0df581120 in ?? ()
+Backtrace stopped: previous frame inner to this frame (corrupt stack?)
+[Inferior 1 (process 13430) detached]

@@ -1,0 +1,23 @@
+/usr/bin/gdb
+The image is sha256:69337c3abe95e2589ba2035af70b328da20ad2f61b1faed2d7d980e122ffef62, made 2026-12-29 07:41:35.106082732 +0000 UTC.
+The MiracleOS desktop is in the image.
+With exactly the tries of hands.sh before it.
+[Service]
+ExecStart=
+ExecStart=/usr/bin/gnome-shell --mode=%i --headless --unsafe-mode --virtual-monitor 1204x753
+TimeoutStartSec=120
+round 1 11:10:30: ok    open "web"  (5833 ms)  {"open":"app","opened_app":"Browse","retargeted":true,"via":"launch"}
+  -- a good one
+    ('miracleos-browser', 'Browse', 476730704, 1204, 705)
+    ('miracleos-settings', 'Settings', 476730702, 930, 685)
+    ('org.gnome.TextEditor', 'left open (Draft) - Text Editor', 476730691, 700, 520)
+    ('miracleos-files', 'Downloads', 476730700, 930, 685)
+    ('miracleos-files', 'Home', 476730696, 930, 685)
+    ('org.gnome.Calculator', 'Calculator', 476730688, 360, 616)
+round 2 11:14:37: ok    open "web"  (6078 ms)  {"open":"app","opened_app":"Browse","retargeted":true,"via":"launch"}
+round 3 11:18:36: ok    open "web"  (3273 ms)  {"open":"app","opened_app":"Browse","retargeted":true,"via":"launch"}
+round 4 11:22:28: ok    open "web"  (4243 ms)  {"open":"app","opened_app":"Browse","retargeted":true,"via":"launch"}
+round 5 11:26:24: ok    open "web"  (4270 ms)  {"open":"app","opened_app":"Browse","retargeted":true,"via":"launch"}
+
+0 of 5 first starts without a window
+5 problem(s)

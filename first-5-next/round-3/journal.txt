@@ -1,0 +1,1017 @@
+Dec 29 11:13:11.760015 dac74156473d systemd[1]: Stopping pretend-login@miracleos.service...
+Dec 29 11:13:11.765010 dac74156473d systemd[1]: pretend-login@miracleos.service: Deactivated successfully.
+Dec 29 11:13:11.765479 dac74156473d systemd[1]: Stopped pretend-login@miracleos.service.
+Dec 29 11:13:11.769395 dac74156473d systemd-logind[309]: Session c10 logged out. Waiting for processes to exit.
+Dec 29 11:13:11.772849 dac74156473d (sd-pa[4779]: pam_unix(login:session): session closed for user tester
+Dec 29 11:13:11.902524 dac74156473d systemd[1]: Stopping user@1000.service - User Manager for UID 1000...
+Dec 29 11:13:11.904442 dac74156473d systemd[4753]: Activating special unit exit.target...
+Dec 29 11:13:11.908368 dac74156473d systemd[4753]: Stopping app-gnome-org.gnome.SettingsDaemon.DiskUtilityNotify-4987.scope - Application launched by gnome-session-service...
+Dec 29 11:13:11.910100 dac74156473d systemd[4753]: Stopping app-miracleos\x2dbrowser-6463.scope - [systemd-run] /usr/sbin/systemd-cat --identifier=miracleos-browser /usr/lib/miracleos-browser/firefox...
+Dec 29 11:13:11.910846 dac74156473d systemd[4753]: Stopping app-miracleos\x2dfiles-5994.scope - [systemd-run] /usr/sbin/qs --daemonize --no-color -p /usr/share/aquarius-shell/files.qml...
+Dec 29 11:13:11.911794 dac74156473d systemd[4753]: Stopping run-p5670-i8009.scope - [systemd-run] /usr/sbin/gtk-launch org.gnome.Calculator...
+Dec 29 11:13:11.912078 dac74156473d systemd[4753]: Removed slice app-dbus\x2d:1.2\x2dorg.gnome.Epiphany.WebAppProvider.slice - Slice /app/dbus-:1.2-org.gnome.Epiphany.WebAppProvider.
+Dec 29 11:13:11.912341 dac74156473d systemd[4753]: Removed slice app-dbus\x2d:1.2\x2dorg.gnome.Settings.GlobalShortcutsProvider.slice - Slice /app/dbus-:1.2-org.gnome.Settings.GlobalShortcutsProvider.
+Dec 29 11:13:11.913843 dac74156473d systemd[4753]: Removed slice app-dbus\x2d:1.2\x2dorg.gnome.Shell.Extensions.slice - Slice /app/dbus-:1.2-org.gnome.Shell.Extensions.
+Dec 29 11:13:11.913921 dac74156473d systemd[4753]: app-dbus\x2d:1.2\x2dorg.gnome.Shell.Extensions.slice: Consumed 1.373s CPU time over 3min 53.666s wall clock time, 31.9M memory peak.
+Dec 29 11:13:11.914181 dac74156473d systemd[4753]: Removed slice app-dbus\x2d:1.2\x2dorg.gnome.Shell.Notifications.slice - Slice /app/dbus-:1.2-org.gnome.Shell.Notifications.
+Dec 29 11:13:11.914453 dac74156473d systemd[4753]: Removed slice app-dbus\x2d:1.2\x2dorg.gnome.Shell.Screencast.slice - Slice /app/dbus-:1.2-org.gnome.Shell.Screencast.
+Dec 29 11:13:11.914996 dac74156473d systemd[4753]: app-dbus\x2d:1.2\x2dorg.gnome.Shell.Screencast.slice: Consumed 620ms CPU time over 3min 54.147s wall clock time, 96.4M memory peak.
+Dec 29 11:13:11.915089 dac74156473d systemd[4753]: Stopped target default.target - Main User Target.
+Dec 29 11:13:11.915222 dac74156473d systemd[4753]: Stopped target gnome-session@miracleos.target - GNOME Session (session: miracleos).
+Dec 29 11:13:11.918945 dac74156473d systemd[4753]: Stopping aquarius-automount.service - Aquarius — mount external drives automatically when you plug them in...
+Dec 29 11:13:11.919041 dac74156473d systemd[4753]: Stopping aquarius-card-offload.service - Aquarius — offer to offload a camera card when one is plugged in...
+Dec 29 11:13:11.919100 dac74156473d systemd[4753]: Stopped aquarius-keys.service - Miracle Keys — Mac-style keyboard shortcuts.
+Dec 29 11:13:11.919218 dac74156473d systemd[4753]: Stopping at-spi-dbus-bus.service - Accessibility services bus...
+Dec 29 11:13:11.919385 dac74156473d systemd[4753]: Stopping aurora-camera-denoise.service - Camera denoise filter for built-in cameras...
+Dec 29 11:13:11.919464 dac74156473d systemd[4753]: Stopping dbus-:1.14-org.a11y.atspi.Registry@0.service...
+Dec 29 11:13:11.919528 dac74156473d systemd[4753]: Stopping dbus-:1.2-org.gnome.Identity@0.service...
+Dec 29 11:13:11.919607 dac74156473d systemd[4753]: Stopping dbus-:1.2-org.gnome.OnlineAccounts@0.service...
+Dec 29 11:13:11.919682 dac74156473d systemd[4753]: Stopping dbus-:1.2-org.gnome.ScreenSaver@0.service...
+Dec 29 11:13:11.919750 dac74156473d systemd[4753]: Stopping dbus-:1.2-org.gnome.TextEditor@0.service...
+Dec 29 11:13:11.919867 dac74156473d systemd[4753]: Stopping dconf.service - User preferences database...
+Dec 29 11:13:11.922015 dac74156473d dbus-broker[4942]: Dispatched 157863 messages @ 0(±1)μs / message.
+Dec 29 11:13:11.922177 dac74156473d systemd[4753]: Stopping gnome-software.service - GNOME Software...
+Dec 29 11:13:11.922314 dac74156473d systemd[4753]: Stopping gvfs-afc-volume-monitor.service - Virtual filesystem service - Apple File Conduit monitor...
+Dec 29 11:13:11.922797 dac74156473d systemd[4753]: Stopping gvfs-daemon.service - Virtual filesystem service...
+Dec 29 11:13:11.922923 dac74156473d systemd[4753]: Stopping gvfs-goa-volume-monitor.service - Virtual filesystem service - GNOME Online Accounts monitor...
+Dec 29 11:13:11.923623 dac74156473d systemd[4753]: Stopping gvfs-gphoto2-volume-monitor.service - Virtual filesystem service - digital camera monitor...
+Dec 29 11:13:11.923769 dac74156473d systemd[4753]: Stopping gvfs-metadata.service - Virtual filesystem metadata service...
+Dec 29 11:13:11.923871 dac74156473d systemd[4753]: Stopping gvfs-mtp-volume-monitor.service - Virtual filesystem service - Media Transfer Protocol monitor...
+Dec 29 11:13:11.923996 dac74156473d systemd[4753]: Stopping gvfs-udisks2-volume-monitor.service - Virtual filesystem service - disk device monitor...
+Dec 29 11:13:11.925203 dac74156473d udisksd[266]: Error statting /swapfile: No such file or directory
+Dec 29 11:13:11.925977 dac74156473d systemd[1]: run-user-1000-gvfs.mount: Deactivated successfully.
+Dec 29 11:13:11.928739 dac74156473d systemd[4753]: Stopping ibus-portal.service - IBus Portal...
+Dec 29 11:13:11.929005 dac74156473d systemd[4753]: Stopping localsearch-3.service - LocalSearch indexer...
+Dec 29 11:13:11.929128 dac74156473d systemd[4753]: Stopping miracleos-desktop.service - MiracleOS desktop...
+Dec 29 11:13:11.930744 dac74156473d gnome-shell[4923]: Owner of volume monitor org.gtk.vfs.GoaVolumeMonitor disconnected from the bus; removing drives/volumes/mounts
+Dec 29 11:13:11.931427 dac74156473d systemd[4753]: Stopping oo7-daemon.service - Secret service (oo7 implementation)...
+Dec 29 11:13:11.933143 dac74156473d systemd[4753]: Stopping oo7-portal.service - Secret portal service (oo7 implementation)...
+Dec 29 11:13:11.933326 dac74156473d systemd[4753]: Stopping pipewire-pulse.service - PipeWire PulseAudio...
+Dec 29 11:13:11.933467 dac74156473d systemd[4753]: Stopping xdg-desktop-portal-gnome.service - Portal service (GNOME implementation)...
+Dec 29 11:13:11.933594 dac74156473d systemd[4753]: Stopping xdg-desktop-portal-gtk.service - Portal service (GTK/GNOME implementation)...
+Dec 29 11:13:11.936158 dac74156473d systemd[4753]: Stopping xdg-desktop-portal.service - Portal service...
+Dec 29 11:13:11.937264 dac74156473d systemd[4753]: Stopping xdg-document-portal.service - flatpak document portal service...
+Dec 29 11:13:11.937996 dac74156473d systemd[4753]: Stopping xdg-permission-store.service - sandboxed app permission store...
+Dec 29 11:13:11.939519 dac74156473d oo7-portal[5381]: 2026-12-29T11:13:11.939485Z  INFO oo7_portal: Received SIGTERM, shutting down
+Dec 29 11:13:11.940375 dac74156473d udisksd[266]: Error statting /swapfile: No such file or directory
+Dec 29 11:13:11.942754 dac74156473d systemd[1]: run-user-1000-doc.mount: Deactivated successfully.
+Dec 29 11:13:11.954272 dac74156473d gnome-shell[4923]: Owner of volume monitor org.gtk.vfs.AfcVolumeMonitor disconnected from the bus; removing drives/volumes/mounts
+Dec 29 11:13:11.954296 dac74156473d gnome-shell[4923]: Owner of volume monitor org.gtk.vfs.MTPVolumeMonitor disconnected from the bus; removing drives/volumes/mounts
+Dec 29 11:13:11.957915 dac74156473d gnome-shell[4923]: Owner of volume monitor org.gtk.vfs.GPhoto2VolumeMonitor disconnected from the bus; removing drives/volumes/mounts
+Dec 29 11:13:11.958593 dac74156473d systemd[4753]: Stopped aurora-camera-denoise.service - Camera denoise filter for built-in cameras.
+Dec 29 11:13:11.960561 dac74156473d systemd[4753]: Stopped at-spi-dbus-bus.service - Accessibility services bus.
+Dec 29 11:13:11.960975 dac74156473d systemd[4753]: at-spi-dbus-bus.service: Consumed 1.607s CPU time over 3min 54.599s wall clock time, 14.9M memory peak.
+Dec 29 11:13:11.963087 dac74156473d oo7-daemon[4892]: 2026-12-29T11:13:11.963054Z  INFO oo7_daemon: Received SIGTERM, shutting down
+Dec 29 11:13:11.966026 dac74156473d systemd[4753]: Stopped dbus-:1.14-org.a11y.atspi.Registry@0.service.
+Dec 29 11:13:11.967774 dac74156473d systemd[4753]: Stopped aquarius-card-offload.service - Aquarius — offer to offload a camera card when one is plugged in.
+Dec 29 11:13:11.968353 dac74156473d systemd[4753]: Stopped ibus-portal.service - IBus Portal.
+Dec 29 11:13:11.968867 dac74156473d systemd[4753]: Stopped pipewire-pulse.service - PipeWire PulseAudio.
+Dec 29 11:13:11.969417 dac74156473d systemd[4753]: Stopped dconf.service - User preferences database.
+Dec 29 11:13:11.974210 dac74156473d systemd[4753]: Stopped xdg-permission-store.service - sandboxed app permission store.
+Dec 29 11:13:11.976328 dac74156473d systemd[4753]: Stopped gvfs-gphoto2-volume-monitor.service - Virtual filesystem service - digital camera monitor.
+Dec 29 11:13:11.976960 dac74156473d systemd[4753]: Stopped xdg-desktop-portal-gnome.service - Portal service (GNOME implementation).
+Dec 29 11:13:11.979986 dac74156473d systemd[4753]: Stopped gvfs-mtp-volume-monitor.service - Virtual filesystem service - Media Transfer Protocol monitor.
+Dec 29 11:13:11.980645 dac74156473d systemd[4753]: Stopped gvfs-afc-volume-monitor.service - Virtual filesystem service - Apple File Conduit monitor.
+Dec 29 11:13:11.981777 dac74156473d systemd[4753]: Stopped aquarius-automount.service - Aquarius — mount external drives automatically when you plug them in.
+Dec 29 11:13:11.982366 dac74156473d systemd[4753]: Stopped oo7-daemon.service - Secret service (oo7 implementation).
+Dec 29 11:13:11.989189 dac74156473d systemd[4753]: Stopped dbus-:1.2-org.gnome.ScreenSaver@0.service.
+Dec 29 11:13:11.990043 dac74156473d systemd[4753]: Stopped gvfs-udisks2-volume-monitor.service - Virtual filesystem service - disk device monitor.
+Dec 29 11:13:11.990905 dac74156473d systemd[4753]: Stopped xdg-desktop-portal.service - Portal service.
+Dec 29 11:13:11.991545 dac74156473d gnome-shell[4923]: Owner of volume monitor org.gtk.vfs.UDisks2VolumeMonitor disconnected from the bus; removing drives/volumes/mounts
+Dec 29 11:13:11.991915 dac74156473d systemd[4753]: Stopped xdg-document-portal.service - flatpak document portal service.
+Dec 29 11:13:11.992824 dac74156473d systemd[4753]: Stopped gvfs-goa-volume-monitor.service - Virtual filesystem service - GNOME Online Accounts monitor.
+Dec 29 11:13:11.993852 dac74156473d systemd[4753]: Stopped dbus-:1.2-org.gnome.OnlineAccounts@0.service.
+Dec 29 11:13:11.994545 dac74156473d systemd[4753]: Stopped dbus-:1.2-org.gnome.Identity@0.service.
+Dec 29 11:13:11.995460 dac74156473d systemd[4753]: Stopped xdg-desktop-portal-gtk.service - Portal service (GTK/GNOME implementation).
+Dec 29 11:13:11.996150 dac74156473d systemd[4753]: Stopped oo7-portal.service - Secret portal service (oo7 implementation).
+Dec 29 11:13:11.996729 dac74156473d systemd[4753]: Stopped gvfs-metadata.service - Virtual filesystem metadata service.
+Dec 29 11:13:11.997186 dac74156473d systemd[4753]: Stopped dbus-:1.2-org.gnome.TextEditor@0.service.
+Dec 29 11:13:11.997273 dac74156473d systemd[4753]: dbus-:1.2-org.gnome.TextEditor@0.service: Consumed 3.103s CPU time over 3min 22.413s wall clock time, 41.1M memory peak.
+Dec 29 11:13:11.998654 dac74156473d systemd[4753]: Stopped app-miracleos\x2dfiles-5994.scope - [systemd-run] /usr/sbin/qs --daemonize --no-color -p /usr/share/aquarius-shell/files.qml.
+Dec 29 11:13:11.998723 dac74156473d systemd[4753]: app-miracleos\x2dfiles-5994.scope: Consumed 46.075s CPU time over 2min 25.213s wall clock time, 257.1M memory peak.
+Dec 29 11:13:11.999456 dac74156473d systemd[4753]: Stopped gvfs-daemon.service - Virtual filesystem service.
+Dec 29 11:13:11.999703 dac74156473d systemd[4753]: gvfs-daemon.service: Consumed 288ms CPU time over 3min 55.040s wall clock time, 97.7M memory peak.
+Dec 29 11:13:12.000366 dac74156473d systemd[4753]: Stopped gnome-software.service - GNOME Software.
+Dec 29 11:13:12.000449 dac74156473d systemd[4753]: gnome-software.service: Consumed 10.871s CPU time over 3min 53.954s wall clock time, 554.2M memory peak.
+Dec 29 11:13:12.003341 dac74156473d systemd[4753]: Stopped run-p5670-i8009.scope - [systemd-run] /usr/sbin/gtk-launch org.gnome.Calculator.
+Dec 29 11:13:12.003407 dac74156473d systemd[4753]: run-p5670-i8009.scope: Consumed 4.447s CPU time over 3min 31.597s wall clock time, 156M memory peak.
+Dec 29 11:13:12.007389 dac74156473d systemd[4753]: Stopped app-gnome-org.gnome.SettingsDaemon.DiskUtilityNotify-4987.scope - Application launched by gnome-session-service.
+Dec 29 11:13:12.009227 dac74156473d systemd[4753]: Removed slice app-dbus\x2d:1.14\x2dorg.a11y.atspi.Registry.slice - Slice /app/dbus-:1.14-org.a11y.atspi.Registry.
+Dec 29 11:13:12.009743 dac74156473d systemd[4753]: Removed slice app-dbus\x2d:1.2\x2dorg.gnome.Identity.slice - Slice /app/dbus-:1.2-org.gnome.Identity.
+Dec 29 11:13:12.010017 dac74156473d systemd[4753]: Removed slice app-dbus\x2d:1.2\x2dorg.gnome.OnlineAccounts.slice - Slice /app/dbus-:1.2-org.gnome.OnlineAccounts.
+Dec 29 11:13:12.010240 dac74156473d systemd[4753]: Removed slice app-dbus\x2d:1.2\x2dorg.gnome.ScreenSaver.slice - Slice /app/dbus-:1.2-org.gnome.ScreenSaver.
+Dec 29 11:13:12.010442 dac74156473d systemd[4753]: Removed slice app-dbus\x2d:1.2\x2dorg.gnome.TextEditor.slice - Slice /app/dbus-:1.2-org.gnome.TextEditor.
+Dec 29 11:13:12.010481 dac74156473d systemd[4753]: app-dbus\x2d:1.2\x2dorg.gnome.TextEditor.slice: Consumed 3.103s CPU time over 3min 22.428s wall clock time, 41.1M memory peak.
+Dec 29 11:13:12.010872 dac74156473d systemd[4753]: Stopping wireplumber.service - Multimedia Service Session Manager...
+Dec 29 11:13:12.011512 dac74156473d systemd[4753]: Stopped app-miracleos\x2dbrowser-6463.scope - [systemd-run] /usr/sbin/systemd-cat --identifier=miracleos-browser /usr/lib/miracleos-browser/firefox.
+Dec 29 11:13:12.012232 dac74156473d systemd[4753]: app-miracleos\x2dbrowser-6463.scope: Consumed 5.290s CPU time over 3.928s wall clock time, 520.6M memory peak.
+Dec 29 11:13:12.021342 dac74156473d systemd[4753]: Stopped wireplumber.service - Multimedia Service Session Manager.
+Dec 29 11:13:12.021950 dac74156473d systemd[4753]: Stopped localsearch-3.service - LocalSearch indexer.
+Dec 29 11:13:12.022027 dac74156473d systemd[4753]: localsearch-3.service: Consumed 836ms CPU time over 3min 53.961s wall clock time, 68.7M memory peak.
+Dec 29 11:13:12.022702 dac74156473d systemd[4753]: Removed slice background.slice - User Background Tasks Slice.
+Dec 29 11:13:12.022767 dac74156473d systemd[4753]: background.slice: Consumed 836ms CPU time over 3min 54.996s wall clock time, 68.7M memory peak.
+Dec 29 11:13:12.022921 dac74156473d systemd[4753]: Stopping pipewire.service - PipeWire Multimedia Service...
+Dec 29 11:13:12.024947 dac74156473d systemd[4753]: Stopped pipewire.service - PipeWire Multimedia Service.
+Dec 29 11:13:12.037770 dac74156473d systemd[4753]: Stopped miracleos-desktop.service - MiracleOS desktop.
+Dec 29 11:13:12.037901 dac74156473d systemd[4753]: miracleos-desktop.service: Consumed 27.743s CPU time over 3min 53.969s wall clock time, 523.3M memory peak.
+Dec 29 11:13:12.038545 dac74156473d systemd[4753]: Stopped target graphical-session.target - Current graphical user session.
+Dec 29 11:13:12.038789 dac74156473d systemd[4753]: Stopped target gnome-session.target - GNOME Session.
+Dec 29 11:13:12.038872 dac74156473d systemd[4753]: Stopped target gnome-session-basic-services.target - GNOME basic session services.
+Dec 29 11:13:12.038941 dac74156473d systemd[4753]: Stopped target gnome-session-services.target - GNOME session services.
+Dec 29 11:13:12.039008 dac74156473d systemd[4753]: Stopped target org.gnome.SettingsDaemon.A11ySettings.target - GNOME accessibility target.
+Dec 29 11:13:12.039077 dac74156473d systemd[4753]: Stopped target org.gnome.SettingsDaemon.Color.target - GNOME color management target.
+Dec 29 11:13:12.039137 dac74156473d systemd[4753]: Stopped target org.gnome.SettingsDaemon.Datetime.target - GNOME date & time target.
+Dec 29 11:13:12.039214 dac74156473d systemd[4753]: Stopped target org.gnome.SettingsDaemon.Housekeeping.target - GNOME maintenance of expirable data target.
+Dec 29 11:13:12.039282 dac74156473d systemd[4753]: Stopped target org.gnome.SettingsDaemon.Keyboard.target - GNOME keyboard configuration target.
+Dec 29 11:13:12.039357 dac74156473d systemd[4753]: Stopped target org.gnome.SettingsDaemon.MediaKeys.target - GNOME keyboard shortcuts target.
+Dec 29 11:13:12.039428 dac74156473d systemd[4753]: Stopped target org.gnome.SettingsDaemon.Power.target - GNOME power management target.
+Dec 29 11:13:12.039494 dac74156473d systemd[4753]: Stopped target org.gnome.SettingsDaemon.PrintNotifications.target - GNOME printer notifications target.
+Dec 29 11:13:12.039560 dac74156473d systemd[4753]: Stopped target org.gnome.SettingsDaemon.Rfkill.target - GNOME RFKill support target.
+Dec 29 11:13:12.039653 dac74156473d systemd[4753]: Stopped target org.gnome.SettingsDaemon.ScreensaverProxy.target - GNOME FreeDesktop screensaver target.
+Dec 29 11:13:12.039727 dac74156473d systemd[4753]: Stopped target org.gnome.SettingsDaemon.Sharing.target - GNOME file sharing target.
+Dec 29 11:13:12.039793 dac74156473d systemd[4753]: Stopped target org.gnome.SettingsDaemon.Smartcard.target - GNOME smartcard target.
+Dec 29 11:13:12.039857 dac74156473d systemd[4753]: Stopped target org.gnome.SettingsDaemon.Sound.target - GNOME sound sample caching target.
+Dec 29 11:13:12.039926 dac74156473d systemd[4753]: Stopped target org.gnome.SettingsDaemon.UsbProtection.target - GNOME USB protection target.
+Dec 29 11:13:12.039996 dac74156473d systemd[4753]: Stopped target org.gnome.SettingsDaemon.Wwan.target - GNOME WWan support target.
+Dec 29 11:13:12.040775 dac74156473d systemd[4753]: Stopping org.freedesktop.IBus.session.GNOME.service - IBus Daemon for GNOME...
+Dec 29 11:13:12.041012 dac74156473d systemd[4753]: Stopping org.gnome.SettingsDaemon.A11ySettings.service - GNOME accessibility service...
+Dec 29 11:13:12.041194 dac74156473d systemd[4753]: Stopping org.gnome.SettingsDaemon.Color.service - GNOME color management service...
+Dec 29 11:13:12.041310 dac74156473d systemd[4753]: Stopping org.gnome.SettingsDaemon.Datetime.service - GNOME date & time service...
+Dec 29 11:13:12.041415 dac74156473d systemd[4753]: Stopping org.gnome.SettingsDaemon.Housekeeping.service - GNOME maintenance of expirable data service...
+Dec 29 11:13:12.041517 dac74156473d systemd[4753]: Stopping org.gnome.SettingsDaemon.Keyboard.service - GNOME keyboard configuration service...
+Dec 29 11:13:12.041887 dac74156473d systemd[4753]: Stopping org.gnome.SettingsDaemon.MediaKeys.service - GNOME keyboard shortcuts service...
+Dec 29 11:13:12.042040 dac74156473d systemd[4753]: Stopping org.gnome.SettingsDaemon.Power.service - GNOME power management service...
+Dec 29 11:13:12.042409 dac74156473d systemd[4753]: Stopping org.gnome.SettingsDaemon.PrintNotifications.service - GNOME printer notifications service...
+Dec 29 11:13:12.042618 dac74156473d systemd[4753]: Stopping org.gnome.SettingsDaemon.Rfkill.service - GNOME RFKill support service...
+Dec 29 11:13:12.042744 dac74156473d systemd[4753]: Stopping org.gnome.SettingsDaemon.ScreensaverProxy.service - GNOME FreeDesktop screensaver service...
+Dec 29 11:13:12.043210 dac74156473d systemd[4753]: Stopping org.gnome.SettingsDaemon.Sharing.service - GNOME file sharing service...
+Dec 29 11:13:12.043838 dac74156473d systemd[4753]: Stopping org.gnome.SettingsDaemon.Smartcard.service - GNOME smartcard service...
+Dec 29 11:13:12.043954 dac74156473d systemd[4753]: Stopping org.gnome.SettingsDaemon.Sound.service - GNOME sound sample caching service...
+Dec 29 11:13:12.044168 dac74156473d systemd[4753]: Stopping org.gnome.SettingsDaemon.UsbProtection.service - GNOME USB protection service...
+Dec 29 11:13:12.044910 dac74156473d systemd[4753]: Stopping org.gnome.SettingsDaemon.Wwan.service - GNOME WWan support service...
+Dec 29 11:13:12.058905 dac74156473d systemd[4753]: Stopped org.freedesktop.IBus.session.GNOME.service - IBus Daemon for GNOME.
+Dec 29 11:13:12.059019 dac74156473d systemd[4753]: org.freedesktop.IBus.session.GNOME.service: Consumed 2.634s CPU time over 3min 54.240s wall clock time, 53.2M memory peak.
+Dec 29 11:13:12.101502 dac74156473d systemd[4753]: Stopped org.gnome.SettingsDaemon.MediaKeys.service - GNOME keyboard shortcuts service.
+Dec 29 11:13:12.102027 dac74156473d systemd[4753]: Stopped org.gnome.SettingsDaemon.PrintNotifications.service - GNOME printer notifications service.
+Dec 29 11:13:12.102477 dac74156473d systemd[4753]: Stopped org.gnome.SettingsDaemon.Power.service - GNOME power management service.
+Dec 29 11:13:12.103125 dac74156473d systemd[4753]: Stopped org.gnome.SettingsDaemon.UsbProtection.service - GNOME USB protection service.
+Dec 29 11:13:12.103598 dac74156473d systemd[4753]: Stopped org.gnome.SettingsDaemon.ScreensaverProxy.service - GNOME FreeDesktop screensaver service.
+Dec 29 11:13:12.104081 dac74156473d systemd[4753]: Stopped org.gnome.SettingsDaemon.Rfkill.service - GNOME RFKill support service.
+Dec 29 11:13:12.104519 dac74156473d systemd[4753]: Stopped org.gnome.SettingsDaemon.Sharing.service - GNOME file sharing service.
+Dec 29 11:13:12.105076 dac74156473d systemd[4753]: Stopped org.gnome.SettingsDaemon.Color.service - GNOME color management service.
+Dec 29 11:13:12.105495 dac74156473d systemd[4753]: Stopped org.gnome.SettingsDaemon.Housekeeping.service - GNOME maintenance of expirable data service.
+Dec 29 11:13:12.106223 dac74156473d systemd[4753]: Stopped org.gnome.SettingsDaemon.Keyboard.service - GNOME keyboard configuration service.
+Dec 29 11:13:12.108221 dac74156473d systemd[4753]: Stopped org.gnome.SettingsDaemon.A11ySettings.service - GNOME accessibility service.
+Dec 29 11:13:12.111127 dac74156473d systemd[4753]: Stopped org.gnome.SettingsDaemon.Wwan.service - GNOME WWan support service.
+Dec 29 11:13:12.112135 dac74156473d systemd[4753]: Stopped org.gnome.SettingsDaemon.Datetime.service - GNOME date & time service.
+Dec 29 11:13:12.113231 dac74156473d systemd[4753]: Stopped org.gnome.SettingsDaemon.Smartcard.service - GNOME smartcard service.
+Dec 29 11:13:12.114039 dac74156473d systemd[4753]: Stopped org.gnome.SettingsDaemon.Sound.service - GNOME sound sample caching service.
+Dec 29 11:13:12.114695 dac74156473d systemd[4753]: Stopped target gnome-session-initialized.target - GNOME Session is initialized.
+Dec 29 11:13:12.115253 dac74156473d systemd[4753]: Stopping org.gnome.Shell@aquarius.service - GNOME Shell...
+Dec 29 11:13:12.157283 dac74156473d gnome-shell[4923]: pipewire remote error: id:0 connection error
+Dec 29 11:13:12.163278 dac74156473d gnome-shell[4923]: Shutting down GNOME Shell
+Dec 29 11:13:12.349762 dac74156473d gnome-shell[4923]: Removed virtual monitor Meta-0
+Dec 29 11:13:12.390825 dac74156473d systemd[4753]: Stopped org.gnome.Shell@aquarius.service - GNOME Shell.
+Dec 29 11:13:12.390956 dac74156473d systemd[4753]: org.gnome.Shell@aquarius.service: Consumed 3min 13.820s CPU time over 3min 55.167s wall clock time, 197.5M memory peak.
+Dec 29 11:13:12.391363 dac74156473d systemd[4753]: Stopped target gnome-session-manager.target - GNOME Session Manager is ready.
+Dec 29 11:13:12.391638 dac74156473d systemd[4753]: Stopping gnome-session-manager@miracleos.service - GNOME Session Manager (session: miracleos)...
+Dec 29 11:13:13.004598 dac74156473d systemd[1]: Stopping user-runtime-dir@0.service - User Runtime Directory /run/user/0...
+Dec 29 11:13:13.019730 dac74156473d udisksd[266]: Error statting /swapfile: No such file or directory
+Dec 29 11:13:13.020405 dac74156473d systemd[1]: run-user-0.mount: Deactivated successfully.
+Dec 29 11:13:13.022323 dac74156473d systemd[1]: user-runtime-dir@0.service: Deactivated successfully.
+Dec 29 11:13:13.022626 dac74156473d systemd[1]: Stopped user-runtime-dir@0.service - User Runtime Directory /run/user/0.
+Dec 29 11:13:13.024717 dac74156473d systemd[1]: Removed slice user-0.slice - User Slice of UID 0.
+Dec 29 11:13:13.836450 dac74156473d systemd[4753]: Stopped gnome-session-manager@miracleos.service - GNOME Session Manager (session: miracleos).
+Dec 29 11:13:13.837060 dac74156473d systemd[4753]: Removed slice app-gnome\x2dsession\x2dmanager.slice - Slice /app/gnome-session-manager.
+Dec 29 11:13:13.837163 dac74156473d systemd[4753]: Stopped target gnome-session-pre.target - Tasks to be run before GNOME Session starts.
+Dec 29 11:13:13.837276 dac74156473d systemd[4753]: Stopped target graphical-session-pre.target - Session services which should run early before the graphical session is brought up.
+Dec 29 11:13:13.837381 dac74156473d systemd[4753]: Reached target gnome-session-shutdown.target - Shutdown running GNOME Session.
+Dec 29 11:13:13.838563 dac74156473d systemd[4753]: Stopping aurora-flatpak-gl-user.service - Aurora graphics drivers for user-installed Flatpaks...
+Dec 29 11:13:13.838756 dac74156473d systemd[4753]: Stopping gnome-session-monitor.service - Monitor Session leader for GNOME Session...
+Dec 29 11:13:13.839966 dac74156473d systemd[4753]: Starting gnome-session-restart-dbus.service - Restart DBus after GNOME Session shutdown...
+Dec 29 11:13:13.840889 dac74156473d systemd[4753]: Stopped target gnome-session-shutdown.target - Shutdown running GNOME Session.
+Dec 29 11:13:13.845966 dac74156473d systemd[4753]: Stopped gnome-session-monitor.service - Monitor Session leader for GNOME Session.
+Dec 29 11:13:13.851175 dac74156473d systemd[4753]: Started gnome-session-restart-dbus.service - Restart DBus after GNOME Session shutdown.
+Dec 29 11:13:13.853892 dac74156473d systemd[1]: session-c10.scope: Deactivated successfully.
+Dec 29 11:13:13.855849 dac74156473d systemd-logind[309]: Removed session c10.
+Dec 29 11:13:13.908942 dac74156473d systemd[4753]: Stopped aurora-flatpak-gl-user.service - Aurora graphics drivers for user-installed Flatpaks.
+Dec 29 11:13:13.910341 dac74156473d systemd[4753]: Stopped target basic.target - Basic System.
+Dec 29 11:13:13.910479 dac74156473d systemd[4753]: Stopped target paths.target - Paths.
+Dec 29 11:13:13.910734 dac74156473d systemd[4753]: Stopped target sockets.target - Sockets.
+Dec 29 11:13:13.910829 dac74156473d systemd[4753]: Stopped target timers.target - Timers.
+Dec 29 11:13:13.910912 dac74156473d systemd[4753]: Stopped aquarius-brew-update.timer - Ask about once a week for Homebrew's latest catalogue.
+Dec 29 11:13:13.910982 dac74156473d systemd[4753]: Stopped aquarius-update-notes.timer - Look every 20 minutes for a downloaded MiracleOS update.
+Dec 29 11:13:13.911055 dac74156473d systemd[4753]: Stopped systemd-tmpfiles-clean.timer - Daily Cleanup of User's Temporary Directories.
+Dec 29 11:13:13.911485 dac74156473d systemd[4753]: Closed gcr-ssh-agent.socket - GCR ssh-agent wrapper.
+Dec 29 11:13:13.911695 dac74156473d systemd[4753]: Closed pipewire-pulse.socket - PipeWire PulseAudio.
+Dec 29 11:13:13.911849 dac74156473d systemd[4753]: Closed pipewire.socket - PipeWire Multimedia System Sockets.
+Dec 29 11:13:13.911977 dac74156473d systemd[4753]: Closed systemd-ask-password.socket - Query the User Interactively for a Password.
+Dec 29 11:13:13.912099 dac74156473d systemd[4753]: Closed systemd-journalctl.socket - Journal Log Access Socket.
+Dec 29 11:13:13.912219 dac74156473d systemd[4753]: Closed systemd-storage-fs.socket - Simple File System Backed Storage Provider.
+Dec 29 11:13:13.912530 dac74156473d dbus-broker[4868]: Dispatched 11969 messages @ 4(±5)μs / message.
+Dec 29 11:13:13.913208 dac74156473d systemd[4753]: Stopping dbus-broker.service - D-Bus User Message Bus...
+Dec 29 11:13:13.913275 dac74156473d systemd[4753]: Stopped systemd-tmpfiles-setup.service - Create User Files and Directories.
+Dec 29 11:13:13.913914 dac74156473d systemd[4753]: Stopped dbus-broker.service - D-Bus User Message Bus.
+Dec 29 11:13:13.914374 dac74156473d systemd[4753]: Removed slice session.slice - User Core Session Slice.
+Dec 29 11:13:13.914387 dac74156473d systemd[4753]: session.slice: Consumed 3min 47.758s CPU time over 3min 56.995s wall clock time, 1.1G memory peak.
+Dec 29 11:13:13.914886 dac74156473d systemd[4753]: Closed dbus.socket - D-Bus User Message Bus Socket.
+Dec 29 11:13:13.915180 dac74156473d systemd[4753]: Removed slice app.slice - User Application Slice.
+Dec 29 11:13:13.915198 dac74156473d systemd[4753]: app.slice: Consumed 1min 14.626s CPU time over 3min 57.382s wall clock time, 1.4G memory peak.
+Dec 29 11:13:13.915236 dac74156473d systemd[4753]: Reached target shutdown.target - Shutdown.
+Dec 29 11:13:13.915329 dac74156473d systemd[4753]: Finished systemd-exit.service - Exit the Session.
+Dec 29 11:13:13.915364 dac74156473d systemd[4753]: Reached target exit.target - Exit the Session.
+Dec 29 11:13:13.947685 dac74156473d systemd[1]: user@1000.service: Deactivated successfully.
+Dec 29 11:13:13.948164 dac74156473d systemd[1]: Stopped user@1000.service - User Manager for UID 1000.
+Dec 29 11:13:13.948400 dac74156473d systemd[1]: user@1000.service: Consumed 5min 3.824s CPU time over 3min 57.570s wall clock time, 2.6G memory peak.
+Dec 29 11:13:15.588353 dac74156473d systemd[1]: Starting user@1000.service - User Manager for UID 1000...
+Dec 29 11:13:15.629563 dac74156473d systemd-logind[309]: New session 'c14' of user 'tester' with class 'manager' and type 'unspecified'.
+Dec 29 11:13:15.633935 dac74156473d systemd[1]: Requested transaction contradicts existing jobs: Transaction for user-runtime-dir@1000.service/stop is destructive (user@1000.service has 'start' job queued, but 'stop' is included in transaction).
+Dec 29 11:13:15.630234 dac74156473d (systemd)[6942]: pam_unix(systemd-user:session): session opened for user tester(uid=1000) by tester(uid=0)
+Dec 29 11:13:15.634047 dac74156473d systemd-logind[309]: Failed to stop user service 'user-runtime-dir@1000.service', ignoring: Transaction for user-runtime-dir@1000.service/stop is destructive (user@1000.service has 'start' job queued, but 'stop' is included in transaction).
+Dec 29 11:13:15.634200 dac74156473d systemd-logind[309]: Removed session c14.
+Dec 29 11:13:15.724519 dac74156473d systemd[6942]: Queued start job for default target default.target.
+Dec 29 11:13:15.730869 dac74156473d systemd[6942]: Created slice app.slice - User Application Slice.
+Dec 29 11:13:15.730943 dac74156473d systemd[6942]: Started aquarius-brew-update.timer - Ask about once a week for Homebrew's latest catalogue.
+Dec 29 11:13:15.730958 dac74156473d systemd[6942]: Started aquarius-update-notes.timer - Look every 20 minutes for a downloaded MiracleOS update.
+Dec 29 11:13:15.730969 dac74156473d systemd[6942]: Started systemd-tmpfiles-clean.timer - Daily Cleanup of User's Temporary Directories.
+Dec 29 11:13:15.730981 dac74156473d systemd[6942]: Reached target paths.target - Paths.
+Dec 29 11:13:15.731051 dac74156473d systemd[6942]: Reached target timers.target - Timers.
+Dec 29 11:13:15.732175 dac74156473d systemd[6942]: Starting dbus.socket - D-Bus User Message Bus Socket...
+Dec 29 11:13:15.732300 dac74156473d systemd[6942]: Listening on pipewire-pulse.socket - PipeWire PulseAudio.
+Dec 29 11:13:15.732396 dac74156473d systemd[6942]: Listening on pipewire.socket - PipeWire Multimedia System Sockets.
+Dec 29 11:13:15.733421 dac74156473d systemd[6942]: Listening on systemd-ask-password.socket - Query the User Interactively for a Password.
+Dec 29 11:13:15.734132 dac74156473d systemd[6942]: Listening on systemd-journalctl.socket - Journal Log Access Socket.
+Dec 29 11:13:15.734907 dac74156473d systemd[6942]: Listening on systemd-storage-fs.socket - Simple File System Backed Storage Provider.
+Dec 29 11:13:15.735923 dac74156473d systemd[6942]: Starting systemd-tmpfiles-setup.service - Create User Files and Directories...
+Dec 29 11:13:15.740429 dac74156473d systemd[6942]: Listening on dbus.socket - D-Bus User Message Bus Socket.
+Dec 29 11:13:15.740499 dac74156473d systemd[6942]: Reached target sockets.target - Sockets.
+Dec 29 11:13:15.743960 dac74156473d systemd[6942]: Finished systemd-tmpfiles-setup.service - Create User Files and Directories.
+Dec 29 11:13:15.744103 dac74156473d systemd[6942]: Reached target basic.target - Basic System.
+Dec 29 11:13:15.744449 dac74156473d systemd[1]: Started user@1000.service - User Manager for UID 1000.
+Dec 29 11:13:15.745475 dac74156473d systemd[6942]: Starting aurora-flatpak-gl-user.service - Aurora graphics drivers for user-installed Flatpaks...
+Dec 29 11:13:15.797518 dac74156473d systemd[6942]: Finished aurora-flatpak-gl-user.service - Aurora graphics drivers for user-installed Flatpaks.
+Dec 29 11:13:15.797686 dac74156473d systemd[6942]: Reached target default.target - Main User Target.
+Dec 29 11:13:15.797762 dac74156473d systemd[6942]: Startup finished in 160ms.
+Dec 29 11:13:15.923816 dac74156473d systemd[1]: Started pretend-login@miracleos.service.
+Dec 29 11:13:15.944530 dac74156473d systemd-logind[309]: New session 'c15' of user 'tester' with class 'user' and type 'wayland'.
+Dec 29 11:13:15.951847 dac74156473d systemd[1]: Started session-c15.scope - Session c15 of User tester.
+Dec 29 11:13:15.953260 dac74156473d (bash)[6967]: pam_unix(login:session): session opened for user tester(uid=1000) by tester(uid=0)
+Dec 29 11:13:16.106157 dac74156473d systemd[6942]: Created slice session.slice - User Core Session Slice.
+Dec 29 11:13:16.108466 dac74156473d systemd[6942]: Starting dbus-broker.service - D-Bus User Message Bus...
+Dec 29 11:13:16.129453 dac74156473d dbus-broker-launch[7056]: Policy to allow eavesdropping in /usr/share/dbus-1/session.conf +31: Eavesdropping is deprecated and ignored
+Dec 29 11:13:16.129453 dac74156473d dbus-broker-launch[7056]: Policy to allow eavesdropping in /usr/share/dbus-1/session.conf +33: Eavesdropping is deprecated and ignored
+Dec 29 11:13:16.128090 dac74156473d systemd[6942]: Started dbus-broker.service - D-Bus User Message Bus.
+Dec 29 11:13:16.132366 dac74156473d dbus-broker-launch[7056]: Ready
+Dec 29 11:13:16.139143 dac74156473d systemd[6942]: Starting gcr-ssh-agent.socket - GCR ssh-agent wrapper...
+Dec 29 11:13:16.157234 dac74156473d systemd[6942]: Listening on gcr-ssh-agent.socket - GCR ssh-agent wrapper.
+Dec 29 11:13:16.158594 dac74156473d systemd[6942]: Starting gvfs-daemon.service - Virtual filesystem service...
+Dec 29 11:13:16.182814 dac74156473d systemd[6942]: Started gvfs-daemon.service - Virtual filesystem service.
+Dec 29 11:13:16.197438 dac74156473d gnome-session-i[7020]: Starting GNOME session target: gnome-session@miracleos.target
+Dec 29 11:13:16.211087 dac74156473d systemd[6942]: Created slice app-gnome\x2dsession\x2dmanager.slice - Slice /app/gnome-session-manager.
+Dec 29 11:13:16.211635 dac74156473d systemd[6942]: Created slice background.slice - User Background Tasks Slice.
+Dec 29 11:13:16.212915 dac74156473d systemd[6942]: Starting gnome-session-monitor.service - Monitor Session leader for GNOME Session...
+Dec 29 11:13:16.222322 dac74156473d systemd[6942]: Starting oo7-daemon.service - Secret service (oo7 implementation)...
+Dec 29 11:13:16.223503 dac74156473d systemd[6942]: Starting speakerguardd-v2-graph.service - Speaker protection graph for this user's PipeWire (speakerguardd v2)...
+Dec 29 11:13:16.226464 dac74156473d systemd[6942]: Starting xdg-user-dirs.service - User folders update...
+Dec 29 11:13:16.227004 dac74156473d systemd[6942]: Started gnome-session-monitor.service - Monitor Session leader for GNOME Session.
+Dec 29 11:13:16.239637 dac74156473d udisksd[266]: Error statting /swapfile: No such file or directory
+Dec 29 11:13:16.250904 dac74156473d systemd[6942]: Finished xdg-user-dirs.service - User folders update.
+Dec 29 11:13:16.261555 dac74156473d oo7-daemon[7075]: 2026-12-29T11:13:16.261487Z  WARN oo7_daemon::capability: No process capabilities; relying on RLIMIT_MEMLOCK to lock memory
+Dec 29 11:13:16.262806 dac74156473d oo7-daemon[7075]: 2026-12-29T11:13:16.262775Z  INFO oo7_daemon::capability: Successfully locked all memory pages
+Dec 29 11:13:16.290723 dac74156473d speakerguardd-provision[7076]: speakerguardd-provision: speakerguardd v2 is not provisioned (no seat user): no speaker graph here
+Dec 29 11:13:16.299322 dac74156473d systemd[6942]: Finished speakerguardd-v2-graph.service - Speaker protection graph for this user's PipeWire (speakerguardd v2).
+Dec 29 11:13:16.301241 dac74156473d systemd[6942]: Started pipewire.service - PipeWire Multimedia Service.
+Dec 29 11:13:16.302654 dac74156473d systemd[6942]: Started wireplumber.service - Multimedia Service Session Manager.
+Dec 29 11:13:16.303883 dac74156473d systemd[6942]: Started aurora-camera-denoise.service - Camera denoise filter for built-in cameras.
+Dec 29 11:13:16.308760 dac74156473d systemd[6942]: Starting speakerguardd-v2-session.service - Speaker protection session helper (speakerguardd v2)...
+Dec 29 11:13:16.311526 dac74156473d aurora-camera-denoise[7095]: camera-denoise: board (no board data), mode auto, temporal on (auto), low-light frame rate on, backend auto (prefer ane), enter gain >= 0, exit < 0, noise -1.00/-1.00, fps <= 30, ramp 0/30 frames
+Dec 29 11:13:16.369646 dac74156473d speakerguardd-provision[7096]: speakerguardd-provision: speakerguardd v2 is not provisioned (no seat user): not starting
+Dec 29 11:13:16.377891 dac74156473d systemd[6942]: speakerguardd-v2-session.service: Skipped due to 'exec-condition'.
+Dec 29 11:13:16.378168 dac74156473d systemd[6942]: Condition check resulted in speakerguardd-v2-session.service - Speaker protection session helper (speakerguardd v2) being skipped.
+Dec 29 11:13:16.378492 dac74156473d systemd[6942]: speakerguardd-v2-ready.service - Wait briefly for first-boot speaker protection before the desktop starts (speakerguardd v2) skipped, unmet condition check ConditionPathExists=/run/speakerguardd-graph/preparing.state
+Dec 29 11:13:16.378644 dac74156473d systemd[6942]: Reached target graphical-session-pre.target - Session services which should run early before the graphical session is brought up.
+Dec 29 11:13:16.378773 dac74156473d systemd[6942]: Reached target gnome-session-pre.target - Tasks to be run before GNOME Session starts.
+Dec 29 11:13:16.380237 dac74156473d systemd[6942]: Starting gnome-session-manager@miracleos.service - GNOME Session Manager (session: miracleos)...
+Dec 29 11:13:16.405951 dac74156473d gnome-session-service[7107]: App xdg-user-dirs.desktop sets X-GNOME-Autostart-Phase, but gnome-session no longer manages session services
+Dec 29 11:13:16.406079 dac74156473d gnome-session-service[7107]: App at-spi-dbus-bus.desktop sets X-GNOME-Autostart-Phase, but gnome-session no longer manages session services
+Dec 29 11:13:16.406663 dac74156473d systemd[6942]: Started gnome-session-manager@miracleos.service - GNOME Session Manager (session: miracleos).
+Dec 29 11:13:16.406915 dac74156473d systemd[6942]: Reached target gnome-session-manager.target - GNOME Session Manager is ready.
+Dec 29 11:13:16.408284 dac74156473d systemd[6942]: Starting org.gnome.Shell@aquarius.service - GNOME Shell...
+Dec 29 11:13:16.486342 dac74156473d gnome-shell[7113]: Running GNOME Shell (using mutter 51.2) as a Wayland display server
+Dec 29 11:13:16.521378 dac74156473d gnome-shell[7113]: Created surfaceless renderer without GPU
+Dec 29 11:13:16.543117 dac74156473d gnome-shell[7113]: Added virtual monitor Meta-0
+Dec 29 11:13:16.548354 dac74156473d systemd[6942]: Starting at-spi-dbus-bus.service - Accessibility services bus...
+Dec 29 11:13:16.568289 dac74156473d systemd[6942]: Started at-spi-dbus-bus.service - Accessibility services bus.
+Dec 29 11:13:16.572300 dac74156473d dbus-broker-launch[7133]: Ready
+Dec 29 11:13:16.573859 dac74156473d gnome-shell[7113]: wlr-screencopy: screen capture by Wayland clients allowed
+Dec 29 11:13:16.574159 dac74156473d gnome-shell[7113]: Using public X11 display :0, (using unix:/tmp/.X11-unix/X1 for managed services)
+Dec 29 11:13:16.574241 dac74156473d gnome-shell[7113]: Using Wayland display name 'wayland-0'
+Dec 29 11:13:16.647309 dac74156473d systemd[6942]: Created slice app-dbus\x2d:1.14\x2dorg.a11y.atspi.Registry.slice - Slice /app/dbus-:1.14-org.a11y.atspi.Registry.
+Dec 29 11:13:16.648597 dac74156473d systemd[6942]: Started dbus-:1.14-org.a11y.atspi.Registry@0.service.
+Dec 29 11:13:16.663127 dac74156473d at-spi2-registryd[7135]: SpiRegistry daemon is running with well-known name - org.a11y.atspi.Registry
+Dec 29 11:13:16.764651 dac74156473d oo7-daemon[7075]: 2026-12-29T11:13:16.764608Z  INFO oo7_daemon: Starting oo7-daemon
+Dec 29 11:13:16.764651 dac74156473d oo7-daemon[7075]: 2026-12-29T11:13:16.764641Z  INFO oo7_daemon::service::lifecycle: Starting PAM listener
+Dec 29 11:13:16.764888 dac74156473d oo7-daemon[7075]: 2026-12-29T11:13:16.764864Z  INFO oo7_daemon::pam_listener: PAM listener started on /run/user/1000/oo7-pam.sock
+Dec 29 11:13:16.765125 dac74156473d oo7-daemon[7075]: 2026-12-29T11:13:16.765105Z  INFO oo7_daemon::service::discovery: No keyrings discovered in data directory
+Dec 29 11:13:16.765125 dac74156473d oo7-daemon[7075]: 2026-12-29T11:13:16.765121Z  INFO oo7_daemon::service::lifecycle: No default collection found, creating 'Login' keyring
+Dec 29 11:13:16.765197 dac74156473d oo7-daemon[7075]: 2026-12-29T11:13:16.765180Z  INFO oo7_daemon::service::lifecycle: Created default 'Login' collection (locked)
+Dec 29 11:13:16.765197 dac74156473d oo7-daemon[7075]: 2026-12-29T11:13:16.765188Z  INFO oo7_daemon::service::lifecycle: Setting up collection 'login' (alias: default).
+Dec 29 11:13:16.765857 dac74156473d systemd[6942]: Started oo7-daemon.service - Secret service (oo7 implementation).
+Dec 29 11:13:16.931732 dac74156473d gnome-shell[7113]: Unset XDG_SESSION_ID, getCurrentSessionProxy() called outside a user session. Asking logind directly.
+Dec 29 11:13:16.956397 dac74156473d systemd[6942]: Created slice app-dbus\x2d:1.2\x2dorg.gnome.Shell.Screencast.slice - Slice /app/dbus-:1.2-org.gnome.Shell.Screencast.
+Dec 29 11:13:16.957728 dac74156473d systemd[6942]: Started dbus-:1.2-org.gnome.Shell.Screencast@0.service.
+Dec 29 11:13:16.993506 dac74156473d gnome-shell[7113]: Registering session with GDM
+Dec 29 11:13:17.002064 dac74156473d systemd[6942]: Created slice app-dbus\x2d:1.2\x2dorg.gnome.Shell.Notifications.slice - Slice /app/dbus-:1.2-org.gnome.Shell.Notifications.
+Dec 29 11:13:17.003726 dac74156473d systemd[6942]: Started dbus-:1.2-org.gnome.Shell.Notifications@0.service.
+Dec 29 11:13:17.005456 dac74156473d systemd[6942]: Started org.gnome.Shell@aquarius.service - GNOME Shell.
+Dec 29 11:13:17.006786 dac74156473d systemd[6942]: Reached target gnome-session-initialized.target - GNOME Session is initialized.
+Dec 29 11:13:17.006929 dac74156473d systemd[6942]: Reached target gnome-session-basic-services.target - GNOME basic session services.
+Dec 29 11:13:17.007005 dac74156473d systemd[6942]: Reached target gnome-session-services.target - GNOME session services.
+Dec 29 11:13:17.007078 dac74156473d systemd[6942]: Reached target gnome-session@miracleos.target - GNOME Session (session: miracleos).
+Dec 29 11:13:17.009531 dac74156473d systemd[6942]: Starting gnome-session-signal-init.service - Signal initialization done to GNOME Session Manager...
+Dec 29 11:13:17.022851 dac74156473d systemd[6942]: Starting org.freedesktop.IBus.session.GNOME.service - IBus Daemon for GNOME...
+Dec 29 11:13:17.023853 dac74156473d gnome-shell[7113]: Error registering session with GDM: GDBus.Error:org.freedesktop.DBus.Error.AccessDenied: No display available
+Dec 29 11:13:17.024753 dac74156473d systemd[6942]: Starting org.gnome.SettingsDaemon.A11ySettings.service - GNOME accessibility service...
+Dec 29 11:13:17.025866 dac74156473d systemd[6942]: Starting org.gnome.SettingsDaemon.Color.service - GNOME color management service...
+Dec 29 11:13:17.029812 dac74156473d systemd[6942]: Starting org.gnome.SettingsDaemon.Datetime.service - GNOME date & time service...
+Dec 29 11:13:17.033092 dac74156473d systemd[6942]: Starting org.gnome.SettingsDaemon.Housekeeping.service - GNOME maintenance of expirable data service...
+Dec 29 11:13:17.038484 dac74156473d systemd[6942]: Starting org.gnome.SettingsDaemon.Keyboard.service - GNOME keyboard configuration service...
+Dec 29 11:13:17.052411 dac74156473d systemd[6942]: Starting org.gnome.SettingsDaemon.MediaKeys.service - GNOME keyboard shortcuts service...
+Dec 29 11:13:17.054023 dac74156473d systemd[6942]: Starting org.gnome.SettingsDaemon.Power.service - GNOME power management service...
+Dec 29 11:13:17.063097 dac74156473d systemd[6942]: Starting org.gnome.SettingsDaemon.PrintNotifications.service - GNOME printer notifications service...
+Dec 29 11:13:17.066224 dac74156473d systemd[6942]: Starting org.gnome.SettingsDaemon.Rfkill.service - GNOME RFKill support service...
+Dec 29 11:13:17.072187 dac74156473d gnome-session-service[7107]: Entering running state
+Dec 29 11:13:17.073435 dac74156473d systemd[6942]: Starting org.gnome.SettingsDaemon.ScreensaverProxy.service - GNOME FreeDesktop screensaver service...
+Dec 29 11:13:17.075170 dac74156473d systemd[6942]: Starting org.gnome.SettingsDaemon.Sharing.service - GNOME file sharing service...
+Dec 29 11:13:17.079777 dac74156473d systemd[6942]: Starting org.gnome.SettingsDaemon.Smartcard.service - GNOME smartcard service...
+Dec 29 11:13:17.081158 dac74156473d systemd[6942]: Starting org.gnome.SettingsDaemon.Sound.service - GNOME sound sample caching service...
+Dec 29 11:13:17.082210 dac74156473d systemd[6942]: Starting org.gnome.SettingsDaemon.UsbProtection.service - GNOME USB protection service...
+Dec 29 11:13:17.084097 dac74156473d systemd[6942]: Starting org.gnome.SettingsDaemon.Wwan.service - GNOME WWan support service...
+Dec 29 11:13:17.086046 dac74156473d systemd[6942]: dbus-:1.2-org.gnome.Shell.Notifications@0.service: Main process exited, code=exited, status=1/FAILURE
+Dec 29 11:13:17.086065 dac74156473d systemd[6942]: dbus-:1.2-org.gnome.Shell.Notifications@0.service: Failed with result 'exit-code'.
+Dec 29 11:13:17.088734 dac74156473d systemd[6942]: Finished gnome-session-signal-init.service - Signal initialization done to GNOME Session Manager.
+Dec 29 11:13:17.102281 dac74156473d gnome-shell[7113]: GNOME Shell started at Tue Dec 29 2026 11:13:16 GMT+0000 (Coordinated Universal Time)
+Dec 29 11:13:17.106407 dac74156473d gnome-shell[7113]: Registering display with GDM
+Dec 29 11:13:17.109441 dac74156473d gnome-shell[7113]: Will monitor session c15
+Dec 29 11:13:17.110085 dac74156473d gnome-session-service[7107]: Could not create transient scope for PID 7171: GDBus.Error:org.freedesktop.DBus.Error.UnixProcessIdUnknown: Failed to set unit properties: No such process
+Dec 29 11:13:17.113019 dac74156473d systemd[6942]: Started org.gnome.SettingsDaemon.A11ySettings.service - GNOME accessibility service.
+Dec 29 11:13:17.115846 dac74156473d systemd[6942]: Started app-gnome-libcanberra\x2dlogin\x2dsound-7186.scope - Application launched by gnome-session-service.
+Dec 29 11:13:17.116519 dac74156473d systemd[6942]: Started app-gnome-org.gnome.SettingsDaemon.DiskUtilityNotify-7179.scope - Application launched by gnome-session-service.
+Dec 29 11:13:17.117010 dac74156473d systemd[6942]: Reached target org.gnome.SettingsDaemon.A11ySettings.target - GNOME accessibility target.
+Dec 29 11:13:17.122810 dac74156473d gsd-rfkill[7183]: Could not open rfkill device: Could not open RFKILL control device, please verify your installation
+Dec 29 11:13:17.126530 dac74156473d systemd[6942]: Started org.gnome.SettingsDaemon.Color.service - GNOME color management service.
+Dec 29 11:13:17.126736 dac74156473d systemd[6942]: Started org.gnome.SettingsDaemon.Rfkill.service - GNOME RFKill support service.
+Dec 29 11:13:17.126912 dac74156473d systemd[6942]: Reached target org.gnome.SettingsDaemon.Color.target - GNOME color management target.
+Dec 29 11:13:17.127030 dac74156473d systemd[6942]: Reached target org.gnome.SettingsDaemon.Rfkill.target - GNOME RFKill support target.
+Dec 29 11:13:17.128368 dac74156473d systemd[6942]: Started org.gnome.SettingsDaemon.Datetime.service - GNOME date & time service.
+Dec 29 11:13:17.128737 dac74156473d systemd[6942]: Reached target org.gnome.SettingsDaemon.Datetime.target - GNOME date & time target.
+Dec 29 11:13:17.129202 dac74156473d systemd[6942]: Started org.gnome.SettingsDaemon.ScreensaverProxy.service - GNOME FreeDesktop screensaver service.
+Dec 29 11:13:17.129541 dac74156473d systemd[6942]: Reached target org.gnome.SettingsDaemon.ScreensaverProxy.target - GNOME FreeDesktop screensaver target.
+Dec 29 11:13:17.129814 dac74156473d gsd-a11y-settings[7157]: Failed to stop orca.service: GDBus.Error:org.freedesktop.systemd1.NoSuchUnit: Unit orca.service not loaded.
+Dec 29 11:13:17.130284 dac74156473d gsd-a11y-settings[7157]: Failed to disable orca.service: GDBus.Error:org.freedesktop.systemd1.NoSuchUnit: Unit orca.service does not exist
+Dec 29 11:13:17.130688 dac74156473d systemd[6942]: Started org.gnome.SettingsDaemon.Housekeeping.service - GNOME maintenance of expirable data service.
+Dec 29 11:13:17.131061 dac74156473d systemd[6942]: Reached target org.gnome.SettingsDaemon.Housekeeping.target - GNOME maintenance of expirable data target.
+Dec 29 11:13:17.133948 dac74156473d gnome-shell[7113]: Error registering display with GDM: GDBus.Error:org.freedesktop.DBus.Error.AccessDenied: No display available
+Dec 29 11:13:17.136523 dac74156473d systemd[6942]: Started org.gnome.SettingsDaemon.PrintNotifications.service - GNOME printer notifications service.
+Dec 29 11:13:17.136988 dac74156473d systemd[6942]: Reached target org.gnome.SettingsDaemon.PrintNotifications.target - GNOME printer notifications target.
+Dec 29 11:13:17.145301 dac74156473d systemd[6942]: Started org.gnome.SettingsDaemon.Power.service - GNOME power management service.
+Dec 29 11:13:17.147772 dac74156473d systemd[6942]: Reached target org.gnome.SettingsDaemon.Power.target - GNOME power management target.
+Dec 29 11:13:17.151858 dac74156473d systemd[6942]: Started org.gnome.SettingsDaemon.Keyboard.service - GNOME keyboard configuration service.
+Dec 29 11:13:17.152194 dac74156473d systemd[6942]: Reached target org.gnome.SettingsDaemon.Keyboard.target - GNOME keyboard configuration target.
+Dec 29 11:13:17.156564 dac74156473d systemd[6942]: Started org.freedesktop.IBus.session.GNOME.service - IBus Daemon for GNOME.
+Dec 29 11:13:17.162226 dac74156473d systemd[1]: Starting malcontent-timerd.service - Parental Controls Timer Daemon...
+Dec 29 11:13:17.167834 dac74156473d systemd[6942]: Started org.gnome.SettingsDaemon.Wwan.service - GNOME WWan support service.
+Dec 29 11:13:17.168146 dac74156473d systemd[6942]: Reached target org.gnome.SettingsDaemon.Wwan.target - GNOME WWan support target.
+Dec 29 11:13:17.177289 dac74156473d systemd[6942]: Started org.gnome.SettingsDaemon.Smartcard.service - GNOME smartcard service.
+Dec 29 11:13:17.177618 dac74156473d systemd[6942]: Reached target org.gnome.SettingsDaemon.Smartcard.target - GNOME smartcard target.
+Dec 29 11:13:17.177796 dac74156473d systemd[1]: Starting systemd-localed.service - Locale Service...
+Dec 29 11:13:17.181492 dac74156473d systemd-resolved[1562]: Failed to move new /run/systemd/resolve/stub-resolv.conf into place, ignoring: Device or resource busy
+Dec 29 11:13:17.182255 dac74156473d systemd[6942]: Started org.gnome.SettingsDaemon.UsbProtection.service - GNOME USB protection service.
+Dec 29 11:13:17.184358 dac74156473d systemd[6942]: Reached target org.gnome.SettingsDaemon.UsbProtection.target - GNOME USB protection target.
+Dec 29 11:13:17.187118 dac74156473d systemd[6942]: Starting gvfs-udisks2-volume-monitor.service - Virtual filesystem service - disk device monitor...
+Dec 29 11:13:17.192600 dac74156473d systemd-resolved[1562]: Failed to move new /run/systemd/resolve/stub-resolv.conf into place, ignoring: Device or resource busy
+Dec 29 11:13:17.192917 dac74156473d systemd[6942]: Started org.gnome.SettingsDaemon.Sharing.service - GNOME file sharing service.
+Dec 29 11:13:17.193336 dac74156473d systemd[6942]: Reached target org.gnome.SettingsDaemon.Sharing.target - GNOME file sharing target.
+Dec 29 11:13:17.215182 dac74156473d gsd-sharing[7192]: Failed to stop gnome-user-share-webdav.service: GDBus.Error:org.freedesktop.systemd1.NoSuchUnit: Unit gnome-user-share-webdav.service not loaded.
+Dec 29 11:13:17.217268 dac74156473d systemd[1]: Started malcontent-timerd.service - Parental Controls Timer Daemon.
+Dec 29 11:13:17.220455 dac74156473d systemd[6942]: Started org.gnome.SettingsDaemon.Sound.service - GNOME sound sample caching service.
+Dec 29 11:13:17.220715 dac74156473d systemd[6942]: Reached target org.gnome.SettingsDaemon.Sound.target - GNOME sound sample caching target.
+Dec 29 11:13:17.228998 dac74156473d systemd[6942]: Created slice app-dbus\x2d:1.2\x2dorg.gnome.ScreenSaver.slice - Slice /app/dbus-:1.2-org.gnome.ScreenSaver.
+Dec 29 11:13:17.230466 dac74156473d systemd[6942]: Started dbus-:1.2-org.gnome.ScreenSaver@0.service.
+Dec 29 11:13:17.241127 dac74156473d systemd[6942]: Started org.gnome.SettingsDaemon.MediaKeys.service - GNOME keyboard shortcuts service.
+Dec 29 11:13:17.241487 dac74156473d systemd[6942]: Reached target org.gnome.SettingsDaemon.MediaKeys.target - GNOME keyboard shortcuts target.
+Dec 29 11:13:17.241716 dac74156473d systemd[6942]: Reached target gnome-session.target - GNOME Session.
+Dec 29 11:13:17.241810 dac74156473d systemd[6942]: Reached target graphical-session.target - Current graphical user session.
+Dec 29 11:13:17.244099 dac74156473d systemd[6942]: Started aquarius-automount.service - Aquarius — mount external drives automatically when you plug them in.
+Dec 29 11:13:17.245481 dac74156473d systemd[6942]: Starting aquarius-bluetooth-wake.service - Switch Bluetooth back on if a session change knocked it out...
+Dec 29 11:13:17.251288 dac74156473d gnome-shell[2351]: Gio.IOErrorEnum: GDBus.Error:org.freedesktop.MalcontentTimer1.Child.Error.IdentifyingUser: Error identifying user: Invalid or unknown user
+                                                       
+                                                       Stack trace:
+                                                         asyncCallback@resource:///org/gnome/gjs/modules/core/overrides/Gio.js:117:23
+                                                         @resource:///org/gnome/shell/ui/init.js:20:20
+                                                         
+Dec 29 11:13:17.252995 dac74156473d systemd[6942]: Started aquarius-card-offload.service - Aquarius — offer to offload a camera card when one is plugged in.
+Dec 29 11:13:17.254861 dac74156473d systemd[1]: Started systemd-localed.service - Locale Service.
+Dec 29 11:13:17.264405 dac74156473d systemd[6942]: Starting aquarius-game-tidy.service - Take the Game Mode automatic login back off once the desktop is up...
+Dec 29 11:13:17.266985 dac74156473d systemd[6942]: Starting aquarius-keys.service - Miracle Keys — Mac-style keyboard shortcuts...
+Dec 29 11:13:17.273932 dac74156473d systemd[6942]: Starting aquarius-mode-login.service - Put back settings a restart left in Edit Mode or Play Mode...
+Dec 29 11:13:17.274391 dac74156473d systemd[6942]: aurora-display-light.service - Display brightness that follows the ambient light sensor skipped, unmet condition check ConditionPathExistsGlob=/sys/class/backlight/*
+Dec 29 11:13:17.279071 dac74156473d systemd[6942]: Starting evolution-alarm-notify.service - Event and Task Reminders...
+Dec 29 11:13:17.281022 dac74156473d systemd[6942]: Starting gnome-software.service - GNOME Software...
+Dec 29 11:13:17.286625 dac74156473d systemd[6942]: Starting ibus-portal.service - IBus Portal...
+Dec 29 11:13:17.291397 dac74156473d gsd-keyboard[7163]: g_variant_unref: assertion 'value != NULL' failed
+Dec 29 11:13:17.299722 dac74156473d systemd[6942]: Starting localsearch-3.service - LocalSearch indexer...
+Dec 29 11:13:17.304038 dac74156473d systemd[6942]: Starting miracleos-desktop.service - MiracleOS desktop...
+Dec 29 11:13:17.306170 dac74156473d systemd[6942]: Started user-dirs-update-gtk.service - User folders update.
+Dec 29 11:13:17.307906 dac74156473d systemd[6942]: Starting xdg-desktop-portal.service - Portal service...
+Dec 29 11:13:17.312264 dac74156473d systemd[6942]: Started miracleos-desktop.service - MiracleOS desktop.
+Dec 29 11:13:17.315260 dac74156473d systemd[6942]: Started gvfs-udisks2-volume-monitor.service - Virtual filesystem service - disk device monitor.
+Dec 29 11:13:17.323060 dac74156473d systemd[6942]: Started pipewire-pulse.service - PipeWire PulseAudio.
+Dec 29 11:13:17.345493 dac74156473d systemd[6942]: Starting dconf.service - User preferences database...
+Dec 29 11:13:17.350306 dac74156473d systemd[6942]: Starting gvfs-gphoto2-volume-monitor.service - Virtual filesystem service - digital camera monitor...
+Dec 29 11:13:17.364910 dac74156473d aquarius-bluetooth-wake[7327]: aquarius-bluetooth-wake: this computer has no Bluetooth adapter. Nothing to do.
+Dec 29 11:13:17.365968 dac74156473d systemd[6942]: Finished aquarius-bluetooth-wake.service - Switch Bluetooth back on if a session change knocked it out.
+Dec 29 11:13:17.391101 dac74156473d systemd[6942]: Started localsearch-3.service - LocalSearch indexer.
+Dec 29 11:13:17.394694 dac74156473d systemd[6942]: Started gvfs-gphoto2-volume-monitor.service - Virtual filesystem service - digital camera monitor.
+Dec 29 11:13:17.414633 dac74156473d aquarius-mode[7339]: Nothing to do.
+Dec 29 11:13:17.413423 dac74156473d systemd[6942]: Starting xdg-permission-store.service - sandboxed app permission store...
+Dec 29 11:13:17.421192 dac74156473d rtkit-daemon[237]: Successfully made thread 7361 of process 7361 owned by '1000' high priority at nice level -11.
+Dec 29 11:13:17.421818 dac74156473d systemd[6942]: Started ibus-portal.service - IBus Portal.
+Dec 29 11:13:17.436768 dac74156473d rtkit-daemon[237]: Successfully made thread 7411 of process 7361 owned by '1000' RT at priority 20.
+Dec 29 11:13:17.440816 dac74156473d systemd[6942]: Finished aquarius-mode-login.service - Put back settings a restart left in Edit Mode or Play Mode.
+Dec 29 11:13:17.443866 dac74156473d systemd[6942]: Started dconf.service - User preferences database.
+Dec 29 11:13:17.451979 dac74156473d systemd[6942]: Started xdg-permission-store.service - sandboxed app permission store.
+Dec 29 11:13:17.466260 dac74156473d systemd[6942]: Started aquarius-keys.service - Miracle Keys — Mac-style keyboard shortcuts.
+Dec 29 11:13:17.493091 dac74156473d systemd[6942]: Starting gvfs-mtp-volume-monitor.service - Virtual filesystem service - Media Transfer Protocol monitor...
+Dec 29 11:13:17.502133 dac74156473d systemd[6942]: Starting xdg-document-portal.service - flatpak document portal service...
+Dec 29 11:13:17.503029 dac74156473d aquarius-keys-run[7424]: aquarius-keys: mode is 'mac', from /var/home/tester/.config/aquarius/keys.conf
+Dec 29 11:13:17.505624 dac74156473d quickshell[7357]:   INFO: Launching config: "/usr/share/aquarius-shell/miracle.qml"
+Dec 29 11:13:17.506394 dac74156473d quickshell[7357]:   INFO: Shell ID: "3f1372e514d7ae308ca11c667a4cbf94" Path ID "3f1372e514d7ae308ca11c667a4cbf94"
+Dec 29 11:13:17.515911 dac74156473d systemd[6942]: Started gnome-software.service - GNOME Software.
+Dec 29 11:13:17.527591 dac74156473d systemd[1]: Created slice user-0.slice - User Slice of UID 0.
+Dec 29 11:13:17.529224 dac74156473d systemd[1]: Starting user-runtime-dir@0.service - User Runtime Directory /run/user/0...
+Dec 29 11:13:17.531442 dac74156473d systemd-logind[309]: New session 'c16' of user 'root' with class 'background-light' and type 'unspecified'.
+Dec 29 11:13:17.537286 dac74156473d aquarius-keys-run[7424]: aquarius-keys: desktop is 'MiracleOS:GNOME' — using the GNOME build.
+Dec 29 11:13:17.543227 dac74156473d systemd[6942]: Started gvfs-mtp-volume-monitor.service - Virtual filesystem service - Media Transfer Protocol monitor.
+Dec 29 11:13:17.544801 dac74156473d systemd[6942]: Started xdg-document-portal.service - flatpak document portal service.
+Dec 29 11:13:17.547839 dac74156473d udisksd[266]: Error statting /swapfile: No such file or directory
+Dec 29 11:13:17.548908 dac74156473d systemd[1]: Finished user-runtime-dir@0.service - User Runtime Directory /run/user/0.
+Dec 29 11:13:17.551813 dac74156473d udisksd[266]: Error statting /swapfile: No such file or directory
+Dec 29 11:13:17.556797 dac74156473d systemd[1]: Started session-c16.scope - Session c16 of User root.
+Dec 29 11:13:17.559028 dac74156473d pkexec[7425]: pam_systemd(polkit-1:session): Failed to check if /run/user/0/bus exists, ignoring: Permission denied
+Dec 29 11:13:17.559593 dac74156473d pkexec[7425]: pam_unix(polkit-1:session): session opened for user root(uid=0) by tester(uid=1000)
+Dec 29 11:13:17.561283 dac74156473d pkexec[7425]: tester: Executing command [USER=root] [TTY=unknown] [CWD=/var/home/tester] [COMMAND=/usr/libexec/aquarius-session-root switch-login off]
+Dec 29 11:13:17.575380 dac74156473d systemd[6942]: Starting gvfs-afc-volume-monitor.service - Virtual filesystem service - Apple File Conduit monitor...
+Dec 29 11:13:17.579113 dac74156473d os-session-select[7425]: aquarius-session-root: the login screen will ask who you are again, the normal way.
+Dec 29 11:13:17.579098 dac74156473d systemd[6942]: Starting xdg-desktop-portal-gnome.service - Portal service (GNOME implementation)...
+Dec 29 11:13:17.579471 dac74156473d systemd[1]: session-c16.scope: Deactivated successfully.
+Dec 29 11:13:17.581114 dac74156473d os-session-select[7332]: os-session-select: the login screen will ask who you are again, so Log Out behaves normally.
+Dec 29 11:13:17.581657 dac74156473d systemd-logind[309]: Session c16 logged out. Waiting for processes to exit.
+Dec 29 11:13:17.582945 dac74156473d systemd-logind[309]: Removed session c16.
+Dec 29 11:13:17.600592 dac74156473d systemd[6942]: Started gvfs-afc-volume-monitor.service - Virtual filesystem service - Apple File Conduit monitor.
+Dec 29 11:13:17.606405 dac74156473d systemd[6942]: Created slice app-dbus\x2d:1.2\x2dorg.gnome.Shell.Extensions.slice - Slice /app/dbus-:1.2-org.gnome.Shell.Extensions.
+Dec 29 11:13:17.608909 dac74156473d systemd[6942]: Started dbus-:1.2-org.gnome.Shell.Extensions@0.service.
+Dec 29 11:13:17.613210 dac74156473d os-session-select[7465]: the login screen will ask who you are again, so Log Out behaves normally.
+Dec 29 11:13:17.618290 dac74156473d systemd[6942]: Starting gvfs-goa-volume-monitor.service - Virtual filesystem service - GNOME Online Accounts monitor...
+Dec 29 11:13:17.618876 dac74156473d systemd[6942]: Finished aquarius-game-tidy.service - Take the Game Mode automatic login back off once the desktop is up.
+Dec 29 11:13:17.643273 dac74156473d systemd[6942]: Created slice app-dbus\x2d:1.2\x2dorg.gnome.OnlineAccounts.slice - Slice /app/dbus-:1.2-org.gnome.OnlineAccounts.
+Dec 29 11:13:17.644765 dac74156473d systemd[6942]: Started dbus-:1.2-org.gnome.OnlineAccounts@0.service.
+Dec 29 11:13:17.649662 dac74156473d aquarius-automount[7326]: [automount] watching for drives
+Dec 29 11:13:17.686024 dac74156473d goa-daemon[7493]: goa-daemon version 3.58.1 starting
+Dec 29 11:13:17.694369 dac74156473d systemd[6942]: Created slice app-dbus\x2d:1.2\x2dorg.gnome.Identity.slice - Slice /app/dbus-:1.2-org.gnome.Identity.
+Dec 29 11:13:17.696743 dac74156473d systemd[6942]: Started dbus-:1.2-org.gnome.Identity@0.service.
+Dec 29 11:13:17.701325 dac74156473d systemd[6942]: Started evolution-alarm-notify.service - Event and Task Reminders.
+Dec 29 11:13:17.704512 dac74156473d systemd[6942]: Started gvfs-goa-volume-monitor.service - Virtual filesystem service - GNOME Online Accounts monitor.
+Dec 29 11:13:17.715878 dac74156473d aquarius-card-offload-watch[7329]: aquarius-card-offload-watch: watching for camera cards
+Dec 29 11:13:17.727936 dac74156473d gnome-shell[7113]: TypeError: can't access property "join", this._xkbOptions is undefined
+                                                       
+                                                       Stack trace:
+                                                         _buildOptionsString@resource:///org/gnome/shell/misc/keyboardManager.js:278:25
+                                                         _updateCurrentKeymap@resource:///org/gnome/shell/misc/keyboardManager.js:85:30
+                                                         _doApply@resource:///org/gnome/shell/misc/keyboardManager.js:140:18
+                                                         apply@resource:///org/gnome/shell/misc/keyboardManager.js:162:14
+                                                         activateInputSource@resource:///org/gnome/shell/ui/status/keyboard.js:511:31
+                                                         _callHandlers@resource:///org/gnome/gjs/modules/core/_signals.js:130:42
+                                                         _emit@resource:///org/gnome/gjs/modules/core/_signals.js:119:10
+                                                         activate@resource:///org/gnome/shell/ui/status/keyboard.js:63:14
+                                                         _inputSourcesChanged@resource:///org/gnome/shell/ui/status/keyboard.js:657:33
+                                                         _callHandlers@resource:///org/gnome/gjs/modules/core/_signals.js:130:42
+                                                         _emit@resource:///org/gnome/gjs/modules/core/_signals.js:119:10
+                                                         _emitInputSourcesChanged@resource:///org/gnome/shell/ui/status/keyboard.js:154:14
+                                                         @resource:///org/gnome/shell/ui/init.js:20:20
+                                                         
+Dec 29 11:13:17.740056 dac74156473d gsd-usb-protection[7198]: Failed to fetch USBGuard parameters: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name is not activatable
+Dec 29 11:13:17.743019 dac74156473d localsearch-3[7347]: Could not get file handle for '/var/home/tester': Operation not supported
+Dec 29 11:13:17.746644 dac74156473d localsearch-3[7347]: Could not get file handle for '/var/home/tester/Downloads': Operation not supported
+Dec 29 11:13:17.749954 dac74156473d localsearch-3[7347]: Could not get file handle for '/var/home/tester/Documents': Operation not supported
+Dec 29 11:13:17.750417 dac74156473d localsearch-3[7347]: Could not get file handle for '/var/home/tester/Desktop': Operation not supported
+Dec 29 11:13:17.751117 dac74156473d localsearch-3[7347]: Could not get file handle for '/var/home/tester/Templates': Operation not supported
+Dec 29 11:13:17.752445 dac74156473d localsearch-3[7347]: Could not get file handle for '/var/home/tester/Public': Operation not supported
+Dec 29 11:13:17.753247 dac74156473d localsearch-3[7347]: Could not get file handle for '/var/home/tester/Music': Operation not supported
+Dec 29 11:13:17.754287 dac74156473d localsearch-3[7347]: Could not get file handle for '/var/home/tester/Pictures': Operation not supported
+Dec 29 11:13:17.755291 dac74156473d localsearch-3[7347]: Could not get file handle for '/var/home/tester/Videos': Operation not supported
+Dec 29 11:13:17.756096 dac74156473d localsearch-3[7347]: Could not get file handle for '/var/home/tester/Projects': Operation not supported
+Dec 29 11:13:17.761700 dac74156473d gsd-media-keys[7173]: Failed to grab accelerator for keybinding settings:screensaver
+Dec 29 11:13:17.762031 dac74156473d gsd-media-keys[7173]: Failed to grab accelerator for keybinding settings:playback-repeat
+Dec 29 11:13:17.762044 dac74156473d gsd-media-keys[7173]: Failed to grab accelerator for keybinding settings:hibernate
+Dec 29 11:13:17.808332 dac74156473d NetworkManager[232]: <info>  [1798542797.8083] agent-manager: agent[d17e7dd454ebe416,:1.280/org.gnome.Shell.NetworkAgent/1000]: agent registered
+Dec 29 11:13:17.996461 dac74156473d systemd[6942]: Created slice app-dbus\x2d:1.2\x2dorg.gnome.Settings.GlobalShortcutsProvider.slice - Slice /app/dbus-:1.2-org.gnome.Settings.GlobalShortcutsProvider.
+Dec 29 11:13:17.997794 dac74156473d systemd[6942]: Started dbus-:1.2-org.gnome.Settings.GlobalShortcutsProvider@0.service.
+Dec 29 11:13:18.101949 dac74156473d systemd[6942]: Started xdg-desktop-portal-gnome.service - Portal service (GNOME implementation).
+Dec 29 11:13:18.127086 dac74156473d systemd[6942]: Starting xdg-desktop-portal-gtk.service - Portal service (GTK/GNOME implementation)...
+Dec 29 11:13:18.192043 dac74156473d systemd[6942]: Started xdg-desktop-portal-gtk.service - Portal service (GTK/GNOME implementation).
+Dec 29 11:13:18.213328 dac74156473d systemd[6942]: Starting oo7-portal.service - Secret portal service (oo7 implementation)...
+Dec 29 11:13:18.217971 dac74156473d systemd[6942]: Started xdg-desktop-portal.service - Portal service.
+Dec 29 11:13:18.222792 dac74156473d oo7-portal[7570]: 2026-12-29T11:13:18.222541Z  INFO oo7_portal: Initializing oo7-portal 0.7.3
+Dec 29 11:13:18.224701 dac74156473d systemd[6942]: Started oo7-portal.service - Secret portal service (oo7 implementation).
+Dec 29 11:13:18.285230 dac74156473d quickshell[7357]:   INFO: Saving logs to "/run/user/1000/quickshell/by-id/do55i0tqt/log.qslog"
+Dec 29 11:13:18.307248 dac74156473d libcanberra-login-sound.desktop[7186]: Failed to play sound: File or data not found
+Dec 29 11:13:18.341529 dac74156473d aquarius-keys-run[7424]: aquarius-keys: the GNOME add-on that reports the focused app is switched on.
+Dec 29 11:13:18.341706 dac74156473d aquarius-keys-run[7424]: aquarius-keys: (It is called 'Xremap' in the Extensions app. Turning it off there
+Dec 29 11:13:18.341758 dac74156473d aquarius-keys-run[7424]: aquarius-keys:  stops the app-specific rules, including the terminal exception.)
+Dec 29 11:13:18.385397 dac74156473d aquarius-keys-run[7424]: aquarius-keys: switched on the 'Mac or Windows' toggle in the quick settings menu.
+Dec 29 11:13:18.385755 dac74156473d rtkit-daemon[237]: Successfully made thread 7344 of process 7344 owned by '1000' high priority at nice level 15.
+Dec 29 11:13:18.385990 dac74156473d aquarius-keys-run[7424]: aquarius-keys: (Done once for this account only. Turn it off in the Extensions app
+Dec 29 11:13:18.386063 dac74156473d aquarius-keys-run[7424]: aquarius-keys:  and it stays off — this will not switch it back on.)
+Dec 29 11:13:18.399523 dac74156473d gnome-shell[7113]: Extension aquarius-keys@stoneharborent.github.io: TypeError: can't access property "addExternalIndicator", Main.panel.statusArea.quickSettings is undefined
+                                                       
+                                                       Stack trace:
+                                                         enable@file:///usr/share/gnome-shell/extensions/aquarius-keys@stoneharborent.github.io/extension.js:316:9
+                                                         _callExtensionEnable@resource:///org/gnome/shell/ui/extensionSystem.js:268:38
+                                                         async*_onEnabledExtensionsChanged@resource:///org/gnome/shell/ui/extensionSystem.js:598:24
+                                                         async*_queueEnabledExtensionsChanged/this._idleId<@resource:///org/gnome/shell/ui/extensionSystem.js:700:18
+                                                         @resource:///org/gnome/shell/ui/init.js:20:20
+                                                         
+Dec 29 11:13:18.416219 dac74156473d aquarius-keys-run[7424]: aquarius-keys: put GNOME's window buttons back to the MiracleOS default (on the right).
+Dec 29 11:13:18.417921 dac74156473d aquarius-keys-run[7424]: aquarius-keys: (Done once for this account. Move them back if you like — this will not undo it.)
+Dec 29 11:13:18.418085 dac74156473d aquarius-keys-run[7424]: aquarius-keys: WARNING: this account cannot write to /dev/uinput, so remapping will
+Dec 29 11:13:18.418138 dac74156473d aquarius-keys-run[7424]: aquarius-keys: probably fail. The usual cause is logging in over SSH or from a second
+Dec 29 11:13:18.418180 dac74156473d aquarius-keys-run[7424]: aquarius-keys: seat — the permission is granted to whoever is logged in at the screen.
+Dec 29 11:13:18.418221 dac74156473d aquarius-keys-run[7424]: aquarius-keys: If you ARE at the screen and this keeps happening, the fallback is to
+Dec 29 11:13:18.418261 dac74156473d aquarius-keys-run[7424]: aquarius-keys: join the input group, which grants it permanently:
+Dec 29 11:13:18.418302 dac74156473d aquarius-keys-run[7424]: aquarius-keys:     sudo usermod -aG input $USER      (then log out and back in)
+Dec 29 11:13:18.426702 dac74156473d rtkit-daemon[237]: Successfully made thread 7626 of process 7344 owned by '1000' high priority at nice level 15.
+Dec 29 11:13:18.427248 dac74156473d aquarius-keys-run[7424]: aquarius-keys: starting /usr/bin/xremap-gnome with /usr/share/aquarius/keys/mac.yaml
+Dec 29 11:13:18.429283 dac74156473d rtkit-daemon[237]: Successfully made thread 7627 of process 7344 owned by '1000' high priority at nice level 15.
+Dec 29 11:13:18.429410 dac74156473d systemd[6942]: Created slice app-dbus\x2d:1.2\x2dorg.gnome.Epiphany.WebAppProvider.slice - Slice /app/dbus-:1.2-org.gnome.Epiphany.WebAppProvider.
+Dec 29 11:13:18.431904 dac74156473d rtkit-daemon[237]: Successfully made thread 7628 of process 7344 owned by '1000' high priority at nice level 15.
+Dec 29 11:13:18.432257 dac74156473d systemd[6942]: Started dbus-:1.2-org.gnome.Epiphany.WebAppProvider@0.service.
+Dec 29 11:13:18.466971 dac74156473d aquarius-keys-run[7424]: No input devices. It's probably because you lack the required permissions.
+Dec 29 11:13:18.467284 dac74156473d aquarius-keys-run[7424]: ------------------------------------------------------------------------------
+Dec 29 11:13:18.467522 dac74156473d aquarius-keys-run[7424]: Selected keyboards automatically since --device options weren't specified, ignoring ["xremap"]:
+Dec 29 11:13:18.467752 dac74156473d aquarius-keys-run[7424]: ------------------------------------------------------------------------------
+Dec 29 11:13:18.467935 dac74156473d aquarius-keys-run[7424]: No device was selected, but --watch is waiting for new devices.
+Dec 29 11:13:18.468009 dac74156473d aquarius-keys-run[7424]: aquarius-keys: no keyboard is connected at the moment, so there is nothing
+Dec 29 11:13:18.468056 dac74156473d aquarius-keys-run[7424]: aquarius-keys: to remap yet. Waiting. This is normal for a wireless
+Dec 29 11:13:18.468103 dac74156473d aquarius-keys-run[7424]: aquarius-keys: keyboard that has gone to sleep; the shortcuts switch
+Dec 29 11:13:18.468148 dac74156473d aquarius-keys-run[7424]: aquarius-keys: themselves on the moment it comes back, with nothing to
+Dec 29 11:13:18.468189 dac74156473d aquarius-keys-run[7424]: aquarius-keys: restart and nothing for you to do.
+Dec 29 11:13:18.468382 dac74156473d aquarius-keys-run[7424]: ------------------------------------------------------------------------------
+Dec 29 11:13:18.473243 dac74156473d aquarius-keys-run[7424]: Error: Failed to prepare an output device
+Dec 29 11:13:18.473482 dac74156473d aquarius-keys-run[7424]: Caused by:
+Dec 29 11:13:18.473640 dac74156473d aquarius-keys-run[7424]:     Permission denied (os error 13)
+Dec 29 11:13:18.477064 dac74156473d aquarius-keys-run[7424]: aquarius-keys: the remapper stopped (exit 1).
+Dec 29 11:13:18.482278 dac74156473d systemd[6942]: aquarius-keys.service: Main process exited, code=exited, status=1/FAILURE
+Dec 29 11:13:18.482512 dac74156473d systemd[6942]: aquarius-keys.service: Failed with result 'exit-code'.
+Dec 29 11:13:18.515323 dac74156473d systemd[1]: Starting modprobe@sd_mod.service - Load Kernel Module sd_mod...
+Dec 29 11:13:18.527627 dac74156473d systemd[1]: modprobe@sd_mod.service: Deactivated successfully.
+Dec 29 11:13:18.528023 dac74156473d systemd[1]: Finished modprobe@sd_mod.service - Load Kernel Module sd_mod.
+Dec 29 11:13:18.528877 dac74156473d systemd[1]: fwupd.service - Firmware update daemon skipped, unmet condition check ConditionVirtualization=!container
+Dec 29 11:13:18.536654 dac74156473d systemd[1]: Starting modprobe@sd_mod.service - Load Kernel Module sd_mod...
+Dec 29 11:13:18.548211 dac74156473d systemd[1]: modprobe@sd_mod.service: Deactivated successfully.
+Dec 29 11:13:18.548635 dac74156473d systemd[1]: Finished modprobe@sd_mod.service - Load Kernel Module sd_mod.
+Dec 29 11:13:18.549224 dac74156473d systemd[1]: fwupd.service - Firmware update daemon skipped, unmet condition check ConditionVirtualization=!container
+Dec 29 11:13:18.667087 dac74156473d quickshell[7357]:   INFO: Configuration Loaded
+Dec 29 11:13:18.676202 dac74156473d quickshell[7357]:   WARN scene: QML FileView at @services/FocusState.qml[195:5]: Read of /var/home/tester/.local/state/quickshell/by-shell/3f1372e514d7ae308ca11c667a4cbf94/focus.json failed: File does not exist.
+Dec 29 11:13:18.835590 dac74156473d quickshell[7357]:   WARN qt.qpa.services: Failed to register with host portal QDBusError("org.freedesktop.portal.Error.Failed", "Could not register app ID: Connection already associated with an application ID")
+Dec 29 11:13:18.837297 dac74156473d quickshell[7357]:  ERROR quickshell.wayland.buffer.dmabuf: Failed to find render device: no render or primary node found.
+Dec 29 11:13:18.837297 dac74156473d quickshell[7357]:   WARN quickshell.wayland.buffer: Render format initialization failed. All buffers will fall back to SHM.
+Dec 29 11:13:18.839579 dac74156473d quickshell[7357]:   WARN qt.qpa.services: Failed to register with host portal QDBusError("org.freedesktop.portal.Error.Failed", "Could not register app ID: Connection already associated with an application ID")
+Dec 29 11:13:20.502905 dac74156473d systemd[6942]: aquarius-keys.service: Scheduled restart job, restart counter is at 1.
+Dec 29 11:13:20.505701 dac74156473d systemd[6942]: Starting aquarius-keys.service - Miracle Keys — Mac-style keyboard shortcuts...
+Dec 29 11:13:20.539735 dac74156473d systemd[6942]: Started aquarius-keys.service - Miracle Keys — Mac-style keyboard shortcuts.
+Dec 29 11:13:20.554718 dac74156473d aquarius-keys-run[7696]: aquarius-keys: mode is 'mac', from /var/home/tester/.config/aquarius/keys.conf
+Dec 29 11:13:20.564933 dac74156473d aquarius-keys-run[7696]: aquarius-keys: desktop is 'MiracleOS:GNOME' — using the GNOME build.
+Dec 29 11:13:20.581839 dac74156473d aquarius-keys-run[7696]: aquarius-keys: the GNOME add-on that reports the focused app is switched on.
+Dec 29 11:13:20.581839 dac74156473d aquarius-keys-run[7696]: aquarius-keys: (It is called 'Xremap' in the Extensions app. Turning it off there
+Dec 29 11:13:20.581839 dac74156473d aquarius-keys-run[7696]: aquarius-keys:  stops the app-specific rules, including the terminal exception.)
+Dec 29 11:13:20.596535 dac74156473d aquarius-keys-run[7696]: aquarius-keys: WARNING: this account cannot write to /dev/uinput, so remapping will
+Dec 29 11:13:20.596535 dac74156473d aquarius-keys-run[7696]: aquarius-keys: probably fail. The usual cause is logging in over SSH or from a second
+Dec 29 11:13:20.596535 dac74156473d aquarius-keys-run[7696]: aquarius-keys: seat — the permission is granted to whoever is logged in at the screen.
+Dec 29 11:13:20.596535 dac74156473d aquarius-keys-run[7696]: aquarius-keys: If you ARE at the screen and this keeps happening, the fallback is to
+Dec 29 11:13:20.596535 dac74156473d aquarius-keys-run[7696]: aquarius-keys: join the input group, which grants it permanently:
+Dec 29 11:13:20.596535 dac74156473d aquarius-keys-run[7696]: aquarius-keys:     sudo usermod -aG input $USER      (then log out and back in)
+Dec 29 11:13:20.602500 dac74156473d aquarius-keys-run[7696]: aquarius-keys: starting /usr/bin/xremap-gnome with /usr/share/aquarius/keys/mac.yaml
+Dec 29 11:13:20.629883 dac74156473d aquarius-keys-run[7696]: No input devices. It's probably because you lack the required permissions.
+Dec 29 11:13:20.630071 dac74156473d aquarius-keys-run[7696]: ------------------------------------------------------------------------------
+Dec 29 11:13:20.630225 dac74156473d aquarius-keys-run[7696]: Selected keyboards automatically since --device options weren't specified, ignoring ["xremap"]:
+Dec 29 11:13:20.630364 dac74156473d aquarius-keys-run[7696]: ------------------------------------------------------------------------------
+Dec 29 11:13:20.630494 dac74156473d aquarius-keys-run[7696]: No device was selected, but --watch is waiting for new devices.
+Dec 29 11:13:20.630515 dac74156473d aquarius-keys-run[7696]: aquarius-keys: no keyboard is connected at the moment, so there is nothing
+Dec 29 11:13:20.630529 dac74156473d aquarius-keys-run[7696]: aquarius-keys: to remap yet. Waiting. This is normal for a wireless
+Dec 29 11:13:20.630529 dac74156473d aquarius-keys-run[7696]: aquarius-keys: keyboard that has gone to sleep; the shortcuts switch
+Dec 29 11:13:20.630550 dac74156473d aquarius-keys-run[7696]: aquarius-keys: themselves on the moment it comes back, with nothing to
+Dec 29 11:13:20.630550 dac74156473d aquarius-keys-run[7696]: aquarius-keys: restart and nothing for you to do.
+Dec 29 11:13:20.630702 dac74156473d aquarius-keys-run[7696]: ------------------------------------------------------------------------------
+Dec 29 11:13:20.633900 dac74156473d aquarius-keys-run[7696]: Error: Failed to prepare an output device
+Dec 29 11:13:20.633964 dac74156473d aquarius-keys-run[7696]: Caused by:
+Dec 29 11:13:20.634058 dac74156473d aquarius-keys-run[7696]:     Permission denied (os error 13)
+Dec 29 11:13:20.634675 dac74156473d aquarius-keys-run[7696]: aquarius-keys: the remapper stopped (exit 1).
+Dec 29 11:13:20.637059 dac74156473d systemd[6942]: aquarius-keys.service: Main process exited, code=exited, status=1/FAILURE
+Dec 29 11:13:20.637220 dac74156473d systemd[6942]: aquarius-keys.service: Failed with result 'exit-code'.
+Dec 29 11:13:20.843954 dac74156473d systemd[6942]: dbus-:1.2-org.gnome.Shell.Screencast@0.service: Consumed 573ms CPU time over 3.885s wall clock time, 80.3M memory peak.
+Dec 29 11:13:24.002916 dac74156473d systemd[6942]: aquarius-keys.service: Scheduled restart job, restart counter is at 2.
+Dec 29 11:13:24.004441 dac74156473d systemd[6942]: Starting aquarius-keys.service - Miracle Keys — Mac-style keyboard shortcuts...
+Dec 29 11:13:24.042092 dac74156473d systemd[6942]: Started aquarius-keys.service - Miracle Keys — Mac-style keyboard shortcuts.
+Dec 29 11:13:24.052821 dac74156473d aquarius-keys-run[7726]: aquarius-keys: mode is 'mac', from /var/home/tester/.config/aquarius/keys.conf
+Dec 29 11:13:24.063528 dac74156473d aquarius-keys-run[7726]: aquarius-keys: desktop is 'MiracleOS:GNOME' — using the GNOME build.
+Dec 29 11:13:24.079891 dac74156473d systemd[6942]: Started dbus-:1.2-org.gnome.Shell.Extensions@1.service.
+Dec 29 11:13:24.258763 dac74156473d aquarius-keys-run[7726]: aquarius-keys: the GNOME add-on that reports the focused app is switched on.
+Dec 29 11:13:24.258763 dac74156473d aquarius-keys-run[7726]: aquarius-keys: (It is called 'Xremap' in the Extensions app. Turning it off there
+Dec 29 11:13:24.258763 dac74156473d aquarius-keys-run[7726]: aquarius-keys:  stops the app-specific rules, including the terminal exception.)
+Dec 29 11:13:24.273866 dac74156473d aquarius-keys-run[7726]: aquarius-keys: WARNING: this account cannot write to /dev/uinput, so remapping will
+Dec 29 11:13:24.273866 dac74156473d aquarius-keys-run[7726]: aquarius-keys: probably fail. The usual cause is logging in over SSH or from a second
+Dec 29 11:13:24.273866 dac74156473d aquarius-keys-run[7726]: aquarius-keys: seat — the permission is granted to whoever is logged in at the screen.
+Dec 29 11:13:24.273866 dac74156473d aquarius-keys-run[7726]: aquarius-keys: If you ARE at the screen and this keeps happening, the fallback is to
+Dec 29 11:13:24.274025 dac74156473d aquarius-keys-run[7726]: aquarius-keys: join the input group, which grants it permanently:
+Dec 29 11:13:24.274025 dac74156473d aquarius-keys-run[7726]: aquarius-keys:     sudo usermod -aG input $USER      (then log out and back in)
+Dec 29 11:13:24.279666 dac74156473d aquarius-keys-run[7726]: aquarius-keys: starting /usr/bin/xremap-gnome with /usr/share/aquarius/keys/mac.yaml
+Dec 29 11:13:24.311844 dac74156473d aquarius-keys-run[7726]: No input devices. It's probably because you lack the required permissions.
+Dec 29 11:13:24.312016 dac74156473d aquarius-keys-run[7726]: ------------------------------------------------------------------------------
+Dec 29 11:13:24.312187 dac74156473d aquarius-keys-run[7726]: Selected keyboards automatically since --device options weren't specified, ignoring ["xremap"]:
+Dec 29 11:13:24.312342 dac74156473d aquarius-keys-run[7726]: ------------------------------------------------------------------------------
+Dec 29 11:13:24.312462 dac74156473d aquarius-keys-run[7726]: No device was selected, but --watch is waiting for new devices.
+Dec 29 11:13:24.312498 dac74156473d aquarius-keys-run[7726]: aquarius-keys: no keyboard is connected at the moment, so there is nothing
+Dec 29 11:13:24.312514 dac74156473d aquarius-keys-run[7726]: aquarius-keys: to remap yet. Waiting. This is normal for a wireless
+Dec 29 11:13:24.312514 dac74156473d aquarius-keys-run[7726]: aquarius-keys: keyboard that has gone to sleep; the shortcuts switch
+Dec 29 11:13:24.312537 dac74156473d aquarius-keys-run[7726]: aquarius-keys: themselves on the moment it comes back, with nothing to
+Dec 29 11:13:24.312537 dac74156473d aquarius-keys-run[7726]: aquarius-keys: restart and nothing for you to do.
+Dec 29 11:13:24.312688 dac74156473d aquarius-keys-run[7726]: ------------------------------------------------------------------------------
+Dec 29 11:13:24.314870 dac74156473d aquarius-keys-run[7726]: Error: Failed to prepare an output device
+Dec 29 11:13:24.314958 dac74156473d aquarius-keys-run[7726]: Caused by:
+Dec 29 11:13:24.315037 dac74156473d aquarius-keys-run[7726]:     Permission denied (os error 13)
+Dec 29 11:13:24.315556 dac74156473d aquarius-keys-run[7726]: aquarius-keys: the remapper stopped (exit 1).
+Dec 29 11:13:24.317456 dac74156473d systemd[6942]: aquarius-keys.service: Main process exited, code=exited, status=1/FAILURE
+Dec 29 11:13:24.317628 dac74156473d systemd[6942]: aquarius-keys.service: Failed with result 'exit-code'.
+Dec 29 11:13:25.581472 dac74156473d systemd[6942]: Starting gvfs-metadata.service - Virtual filesystem metadata service...
+Dec 29 11:13:25.597905 dac74156473d systemd[6942]: Started gvfs-metadata.service - Virtual filesystem metadata service.
+Dec 29 11:13:27.754588 dac74156473d systemd[1]: Stopping user-runtime-dir@0.service - User Runtime Directory /run/user/0...
+Dec 29 11:13:27.770343 dac74156473d udisksd[266]: Error statting /swapfile: No such file or directory
+Dec 29 11:13:27.770680 dac74156473d systemd[1]: run-user-0.mount: Deactivated successfully.
+Dec 29 11:13:27.771562 dac74156473d systemd[1]: user-runtime-dir@0.service: Deactivated successfully.
+Dec 29 11:13:27.771832 dac74156473d systemd[1]: Stopped user-runtime-dir@0.service - User Runtime Directory /run/user/0.
+Dec 29 11:13:27.774189 dac74156473d systemd[1]: Removed slice user-0.slice - User Slice of UID 0.
+Dec 29 11:13:30.002917 dac74156473d systemd[6942]: aquarius-keys.service: Scheduled restart job, restart counter is at 3.
+Dec 29 11:13:30.004407 dac74156473d systemd[6942]: Starting aquarius-keys.service - Miracle Keys — Mac-style keyboard shortcuts...
+Dec 29 11:13:30.048204 dac74156473d systemd[6942]: Started aquarius-keys.service - Miracle Keys — Mac-style keyboard shortcuts.
+Dec 29 11:13:30.063172 dac74156473d aquarius-keys-run[7796]: aquarius-keys: mode is 'mac', from /var/home/tester/.config/aquarius/keys.conf
+Dec 29 11:13:30.073570 dac74156473d aquarius-keys-run[7796]: aquarius-keys: desktop is 'MiracleOS:GNOME' — using the GNOME build.
+Dec 29 11:13:30.088197 dac74156473d systemd[6942]: Started dbus-:1.2-org.gnome.Shell.Extensions@2.service.
+Dec 29 11:13:30.239719 dac74156473d aquarius-keys-run[7796]: aquarius-keys: the GNOME add-on that reports the focused app is switched on.
+Dec 29 11:13:30.239719 dac74156473d aquarius-keys-run[7796]: aquarius-keys: (It is called 'Xremap' in the Extensions app. Turning it off there
+Dec 29 11:13:30.239719 dac74156473d aquarius-keys-run[7796]: aquarius-keys:  stops the app-specific rules, including the terminal exception.)
+Dec 29 11:13:30.254091 dac74156473d aquarius-keys-run[7796]: aquarius-keys: WARNING: this account cannot write to /dev/uinput, so remapping will
+Dec 29 11:13:30.254091 dac74156473d aquarius-keys-run[7796]: aquarius-keys: probably fail. The usual cause is logging in over SSH or from a second
+Dec 29 11:13:30.254091 dac74156473d aquarius-keys-run[7796]: aquarius-keys: seat — the permission is granted to whoever is logged in at the screen.
+Dec 29 11:13:30.254091 dac74156473d aquarius-keys-run[7796]: aquarius-keys: If you ARE at the screen and this keeps happening, the fallback is to
+Dec 29 11:13:30.254091 dac74156473d aquarius-keys-run[7796]: aquarius-keys: join the input group, which grants it permanently:
+Dec 29 11:13:30.254091 dac74156473d aquarius-keys-run[7796]: aquarius-keys:     sudo usermod -aG input $USER      (then log out and back in)
+Dec 29 11:13:30.259040 dac74156473d aquarius-keys-run[7796]: aquarius-keys: starting /usr/bin/xremap-gnome with /usr/share/aquarius/keys/mac.yaml
+Dec 29 11:13:30.290899 dac74156473d aquarius-keys-run[7796]: No input devices. It's probably because you lack the required permissions.
+Dec 29 11:13:30.291070 dac74156473d aquarius-keys-run[7796]: ------------------------------------------------------------------------------
+Dec 29 11:13:30.291249 dac74156473d aquarius-keys-run[7796]: Selected keyboards automatically since --device options weren't specified, ignoring ["xremap"]:
+Dec 29 11:13:30.291406 dac74156473d aquarius-keys-run[7796]: ------------------------------------------------------------------------------
+Dec 29 11:13:30.291533 dac74156473d aquarius-keys-run[7796]: No device was selected, but --watch is waiting for new devices.
+Dec 29 11:13:30.291593 dac74156473d aquarius-keys-run[7796]: aquarius-keys: no keyboard is connected at the moment, so there is nothing
+Dec 29 11:13:30.291593 dac74156473d aquarius-keys-run[7796]: aquarius-keys: to remap yet. Waiting. This is normal for a wireless
+Dec 29 11:13:30.291619 dac74156473d aquarius-keys-run[7796]: aquarius-keys: keyboard that has gone to sleep; the shortcuts switch
+Dec 29 11:13:30.291619 dac74156473d aquarius-keys-run[7796]: aquarius-keys: themselves on the moment it comes back, with nothing to
+Dec 29 11:13:30.291619 dac74156473d aquarius-keys-run[7796]: aquarius-keys: restart and nothing for you to do.
+Dec 29 11:13:30.291762 dac74156473d aquarius-keys-run[7796]: ------------------------------------------------------------------------------
+Dec 29 11:13:30.292041 dac74156473d aquarius-keys-run[7796]: Error: Failed to prepare an output device
+Dec 29 11:13:30.292107 dac74156473d aquarius-keys-run[7796]: Caused by:
+Dec 29 11:13:30.292179 dac74156473d aquarius-keys-run[7796]:     Permission denied (os error 13)
+Dec 29 11:13:30.292834 dac74156473d aquarius-keys-run[7796]: aquarius-keys: the remapper stopped (exit 1).
+Dec 29 11:13:30.294763 dac74156473d systemd[6942]: aquarius-keys.service: Main process exited, code=exited, status=1/FAILURE
+Dec 29 11:13:30.294916 dac74156473d systemd[6942]: aquarius-keys.service: Failed with result 'exit-code'.
+Dec 29 11:13:38.586148 dac74156473d systemd[1]: systemd-timedated.service: Deactivated successfully.
+Dec 29 11:13:38.645428 dac74156473d systemd[6942]: Started run-p7860-i29297.scope - [systemd-run] /usr/sbin/gtk-launch org.gnome.Calculator.
+Dec 29 11:13:39.502913 dac74156473d systemd[6942]: aquarius-keys.service: Scheduled restart job, restart counter is at 4.
+Dec 29 11:13:39.504391 dac74156473d systemd[6942]: Starting aquarius-keys.service - Miracle Keys — Mac-style keyboard shortcuts...
+Dec 29 11:13:39.543353 dac74156473d systemd[6942]: Started aquarius-keys.service - Miracle Keys — Mac-style keyboard shortcuts.
+Dec 29 11:13:39.559882 dac74156473d aquarius-keys-run[7895]: aquarius-keys: mode is 'mac', from /var/home/tester/.config/aquarius/keys.conf
+Dec 29 11:13:39.569457 dac74156473d aquarius-keys-run[7895]: aquarius-keys: desktop is 'MiracleOS:GNOME' — using the GNOME build.
+Dec 29 11:13:39.583413 dac74156473d systemd[6942]: Started dbus-:1.2-org.gnome.Shell.Extensions@3.service.
+Dec 29 11:13:39.881164 dac74156473d aquarius-keys-run[7895]: aquarius-keys: the GNOME add-on that reports the focused app is switched on.
+Dec 29 11:13:39.881164 dac74156473d aquarius-keys-run[7895]: aquarius-keys: (It is called 'Xremap' in the Extensions app. Turning it off there
+Dec 29 11:13:39.881164 dac74156473d aquarius-keys-run[7895]: aquarius-keys:  stops the app-specific rules, including the terminal exception.)
+Dec 29 11:13:39.931054 dac74156473d aquarius-keys-run[7895]: aquarius-keys: WARNING: this account cannot write to /dev/uinput, so remapping will
+Dec 29 11:13:39.931177 dac74156473d aquarius-keys-run[7895]: aquarius-keys: probably fail. The usual cause is logging in over SSH or from a second
+Dec 29 11:13:39.931228 dac74156473d aquarius-keys-run[7895]: aquarius-keys: seat — the permission is granted to whoever is logged in at the screen.
+Dec 29 11:13:39.931271 dac74156473d aquarius-keys-run[7895]: aquarius-keys: If you ARE at the screen and this keeps happening, the fallback is to
+Dec 29 11:13:39.931311 dac74156473d aquarius-keys-run[7895]: aquarius-keys: join the input group, which grants it permanently:
+Dec 29 11:13:39.931354 dac74156473d aquarius-keys-run[7895]: aquarius-keys:     sudo usermod -aG input $USER      (then log out and back in)
+Dec 29 11:13:39.943799 dac74156473d aquarius-keys-run[7895]: aquarius-keys: starting /usr/bin/xremap-gnome with /usr/share/aquarius/keys/mac.yaml
+Dec 29 11:13:39.976902 dac74156473d aquarius-keys-run[7895]: No input devices. It's probably because you lack the required permissions.
+Dec 29 11:13:39.977228 dac74156473d aquarius-keys-run[7895]: ------------------------------------------------------------------------------
+Dec 29 11:13:39.977465 dac74156473d aquarius-keys-run[7895]: Selected keyboards automatically since --device options weren't specified, ignoring ["xremap"]:
+Dec 29 11:13:39.977695 dac74156473d aquarius-keys-run[7895]: ------------------------------------------------------------------------------
+Dec 29 11:13:39.977874 dac74156473d aquarius-keys-run[7895]: No device was selected, but --watch is waiting for new devices.
+Dec 29 11:13:39.977952 dac74156473d aquarius-keys-run[7895]: aquarius-keys: no keyboard is connected at the moment, so there is nothing
+Dec 29 11:13:39.978004 dac74156473d aquarius-keys-run[7895]: aquarius-keys: to remap yet. Waiting. This is normal for a wireless
+Dec 29 11:13:39.978053 dac74156473d aquarius-keys-run[7895]: aquarius-keys: keyboard that has gone to sleep; the shortcuts switch
+Dec 29 11:13:39.978098 dac74156473d aquarius-keys-run[7895]: aquarius-keys: themselves on the moment it comes back, with nothing to
+Dec 29 11:13:39.978140 dac74156473d aquarius-keys-run[7895]: aquarius-keys: restart and nothing for you to do.
+Dec 29 11:13:39.978376 dac74156473d aquarius-keys-run[7895]: ------------------------------------------------------------------------------
+Dec 29 11:13:39.980855 dac74156473d aquarius-keys-run[7895]: Error: Failed to prepare an output device
+Dec 29 11:13:39.981024 dac74156473d aquarius-keys-run[7895]: Caused by:
+Dec 29 11:13:39.981204 dac74156473d aquarius-keys-run[7895]:     Permission denied (os error 13)
+Dec 29 11:13:39.981664 dac74156473d aquarius-keys-run[7895]: aquarius-keys: the remapper stopped (exit 1).
+Dec 29 11:13:39.983753 dac74156473d systemd[6942]: aquarius-keys.service: Main process exited, code=exited, status=1/FAILURE
+Dec 29 11:13:39.983907 dac74156473d systemd[6942]: aquarius-keys.service: Failed with result 'exit-code'.
+Dec 29 11:13:47.312151 dac74156473d systemd[1]: systemd-localed.service: Deactivated successfully.
+Dec 29 11:13:47.339337 dac74156473d systemd[1]: systemd-hostnamed.service: Deactivated successfully.
+Dec 29 11:13:47.683327 dac74156473d systemd[6942]: Started run-p7962-i25624.scope - [systemd-run] /usr/sbin/gtk-launch org.gnome.TextEditor.
+Dec 29 11:13:47.730010 dac74156473d systemd[6942]: Created slice app-dbus\x2d:1.2\x2dorg.gnome.TextEditor.slice - Slice /app/dbus-:1.2-org.gnome.TextEditor.
+Dec 29 11:13:47.731177 dac74156473d systemd[6942]: Started dbus-:1.2-org.gnome.TextEditor@0.service.
+Dec 29 11:13:48.194515 dac74156473d malcontent-timerd[7285]: Exiting due to reaching inactivity timeout
+Dec 29 11:13:48.196901 dac74156473d systemd[1]: malcontent-timerd.service: Deactivated successfully.
+Dec 29 11:13:49.663891 dac74156473d systemd[1]: Starting systemd-hostnamed.service - Hostname Service...
+Dec 29 11:13:49.702970 dac74156473d systemd[1]: Started systemd-hostnamed.service - Hostname Service.
+Dec 29 11:13:49.867099 dac74156473d gvfsd[8026]: 2026-12-29 11:13:49,866:wsdd WARNING(pid 8026): no interface given, using all interfaces
+Dec 29 11:13:55.002925 dac74156473d systemd[6942]: aquarius-keys.service: Scheduled restart job, restart counter is at 5.
+Dec 29 11:13:55.004455 dac74156473d systemd[6942]: Starting aquarius-keys.service - Miracle Keys — Mac-style keyboard shortcuts...
+Dec 29 11:13:55.041827 dac74156473d systemd[6942]: Started aquarius-keys.service - Miracle Keys — Mac-style keyboard shortcuts.
+Dec 29 11:13:55.053792 dac74156473d aquarius-keys-run[8034]: aquarius-keys: mode is 'mac', from /var/home/tester/.config/aquarius/keys.conf
+Dec 29 11:13:55.064668 dac74156473d aquarius-keys-run[8034]: aquarius-keys: desktop is 'MiracleOS:GNOME' — using the GNOME build.
+Dec 29 11:13:55.079344 dac74156473d systemd[6942]: Started dbus-:1.2-org.gnome.Shell.Extensions@4.service.
+Dec 29 11:13:57.999027 dac74156473d aquarius-keys-run[8034]: aquarius-keys: the GNOME add-on that reports the focused app is switched on.
+Dec 29 11:13:57.999027 dac74156473d aquarius-keys-run[8034]: aquarius-keys: (It is called 'Xremap' in the Extensions app. Turning it off there
+Dec 29 11:13:57.999027 dac74156473d aquarius-keys-run[8034]: aquarius-keys:  stops the app-specific rules, including the terminal exception.)
+Dec 29 11:13:58.015739 dac74156473d aquarius-keys-run[8034]: aquarius-keys: WARNING: this account cannot write to /dev/uinput, so remapping will
+Dec 29 11:13:58.015739 dac74156473d aquarius-keys-run[8034]: aquarius-keys: probably fail. The usual cause is logging in over SSH or from a second
+Dec 29 11:13:58.015739 dac74156473d aquarius-keys-run[8034]: aquarius-keys: seat — the permission is granted to whoever is logged in at the screen.
+Dec 29 11:13:58.015739 dac74156473d aquarius-keys-run[8034]: aquarius-keys: If you ARE at the screen and this keeps happening, the fallback is to
+Dec 29 11:13:58.015858 dac74156473d aquarius-keys-run[8034]: aquarius-keys: join the input group, which grants it permanently:
+Dec 29 11:13:58.015858 dac74156473d aquarius-keys-run[8034]: aquarius-keys:     sudo usermod -aG input $USER      (then log out and back in)
+Dec 29 11:13:58.023094 dac74156473d aquarius-keys-run[8034]: aquarius-keys: starting /usr/bin/xremap-gnome with /usr/share/aquarius/keys/mac.yaml
+Dec 29 11:13:58.041014 dac74156473d aquarius-keys-run[8034]: No input devices. It's probably because you lack the required permissions.
+Dec 29 11:13:58.041186 dac74156473d aquarius-keys-run[8034]: ------------------------------------------------------------------------------
+Dec 29 11:13:58.041360 dac74156473d aquarius-keys-run[8034]: Selected keyboards automatically since --device options weren't specified, ignoring ["xremap"]:
+Dec 29 11:13:58.041511 dac74156473d aquarius-keys-run[8034]: ------------------------------------------------------------------------------
+Dec 29 11:13:58.041660 dac74156473d aquarius-keys-run[8034]: No device was selected, but --watch is waiting for new devices.
+Dec 29 11:13:58.041711 dac74156473d aquarius-keys-run[8034]: aquarius-keys: no keyboard is connected at the moment, so there is nothing
+Dec 29 11:13:58.041711 dac74156473d aquarius-keys-run[8034]: aquarius-keys: to remap yet. Waiting. This is normal for a wireless
+Dec 29 11:13:58.041711 dac74156473d aquarius-keys-run[8034]: aquarius-keys: keyboard that has gone to sleep; the shortcuts switch
+Dec 29 11:13:58.041711 dac74156473d aquarius-keys-run[8034]: aquarius-keys: themselves on the moment it comes back, with nothing to
+Dec 29 11:13:58.041711 dac74156473d aquarius-keys-run[8034]: aquarius-keys: restart and nothing for you to do.
+Dec 29 11:13:58.041864 dac74156473d aquarius-keys-run[8034]: ------------------------------------------------------------------------------
+Dec 29 11:13:58.041951 dac74156473d aquarius-keys-run[8034]: Error: Failed to prepare an output device
+Dec 29 11:13:58.042014 dac74156473d aquarius-keys-run[8034]: Caused by:
+Dec 29 11:13:58.042132 dac74156473d aquarius-keys-run[8034]:     Permission denied (os error 13)
+Dec 29 11:13:58.042503 dac74156473d aquarius-keys-run[8034]: aquarius-keys: the remapper stopped (exit 1).
+Dec 29 11:13:58.044772 dac74156473d systemd[6942]: aquarius-keys.service: Main process exited, code=exited, status=1/FAILURE
+Dec 29 11:13:58.044929 dac74156473d systemd[6942]: aquarius-keys.service: Failed with result 'exit-code'.
+Dec 29 11:14:10.583409 dac74156473d chronyd[229]: System clock interference detected (another NTP client?)
+Dec 29 11:14:22.679221 dac74156473d systemd[6942]: aquarius-keys.service: Scheduled restart job, restart counter is at 6.
+Dec 29 11:14:22.680546 dac74156473d systemd[6942]: Starting aquarius-keys.service - Miracle Keys — Mac-style keyboard shortcuts...
+Dec 29 11:14:22.719736 dac74156473d systemd[6942]: Started aquarius-keys.service - Miracle Keys — Mac-style keyboard shortcuts.
+Dec 29 11:14:22.735260 dac74156473d aquarius-keys-run[8108]: aquarius-keys: mode is 'mac', from /var/home/tester/.config/aquarius/keys.conf
+Dec 29 11:14:22.745817 dac74156473d aquarius-keys-run[8108]: aquarius-keys: desktop is 'MiracleOS:GNOME' — using the GNOME build.
+Dec 29 11:14:22.760988 dac74156473d systemd[6942]: Started dbus-:1.2-org.gnome.Shell.Extensions@5.service.
+Dec 29 11:14:25.449622 dac74156473d aquarius-keys-run[8108]: aquarius-keys: the GNOME add-on that reports the focused app is switched on.
+Dec 29 11:14:25.449622 dac74156473d aquarius-keys-run[8108]: aquarius-keys: (It is called 'Xremap' in the Extensions app. Turning it off there
+Dec 29 11:14:25.449622 dac74156473d aquarius-keys-run[8108]: aquarius-keys:  stops the app-specific rules, including the terminal exception.)
+Dec 29 11:14:25.465899 dac74156473d aquarius-keys-run[8108]: aquarius-keys: WARNING: this account cannot write to /dev/uinput, so remapping will
+Dec 29 11:14:25.465899 dac74156473d aquarius-keys-run[8108]: aquarius-keys: probably fail. The usual cause is logging in over SSH or from a second
+Dec 29 11:14:25.465899 dac74156473d aquarius-keys-run[8108]: aquarius-keys: seat — the permission is granted to whoever is logged in at the screen.
+Dec 29 11:14:25.465899 dac74156473d aquarius-keys-run[8108]: aquarius-keys: If you ARE at the screen and this keeps happening, the fallback is to
+Dec 29 11:14:25.465899 dac74156473d aquarius-keys-run[8108]: aquarius-keys: join the input group, which grants it permanently:
+Dec 29 11:14:25.465899 dac74156473d aquarius-keys-run[8108]: aquarius-keys:     sudo usermod -aG input $USER      (then log out and back in)
+Dec 29 11:14:25.471137 dac74156473d aquarius-keys-run[8108]: aquarius-keys: starting /usr/bin/xremap-gnome with /usr/share/aquarius/keys/mac.yaml
+Dec 29 11:14:25.499884 dac74156473d aquarius-keys-run[8108]: No input devices. It's probably because you lack the required permissions.
+Dec 29 11:14:25.500059 dac74156473d aquarius-keys-run[8108]: ------------------------------------------------------------------------------
+Dec 29 11:14:25.500236 dac74156473d aquarius-keys-run[8108]: Selected keyboards automatically since --device options weren't specified, ignoring ["xremap"]:
+Dec 29 11:14:25.500387 dac74156473d aquarius-keys-run[8108]: ------------------------------------------------------------------------------
+Dec 29 11:14:25.500513 dac74156473d aquarius-keys-run[8108]: No device was selected, but --watch is waiting for new devices.
+Dec 29 11:14:25.500550 dac74156473d aquarius-keys-run[8108]: aquarius-keys: no keyboard is connected at the moment, so there is nothing
+Dec 29 11:14:25.500590 dac74156473d aquarius-keys-run[8108]: aquarius-keys: to remap yet. Waiting. This is normal for a wireless
+Dec 29 11:14:25.500590 dac74156473d aquarius-keys-run[8108]: aquarius-keys: keyboard that has gone to sleep; the shortcuts switch
+Dec 29 11:14:25.500590 dac74156473d aquarius-keys-run[8108]: aquarius-keys: themselves on the moment it comes back, with nothing to
+Dec 29 11:14:25.500590 dac74156473d aquarius-keys-run[8108]: aquarius-keys: restart and nothing for you to do.
+Dec 29 11:14:25.500741 dac74156473d aquarius-keys-run[8108]: ------------------------------------------------------------------------------
+Dec 29 11:14:25.505844 dac74156473d aquarius-keys-run[8108]: Error: Failed to prepare an output device
+Dec 29 11:14:25.505911 dac74156473d aquarius-keys-run[8108]: Caused by:
+Dec 29 11:14:25.505989 dac74156473d aquarius-keys-run[8108]:     Permission denied (os error 13)
+Dec 29 11:14:25.506452 dac74156473d aquarius-keys-run[8108]: aquarius-keys: the remapper stopped (exit 1).
+Dec 29 11:14:25.508840 dac74156473d systemd[6942]: aquarius-keys.service: Main process exited, code=exited, status=1/FAILURE
+Dec 29 11:14:25.509000 dac74156473d systemd[6942]: aquarius-keys.service: Failed with result 'exit-code'.
+Dec 29 11:14:30.574006 dac74156473d gnome-shell[7113]: Over 50 separate fragment shaders have been generated which is very unusual, so something is probably wrong!
+Dec 29 11:14:30.574587 dac74156473d gnome-shell[7113]: Over 50 separate programs have been generated which is very unusual, so something is probably wrong!
+Dec 29 11:14:41.499217 dac74156473d systemd[1]: systemd-hostnamed.service: Deactivated successfully.
+Dec 29 11:14:44.613266 dac74156473d quickshell[7357]:   WARN qt.accessibility.atspi: Could not find accessible on path: "/org/a11y/atspi/accessible/2147483710"
+Dec 29 11:14:44.614026 dac74156473d quickshell[7357]:   WARN qt.accessibility.atspi: Could not find accessible on path: "/org/a11y/atspi/accessible/2147483710"
+Dec 29 11:14:46.915375 dac74156473d systemd[6942]: Started run-p8174-i18029.scope - [systemd-run] /usr/sbin/gio open /var/home/tester.
+Dec 29 11:14:46.980805 dac74156473d systemd[6942]: Started app-miracleos\x2dfiles-8181.scope - [systemd-run] /usr/sbin/qs --daemonize --no-color -p /usr/share/aquarius-shell/files.qml.
+Dec 29 11:14:50.646398 dac74156473d localsearch-3[7347]: Could not get file handle for '/var/home/tester/New folder': Operation not supported
+Dec 29 11:14:58.319549 dac74156473d gnome-shell[7113]: Couldn't parse family in font property
+Dec 29 11:14:58.330676 dac74156473d systemd[1]: Started snapper-cleanup.service - Daily Cleanup of Snapper Snapshots.
+Dec 29 11:14:58.387646 dac74156473d systemd[1]: Starting snapperd.service - DBus interface for snapper...
+Dec 29 11:14:58.402791 dac74156473d systemd[1]: Started snapperd.service - DBus interface for snapper.
+Dec 29 11:14:58.405770 dac74156473d systemd[1]: snapper-cleanup.service: Deactivated successfully.
+Dec 29 11:15:01.439085 dac74156473d gnome-shell[7113]: Couldn't parse family in font property
+Dec 29 11:15:01.442489 dac74156473d gnome-shell[7113]: Couldn't parse family in font property
+Dec 29 11:15:01.445264 dac74156473d gnome-shell[7113]: Couldn't parse family in font property
+Dec 29 11:15:01.448051 dac74156473d gnome-shell[7113]: Couldn't parse family in font property
+Dec 29 11:15:01.451181 dac74156473d gnome-shell[7113]: Couldn't parse family in font property
+Dec 29 11:15:01.455816 dac74156473d gnome-shell[7113]: Couldn't parse family in font property
+Dec 29 11:15:01.458236 dac74156473d gnome-shell[7113]: Couldn't parse family in font property
+Dec 29 11:15:01.460834 dac74156473d gnome-shell[7113]: Couldn't parse family in font property
+Dec 29 11:15:06.002915 dac74156473d systemd[6942]: aquarius-keys.service: Scheduled restart job, restart counter is at 7.
+Dec 29 11:15:06.004372 dac74156473d systemd[6942]: Starting aquarius-keys.service - Miracle Keys — Mac-style keyboard shortcuts...
+Dec 29 11:15:06.044899 dac74156473d systemd[6942]: Started aquarius-keys.service - Miracle Keys — Mac-style keyboard shortcuts.
+Dec 29 11:15:06.056317 dac74156473d aquarius-keys-run[8280]: aquarius-keys: mode is 'mac', from /var/home/tester/.config/aquarius/keys.conf
+Dec 29 11:15:06.066288 dac74156473d aquarius-keys-run[8280]: aquarius-keys: desktop is 'MiracleOS:GNOME' — using the GNOME build.
+Dec 29 11:15:06.080048 dac74156473d systemd[6942]: Started dbus-:1.2-org.gnome.Shell.Extensions@6.service.
+Dec 29 11:15:06.323759 dac74156473d aquarius-keys-run[8280]: aquarius-keys: the GNOME add-on that reports the focused app is switched on.
+Dec 29 11:15:06.323759 dac74156473d aquarius-keys-run[8280]: aquarius-keys: (It is called 'Xremap' in the Extensions app. Turning it off there
+Dec 29 11:15:06.323759 dac74156473d aquarius-keys-run[8280]: aquarius-keys:  stops the app-specific rules, including the terminal exception.)
+Dec 29 11:15:06.336716 dac74156473d aquarius-keys-run[8280]: aquarius-keys: WARNING: this account cannot write to /dev/uinput, so remapping will
+Dec 29 11:15:06.336716 dac74156473d aquarius-keys-run[8280]: aquarius-keys: probably fail. The usual cause is logging in over SSH or from a second
+Dec 29 11:15:06.336716 dac74156473d aquarius-keys-run[8280]: aquarius-keys: seat — the permission is granted to whoever is logged in at the screen.
+Dec 29 11:15:06.336716 dac74156473d aquarius-keys-run[8280]: aquarius-keys: If you ARE at the screen and this keeps happening, the fallback is to
+Dec 29 11:15:06.336818 dac74156473d aquarius-keys-run[8280]: aquarius-keys: join the input group, which grants it permanently:
+Dec 29 11:15:06.336818 dac74156473d aquarius-keys-run[8280]: aquarius-keys:     sudo usermod -aG input $USER      (then log out and back in)
+Dec 29 11:15:06.341667 dac74156473d aquarius-keys-run[8280]: aquarius-keys: starting /usr/bin/xremap-gnome with /usr/share/aquarius/keys/mac.yaml
+Dec 29 11:15:06.372703 dac74156473d aquarius-keys-run[8280]: No input devices. It's probably because you lack the required permissions.
+Dec 29 11:15:06.372703 dac74156473d aquarius-keys-run[8280]: ------------------------------------------------------------------------------
+Dec 29 11:15:06.372703 dac74156473d aquarius-keys-run[8280]: Selected keyboards automatically since --device options weren't specified, ignoring ["xremap"]:
+Dec 29 11:15:06.372703 dac74156473d aquarius-keys-run[8280]: ------------------------------------------------------------------------------
+Dec 29 11:15:06.372703 dac74156473d aquarius-keys-run[8280]: No device was selected, but --watch is waiting for new devices.
+Dec 29 11:15:06.372703 dac74156473d aquarius-keys-run[8280]: aquarius-keys: no keyboard is connected at the moment, so there is nothing
+Dec 29 11:15:06.372703 dac74156473d aquarius-keys-run[8280]: aquarius-keys: to remap yet. Waiting. This is normal for a wireless
+Dec 29 11:15:06.372703 dac74156473d aquarius-keys-run[8280]: aquarius-keys: keyboard that has gone to sleep; the shortcuts switch
+Dec 29 11:15:06.372703 dac74156473d aquarius-keys-run[8280]: aquarius-keys: themselves on the moment it comes back, with nothing to
+Dec 29 11:15:06.372703 dac74156473d aquarius-keys-run[8280]: aquarius-keys: restart and nothing for you to do.
+Dec 29 11:15:06.372703 dac74156473d aquarius-keys-run[8280]: ------------------------------------------------------------------------------
+Dec 29 11:15:06.374885 dac74156473d aquarius-keys-run[8280]: Error: Failed to prepare an output device
+Dec 29 11:15:06.374966 dac74156473d aquarius-keys-run[8280]: Caused by:
+Dec 29 11:15:06.375050 dac74156473d aquarius-keys-run[8280]:     Permission denied (os error 13)
+Dec 29 11:15:06.375458 dac74156473d aquarius-keys-run[8280]: aquarius-keys: the remapper stopped (exit 1).
+Dec 29 11:15:06.377926 dac74156473d systemd[6942]: aquarius-keys.service: Main process exited, code=exited, status=1/FAILURE
+Dec 29 11:15:06.378075 dac74156473d systemd[6942]: aquarius-keys.service: Failed with result 'exit-code'.
+Dec 29 11:15:07.948619 dac74156473d localsearch-3[7347]: Could not get file handle for '/var/home/tester/Shoot Day 3': Operation not supported
+Dec 29 11:15:15.233973 dac74156473d chronyd[229]: System clock interference detected (another NTP client?)
+Dec 29 11:15:34.220935 dac74156473d systemd[1]: flatpak-system-helper.service: Deactivated successfully.
+Dec 29 11:15:34.221294 dac74156473d systemd[1]: flatpak-system-helper.service: Consumed 4.262s CPU time over 10min 19.994s wall clock time, 303.4M memory peak.
+Dec 29 11:15:37.545349 dac74156473d systemd[6942]: Started run-p8370-i22144.scope - [systemd-run] /usr/sbin/gio open /var/home/tester/Downloads.
+Dec 29 11:15:58.459004 dac74156473d systemd[1]: snapperd.service: Deactivated successfully.
+Dec 29 11:16:10.694594 dac74156473d systemd[1]: Starting systemd-hostnamed.service - Hostname Service...
+Dec 29 11:16:10.736292 dac74156473d systemd[1]: Started systemd-hostnamed.service - Hostname Service.
+Dec 29 11:16:13.253104 dac74156473d systemd[6942]: aquarius-keys.service: Scheduled restart job, restart counter is at 8.
+Dec 29 11:16:13.254737 dac74156473d systemd[6942]: Starting aquarius-keys.service - Miracle Keys — Mac-style keyboard shortcuts...
+Dec 29 11:16:13.300194 dac74156473d systemd[6942]: Started aquarius-keys.service - Miracle Keys — Mac-style keyboard shortcuts.
+Dec 29 11:16:13.315269 dac74156473d aquarius-keys-run[8418]: aquarius-keys: mode is 'mac', from /var/home/tester/.config/aquarius/keys.conf
+Dec 29 11:16:13.325938 dac74156473d aquarius-keys-run[8418]: aquarius-keys: desktop is 'MiracleOS:GNOME' — using the GNOME build.
+Dec 29 11:16:13.341059 dac74156473d systemd[6942]: Started dbus-:1.2-org.gnome.Shell.Extensions@7.service.
+Dec 29 11:16:15.363736 dac74156473d aquarius-keys-run[8418]: aquarius-keys: the GNOME add-on that reports the focused app is switched on.
+Dec 29 11:16:15.363736 dac74156473d aquarius-keys-run[8418]: aquarius-keys: (It is called 'Xremap' in the Extensions app. Turning it off there
+Dec 29 11:16:15.364219 dac74156473d aquarius-keys-run[8418]: aquarius-keys:  stops the app-specific rules, including the terminal exception.)
+Dec 29 11:16:16.328926 dac74156473d aquarius-keys-run[8418]: aquarius-keys: WARNING: this account cannot write to /dev/uinput, so remapping will
+Dec 29 11:16:16.329084 dac74156473d aquarius-keys-run[8418]: aquarius-keys: probably fail. The usual cause is logging in over SSH or from a second
+Dec 29 11:16:16.329136 dac74156473d aquarius-keys-run[8418]: aquarius-keys: seat — the permission is granted to whoever is logged in at the screen.
+Dec 29 11:16:16.329183 dac74156473d aquarius-keys-run[8418]: aquarius-keys: If you ARE at the screen and this keeps happening, the fallback is to
+Dec 29 11:16:16.329226 dac74156473d aquarius-keys-run[8418]: aquarius-keys: join the input group, which grants it permanently:
+Dec 29 11:16:16.329269 dac74156473d aquarius-keys-run[8418]: aquarius-keys:     sudo usermod -aG input $USER      (then log out and back in)
+Dec 29 11:16:16.337563 dac74156473d aquarius-keys-run[8418]: aquarius-keys: starting /usr/bin/xremap-gnome with /usr/share/aquarius/keys/mac.yaml
+Dec 29 11:16:16.355899 dac74156473d aquarius-keys-run[8418]: No input devices. It's probably because you lack the required permissions.
+Dec 29 11:16:16.356165 dac74156473d aquarius-keys-run[8418]: ------------------------------------------------------------------------------
+Dec 29 11:16:16.356435 dac74156473d aquarius-keys-run[8418]: Selected keyboards automatically since --device options weren't specified, ignoring ["xremap"]:
+Dec 29 11:16:16.356636 dac74156473d aquarius-keys-run[8418]: ------------------------------------------------------------------------------
+Dec 29 11:16:16.356935 dac74156473d aquarius-keys-run[8418]: No device was selected, but --watch is waiting for new devices.
+Dec 29 11:16:16.357022 dac74156473d aquarius-keys-run[8418]: aquarius-keys: no keyboard is connected at the moment, so there is nothing
+Dec 29 11:16:16.357071 dac74156473d aquarius-keys-run[8418]: aquarius-keys: to remap yet. Waiting. This is normal for a wireless
+Dec 29 11:16:16.357119 dac74156473d aquarius-keys-run[8418]: aquarius-keys: keyboard that has gone to sleep; the shortcuts switch
+Dec 29 11:16:16.357164 dac74156473d aquarius-keys-run[8418]: aquarius-keys: themselves on the moment it comes back, with nothing to
+Dec 29 11:16:16.357205 dac74156473d aquarius-keys-run[8418]: aquarius-keys: restart and nothing for you to do.
+Dec 29 11:16:16.357397 dac74156473d aquarius-keys-run[8418]: ------------------------------------------------------------------------------
+Dec 29 11:16:16.362555 dac74156473d aquarius-keys-run[8418]: Error: Failed to prepare an output device
+Dec 29 11:16:16.362555 dac74156473d aquarius-keys-run[8418]: Caused by:
+Dec 29 11:16:16.362555 dac74156473d aquarius-keys-run[8418]:     Permission denied (os error 13)
+Dec 29 11:16:16.363075 dac74156473d aquarius-keys-run[8418]: aquarius-keys: the remapper stopped (exit 1).
+Dec 29 11:16:16.365816 dac74156473d systemd[6942]: aquarius-keys.service: Main process exited, code=exited, status=1/FAILURE
+Dec 29 11:16:16.366248 dac74156473d systemd[6942]: aquarius-keys.service: Failed with result 'exit-code'.
+Dec 29 11:16:19.304816 dac74156473d chronyd[229]: System clock interference detected (another NTP client?)
+Dec 29 11:16:32.254504 dac74156473d systemd[6942]: Starting aquarius-update-notes.service - Tell me when a MiracleOS update is ready, and what is new in it...
+Dec 29 11:16:32.324397 dac74156473d systemd[6942]: Finished aquarius-update-notes.service - Tell me when a MiracleOS update is ready, and what is new in it.
+Dec 29 11:16:40.762347 dac74156473d systemd[1]: systemd-hostnamed.service: Deactivated successfully.
+Dec 29 11:16:50.618827 dac74156473d gnome-text-editor[7971]: Dismissed by user
+Dec 29 11:16:55.304800 dac74156473d systemd[1]: Starting systemd-hostnamed.service - Hostname Service...
+Dec 29 11:16:55.359010 dac74156473d systemd[1]: Started systemd-hostnamed.service - Hostname Service.
+Dec 29 11:16:58.118533 dac74156473d quickshell[7357]:   WARN qt.accessibility.atspi: AtSpiAdaptor::valueInterface: Could not convert to double: "GetCurrentValue"
+Dec 29 11:16:58.118533 dac74156473d quickshell[7357]:   WARN qt.accessibility.atspi: AtSpiAdaptor::valueInterface: Could not convert to double: "GetMinimumValue"
+Dec 29 11:16:58.119057 dac74156473d quickshell[7357]:   WARN qt.accessibility.atspi: AtSpiAdaptor::valueInterface: Could not convert to double: "GetMaximumValue"
+Dec 29 11:17:02.915304 dac74156473d quickshell[7357]:   WARN qt.accessibility.atspi: AtSpiAdaptor::valueInterface: Could not convert to double: "GetCurrentValue"
+Dec 29 11:17:02.915999 dac74156473d quickshell[7357]:   WARN qt.accessibility.atspi: AtSpiAdaptor::valueInterface: Could not convert to double: "GetMinimumValue"
+Dec 29 11:17:02.915999 dac74156473d quickshell[7357]:   WARN qt.accessibility.atspi: AtSpiAdaptor::valueInterface: Could not convert to double: "GetMaximumValue"
+Dec 29 11:17:03.993490 dac74156473d quickshell[7357]:   WARN qt.accessibility.atspi: AtSpiAdaptor::valueInterface: Could not convert to double: "GetCurrentValue"
+Dec 29 11:17:03.993490 dac74156473d quickshell[7357]:   WARN qt.accessibility.atspi: AtSpiAdaptor::valueInterface: Could not convert to double: "GetMinimumValue"
+Dec 29 11:17:03.993902 dac74156473d quickshell[7357]:   WARN qt.accessibility.atspi: AtSpiAdaptor::valueInterface: Could not convert to double: "GetMaximumValue"
+Dec 29 11:17:05.795098 dac74156473d systemd[1]: Created slice user-0.slice - User Slice of UID 0.
+Dec 29 11:17:05.796665 dac74156473d systemd[1]: Starting user-runtime-dir@0.service - User Runtime Directory /run/user/0...
+Dec 29 11:17:05.798987 dac74156473d systemd-logind[309]: New session 'c17' of user 'root' with class 'background-light' and type 'unspecified'.
+Dec 29 11:17:05.809865 dac74156473d udisksd[266]: Error statting /swapfile: No such file or directory
+Dec 29 11:17:05.812844 dac74156473d systemd[1]: Finished user-runtime-dir@0.service - User Runtime Directory /run/user/0.
+Dec 29 11:17:05.818810 dac74156473d systemd[1]: Started session-c17.scope - Session c17 of User root.
+Dec 29 11:17:05.821061 dac74156473d pkexec[8506]: pam_systemd(polkit-1:session): Failed to check if /run/user/0/bus exists, ignoring: Permission denied
+Dec 29 11:17:05.821840 dac74156473d pkexec[8506]: pam_unix(polkit-1:session): session opened for user root(uid=0) by tester(uid=1000)
+Dec 29 11:17:05.822769 dac74156473d pkexec[8506]: tester: Executing command [USER=root] [TTY=unknown] [CWD=/var/home/tester] [COMMAND=/usr/libexec/miracleos-accent-root set #19B5A5]
+Dec 29 11:17:05.836910 dac74156473d systemd[1]: Starting miracleos-accent.service - Paint the login and shutdown screens in the accent color...
+Dec 29 11:17:05.849861 dac74156473d udisksd[266]: Error statting /swapfile: No such file or directory
+Dec 29 11:17:05.850165 dac74156473d systemd[1]: usr-share-aquarius-branding-aquarius\x2dlogo.png.mount: Deactivated successfully.
+Dec 29 11:17:05.858308 dac74156473d udisksd[266]: Error statting /swapfile: No such file or directory
+Dec 29 11:17:05.858919 dac74156473d systemd[1]: usr-share-pixmaps-fedora_whitelogo_med.png.mount: Deactivated successfully.
+Dec 29 11:17:05.865869 dac74156473d udisksd[266]: Error statting /swapfile: No such file or directory
+Dec 29 11:17:05.866878 dac74156473d systemd[1]: usr-share-pixmaps-fedora_logo_med.png.mount: Deactivated successfully.
+Dec 29 11:17:05.872662 dac74156473d systemd[1]: usr-share-icons-Aquarius\x2dMidnight-scalable-apps-aquarius\x2dlogo.svg.mount: Deactivated successfully.
+Dec 29 11:17:05.872850 dac74156473d udisksd[266]: Error statting /swapfile: No such file or directory
+Dec 29 11:17:05.879856 dac74156473d udisksd[266]: Error statting /swapfile: No such file or directory
+Dec 29 11:17:05.880683 dac74156473d systemd[1]: usr-share-icons-hicolor-scalable-apps-aquarius\x2dlogo.svg.mount: Deactivated successfully.
+Dec 29 11:17:05.888859 dac74156473d systemd[1]: miracleos-accent.service: Deactivated successfully.
+Dec 29 11:17:05.889218 dac74156473d systemd[1]: Finished miracleos-accent.service - Paint the login and shutdown screens in the accent color.
+Dec 29 11:17:05.890729 dac74156473d systemd[1]: session-c17.scope: Deactivated successfully.
+Dec 29 11:17:05.891510 dac74156473d systemd-logind[309]: Session c17 logged out. Waiting for processes to exit.
+Dec 29 11:17:05.893362 dac74156473d systemd-logind[309]: Removed session c17.
+Dec 29 11:17:10.177047 dac74156473d systemd-logind[309]: New session 'c18' of user 'root' with class 'background-light' and type 'unspecified'.
+Dec 29 11:17:10.185936 dac74156473d systemd[1]: Started session-c18.scope - Session c18 of User root.
+Dec 29 11:17:10.187400 dac74156473d pkexec[8555]: pam_systemd(polkit-1:session): Failed to check if /run/user/0/bus exists, ignoring: Permission denied
+Dec 29 11:17:10.187965 dac74156473d pkexec[8555]: pam_unix(polkit-1:session): session opened for user root(uid=0) by tester(uid=1000)
+Dec 29 11:17:10.188927 dac74156473d pkexec[8555]: tester: Executing command [USER=root] [TTY=unknown] [CWD=/var/home/tester] [COMMAND=/usr/libexec/miracleos-accent-root set #DB8469]
+Dec 29 11:17:10.200474 dac74156473d systemd[1]: Starting miracleos-accent.service - Paint the login and shutdown screens in the accent color...
+Dec 29 11:17:10.333344 dac74156473d miracleos-accent-root[8574]: accent-paint: 113 pictures, all repainted
+Dec 29 11:17:10.339980 dac74156473d miracleos-accent-root[8570]: miracleos-accent-theme: the animation is painted in #DB8469
+Dec 29 11:17:10.349545 dac74156473d miracleos-accent-root[8588]: accent-paint: 1 pictures, all repainted
+Dec 29 11:17:10.354614 dac74156473d udisksd[266]: Error statting /swapfile: No such file or directory
+Dec 29 11:17:10.364613 dac74156473d miracleos-accent-root[8600]: accent-paint: 1 pictures, all repainted
+Dec 29 11:17:10.368236 dac74156473d udisksd[266]: Error statting /swapfile: No such file or directory
+Dec 29 11:17:10.377849 dac74156473d miracleos-accent-root[8612]: accent-paint: 1 pictures, all repainted
+Dec 29 11:17:10.382966 dac74156473d udisksd[266]: Error statting /swapfile: No such file or directory
+Dec 29 11:17:10.396446 dac74156473d udisksd[266]: Error statting /swapfile: No such file or directory
+Dec 29 11:17:10.411155 dac74156473d udisksd[266]: Error statting /swapfile: No such file or directory
+Dec 29 11:17:10.413521 dac74156473d systemd[1]: miracleos-accent.service: Deactivated successfully.
+Dec 29 11:17:10.413906 dac74156473d systemd[1]: Finished miracleos-accent.service - Paint the login and shutdown screens in the accent color.
+Dec 29 11:17:10.415240 dac74156473d systemd[1]: session-c18.scope: Deactivated successfully.
+Dec 29 11:17:10.416057 dac74156473d systemd-logind[309]: Session c18 logged out. Waiting for processes to exit.
+Dec 29 11:17:10.417516 dac74156473d systemd-logind[309]: Removed session c18.
+Dec 29 11:17:19.078488 dac74156473d systemd[6942]: Started run-p8654-i18356.scope - [systemd-run] /usr/sbin/gtk-launch miracleos-browser.
+Dec 29 11:17:19.722952 dac74156473d systemd[6942]: Started app-miracleos\x2dbrowser-8663.scope - [systemd-run] /usr/sbin/systemd-cat --identifier=miracleos-browser /usr/lib/miracleos-browser/firefox.
+Dec 29 11:17:20.504489 dac74156473d systemd[1]: Stopping user-runtime-dir@0.service - User Runtime Directory /run/user/0...
+Dec 29 11:17:20.519120 dac74156473d udisksd[266]: Error statting /swapfile: No such file or directory
+Dec 29 11:17:20.520430 dac74156473d systemd[1]: run-user-0.mount: Deactivated successfully.
+Dec 29 11:17:20.521288 dac74156473d systemd[1]: user-runtime-dir@0.service: Deactivated successfully.
+Dec 29 11:17:20.521560 dac74156473d systemd[1]: Stopped user-runtime-dir@0.service - User Runtime Directory /run/user/0.
+Dec 29 11:17:20.523952 dac74156473d systemd[1]: Removed slice user-0.slice - User Slice of UID 0.
+Dec 29 11:17:20.810406 dac74156473d systemd[1]: Starting systemd-timedated.service - Time & Date Service...
+Dec 29 11:17:20.855860 dac74156473d systemd[1]: Started systemd-timedated.service - Time & Date Service.
+Dec 29 11:17:21.472852 dac74156473d rtkit-daemon[237]: Successfully made thread 8830 of process 8669 owned by '1000' RT at priority 10.
+Dec 29 11:17:23.712111 dac74156473d chronyd[229]: System clock interference detected (another NTP client?)
+Dec 29 11:17:25.398227 dac74156473d systemd[1]: systemd-hostnamed.service: Deactivated successfully.
+Dec 29 11:17:50.882176 dac74156473d systemd[1]: systemd-timedated.service: Deactivated successfully.
+Dec 29 11:18:01.177623 dac74156473d systemd[6942]: Started app-miracleos\x2dbrowser-9099.scope - [systemd-run] /usr/sbin/systemd-cat --identifier=miracleos-browser /usr/lib/miracleos-browser/firefox "http://127.0.0.1:8000/page.html?older".
+Dec 29 11:18:06.503084 dac74156473d systemd[6942]: aquarius-keys.service: Scheduled restart job, restart counter is at 9.
+Dec 29 11:18:06.504683 dac74156473d systemd[6942]: Starting aquarius-keys.service - Miracle Keys — Mac-style keyboard shortcuts...
+Dec 29 11:18:06.544735 dac74156473d systemd[6942]: Started aquarius-keys.service - Miracle Keys — Mac-style keyboard shortcuts.
+Dec 29 11:18:06.566116 dac74156473d aquarius-keys-run[9145]: aquarius-keys: mode is 'mac', from /var/home/tester/.config/aquarius/keys.conf
+Dec 29 11:18:06.578451 dac74156473d aquarius-keys-run[9145]: aquarius-keys: desktop is 'MiracleOS:GNOME' — using the GNOME build.
+Dec 29 11:18:06.594377 dac74156473d systemd[6942]: Started dbus-:1.2-org.gnome.Shell.Extensions@8.service.
+Dec 29 11:18:07.492050 dac74156473d aquarius-keys-run[9145]: aquarius-keys: the GNOME add-on that reports the focused app is switched on.
+Dec 29 11:18:07.492202 dac74156473d aquarius-keys-run[9145]: aquarius-keys: (It is called 'Xremap' in the Extensions app. Turning it off there
+Dec 29 11:18:07.492294 dac74156473d aquarius-keys-run[9145]: aquarius-keys:  stops the app-specific rules, including the terminal exception.)
+Dec 29 11:18:07.714612 dac74156473d aquarius-keys-run[9145]: aquarius-keys: WARNING: this account cannot write to /dev/uinput, so remapping will
+Dec 29 11:18:07.714612 dac74156473d aquarius-keys-run[9145]: aquarius-keys: probably fail. The usual cause is logging in over SSH or from a second
+Dec 29 11:18:07.714612 dac74156473d aquarius-keys-run[9145]: aquarius-keys: seat — the permission is granted to whoever is logged in at the screen.
+Dec 29 11:18:07.714612 dac74156473d aquarius-keys-run[9145]: aquarius-keys: If you ARE at the screen and this keeps happening, the fallback is to
+Dec 29 11:18:07.714612 dac74156473d aquarius-keys-run[9145]: aquarius-keys: join the input group, which grants it permanently:
+Dec 29 11:18:07.714612 dac74156473d aquarius-keys-run[9145]: aquarius-keys:     sudo usermod -aG input $USER      (then log out and back in)
+Dec 29 11:18:07.721814 dac74156473d aquarius-keys-run[9145]: aquarius-keys: starting /usr/bin/xremap-gnome with /usr/share/aquarius/keys/mac.yaml
+Dec 29 11:18:07.740859 dac74156473d aquarius-keys-run[9145]: No input devices. It's probably because you lack the required permissions.
+Dec 29 11:18:07.741183 dac74156473d aquarius-keys-run[9145]: ------------------------------------------------------------------------------
+Dec 29 11:18:07.741433 dac74156473d aquarius-keys-run[9145]: Selected keyboards automatically since --device options weren't specified, ignoring ["xremap"]:
+Dec 29 11:18:07.741669 dac74156473d aquarius-keys-run[9145]: ------------------------------------------------------------------------------
+Dec 29 11:18:07.742004 dac74156473d aquarius-keys-run[9145]: No device was selected, but --watch is waiting for new devices.
+Dec 29 11:18:07.742119 dac74156473d aquarius-keys-run[9145]: aquarius-keys: no keyboard is connected at the moment, so there is nothing
+Dec 29 11:18:07.742172 dac74156473d aquarius-keys-run[9145]: aquarius-keys: to remap yet. Waiting. This is normal for a wireless
+Dec 29 11:18:07.742220 dac74156473d aquarius-keys-run[9145]: aquarius-keys: keyboard that has gone to sleep; the shortcuts switch
+Dec 29 11:18:07.742264 dac74156473d aquarius-keys-run[9145]: aquarius-keys: themselves on the moment it comes back, with nothing to
+Dec 29 11:18:07.742307 dac74156473d aquarius-keys-run[9145]: aquarius-keys: restart and nothing for you to do.
+Dec 29 11:18:07.742505 dac74156473d aquarius-keys-run[9145]: ------------------------------------------------------------------------------
+Dec 29 11:18:07.743113 dac74156473d aquarius-keys-run[9145]: Error: Failed to prepare an output device
+Dec 29 11:18:07.743285 dac74156473d aquarius-keys-run[9145]: Caused by:
+Dec 29 11:18:07.743417 dac74156473d aquarius-keys-run[9145]:     Permission denied (os error 13)
+Dec 29 11:18:07.744176 dac74156473d aquarius-keys-run[9145]: aquarius-keys: the remapper stopped (exit 1).
+Dec 29 11:18:07.747800 dac74156473d systemd[6942]: aquarius-keys.service: Main process exited, code=exited, status=1/FAILURE
+Dec 29 11:18:07.747960 dac74156473d systemd[6942]: aquarius-keys.service: Failed with result 'exit-code'.
+Dec 29 11:18:09.778484 dac74156473d systemd[6942]: Started app-miracleos\x2dbrowser-9206.scope - [systemd-run] /usr/sbin/systemd-cat --identifier=miracleos-browser /usr/lib/miracleos-browser/firefox "http://127.0.0.1:8000/page.html?newer".
+Dec 29 11:18:28.998996 dac74156473d chronyd[229]: System clock interference detected (another NTP client?)
+Dec 29 11:18:32.254302 dac74156473d systemd[6942]: Starting systemd-tmpfiles-clean.service - Cleanup of User's Temporary Files and Directories...
+Dec 29 11:18:32.271705 dac74156473d systemd[6942]: Finished systemd-tmpfiles-clean.service - Cleanup of User's Temporary Files and Directories.

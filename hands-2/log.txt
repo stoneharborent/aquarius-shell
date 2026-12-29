@@ -1,0 +1,752 @@
+The image is sha256:be65244166b60034bcf012104889a2f2ac940bc6debb164a97817d48e3bf636b, made 2026-12-28 19:04:15.322405209 +0000 UTC.
+  OK    logged in to MiracleOS (MiracleOS:GNOME)
+  Calculator: org.gnome.Calculator
+  Characters: org.gnome.Characters
+  dconf Editor: ca.desrt.dconf-editor
+  Disk Usage Analyzer: org.gnome.baobab
+  Disks: org.gnome.DiskUtility
+  Document Viewer: org.gnome.Papers
+  Edit Mode: aquarius-mode-edit
+  File Roller: org.gnome.FileRoller
+  Files: miracleos-files  also ['file manager', 'finder']
+  Firefox: org.mozilla.firefox  also ['web', 'browser', 'web browser', 'internet']
+  Fonts: org.gnome.font-viewer
+  Game Mode: aquarius-game-mode
+  Htop: htop
+  Image Viewer: org.gnome.Loupe
+  Logs: org.gnome.Logs
+  Miracle Games: org.miracleos.Games
+  Miracle Installer: aquarius-installer  windows ['aquarius-installer', 'org.aquariusos.Installer']
+  Normal Mode: aquarius-mode-normal
+  Parental Controls: org.freedesktop.MalcontentControl
+  Play Mode: aquarius-mode-play
+  Settings: miracleos-settings  also ['system settings', 'preferences']
+  Software: org.gnome.Software
+  Steam: steam  windows ['steam', 'Steam']
+  Steam (Big Picture): aquarius-steam-bigpicture
+  System Monitor: org.gnome.SystemMonitor  windows ['org.gnome.SystemMonitor', 'gnome-system-monitor']
+  Terminal: org.gnome.Ptyxis
+  Text Editor: org.gnome.TextEditor  also ['text', 'notepad', 'textedit']
+  Tweaks: org.gnome.tweaks  windows ['org.gnome.tweaks', 'gnome-tweaks']
+  What's New in MiracleOS: aquarius-update-notes  windows ['aquarius-update-notes', 'org.aquariusos.UpdateNotes']
+  Color and look settings: miracleos-settings  also ['Color and look', 'appearance', 'accent color', 'wallpaper', 'dark mode']
+  Screen settings: miracleos-settings  also ['Screen', 'display', 'brightness']
+  Sound settings: miracleos-settings  also ['Sound', 'volume']
+  Networks settings: miracleos-settings  also ['Networks', 'wifi', 'wi-fi', 'network']
+  Bluetooth settings: miracleos-settings  also ['Bluetooth']
+  Notifications settings: miracleos-settings  also ['Notifications']
+  Projects and apps settings: miracleos-settings  also ['Projects and apps', 'default apps']
+  Keyboard and trackpad settings: miracleos-settings  also ['Keyboard and trackpad', 'keyboard', 'trackpad']
+  Easier to use settings: miracleos-settings  also ['Easier to use', 'accessibility']
+  You settings: miracleos-settings  also ['You', 'account', 'password']
+  Battery settings: miracleos-settings  also ['Battery']
+  This computer settings: miracleos-settings  also ['This computer', 'updates', 'about this computer']
+  folders: {'classes': ['miracleos-files'], 'run': ['systemd-run', '--user', '--quiet', '--collect', '--scope', '--slice=app.slice', 'gio', 'open']} links: {'classes': ['org.mozilla.firefox'], 'run': ['systemd-run', '--user', '--quiet', '--collect', '--scope', '--slice=app.slice', 'gio', 'open']} places: {'Desktop': '/var/home/tester/Desktop', 'Documents': '/var/home/tester/Documents', 'Downloads': '/var/home/tester/Downloads', 'Music': '/var/home/tester/Music', 'Pictures': '/var/home/tester/Pictures', 'Videos': '/var/home/tester/Videos', 'Home': '/var/home/tester'}
+
+== calculator
+{"event":"app","name":"Calculator"}
+ok    open "Calculator"  (2556 ms)  {"open":"app","opened_app":"Calculator","retargeted":true,"via":"launch"}
+ok    press [2]  (396 ms)  {"element":{"label":null,"role":"button","title":"2"},"via":"ax-press"}
+ok    press [4]  (392 ms)  {"element":{"label":null,"role":"button","title":"4"},"via":"ax-press"}
+ok    press [×]  (392 ms)  {"element":{"label":"Multiply [*]","role":"button","title":"×"},"via":"ax-press"}
+ok    press [1]  (393 ms)  {"element":{"label":null,"role":"button","title":"1"},"via":"ax-press"}
+ok    press [8]  (392 ms)  {"element":{"label":null,"role":"button","title":"8"},"via":"ax-press"}
+ok    press [=]  (413 ms)  {"element":{"label":"Calculate Result","role":"button","title":"="},"via":"ax-press"}
+ok    has 432  (0 ms)  row "24×18, =, 432"
+ok    click [C]  (368 ms)  {"via":"hid-events"}
+ok    click [7]  (368 ms)  {"via":"hid-events"}
+ok    has field: 7  (0 ms)  field "7"
+ok    type "*6"  (395 ms)  {"via":"hid-events"}
+ok    press enter  (397 ms)  {"via":"hid-events"}
+ok    has 42  (0 ms)  row "7×6, =, 42"
+ok    now  (30 ms)  {"app":"org.gnome.Calculator","asks":[],"changed_since":null,"chosen":[],"focus":{"about":"","in":null,"lines":true,"name":"","on":false,"role":"field","web":false},"name":"Calculator","panel":false,"private":false,"trouble":null}
+ok    press [Main Menu]  (563 ms)  {"element":{"label":null,"role":"button","title":"Main Menu"},"via":"hid-events"}
+ok    has Preferences  (0 ms)  menuitem "Preferences"
+ok    press escape  (371 ms)  {"via":"hid-events"}
+ok    lacks Preferences  (0 ms)  
+Done
+  pictures took 60 61 61 61 62 62 62 63 63 64 81 181 191 192 ms
+
+== text
+{"event":"app","name":"Calculator"}
+{"event":"app","name":"Text Editor"}
+ok    open "Text Editor"  (1073 ms)  {"open":"app","opened_app":"Text Editor","retargeted":true,"via":"launch"}
+ok    type "buy two SD cards and charge the Komodo batteries"  (425 ms)  {"via":"hid-events"}
+ok    has Komodo  (0 ms)  field "buy two SD cards and charge the Komodo batteries"
+ok    press ctrl+s  (4004 ms)  {"via":"hid-events"}
+ok    press ctrl+a  (4941 ms)  {"via":"hid-events"}
+ok    type "shoot list"  (3089 ms)  {"via":"hid-events"}
+ok    now  (27 ms)  {"app":"org.gnome.TextEditor","asks":["Save a File"],"changed_since":null,"chosen":[],"focus":{"about":"","in":"dialog","lines":false,"name":"What is it called?","on":false,"role":"field","web":false},"name":"Text Editor","panel":true,"private":false,"trouble":null}
+ok    see  (0 ms)  Text Editor: 
+    #1 field "What is it called? · shoot list · Save a File"
+    #2 radio "Documents · on · Save a File"
+    #3 radio "Downloads · off · Save a File"
+    #4 radio "Videos · off · Save a File"
+    #5 row "Another place · Save a File"
+    #6 button "Cancel · Save a File"
+    #7 button "Save · Save a File"
+ok    press [Save]  (1142 ms)  {"element":{"label":null,"role":"button","title":"Save"},"via":"ax-press"}
+ok    lacks What is it called?  (1080 ms)  
+ok    see  (0 ms)  Text Editor: 
+    #1 button "Open · Recently Used Documents"
+    #2 button "New Tab"
+    #3 button "Document Properties"
+    #4 button "Main Menu"
+    #5 button "Minimize · Minimize the window"
+    #6 button "Maximize · Maximize the window"
+    #7 button "Close · Close the window"
+    #8 field "buy two SD cards and charge the Komodo batteries"
+    #9 text "shoot list.txt"
+    #10 text "~/Documents"
+Done
+  pictures took 77 78 90 478 597 1155 2378 3084 ms
+  /var/home/tester/Documents/shoot list.txt: buy two SD cards and charge the Komodo batteries
+
+== text-again
+{"event":"app","name":"Text Editor"}
+ok    press ctrl+t  (389 ms)  {"via":"hid-events"}
+ok    type "naïve café – “quoted”"  (619 ms)  {"via":"ax-insert"}
+ok    has naïve café  (0 ms)  tab "naïve café quoted"
+ok    press ctrl+s  (4003 ms)  {"via":"hid-events"}
+ok    has What is it called?  (909 ms)  field "What is it called? · naïve café quoted · Save a File"
+ok    press ctrl+a  (4636 ms)  {"via":"hid-events"}
+ok    type "shoot list"  (3766 ms)  {"via":"hid-events"}
+ok    press [Save]  (3948 ms)  {"element":{"label":null,"role":"button","title":"Save"},"via":"ax-press"}
+ok    has Replace  (0 ms)  button "Keep both apart · Replace “shoot list.txt”? There is already a file with this name in Documents. Its contents would be gone."
+ok    now  (653 ms)  {"app":"org.gnome.TextEditor","asks":["Replace “shoot list.txt”?","There is already a file with this name in Documents. Its contents would be gone."],"changed_since":null,"chosen":[],"focus":null,"name":"Text Editor","panel":true,"private":false,"trouble":null}
+ok    press escape  (2551 ms)  {"via":"hid-events"}
+ok    lacks Replace  (0 ms)  
+ok    now  (33 ms)  {"app":"org.gnome.TextEditor","asks":["Save a File"],"changed_since":null,"chosen":[],"focus":{"about":"","in":"dialog","lines":false,"name":"What is it called?","on":false,"role":"field","web":false},"name":"Text Editor","panel":true,"private":false,"trouble":null}
+ok    press [Save]  (2684 ms)  {"element":{"label":null,"role":"button","title":"Save"},"via":"ax-press"}
+ok    has Replace  (0 ms)  button "Keep both apart · Replace “shoot list.txt”? There is already a file with this name in Documents. Its contents would be gone."
+ok    press return  (1292 ms)  {"via":"hid-events"}
+ok    lacks What is it called?  (1085 ms)  
+ok    see  (0 ms)  Text Editor: 
+    #1 button "Open · Recently Used Documents"
+    #2 button "New Tab"
+    #3 button "Document Properties"
+    #4 button "Main Menu"
+    #5 button "Minimize · Minimize the window"
+    #6 button "Maximize · Maximize the window"
+    #7 button "Close · Close the window"
+    #8 tab "shoot list.txt · /var/home/tester/Documents/shoot list.txt"
+    #9 tab "shoot list.txt · /var/home/tester/Documents/shoot list.txt"
+    #10 button "Close Tab"
+    #11 button "Close Tab"
+    #12 field "naïve café – “quoted”"
+    #13 text "shoot list.txt"
+    #14 text "~/Documents"
+Done
+  pictures took 83 83 84 603 606 1739 1905 2011 3042 3047 3331 ms
+  /var/home/tester/Documents/shoot list.txt: naïve café – “quoted”
+
+== files
+{"event":"app","name":"Text Editor"}
+{"event":"app","name":"Files"}
+ok    open "Home"  (2198 ms)  {"open":"folder","opened_app":"Files","retargeted":true,"via":"launch"}
+ok    press ctrl+shift+n  (1452 ms)  {"via":"hid-events"}
+ok    type "Shoot Day 3"  (2279 ms)  {"via":"hid-events"}
+ok    press return  (1292 ms)  {"via":"hid-events"}
+ok    has row:Shoot Day 3  (0 ms)  row "Shoot Day 3 · selected"
+ok    click [row:Shoot Day 3]  (1003 ms)  {"via":"hid-events"}
+ok    now  (224 ms)  {"app":"miracleos-files","asks":[],"changed_since":null,"chosen":["Shoot Day 3"],"focus":null,"name":"Files","panel":false,"private":false,"trouble":null}
+{"event":"log","line":"confirm true: Move the folder “Shoot Day 3” to the trash?"}
+ok    ask Move the folder “Shoot Day 3” to the trash?  (5009 ms)  yes
+ok    press delete  (1599 ms)  {"via":"hid-events"}
+ok    lacks row:Shoot Day 3  (0 ms)  
+ok    now  (5 ms)  {"app":"miracleos-files","asks":[],"changed_since":null,"chosen":[],"focus":null,"name":"Files","panel":false,"private":false,"trouble":null}
+ok    press ctrl+z  (1151 ms)  {"via":"hid-events"}
+ok    has row:Shoot Day 3  (0 ms)  row "Shoot Day 3 · selected"
+{"event":"log","line":"confirm false: And everything else too?"}
+ok    fails no: ask And everything else too?  (2966 ms)  no
+Done
+  pictures took 271 293 395 405 414 516 529 537 649 659 ms
+  OK    the folder is back
+
+== for-good
+{"event":"app","name":"Files"}
+ok    press [row:Shoot Day 3]  (703 ms)  {"element":{"label":null,"role":"row","title":"Shoot Day 3"},"via":"ax-press"}
+ok    press shift+delete  (4005 ms)  {"via":"hid-events"}
+ok    has for good?  (5688 ms)  button "Keep it · Delete “Shoot Day 3” for good? This can't be undone."
+FAIL  now  (6000 ms)  no ax.result came
+ok    see  (0 ms)  Files: 
+    #1 button "Keep it · Delete “Shoot Day 3” for good? This can't be undone."
+    #2 button "Delete · Delete “Shoot Day 3” for good? This can't be undone."
+    #3 button "New"
+    #4 button "Home"
+    #5 tab "Grid · selected"
+    #6 tab "List"
+    #7 tab "Columns"
+    #8 button "Close"
+    #9 button "Put away"
+    #10 button "Fill the screen"
+    #11 row "Desktop"
+    #12 row "Documents"
+    #13 row "Downloads"
+    #14 tab "Give it a folder"
+    #15 tab "Home · selected"
+    #16 tab "Documents"
+    #17 row "Music"
+    #18 row "Pictures"
+    #19 row "Projects"
+    #20 tab "Downloads"
+    #21 tab "Trash"
+    #22 button "Open"
+    #23 button "Share"
+    #24 row "Public"
+    #25 row "Shoot Day 3 · selected"
+    #26 row "Templates"
+    #27 row "Videos"
+    #28 text "This can't be undone. · Delete “Shoot Day 3” for good? This can't be undone."
+    #29 text "Short film"
+    #30 text "This computer"
+ok    press [Keep it]  (20756 ms)  {"element":{"label":null,"role":"button","title":"Keep it"},"via":"ax-press"}
+ok    lacks for good?  (0 ms)  
+ok    now  (1278 ms)  {"app":"miracleos-files","asks":[],"changed_since":null,"chosen":["Shoot Day 3"],"focus":null,"name":"Files","panel":false,"private":false,"trouble":null}
+ok    press shift+delete  (4166 ms)  {"via":"hid-events"}
+FAIL  now  (6000 ms)  no ax.result came
+ok    press escape  (19868 ms)  {"via":"hid-events"}
+ok    lacks for good?  (0 ms)  
+ok    press shift+delete  (4221 ms)  {"via":"hid-events"}
+ok    has for good?  (5848 ms)  button "Keep it · Delete “Shoot Day 3” for good? This can't be undone."
+ok    press [button:Delete]  (10086 ms)  {"element":{"label":null,"role":"button","title":"Delete"},"via":"ax-press"}
+ok    lacks row:Shoot Day 3  (0 ms)  
+ok    see  (0 ms)  Files: 
+    #1 button "New"
+    #2 button "Home"
+    #3 tab "Grid · selected"
+    #4 tab "List"
+    #5 tab "Columns"
+    #6 button "Close"
+    #7 button "Put away"
+    #8 button "Fill the screen"
+    #9 row "Desktop"
+    #10 row "Documents"
+    #11 row "Downloads"
+    #12 tab "Give it a folder"
+    #13 tab "Home · selected"
+    #14 tab "Documents"
+    #15 row "Music"
+    #16 row "Pictures"
+    #17 row "Projects"
+    #18 tab "Downloads"
+    #19 tab "Trash"
+    #20 row "Public"
+    #21 row "Templates"
+    #22 row "Videos"
+    #23 text "Short film"
+    #24 text "This computer"
+Done
+2 went wrong
+  FAIL  for-good
+  pictures took 160 161 559 692 813 8513 8712 8769 8870 8892 ms
+  FAIL  its question isn't seen
+  OK    the folder is gone
+
+== downloads
+{"event":"app","name":"Files"}
+{"event":"app","name":"Files"}
+ok    open "Downloads"  (3533 ms)  {"open":"folder","opened_app":"Files","retargeted":true,"via":"launch"}
+ok    has clip-001  (0 ms)  row "clip-001.txt"
+ok    press [List]  (2186 ms)  {"element":{"label":null,"role":"tab","title":"List"},"via":"ax-press"}
+ok    see  (0 ms)  Files: 
+    #1 button "New"
+    #2 button "Downloads"
+    #3 tab "Grid"
+    #4 tab "List · selected"
+    #5 tab "Columns"
+    #6 button "Close"
+    #7 button "Put away"
+    #8 button "Fill the screen"
+    #9 cell "Name"
+    #10 cell "Size"
+    #11 cell "Changed"
+    #12 tab "Give it a folder"
+    #13 row "clip-006.txt"
+    #14 row "clip-005.txt"
+    #15 tab "Home"
+    #16 row "clip-004.txt"
+    #17 tab "Documents"
+    #18 row "clip-003.txt"
+    #19 tab "Downloads · selected"
+    #20 tab "Trash"
+    #21 row "clip-002.txt"
+    #22 row "clip-001.txt"
+    #23 text "Short film"
+    #24 text "This computer"
+ok    press [Changed]  (2182 ms)  {"element":{"label":null,"role":"cell","title":"Changed"},"via":"ax-press"}
+ok    see  (0 ms)  Files: 
+    #1 button "New"
+    #2 button "Downloads"
+    #3 tab "Grid"
+    #4 tab "List · selected"
+    #5 tab "Columns"
+    #6 button "Close"
+    #7 button "Put away"
+    #8 button "Fill the screen"
+    #9 cell "Name"
+    #10 cell "Size"
+    #11 cell "Changed"
+    #12 tab "Give it a folder"
+    #13 row "clip-001.txt"
+    #14 row "clip-002.txt"
+    #15 tab "Home"
+    #16 row "clip-003.txt"
+    #17 tab "Documents"
+    #18 row "clip-004.txt"
+    #19 tab "Downloads · selected"
+    #20 tab "Trash"
+    #21 row "clip-005.txt"
+    #22 row "clip-006.txt"
+    #23 text "Short film"
+    #24 text "This computer"
+ok    press [button:Downloads]  (3091 ms)  {"element":{"label":null,"role":"button","title":"Downloads"},"via":"hid-events"}
+ok    has menuitem:Order  (0 ms)  menuitem "Order"
+ok    press [Order]  (2906 ms)  {"element":{"label":null,"role":"menuitem","title":"Order"},"via":"hid-events"}
+ok    has Newest first  (0 ms)  menuitem "Newest first"
+ok    see  (0 ms)  Files: 
+    #1 menuitem "New window"
+    #2 menuitem "New folder"
+    #3 menuitem "Find"
+    #4 menuitem "Undo the new name"
+    #5 menuitem "Throw away again"
+    #6 menuitem "What is chosen"
+    #7 menuitem "Paste"
+    #8 menuitem "Choose all"
+    #9 menuitem "Order"
+    #10 menuitem "By name"
+    #11 menuitem "View"
+    #12 menuitem "Newest first"
+    #13 menuitem "Go"
+    #14 menuitem "Largest first"
+    #15 menuitem "Longest first"
+    #16 menuitem "Close"
+    #17 menuitem "By kind"
+    #18 menuitem "The other way round"
+    #19 button "New"
+    #20 button "Downloads"
+    #21 tab "Grid"
+    #22 tab "List · selected"
+    #23 tab "Columns"
+    #24 button "Close"
+    #25 button "Put away"
+    #26 button "Fill the screen"
+    #27 cell "Name"
+    #28 cell "Size"
+    #29 cell "Changed"
+    #30 tab "Give it a folder"
+    #31 row "clip-001.txt"
+    #32 row "clip-002.txt"
+    #33 tab "Home"
+    #34 row "clip-003.txt"
+    #35 tab "Documents"
+    #36 row "clip-004.txt"
+    #37 tab "Downloads · selected"
+    #38 tab "Trash"
+    #39 row "clip-005.txt"
+    #40 row "clip-006.txt"
+    #41 text "Short film"
+    #42 text "This computer"
+ok    press [Newest first]  (2906 ms)  {"element":{"label":null,"role":"menuitem","title":"Newest first"},"via":"hid-events"}
+ok    lacks Newest first  (0 ms)  
+ok    see  (0 ms)  Files: 
+    #1 button "New"
+    #2 button "Downloads"
+    #3 tab "Grid"
+    #4 tab "List · selected"
+    #5 tab "Columns"
+    #6 button "Close"
+    #7 button "Put away"
+    #8 button "Fill the screen"
+    #9 cell "Name"
+    #10 cell "Size"
+    #11 cell "Changed"
+    #12 tab "Give it a folder"
+    #13 row "clip-006.txt"
+    #14 row "clip-005.txt"
+    #15 tab "Home"
+    #16 row "clip-004.txt"
+    #17 tab "Documents"
+    #18 row "clip-003.txt"
+    #19 tab "Downloads · selected"
+    #20 tab "Trash"
+    #21 row "clip-002.txt"
+    #22 row "clip-001.txt"
+    #23 text "Short film"
+    #24 text "This computer"
+Done
+  pictures took 749 813 814 815 845 849 ms
+
+== aside
+{"event":"app","name":"Files"}
+{"event":"app","name":"Text Editor"}
+ok    open "Text Editor"  (2021 ms)  {"open":"app","opened_app":"Text Editor","retargeted":true,"via":"activate"}
+ok    press ctrl+t  (1300 ms)  {"via":"hid-events"}
+ok    type "left open"  (1247 ms)  {"via":"hid-events"}
+ok    press ctrl+s  (4003 ms)  {"via":"hid-events"}
+ok    has What is it called?  (1699 ms)  field "What is it called? · left open · Save a File"
+{"event":"app","name":"Files"}
+ok    open "Files"  (6845 ms)  {"open":"app","opened_app":"Files","retargeted":true,"via":"activate"}
+ok    has tab:List  (1218 ms)  tab "List · selected"
+ok    now  (1578 ms)  {"app":"miracleos-files","asks":[],"changed_since":null,"chosen":[],"focus":null,"name":"Files","panel":false,"private":false,"trouble":null}
+{"event":"app","name":"Text Editor"}
+ok    open "Text Editor"  (12449 ms)  {"open":"app","opened_app":"Text Editor","retargeted":true,"via":"activate"}
+ok    press [button: Cancel]  (5666 ms)  {"element":{"label":null,"role":"button","title":"Cancel"},"via":"ax-press"}
+ok    lacks What is it called?  (0 ms)  
+Done
+  pictures took 90 383 562 642 3137 3227 3490 3589 ms
+
+== settings
+{"event":"app","name":"Text Editor"}
+{"event":"app","name":"Settings"}
+ok    open "Sound settings"  (2046 ms)  {"open":"app","opened_app":"Settings","retargeted":true,"via":"launch"}
+ok    has Volume  (0 ms)  slider "Volume · 100% · 100%"
+ok    click [slider: Volume]  (3045 ms)  {"via":"hid-events"}
+ok    now  (5 ms)  {"app":"miracleos-settings","asks":[],"changed_since":null,"chosen":[],"focus":{"about":"","in":null,"lines":false,"name":"Find a setting","on":false,"role":"field","web":false},"name":"Settings","panel":false,"private":false,"trouble":null}
+ok    see  (0 ms)  Settings: 
+    #1 button "Close"
+    #2 button "Put away"
+    #3 button "Fill the screen"
+    #4 field "Find a setting"
+    #5 tab "Color and look"
+    #6 tab "Screen"
+    #7 tab "Sound · selected"
+    #8 tab "Networks"
+    #9 tab "Bluetooth"
+    #10 slider "Volume · 50% · 50%"
+    #11 tab "Notifications"
+    #12 button "Plays on · Dummy Output"
+    #13 tab "Projects and apps"
+    #14 tab "Keyboard and trackpad"
+    #15 checkbox "Small sounds · on"
+    #16 tab "Easier to use"
+    #17 tab "You"
+    #18 tab "Battery"
+    #19 tab "This computer"
+{"event":"app","name":"Settings"}
+ok    open "Color and look settings"  (1904 ms)  {"open":"app","opened_app":"Settings","retargeted":true,"via":"launch"}
+ok    has Coral  (0 ms)  radio "Coral · off"
+ok    press [Coral]  (1470 ms)  {"element":{"label":null,"role":"radio","title":"Coral"},"via":"ax-press"}
+ok    see  (0 ms)  Settings: 
+    #1 button "Close"
+    #2 button "Put away"
+    #3 button "Fill the screen"
+    #4 field "Find a setting"
+    #5 tab "Color and look · selected"
+    #6 tab "Screen"
+    #7 tab "Sound"
+    #8 tab "Networks"
+    #9 tab "Bluetooth"
+    #10 radio "Teal · off"
+    #11 radio "Sky · off"
+    #12 radio "Violet · off"
+    #13 radio "Pink · off"
+    #14 radio "Coral · on"
+    #15 radio "Gold · off"
+    #16 radio "Green · off"
+    #17 radio "Your own · off"
+    #18 tab "Notifications"
+    #19 tab "Projects and apps"
+    #20 tab "Keyboard and trackpad"
+    #21 tab "Easier to use"
+    #22 radio "Follows the sun · on"
+    #23 radio "Always light · off"
+    #24 radio "Always dark · off"
+    #25 tab "You"
+    #26 tab "Battery"
+    #27 radio "Edge of the world · on"
+    #28 radio "Above the clouds · off"
+    #29 radio "Folded silk · off"
+    #30 tab "This computer"
+    #31 image "MiracleOS"
+ok    press [Screen]  (2470 ms)  {"element":{"label":null,"role":"tab","title":"Screen"},"via":"ax-press"}
+ok    has Bigger  (0 ms)  radio "Bigger · off"
+ok    see  (0 ms)  Settings: 
+    #1 button "Close"
+    #2 button "Put away"
+    #3 button "Fill the screen"
+    #4 field "Find a setting"
+    #5 tab "Color and look"
+    #6 tab "Screen · selected"
+    #7 tab "Sound"
+    #8 tab "Networks"
+    #9 tab "Bluetooth"
+    #10 radio "Smaller · off"
+    #11 radio "Normal · on"
+    #12 radio "Bigger · off"
+    #13 tab "Notifications"
+    #14 tab "Projects and apps"
+    #15 tab "Keyboard and trackpad"
+    #16 tab "Easier to use"
+    #17 checkbox "Warmer in the evening · off"
+    #18 tab "You"
+    #19 tab "Battery"
+    #20 radio "5 min · off"
+    #21 radio "15 min · off"
+    #22 radio "Never · on"
+    #23 tab "This computer"
+    #24 button "Finer choices · 60 pictures a second"
+    #25 image "MiracleOS"
+{"event":"app","name":"Settings"}
+ok    open "Settings"  (2319 ms)  {"open":"app","opened_app":"Settings","retargeted":true,"via":"activate"}
+ok    in Settings  (0 ms)  
+Done
+  pictures took 203 205 225 228 761 768 887 1367 ms
+
+== web
+{"event":"app","name":"Settings"}
+{"event":"app","name":"Firefox"}
+ok    open "web"  (4832 ms)  {"open":"app","opened_app":"Firefox","retargeted":true,"via":"launch"}
+ok    press ctrl+l  (761 ms)  {"via":"hid-events"}
+ok    type "127.0.0.1:8000/page.html"  (938 ms)  {"via":"hid-events"}
+ok    now  (21 ms)  {"app":"org.mozilla.firefox","asks":[],"changed_since":null,"chosen":["127.0.0.1:8000/page.html—Visit, 127.0.0.1:8000/page.html, —, Visit"],"focus":{"about":"","in":null,"lines":false,"name":"Search with Google or enter address","on":false,"role":"field","web":false},"name":"Firefox","panel":false,"private":false,"trouble":null}
+ok    press enter  (648 ms)  {"via":"hid-events"}
+ok    has C 3.21  (0 ms)  text "The newest version for the pretend camera is C 3.21 from December 9."
+ok    see  (0 ms)  Firefox: 
+    #1 tab "Pretend camera firmware · selected"
+    #2 button "Open a new tab (Ctrl+T)"
+    #3 button "Search and manage tabs"
+    #4 button "Minimize"
+    #5 button "Restore Down"
+    #6 button "Close"
+    #7 button "Close tab"
+    #8 button "Sidebars · Show sidebar (Alt+Ctrl+Z)"
+    #9 button "Back"
+    #10 button "Account"
+    #11 button "Extensions"
+    #12 button "Firefox · Open application menu"
+    #13 field "Search with Google or enter address · http://127.0.0.1:8000/page.html"
+    #14 button "View site information"
+    #15 button "Bookmark this page (Ctrl+D)"
+    #16 document "Pretend camera firmware"
+    #17 link "December 9"
+    #18 link "Older versions"
+    #19 link "how to put it on the camera"
+    #20 field "Email address"
+    #21 checkbox "Tell me about new versions · off"
+    #22 password ""
+    #23 combobox "Language"
+    #24 button "Send"
+    #25 button "Forward"
+    #26 button "Reload"
+    #27 text "Pretend camera firmware"
+    #28 text "The newest version for the pretend camera is C 3.21 from December 9."
+    #29 text "Older versions and how to put it on the camera."
+    #30 text "Email address"
+    #31 text "Tell me about new versions"
+    #32 text "Password"
+    #33 text "Language English"
+ok    type [Email address] a@b.example  (962 ms)  {"element":{"label":null,"role":"field","title":"Email address"},"via":"hid-events"}
+ok    now  (91 ms)  {"app":"org.mozilla.firefox","asks":[],"changed_since":null,"chosen":[],"focus":{"about":"","in":null,"lines":false,"name":"Email address","on":false,"role":"field","web":true},"name":"Firefox","panel":false,"private":false,"trouble":null}
+ok    press [Tell me about new versions]  (958 ms)  {"element":{"label":null,"role":"checkbox","title":"Tell me about new versions"},"via":"hid-events"}
+ok    fails secure_field: type [password:] secret  (11 ms)  secure_field
+ok    scroll [document: Pretend camera firmware] 0 4000  (550 ms)  {"via":"hid-events"}
+ok    has Better sound  (0 ms)  text "Better sound over USB."
+ok    scroll [document: Pretend camera firmware] 0 -4000  (528 ms)  {"via":"hid-events"}
+ok    press [Send]  (441 ms)  {"element":{"label":null,"role":"button","title":"Send"},"via":"ax-press"}
+ok    now  (199 ms)  {"app":"org.mozilla.firefox","asks":[],"changed_since":null,"chosen":[],"focus":{"about":"","in":null,"lines":false,"name":"Send","on":false,"role":"button","web":true},"name":"Firefox","panel":false,"private":false,"trouble":null}
+ok    see  (0 ms)  Firefox: 
+    #1 tab "Sent a@b.example · selected"
+    #2 button "Open a new tab (Ctrl+T)"
+    #3 button "Search and manage tabs"
+    #4 button "Minimize"
+    #5 button "Restore Down"
+    #6 button "Close"
+    #7 button "Close tab"
+    #8 button "Sidebars · Show sidebar (Alt+Ctrl+Z)"
+    #9 button "Back"
+    #10 button "Reload"
+    #11 button "Account"
+    #12 button "Extensions"
+    #13 button "Firefox · Open application menu"
+    #14 field "Search with Google or enter address · http://127.0.0.1:8000/page.html"
+    #15 button "View site information"
+    #16 button "Bookmark this page (Ctrl+D)"
+    #17 document "Sent a@b.example"
+    #18 link "December 9"
+    #19 link "Older versions"
+    #20 link "how to put it on the camera"
+    #21 field "Email address · a@b.example"
+    #22 checkbox "Tell me about new versions · on"
+    #23 password ""
+    #24 combobox "Language"
+    #25 button "Send"
+    #26 button "Forward"
+    #27 text "Pretend camera firmware"
+    #28 text "The newest version for the pretend camera is C 3.21 from December 9."
+    #29 text "Older versions and how to put it on the camera."
+    #30 text "Email address a@b.example"
+    #31 text "Tell me about new versions"
+    #32 text "Password"
+    #33 text "Language English"
+Done
+  pictures took 122 122 124 126 152 181 185 224 248 256 266 336 425 ms
+
+== link
+{"event":"app","name":"Firefox"}
+{"event":"app","name":"Firefox"}
+ok    open "http://127.0.0.1:8000/page.html?older"  (931 ms)  {"open":"url","opened_app":"Firefox","retargeted":true,"via":"launch"}
+ok    has C 3.21  (0 ms)  text "The newest version for the pretend camera is C 3.21 from December 9."
+Done
+  pictures took 123 ms
+
+== search
+{"event":"app","name":"Firefox"}
+{"event":"app","name":"Firefox"}
+ok    open "https://duckduckgo.com/?q=Nikon%20ZR%20firmware"  (893 ms)  {"open":"url","opened_app":"Firefox","retargeted":true,"via":"launch"}
+ok    wait 6000  (6468 ms)  {"via":"noop"}
+ok    now  (29 ms)  {"app":"org.mozilla.firefox","asks":[],"changed_since":null,"chosen":[],"focus":{"about":"","in":null,"lines":true,"name":"Nikon ZR firmware at DuckDuckGo","on":false,"role":"document","web":true},"name":"Firefox","panel":false,"private":false,"trouble":null}
+ok    see  (0 ms)  Firefox: 
+    #1 tab "Sent a@b.example"
+    #2 tab "Pretend camera firmware"
+    #3 tab "Nikon ZR firmware at DuckDuckGo · selected"
+    #4 button "Open a new tab (Ctrl+T)"
+    #5 button "Search and manage tabs"
+    #6 button "Minimize"
+    #7 button "Restore Down"
+    #8 button "Close"
+    #9 button "Close tab"
+    #10 button "Close tab"
+    #11 button "Close tab"
+    #12 button "Sidebars · Show sidebar (Alt+Ctrl+Z)"
+    #13 button "Reload"
+    #14 button "Account"
+    #15 button "Extensions"
+    #16 button "Firefox · Open application menu"
+    #17 field "Search with DuckDuckGo · Nikon ZR firmware"
+    #18 button "DuckDuckGo, pick a search engine · DuckDuckGo Close"
+    #19 button "Close"
+    #20 button "Show the address in the Location Bar"
+    #21 document "Nikon ZR firmware at DuckDuckGo"
+    #22 link "DuckDuckGo home"
+    #23 field "Search privately · Nikon ZR firmware"
+    #24 link "Protection. Privacy. Peace of mind."
+    #25 button "Open menu"
+    #26 button "Search"
+    #27 link "All"
+    #28 link "Images"
+    #29 link "Videos"
+    #30 link "News"
+    #31 button "More"
+    #32 link "Search Assist"
+    #33 link "Ask Duck.ai"
+    #34 button "Search Settings ✀"
+    #35 link "✀"
+    #36 button "Private"
+    #37 button "All regions"
+    #38 button "Safe search: moderate"
+    #39 button "Any time"
+    #40 row "Search domain downloadcenter.nikonimglib.com, Nikon Download Centerhttps://downloadcenter.nikonimglib.com › en › download › fw › 611.html, Nikon Download Center"
+    #41 link "Search domain downloadcenter.nikonimglib.com"
+    #42 button ""
+    #43 link "https://downloadcenter.nikonimglib.com › en › download › fw › 611.html"
+    #44 link "Nikon | Download center | ZR Firmware"
+    #45 row "Search domain nikon.co.uk, Nikonhttps://www.nikon.co.uk › en_GB › help-and-support › firmware › zr-firmware-2.00, Nikon, ZR cinema camera Firmware 2.00 update |"
+    #46 link "Search domain nikon.co.uk"
+    #47 button ""
+    #48 link "https://www.nikon.co.uk › en_GB › help-and-support › firmware › zr-firmware-2.00"
+    #49 link "ZR cinema camera Firmware 2.00 update | Nikon"
+    #50 row "Search domain onlinemanual.nikonimglib.com, Nikon Online Documentationhttps://onlinemanual.nikonimglib.com › zr › en › 30-01.html, Nikon Online Documentation, U"
+    #51 link "Search domain onlinemanual.nikonimglib.com"
+    #52 button ""
+    #53 link "https://onlinemanual.nikonimglib.com › zr › en › 30-01.html"
+    #54 link "Updating the firmware"
+    #55 button "Share Feedback"
+    #56 button "Back"
+    #57 button "Forward"
+    #58 text "DuckDuckGo home"
+    #59 text "Open menu"
+    #60 text "Protection. Privacy. Peace of mind."
+    #61 text "Private"
+    #62 text "Safe search: moderate"
+    #63 text "Any time"
+    #64 text "Share Feedback"
+Done
+  pictures took 149 150 150 160 174 204 367 ms
+
+== maker
+{"event":"app","name":"Firefox"}
+{"event":"app","name":"Firefox"}
+ok    open "https://downloadcenter.nikonimglib.com/en/index.html"  (1021 ms)  {"open":"url","opened_app":"Firefox","retargeted":true,"via":"launch"}
+ok    wait 6000  (7300 ms)  {"via":"noop"}
+ok    now  (16 ms)  {"app":"org.mozilla.firefox","asks":[],"changed_since":null,"chosen":[],"focus":{"about":"","in":null,"lines":true,"name":"Nikon | Download Center","on":false,"role":"document","web":true},"name":"Firefox","panel":false,"private":false,"trouble":null}
+ok    see  (0 ms)  Firefox: 
+    #1 tab "Sent a@b.example"
+    #2 tab "Pretend camera firmware"
+    #3 tab "Nikon ZR firmware at DuckDuckGo"
+    #4 tab "Nikon | Download Center · selected"
+    #5 button "Open a new tab (Ctrl+T)"
+    #6 button "Search and manage tabs"
+    #7 button "Minimize"
+    #8 button "Restore Down"
+    #9 button "Close"
+    #10 button "Close tab"
+    #11 button "Close tab"
+    #12 button "Close tab"
+    #13 button "Close tab"
+    #14 button "Sidebars · Show sidebar (Alt+Ctrl+Z)"
+    #15 button "Reload"
+    #16 button "Account"
+    #17 button "Extensions"
+    #18 button "Firefox · Open application menu"
+    #19 field "Search with Google or enter address · downloadcenter.nikonimglib.com/en/index.html"
+    #20 button "View site information · Verified by: DigiCert Inc"
+    #21 button "Enter Reader View"
+    #22 button "Bookmark this page (Ctrl+D)"
+    #23 document "Nikon | Download Center"
+    #24 link "Nikon"
+    #25 link "Select language"
+    #26 link "List"
+    #27 link "ZR Firmware Version 2.00"
+    #28 row ""
+    #29 cell "Index of Nikon Online Documentation Online documentation for Nikon cameras and related products can also be accessed via the Index of Nikon Online Documentation"
+    #30 link "NIKKOR Z 24-70mm f/2.8 S II Firmware Version 1.10"
+    #31 link "Index of Nikon Online Documentation"
+    #32 link "Downloading RED LUTs Compatible with ZR"
+    #33 link "NIKKOR Z 14-24mm f/2.8 S Firmware Version 1.10"
+    #34 link "Z 9 Firmware Version 5.33"
+    #35 link "Z 8 Firmware Version 3.12"
+    #36 button "Back"
+    #37 button "Forward"
+    #38 text "English \u{f105}"
+    #39 text "English"
+    #40 text "Nikon"
+    #41 text "Download CenterDownload manuals, software, and firmware for digital cameras and other imaging devices. Before proceeding, read the description, cautions, and do"
+    #42 text "Download Center"
+    #43 text "What’s New\u{f105}"
+    #44 text "What’s New"
+    #45 text "\u{f105}List"
+    #46 text "Firmware"
+    #47 text "Download manuals, software, and firmware for digital cameras and other imaging devices. Before proceeding, read the description, cautions, and download and inst"
+    #48 text "Search by Product Name"
+    #49 text "Search by Product Name"
+Done
+  pictures took 132 133 133 133 133 211 248 283 ms
+
+== switching
+{"event":"app","name":"Firefox"}
+{"event":"app","name":"Calculator"}
+ok    open "Calculator"  (1017 ms)  {"open":"app","opened_app":"Calculator","retargeted":true,"via":"activate"}
+ok    in Calculator  (0 ms)  
+{"event":"app","name":"Files"}
+ok    open "Files"  (1245 ms)  {"open":"app","opened_app":"Files","retargeted":true,"via":"activate"}
+ok    in Files  (0 ms)  
+{"event":"app","name":"Text Editor"}
+ok    open "Text Editor"  (1195 ms)  {"open":"app","opened_app":"Text Editor","retargeted":true,"via":"activate"}
+ok    in Text Editor  (0 ms)  
+{"event":"app","name":"Calculator"}
+ok    open "Calculator"  (932 ms)  {"open":"app","opened_app":"Calculator","retargeted":true,"via":"activate"}
+ok    in Calculator  (0 ms)  
+ok    fails open_not_found: open "Photoshop"  (0 ms)  open_not_found: there is no app or folder called "Photoshop" here
+Done
+  pictures took 72 81 338 437 ms
+
+== away
+{"event":"app","name":"Calculator"}
+ok    in Calculator  (0 ms)  
+Stopped("You went to Text Editor, so I stopped.")
+ok    fails the session is over: wait 9000  (6365 ms)  the session is over
+  pictures took 64 65 65 70 74 ms
+  OK    it stopped
+
+2 problem(s)

@@ -1,0 +1,84 @@
+listening on 8090
+002 turn 0 1188 tokens: 'ok'
+003 turn 0 1188 tokens: 'ok'
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 60202)
+Traceback (most recent call last):
+  File "/usr/lib64/python3.15/socketserver.py", line 694, in process_request_thread
+    self.finish_request(request, client_address)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib64/python3.15/socketserver.py", line 359, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib64/python3.15/socketserver.py", line 763, in __init__
+    self.handle()
+    ~~~~~~~~~~~^^
+  File "/usr/lib64/python3.15/http/server.py", line 476, in handle
+    self.handle_one_request()
+    ~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/lib64/python3.15/http/server.py", line 442, in handle_one_request
+    self.raw_requestline = self.rfile.readline(65537)
+                           ~~~~~~~~~~~~~~~~~~~^^^^^^^
+  File "/usr/lib64/python3.15/socket.py", line 742, in readinto
+    return self._sock.recv_into(b)
+           ~~~~~~~~~~~~~~~~~~~~^^^
+ConnectionResetError: [Errno 104] Connection reset by peer
+----------------------------------------
+005 turn 0 1188 tokens: 'ok'
+006 turn 0 1188 tokens: 'ok'
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 44042)
+Traceback (most recent call last):
+  File "/usr/lib64/python3.15/socketserver.py", line 694, in process_request_thread
+    self.finish_request(request, client_address)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib64/python3.15/socketserver.py", line 359, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib64/python3.15/socketserver.py", line 763, in __init__
+    self.handle()
+    ~~~~~~~~~~~^^
+  File "/usr/lib64/python3.15/http/server.py", line 476, in handle
+    self.handle_one_request()
+    ~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/lib64/python3.15/http/server.py", line 442, in handle_one_request
+    self.raw_requestline = self.rfile.readline(65537)
+                           ~~~~~~~~~~~~~~~~~~~^^^^^^^
+  File "/usr/lib64/python3.15/socket.py", line 742, in readinto
+    return self._sock.recv_into(b)
+           ~~~~~~~~~~~~~~~~~~~~^^^
+ConnectionResetError: [Errno 104] Connection reset by peer
+----------------------------------------
+007 turn 1 1453 tokens: 'open "Calculator"\npress escape\ntype "24*18"\npress return'
+008 turn 2 2880 tokens: 'done "24 times 18 is 432."'
+009 turn 1 2893 tokens: 'open "Text Editor"\npress ctrl+t\ntype "Buy two SD cards and charge the Komodo batteries."'
+010 turn 2 2825 tokens: 'done "It\'s in a new page."'
+011 turn 1 2818 tokens: 'press ctrl+s\ntype "shoot list"\npress return'
+012 turn 2 2824 tokens: 'done "Saved as shoot list."'
+013 turn 1 2831 tokens: 'open "Home"\npress ctrl+shift+n\ntype "Shoot Day 3"\npress return'
+014 turn 2 3033 tokens: 'done "The folder Shoot Day 3 is in your Home folder."'
+015 turn 1 3022 tokens: 'open "Downloads"'
+016 turn 2 2997 tokens: 'press #6'
+017 turn 3 3149 tokens: 'press #5'
+018 turn 4 3016 tokens: 'done "Downloads now shows the newest first."'
+019 turn 1 2988 tokens: 'open "Home"'
+020 turn 2 3055 tokens: 'press #31\npress delete'
+021 turn 1 3050 tokens: 'open "Home"'
+022 turn 2 3056 tokens: 'press #31\npress delete'
+023 turn 3 3083 tokens: 'done "Shoot Day 3 is in the trash."'
+024 turn 1 3032 tokens: 'open "Sound settings"'
+025 turn 2 2875 tokens: 'click 702 345'
+026 turn 3 2885 tokens: 'done "The volume is at half."'
+027 turn 1 2861 tokens: 'open "Color and look settings"'
+028 turn 2 2986 tokens: 'press #14'
+029 turn 3 2992 tokens: 'done "There is no orange, so I took Coral, the closest one."'
+030 turn 1 2984 tokens: 'open "http://127.0.0.1:8000/search.html?q=Nikon%20ZR%20firmware"'
+031 turn 0 212 tokens: 'yes'
+032 turn 2 3032 tokens: 'press #19'
+033 turn 3 2958 tokens: 'done "The newest firmware for the Nikon ZR is 9.87."'
+034 turn 1 2927 tokens: 'open "Text Editor"\npress ctrl+t'
+035 turn 2 2849 tokens: 'type "2 sheep, "\nwait 1000'
+036 turn 3 2869 tokens: 'type "3 sheep, "\nwait 1000'
+037 turn 1 2853 tokens: 'open "Calculator"\npress escape\ntype "24*18"\npress return'
+038 turn 2 2966 tokens: 'done "24 times 18 is 432."'
+039 turn 0 1188 tokens: 'ok'

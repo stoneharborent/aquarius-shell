@@ -1,0 +1,4 @@
+open "Calculator"
+press escape
+type "24*18"
+press return

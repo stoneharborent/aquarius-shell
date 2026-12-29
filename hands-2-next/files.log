@@ -1,0 +1,35 @@
+{"event":"app","name":"Text Editor"}
+{"event":"app","name":"Files"}
+{"error":null,"event":"did","ok":true}
+ok    open "Home"  (3200 ms)  {"open":"folder","opened_app":"Files","retargeted":true,"via":"launch"}
+{"error":null,"event":"did","ok":true}
+{"event":"picture","look":257,"ms":614}
+ok    press ctrl+shift+n  (1048 ms)  {"via":"hid-events"}
+{"error":null,"event":"did","ok":true}
+{"event":"picture","look":347,"ms":712}
+ok    type "Shoot Day 3"  (1725 ms)  {"via":"hid-events"}
+{"error":null,"event":"did","ok":true}
+{"event":"picture","look":179,"ms":383}
+ok    press return  (966 ms)  {"via":"hid-events"}
+ok    has row:Shoot Day 3  (0 ms)  row "Shoot Day 3 · selected"
+{"error":null,"event":"did","ok":true}
+{"event":"picture","look":176,"ms":379}
+ok    click [row:Shoot Day 3]  (724 ms)  {"via":"hid-events"}
+{"event":"picture","look":8,"ms":212}
+ok    now  (19 ms)  {"app":"miracleos-files","asks":[],"changed_since":null,"chosen":["Shoot Day 3"],"focus":null,"name":"Files","panel":false,"private":false,"trouble":null}
+{"event":"log","line":"confirm true: Move the folder “Shoot Day 3” to the trash?"}
+ok    ask Move the folder “Shoot Day 3” to the trash?  (6373 ms)  yes
+{"error":null,"event":"did","ok":true}
+{"event":"picture","look":178,"ms":385}
+ok    press delete  (1653 ms)  {"via":"hid-events"}
+ok    lacks row:Shoot Day 3  (0 ms)  
+{"event":"picture","look":175,"ms":378}
+ok    now  (9 ms)  {"app":"miracleos-files","asks":[],"changed_since":null,"chosen":[],"focus":null,"name":"Files","panel":false,"private":false,"trouble":null}
+{"error":null,"event":"did","ok":true}
+ok    press ctrl+z  (1368 ms)  {"via":"hid-events"}
+ok    has row:Shoot Day 3  (0 ms)  row "Shoot Day 3 · selected"
+{"event":"log","line":"confirm false: And everything else too?"}
+{"event":"picture","look":244,"ms":598}
+ok    fails no: ask And everything else too?  (4209 ms)  no
+{"event":"picture","look":182,"ms":386}
+Done

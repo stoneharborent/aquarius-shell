@@ -1,0 +1,60 @@
+{"event":"app","name":"Files"}
+{"error":null,"event":"did","ok":true}
+ok    press [row:Shoot Day 3]  (530 ms)  {"element":{"label":null,"role":"row","title":"Shoot Day 3"},"via":"ax-press"}
+{"error":null,"event":"did","ok":true}
+{"event":"picture","look":8,"ms":212}
+ok    press shift+delete  (2196 ms)  {"via":"hid-events"}
+ok    has for good?  (0 ms)  button "Keep it · Delete “Shoot Day 3” for good? This can't be undone."
+{"event":"picture","look":338,"ms":884}
+ok    now  (74 ms)  {"app":"miracleos-files","asks":["Delete “Shoot Day 3” for good?","This can't be undone."],"changed_since":null,"chosen":["Shoot Day 3"],"focus":null,"name":"Files","panel":true,"private":false,"trouble":null}
+ok    see  (0 ms)  Files: 
+    #1 button "Keep it · Delete “Shoot Day 3” for good? This can't be undone."
+    #2 button "Delete · Delete “Shoot Day 3” for good? This can't be undone."
+    #3 text "This can't be undone. · Delete “Shoot Day 3” for good? This can't be undone."
+{"error":null,"event":"did","ok":true}
+ok    press [Keep it]  (2895 ms)  {"element":{"label":null,"role":"button","title":"Keep it"},"via":"ax-press"}
+ok    lacks for good?  (0 ms)  
+{"event":"picture","look":1155,"ms":1777}
+ok    now  (184 ms)  {"app":"miracleos-files","asks":[],"changed_since":null,"chosen":["Shoot Day 3"],"focus":null,"name":"Files","panel":false,"private":false,"trouble":null}
+{"error":null,"event":"did","ok":true}
+ok    press shift+delete  (2943 ms)  {"via":"hid-events"}
+{"event":"picture","look":340,"ms":889}
+ok    now  (76 ms)  {"app":"miracleos-files","asks":["Delete “Shoot Day 3” for good?","This can't be undone."],"changed_since":null,"chosen":["Shoot Day 3"],"focus":null,"name":"Files","panel":true,"private":false,"trouble":null}
+{"error":null,"event":"did","ok":true}
+ok    press escape  (2872 ms)  {"via":"hid-events"}
+ok    lacks for good?  (0 ms)  
+{"error":null,"event":"did","ok":true}
+{"event":"picture","look":1151,"ms":1774}
+ok    press shift+delete  (2878 ms)  {"via":"hid-events"}
+ok    has for good?  (0 ms)  button "Keep it · Delete “Shoot Day 3” for good? This can't be undone."
+{"error":null,"event":"did","ok":true}
+{"event":"picture","look":1073,"ms":1658}
+ok    press [button:Delete]  (1880 ms)  {"element":{"label":null,"role":"button","title":"Delete"},"via":"ax-press"}
+ok    lacks row:Shoot Day 3  (0 ms)  
+ok    see  (0 ms)  Files: 
+    #1 button "New"
+    #2 button "Home"
+    #3 tab "Grid · selected"
+    #4 tab "List"
+    #5 tab "Columns"
+    #6 button "Close"
+    #7 button "Put away"
+    #8 button "Fill the screen"
+    #9 row "Desktop"
+    #10 row "Documents"
+    #11 row "Downloads"
+    #12 tab "Give it a folder"
+    #13 tab "Home · selected"
+    #14 tab "Documents"
+    #15 row "Music"
+    #16 row "Pictures"
+    #17 row "Projects"
+    #18 tab "Downloads"
+    #19 tab "Trash"
+    #20 row "Public"
+    #21 row "Templates"
+    #22 row "Videos"
+    #23 text "Short film"
+    #24 text "This computer"
+{"event":"picture","look":484,"ms":861}
+Done

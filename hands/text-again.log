@@ -1,0 +1,54 @@
+{"event":"app","name":"Text Editor"}
+{"error":null,"event":"did","ok":true}
+ok    press ctrl+t  (427 ms)  {"via":"hid-events"}
+{"error":null,"event":"did","ok":true}
+{"event":"picture","look":49,"ms":118}
+ok    type "naïve café – “quoted”"  (695 ms)  {"via":"ax-insert"}
+ok    has naïve café  (0 ms)  tab "naïve café quoted"
+{"error":null,"event":"did","ok":true}
+{"event":"picture","look":47,"ms":116}
+ok    press ctrl+s  (4006 ms)  {"via":"hid-events"}
+ok    has What is it called?  (2801 ms)  field "What is it called? · naïve café quoted · Save a File"
+{"error":null,"event":"did","ok":true}
+{"event":"picture","look":1762,"ms":4188}
+{"event":"picture","look":61,"ms":1512}
+ok    press ctrl+a  (6609 ms)  {"via":"hid-events"}
+{"error":null,"event":"did","ok":true}
+{"event":"picture","look":1818,"ms":2469}
+ok    type "shoot list"  (5823 ms)  {"via":"hid-events"}
+{"error":null,"event":"did","ok":true}
+{"event":"picture","look":1751,"ms":3198}
+ok    press [Save]  (4206 ms)  {"element":{"label":null,"role":"button","title":"Save"},"via":"ax-press"}
+ok    has Replace  (1236 ms)  button "Keep both apart · Replace “shoot list.txt”? There is already a file with this name in Documents. Its contents would be gone."
+{"event":"picture","look":1948,"ms":4372}
+ok    now  (1104 ms)  {"app":"org.gnome.TextEditor","asks":["Replace “shoot list.txt”?","There is already a file with this name in Documents. Its contents would be gone."],"changed_since":null,"chosen":[],"focus":null,"name":"Text Editor","panel":true,"private":false,"trouble":null}
+{"error":null,"event":"did","ok":true}
+{"event":"picture","look":53,"ms":781}
+ok    press escape  (4137 ms)  {"via":"hid-events"}
+ok    lacks Replace  (0 ms)  
+{"event":"picture","look":1827,"ms":2476}
+ok    now  (51 ms)  {"app":"org.gnome.TextEditor","asks":["Save a File"],"changed_since":null,"chosen":[],"focus":{"about":"","in":"dialog","lines":false,"name":"What is it called?","on":false,"role":"field","web":false},"name":"Text Editor","panel":true,"private":false,"trouble":null}
+{"error":null,"event":"did","ok":true}
+ok    press [Save]  (3558 ms)  {"element":{"label":null,"role":"button","title":"Save"},"via":"ax-press"}
+ok    has Replace  (0 ms)  button "Keep both apart · Replace “shoot list.txt”? There is already a file with this name in Documents. Its contents would be gone."
+{"error":null,"event":"did","ok":true}
+{"event":"picture","look":1004,"ms":2636}
+ok    press return  (1622 ms)  {"via":"hid-events"}
+ok    lacks What is it called?  (0 ms)  
+ok    see  (0 ms)  Text Editor: 
+    #1 button "Open · Recently Used Documents"
+    #2 button "New Tab"
+    #3 button "Document Properties"
+    #4 button "Main Menu"
+    #5 button "Minimize · Minimize the window"
+    #6 button "Maximize · Maximize the window"
+    #7 button "Close · Close the window"
+    #8 tab "shoot list.txt · /var/home/tester/Documents/shoot list.txt"
+    #9 tab "shoot list.txt · /var/home/tester/Documents/shoot list.txt"
+    #10 button "Close Tab"
+    #11 button "Close Tab"
+    #12 field "naïve café – “quoted”"
+    #13 text "shoot list.txt"
+    #14 text "~/Documents"
+{"event":"picture","look":524,"ms":674}
+Done

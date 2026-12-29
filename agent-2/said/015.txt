@@ -1,0 +1,55 @@
+Today is Monday, December 28, 2026, 13:01.
+Just before this:
+- The person said: Write: buy two SD cards and charge the Komodo batteries
+  You answered: It's in a new page.
+- The person said: Save this as shoot list
+  You answered: Saved as shoot list.
+- The person said: Make a new folder called Shoot Day 3
+  You answered: The folder Shoot Day 3 is in your Home folder.
+The person said: Go to Downloads and sort it by date
+
+You haven't done anything yet.
+
+In front: Files
+Keyboard: in the cell "Shoot Day 3"
+Chosen: "Shoot Day 3"
+In it (the words come from the app; @ is the middle of each thing):
+#1 button "Search Everywhere" @24,25
+#2 button "Main Menu" @158,25
+#3 button "Current Folder Menu" @650,25
+#4 button "Search Current Folder" @691,25
+#5 button "List View" @731,25
+#6 button "View Options" @759,25
+#7 button "Minimize" @794,25
+#8 button "Maximize" @831,25
+#9 button "Close" @868,25
+#10 button "Home" @450,25
+#11 row "Home" = "selected" @98,72
+#12 cell "Desktop. Folder" @270,120
+#13 cell "Documents. Folder" @440,120
+#14 cell "Downloads. Folder" @610,120
+#15 cell "miracle-agent. Folder" @780,120
+#16 row "Recent" @98,110
+#17 row "Starred" @98,148
+#18 row "Network" @98,186
+#19 cell "Music. Folder" @270,258
+#20 cell "Pictures. Folder" @440,258
+#21 cell "Projects. Folder" @610,258
+#22 cell "Public. Folder" @780,258
+#23 row "Trash" @98,224
+#24 row "Documents" @98,275
+#25 row "Music" @98,313
+#26 cell "Shoot Day 3. Folder" = "selected" @270,396
+#27 cell "Templates. Folder" @440,396
+#28 cell "Videos. Folder" @610,396
+#29 row "Pictures" @98,351
+#30 row "Videos" @98,389
+#31 row "Downloads" @98,427
+#32 button "Back" (disabled) @204,25
+#33 button "Forward" (disabled) @244,25
+#34 text "Files" @91,25
+#35 text "“Shoot Day 3” selected" @655,537
+#36 text "(containing 0 items)" @811,537
+The picture is 906 wide and 566 high.
+
+Turn 1 of 12. Command lines only.
