@@ -15,6 +15,8 @@
 //     the field, where the next one would be written behind it. It also does that when an add-on
 //     looks at every page and the first one needs a process of its own. So as soon as it is clear
 //     what came of an address, the field says again where somebody is.
+//   - The page in front may want to save something first, and one that is busy takes its time for
+//     that. Firefox shows nothing then, as if Return had been forgotten.
 //   - A site can't be reached. Firefox has a page that says so, and brings it a moment later.
 // =============================================================================
 import { isAsleep } from "./pages.mjs";
@@ -22,7 +24,9 @@ import { NEWS } from "./sync.mjs";
 
 const { STATE_START, STATE_STOP, STATE_IS_NETWORK } = Ci.nsIWebProgressListener;
 const PATIENCE = 10000;                 // how long it may take until something begins to load, on a busy computer, too
-const SOON = 1000;                      // and until Firefox says that a site can't be reached
+const SOON = 1000;                      // until Firefox says that a site can't be reached
+const LONG = 60000;                     // and until a busy page lets go
+const RETURN = "urlbar-user-start-navigation", IS_OTHER = /^(?!https?:)[a-z][a-z\d+.-]*:/i; // no page may come of these
 const asked = new WeakMap();            // the addresses, by the browser they are for
 const others = new WeakSet();           // the browsers that a page opened
 
@@ -35,15 +39,16 @@ export const isComing = tab => tab.hasAttribute("busy") || asked.has(tab.linkedB
 // Nothing is in it and nothing will be, unless somebody goes somewhere.
 export const isFree = tab => !isComing(tab) && !others.has(tab.linkedBrowser) && tab.ownerDocument.defaultView.isBlankPageURL(tab.linkedBrowser.currentURI.spec);
 
+const forget = browser => asked.delete(browser) && Services.obs.notifyObservers(null, NEWS);
 export function ask(browser, address, patience = PATIENCE) {
     const { gBrowser, setTimeout } = browser.ownerDocument.defaultView;
     asked.set(browser, address);
-    setTimeout(() => {
-        if (asked.get(browser) === address && !gBrowser.getTabForBrowser(browser)?.hasAttribute("busy")) {
-            asked.delete(browser);
-            Services.obs.notifyObservers(null, NEWS);
-        }
-    }, patience);
+    setTimeout(() => asked.get(browser) === address && !gBrowser.getTabForBrowser(browser)?.hasAttribute("busy") && forget(browser), patience);
+}
+// Somebody has changed their mind.
+export function stop({ gBrowser, BrowserCommands }) {
+    BrowserCommands.stop();
+    forget(gBrowser.selectedBrowser);
 }
 export function openedByPage(browser, address) {
     others.add(browser);
@@ -69,6 +74,23 @@ export function watch(window) {
         learn(browser);
         fresh.delete(browser);
     });
+    // Somebody pressed Return, and right after that Firefox puts the address where `typedIn` finds it. If nothing keeps
+    // the page in front, it already loads by then.
+    const goes = () => {
+        const { selectedTab: tab, selectedBrowser: browser } = gBrowser;
+        if (!gURLBar.focused)
+            return;
+        Promise.resolve().then(() => {
+            if (tab.hasAttribute("busy") || !typedIn(browser) || IS_OTHER.test(typedIn(browser)))
+                return;
+            ask(browser, typedIn(browser), LONG);
+            Services.obs.notifyObservers(null, NEWS);
+        });
+    };
+    Services.obs.addObserver(goes, RETURN);
+    window.addEventListener("unload", () => Services.obs.removeObserver(goes, RETURN), { once: true });
+    // "Leave this page?" For whoever stays, nothing is on its way any more.
+    gBrowser.addEventListener("DOMModalDialogClosed", ({ target: browser, detail }) => detail?.promptType === "beforeunload" && !detail.areLeaving && forget(browser));
     // The address has done its work, so it leaves the field. Somebody may have typed something else in
     // the meantime. That stays, and so do the words of a search: Firefox has put them back there.
     const clear = browser => {

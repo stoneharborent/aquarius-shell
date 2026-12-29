@@ -9,6 +9,7 @@
 // The field for the address is Firefox's. While nobody types in it, ours lies over it and
 // says in plain words where somebody is.
 // =============================================================================
+import { stop } from "../coming.mjs";
 import { onlyWhatIsTyped } from "../typed.mjs";
 import { closedRows, nameRows, shareRows } from "./menus.mjs";
 import { openSite } from "./site.mjs";
@@ -51,7 +52,7 @@ export class Head {
         this.lock.addEventListener("dragstart", event => window.gIdentityHandler.onDragStart(event));
         this.before = pieces.make("span.our-before");
         this.host = pieces.make("span.our-host");
-        this.again = pieces.button("our-again", "", event => this.loads ? BrowserCommands.stop() : BrowserCommands.reload(event));
+        this.again = pieces.button("our-again", "", event => this.loads ? stop(window) : BrowserCommands.reload(event));
         this.said = pieces.make("span.our-said", { role: "status" });
         this.address = pieces.make("div.our-address", {}, pieces.make("div.our-where", {}, this.lock, pieces.make("span.our-line", {}, pieces.make("bdi.our-whole", { dir: "ltr" }, this.before, this.host))), this.said, this.again);
         document.getElementById("urlbar-container").append(this.address);

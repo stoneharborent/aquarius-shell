@@ -41,6 +41,8 @@ const PICTURE = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUl
 const PAGES = {
     docs: '<p><a id="on" href="/lens?size=40&gclid=me">The lens</a></p><p><a id="own" href="/order" target="_blank">The order</a> <a id="written" onclick="fill(\'\')">Invoice</a> <a id="named" onclick="fill(\'about:blank#bank.example\')">Receipt</a></p><script>const fill = address => { const { document: one } = window.open(address); one.title = "bank.example"; one.body.append("Invoice"); };</script><p><a id="file" href="/clips.zip" download>The clips</a></p><p><button onclick="open(\'/order\', \'\', \'width=520,height=430\')">Order</button></p>',
     pushy: "<script>addEventListener('load', () => open('/offer'))</script>",
+    // It wants to save something when somebody leaves, and it takes a while.
+    budget: "<script>addEventListener('beforeunload', () => { const end = Date.now() + 2500; while (Date.now() < end); })</script>",
     addons: '<a href="/sheets.xpi">Add it</a>',
     news: `<link rel=icon href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"><circle cx="8" cy="8" r="8"/></svg>'>`,
 };
@@ -695,6 +697,17 @@ try {
     await firefox.run(() => { window.starts = 0; });
     await link(site("ticket"));
     await sees("beside a page it gets one of its own, and nothing else is seen or has the keys on the way", [["docs", "location", "mail", "news", "tide", "**ticket**"], 0, true], async () => [await one("pages"), ...await arrives()]);
+    await press(CMD, "w");
+    await click(".our-page", "docs");
+
+    // --- a page that is slow to leave ---------------------------------------------------------------------------------------------------------------
+    await begin();
+    await go(site("budget", HOSTS[0]));
+    const waits = () => firefox.run(() => gBrowser.currentURI.filePath === "/budget" && !gBrowser.selectedTab.hasAttribute("busy"));
+    await write(site("docs"));
+    await sees("Return counts at once, also while the page in front is busy with something", [["", "127.0.0.1", "Stop"], true], async () => [await one("onItsWay"), await waits()]);
+    await click(".our-again");
+    await sees("whoever stops it stays there", ["Load it again", true, "valid"], async () => [(await one("onItsWay"))[2], await waits(), (await inField())[1]]);
     await press(CMD, "w");
     await click(".our-page", "docs");
 

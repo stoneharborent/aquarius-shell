@@ -50,6 +50,9 @@ the site that opened it, or an add-on.
 search engine from the settings, wherever you are. Under the field you see pages that you know, and
 the answer to a sum like 24*60. Nothing of what you type goes to anybody before you press Return.
 
+**The line shows at once where you are going,** also while the page in front is still busy, for
+example because it saves something. The cross in the line stops that, and you stay.
+
 **After a search your words are still there.** The line shows the search engine, as it shows every
 other site. Click it, and the words are in the field again, so that you can change them.
 
@@ -320,7 +323,7 @@ journalctl --user -t miracleos-browser --since today | grep MiracleOS:
 | `node tests/browser-projects-tests.mjs /usr/lib64/firefox` | A day with projects: links from other apps, windows that close and come back, also beside a private one, and what somebody does on the phone meanwhile | Linux with Firefox |
 | `node tests/browser-shown-tests.mjs /usr/lib64/firefox` | What a window gets to show, the way to another project, adding and removing favorites, and the history: searching it, and clearing it | Linux with Firefox |
 | `node tests/browser-app-tests.mjs /usr/lib64/firefox` | The whole browser: its name and its picture, its promises, who it talks to, when Bitwarden comes and what it gets to know, and whether this Firefox still has every part that we use | Linux with Firefox |
-| `node tests/browser-window-tests.mjs /usr/lib64/firefox` | The window, used with keys and a mouse: opening, closing and pulling pages, the address, the Tab key, favorites, history, settings, the lock, a download, a picture that is pulled out of a page, private and small windows, the windows of an add-on, links from other apps and from other pages, by day and by night, the names of the buttons, and what somebody sees when a part of it breaks | Linux with Firefox |
+| `node tests/browser-window-tests.mjs /usr/lib64/firefox` | The window, used with keys and a mouse: opening, closing and pulling pages, the address, the Tab key, a page that is slow to leave, favorites, history, settings, the lock, a download, a picture that is pulled out of a page, private and small windows, the windows of an add-on, links from other apps and from other pages, by day and by night, the names of the buttons, and what somebody sees when a part of it breaks | Linux with Firefox |
 
 None of them needs the internet, and none touches your own Firefox. One after the other they
 take about two minutes.
