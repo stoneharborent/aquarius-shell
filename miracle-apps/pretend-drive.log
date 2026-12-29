@@ -1,0 +1,8 @@
+ready
+POST /ask {"server":"http://192.168.1.20:8787","name":"673e0cdf49e9","choose":true}
+POST /login {"server":"http://192.168.1.20:8787","email":"you@example.com","password":"not written down","name":"673e0cdf49e9","choose":true}
+POST /link {"id":"9003819d-2800-4fad-b921-422e04edadbd","prefer":"proxy"}
+POST /link {"id":"aeb9a30d-c83d-4944-a2c2-766b86140afc","prefer":"proxy"}
+POST /link {"id":"07ccb218-197e-4149-ad78-377c0c172dd2","prefer":"proxy"}
+POST /link {"id":"7ba1e1c8-1326-4d9e-9d7f-bca3f71cdc4b","prefer":"proxy"}
+POST /choice {"keep":["b430dd8d-6a24-445a-b42b-c18cbed579b8"]}
