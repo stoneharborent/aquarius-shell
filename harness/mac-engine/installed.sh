@@ -232,42 +232,52 @@ if [ "${ONLY}" = browser ]; then
     }
     write() { me env AQ_HOLD=0.05 timeout 120 python3 /harness/more/hands.py "$@"; }
     go() { write chord Control l + type "$1" + key Return; sleep "${2:-3}"; }
-    say "Where the settings send somebody who wants a password app"
-    hand chord Control ,; sleep 2; shot w01-settings
-    hand wheel 760 560 30; sleep 2; shot w02-further-down
-    press "Open: Add-ons"; sleep 4; shot w03-page-for-add-ons
-    tap "Look for one"; sleep 12; shot w04-mozilla; link "?" | head -n 40
-    say "Looking for Bitwarden there"
-    tap "field"; write type bitwarden; sleep 3; shot w05-typed; write key Return; sleep 10; shot w06-found
-    link "?" | grep -i warden | head -n 12
-    tap "Bitwarden Password Manager*|Bitwarden*"; sleep 9; shot w07-bitwarden
-    if ! link "?" | grep -q "Add to Firefox"; then go addons.mozilla.org/en-US/firefox/addon/bitwarden-password-manager/ 12; shot w07-typed; fi
-    say "Adding it"
-    tap "Add to Firefox"; sleep 10; shot w08-asked; press "?" | tail -n 30
-    press "Add"; sleep 6; shot w09-added; press "?" | tail -n 30
-    press "OK*" > /dev/null; sleep 1; shot w10-done
-    say "And one that our rules don't name"
-    go addons.mozilla.org/en-US/firefox/addon/1password-x-password-manager/ 12; shot w11-onepassword
-    tap "Add to Firefox"; sleep 10; shot w12-asked
-    press "Add"; sleep 7; shot w13-added
-    say "The buttons beside the address"
-    press "?" | grep -i "warden\|password"; press "Bitwarden*"; sleep 6; shot w14-window-of-bitwarden; hand key Escape; sleep 1
-    hand chord Control ,; sleep 2; hand wheel 760 560 30; sleep 2; shot w15-settings
-    press "Open: Add-ons"; sleep 4; shot w16-page-for-add-ons; link "?" | head -n 40
-    say "By day"
-    me sed -i 's/"project": "short-film",/"project": "short-film", "look": "light",/' "${home}/.config/miracleos/desktop.json"; sleep 5; shot w17-day
-    say "Taking one away again"
-    tap "More Options*|More options*"; sleep 2; shot w18-menu; link "?" | tail -n 25
-    tap "Remove"; sleep 3; shot w19-sure; press "?" | tail -n 25
-    press "Remove"; sleep 3; shot w20-gone
-    say "A sign-in page, with a password app there"
-    go github.com/login 8; shot w21-github
-    say "An address on a page with the results of another engine"
-    go "www.bing.com/search?q=nikon+zr" 9; shot w22-bing
-    hand chord Control l; sleep 1; shot w23-field; write type frame.io; sleep 2; shot w24-rows; write key Return; sleep 9; shot w25-there
-    go "www.google.com/search?q=nikon+zr" 9; shot w26-google
-    go "nofilmschool.com" 9; shot w27-there
-    hand chord Control l; write type "24*60"; sleep 2; shot w28-sum; hand key Escape
+    doing() {
+        echo "  who is busy ($1):"
+        root mac top -H -b -d 3 -n 2 -w 160 | awk '/^top/ {n++} n == 2' | sed -n '3,24p' | cut -c1-130 | sed 's/^/    /'
+    }
+    # What the first thread of every process of the browser is doing, with the names of its functions.
+    stacks() {
+        root -i mac bash -s <<'IN' > "${OUT}/$1.txt" 2>&1
+for pid in $(pgrep -f '^/usr/lib(64)?/(miracleos-browser|firefox)/firefox'); do
+    echo "=== ${pid}  $(cut -d' ' -f3 "/proc/${pid}/stat")  $(cat "/proc/${pid}/comm")  $(tr '\0' ' ' < "/proc/${pid}/cmdline" | rev | cut -c1-60 | rev)"
+    timeout 40 eu-stack -1 -p "${pid}" -n 70 2>&1 | cut -c1-170 | head -n 72
+done
+IN
+        wc -l "${OUT}/$1.txt"
+    }
+    say "An address typed on Google's results"
+    go "www.google.com/search?q=nikon+zr" 9; shot g01-google; doing "Google's results are there"
+    go nofilmschool.com 8; shot g02-typed; doing "an address was typed"; stacks g02-stacks
+    sleep 12; shot g03-later; doing "later"; stacks g03-stacks
+    say "Does the window itself still answer?"
+    press "Call sheet, day 3"; sleep 2; shot g04-another-page
+    hand chord Control l; write type frame.io + key Return; sleep 9; shot g05-frame
+    weigh "Then"
+    say "The same site from an empty page"
+    hand chord Control t; sleep 1; go nofilmschool.com 10; shot g06-from-an-empty-page
+    say "Google's results, and then another site"
+    hand chord Control t; sleep 1; go "www.google.com/search?q=lens+rental" 9; shot g07-google; go frame.io 9; shot g08-frame; stacks g08-stacks
+    say "Google's results, and then a link in them"
+    hand chord Control t; sleep 1; go "www.google.com/search?q=no+film+school" 9; shot g09-google
+    link "?" | head -n 60
+    say "The same with Firefox itself"
+    type_in bash -c 'mkdir -p /tmp/plain && cat > /tmp/plain/user.js' <<'JS'
+user_pref("browser.aboutwelcome.enabled", false);
+user_pref("browser.preonboarding.enabled", false);
+user_pref("browser.startup.homepage_override.mstone", "ignore");
+user_pref("browser.shell.checkDefaultBrowser", false);
+user_pref("datareporting.policy.dataSubmissionPolicyBypassNotification", true);
+JS
+    me systemd-run --user --quiet --collect --setenv=MOZ_ENABLE_WAYLAND=1 /usr/lib64/firefox/firefox --no-remote --profile /tmp/plain "https://www.google.com/search?q=nikon+zr"
+    sleep 25; shot g10-firefox; doing "Firefox itself"
+    go nofilmschool.com 8; shot g11-typed; doing "an address was typed in Firefox itself"; stacks g11-stacks
+    sleep 12; shot g12-later
+    say "Which words are wrong"
+    ask xdg-open ${at}/write.html; sleep 5; shot g13-write
+    hand click 640 330; write type "We recieve the footge tommorow in the color of the sea."; sleep 3; shot g14-words
+    hand rightclick 470 330; sleep 2; shot g15-menu; hand key Escape
+    root mac sh -c 'rpm -qa | grep -i "hunspell\|hyphen\|enchant" | sort; ls /usr/share/hunspell /usr/share/myspell 2> /dev/null | head -n 20'
     weigh "After all of it"
     say "What it said"
     root mac journalctl -b --no-pager > "${OUT}/journal.txt"

@@ -6,6 +6,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 LOOK = "<style>:root{color-scheme:light dark}body{font:17px/1.6 sans-serif;max-width:720px;margin:48px auto;padding:0 24px}td{padding:4px 28px 4px 0}button,select,input{font:inherit;padding:8px 14px}</style>"
 PAGES = {
+    "write.html": ("Notes", "<h1>Notes for the edit</h1><textarea lang=en rows=6 autofocus style='width:100%;font:17px/1.6 sans-serif'></textarea>"),
     "index.html": ("Call sheet, day 3", """<h1>Call sheet, day 3</h1><p>Tower and tide line. Sunset is at 4:52 PM, so the last setup has to be ready at 4:20.</p>
         <table><tr><td>2:00 PM<td>Crew at the parking lot<tr><td>2:30 PM<td>Scene 4, the tower<tr><td>4:20 PM<td>Scene 7, the tide line</table>
         <p><a href="permit.html">The permit</a> and <a href="order.html" target="_blank">the lens order</a></p>"""),
