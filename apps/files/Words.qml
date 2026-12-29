@@ -63,7 +63,8 @@ Singleton {
 
     // Why there is nothing to see in a folder.
     function nothingIn(wrong: string, bin: bool): string {
-        return ({ gone: qsTr("This folder isn't there any more."), closed: qsTr("This folder is closed for you."), slow: qsTr("No answer yet. A drive may be waking up.") })[wrong] || wrong
+        return ({ gone: qsTr("This folder isn't there any more."), closed: qsTr("This folder is closed for you."), slow: qsTr("No answer yet. A drive may be waking up."),
+            broken: qsTr("This can't be read any more. The card or drive has an error here.") })[wrong] || wrong
             || (bin ? qsTr("The Trash is empty.") : qsTr("Nothing in here yet."));
     }
 
@@ -133,7 +134,7 @@ Singleton {
         return ({ gone: qsTr("it isn't there any more"), closed: qsTr("it is closed for you"), locked: qsTr("nothing can be written there"),
             cannot: qsTr("this kind of file can't go there"), inside: qsTr("a folder can't go into itself"), large: qsTr("it is larger than 4 GB, and that drive can't take files that large"),
             changed: qsTr("it changed while it was being copied"), newer: qsTr("it was saved again in the meantime, and only the older one has arrived"),
-            filled: qsTr("there is something new in it"), far: qsTr("your Drive can't be reached right now"), taken: qsTr("something else has that name there"),
+            broken: qsTr("the card or drive has an error there"), name: qsTr("a name like that can't be opened on this computer"), filled: qsTr("there is something new in it"), far: qsTr("your Drive can't be reached right now"), taken: qsTr("something else has that name there"),
             loose: qsTr("only folders can lie directly in Miracle Drive, so put it into one of them"), needed: qsTr("Miracle Drive keeps your files there"), away: qsTr("it is only in your Drive, so it isn't in the zip") })[reason] || reason;
     }
     function wrongName(what: string, name: string): string {

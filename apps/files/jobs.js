@@ -23,9 +23,9 @@
 import Gio from "gi://Gio";
 import GLib from "gi://GLib";
 
-import { complain, later, say, wait, within } from "../talk.js";
+import { complain, later, run, say, wait, within } from "../talk.js";
 import * as Cloud from "./cloud.js";
-import { BIN, LOOK, awayAt, children, entry, fileOf, isGone, isStopped, kindOf, knock, pathOf, plan } from "./folders.js";
+import { BIN, HOME, LOOK, awayAt, children, entry, everything, fileOf, isBroken, isGone, isListed, isStopped, kindOf, knock, pathOf, plan } from "./folders.js";
 import * as Unfinished from "./unfinished.js";
 
 const { FileCopyFlags: How, FileType: Type, IOErrorEnum: Wrong } = Gio;
@@ -102,7 +102,7 @@ async function stillThere(job) {
     throw new Over("unplugged");
 }
 
-const REASONS = new Map([[Wrong.NOT_FOUND, "gone"], [Wrong.PERMISSION_DENIED, "closed"], [Wrong.READ_ONLY, "locked"], [Wrong.NOT_SUPPORTED, "cannot"]]);
+const REASONS = new Map([[Wrong.PERMISSION_DENIED, "closed"], [Wrong.READ_ONLY, "locked"], [Wrong.NOT_SUPPORTED, "cannot"]]);
 const ANSWERS = { 404: "gone", 409: "taken", 502: "far", 503: "far" };     // of Miracle Drive
 async function fail(job, file, error) {
     if (error instanceof Over || error instanceof Stopped)
@@ -112,8 +112,10 @@ async function fail(job, file, error) {
     if (is(error, Wrong.NO_SPACE))
         throw new Over("full");
     await stillThere(job);
-    job.wrong.push({ path: pathOf(file), why: [...REASONS].find(([kind]) => is(error, kind))?.[1] ?? ANSWERS[error.status] ?? error.message });
+    job.wrong.push({ path: pathOf(file), why: isGone(error) ? await missing(file) : [...REASONS].find(([kind]) => is(error, kind))?.[1] ?? ANSWERS[error.status] ?? (isBroken(error) ? "broken" : error.message) });
 }
+// On a drive from a Mac there may be a name that can't be opened here.
+const missing = async file => await isListed(file) ? "name" : "gone";
 // Miracle Drive keeps its files in this folder, or in one that lies in it. With another name
 // or somewhere else, nothing in it would come to the other devices any more. So it stays.
 function stays(job, path) {
@@ -139,6 +141,7 @@ async function carry(job, big, work) {
         if (job.stop.is_cancelled())
             throw new Stopped();
         job.began = GLib.get_monotonic_time();
+        job.since = Math.floor(Date.now() / 1000);
         tell(job, "busy");
         await work();
     } catch (error) {
@@ -293,22 +296,26 @@ async function awayIn(job, folder, fresh) {
 }
 const known = async (job, file) => await infoOf(file) ?? (await awayIn(job, file.get_parent())).get(file.get_basename()) ?? null;
 // Everything in a folder, by name. What comes or leaves in this very moment is in one of the
-// two answers, so nothing is missed.
-async function inside(job, folder, info, odd = () => {}) {
+// two answers, so nothing is missed. Of a card that is dying it is all that can still be read, and `odd` hears
+// of the rest: (error, what it is about). Without `odd` it is only a look, to know how much it will be.
+async function inside(job, folder, info, odd = null) {
     const before = await awayIn(job, folder, true), all = new Map();
+    const files = odd ? everything(folder, WISH, job.stop, LINKS, (error, one) => odd(error, folder.get_child(one.get_name()))) : children(folder, WISH, job.stop, LINKS);
     try {
-        for await (const some of children(folder, WISH, job.stop, LINKS)) {
+        for await (const some of files) {
             for (const one of some) {
                 try {
                     all.set(one.get_name(), one);
                 } catch (error) {
-                    await odd(error);   // a name in letters that this century doesn't use
+                    await odd?.(error, folder);     // a name in letters that this century doesn't use
                 }
             }
         }
     } catch (error) {
-        if (!idOf(info) || !isGone(error))
+        if (error instanceof Over || error instanceof Stopped || isStopped(error))
             throw error;
+        if (!idOf(info) || !isGone(error))
+            await odd?.(error, folder);
     }
     for (const [name, one] of [...before, ...await awayIn(job, folder, true)])
         if (!all.has(name))
@@ -618,7 +625,7 @@ async function bringOver(job, from, info, folder, name, target, answer, makeRoom
         return fail(job, file, error);
     };
     try {
-        for (const [each, one] of await inside(job, from, info, error => lacks(from, error))) {
+        for (const [each, one] of await inside(job, from, info, (error, file) => lacks(file, error))) {
             const file = from.get_child(each);
             try {
                 whole = await put(job, file, one, at, target, into ? answer.inside.get(each) ?? { how: "" } : null) && whole;
@@ -688,21 +695,32 @@ export async function transfer(kind, wished, to, twin = "", kept = false) {
         job.drives = [{ ...await driveOf(pathOf(top)), to: true }, await driveOf(pathOf(await ground(fileOf(from))))].filter(drive => drive.disk !== "");
         const around = await diskAround(top);
         let far = false, rest = false, elsewhere = false;
+        const disks = new Map();        // the ones that something comes from, each with a path there
         for (const path of paths) {
             if (job.moving && stays(job, path))
                 continue;
-            const file = fileOf(path), info = job.moving ? await toMove(job, file) : await known(job, file);
-            // A folder in itself would never end. And a file that lies beside the folders of
-            // Miracle Drive would look safe, but it would never be sent.
-            const why = !info ? "gone" : isFolder(info) ? plan.isInside(to, path) && "inside" : there && !target.cloud && "loose";
-            if (why) {
-                job.wrong.push({ path, why });
-                continue;
+            const file = fileOf(path);
+            try {
+                const info = job.moving ? await toMove(job, file) : await known(job, file);
+                // A folder in itself would never end. And a file that lies beside the folders of
+                // Miracle Drive would look safe, but it would never be sent.
+                const why = !info ? await missing(file) : isFolder(info) ? plan.isInside(to, path) && "inside" : there && !target.cloud && "loose";
+                if (why) {
+                    job.wrong.push({ path, why });
+                    continue;
+                }
+                const answer = await foresee(job, file, info, folder, target, false), disk = await diskOf(file);
+                elsewhere ||= await diskAround(file) !== around;
+                rest ||= !(job.moving && target.cloud) && await restOf(job, file) !== null;
+                far ||= disk !== target.disk;
+                disks.set(disk, path);
+                sources.push([file, info, answer]);
+            } catch (error) {
+                // One that can't be read doesn't hold up the others.
+                if (error instanceof Far)
+                    throw error;
+                await fail(job, file, error);
             }
-            sources.push([file, info, await foresee(job, file, info, folder, target, false)]);
-            far ||= await diskOf(file) !== target.disk;
-            elsewhere ||= await diskAround(file) !== around;
-            rest ||= !(job.moving && target.cloud) && await restOf(job, file) !== null;
         }
         // What is left out isn't counted as copied.
         const wanted = sources.filter(source => source[2].how !== "skip");
@@ -739,6 +757,8 @@ export async function transfer(kind, wished, to, twin = "", kept = false) {
         }
         if (far || job.fetches)
             await finish(job, to);
+        if (kind === "copy" || far)
+            await doubt(job, disks, far);
         await letGo(job);
     });
 }
@@ -752,7 +772,42 @@ export async function drop(paths, to) {
 // mean that somebody can unplug the drive.
 async function finish(job, path) {
     tell(job, "ending");
-    await later(Gio.Subprocess.new(["sync", "-f", path], Gio.SubprocessFlags.STDERR_SILENCE), "wait_check_async", job.stop);
+    try {
+        await later(Gio.Subprocess.new(["sync", "-f", path], Gio.SubprocessFlags.STDERR_SILENCE), "wait_check_async", job.stop);
+    } catch (error) {
+        if (isStopped(error))
+            throw error;
+        await stillThere(job);
+        throw new Over("spoiled");
+    }
+}
+// A folder on a memory card with a bad spot only looks shorter: some clips aren't in it, and no program hears
+// of that, neither the window nor this one. When it is deleted, it even counts as empty. But the system notes
+// every error of a drive. So it is asked about all that something came from, and then nothing is taken off them.
+async function doubt(job, disks, isFar) {
+    const own = await diskOf(fileOf(HOME));
+    for (const [disk, path] of disks) {
+        // The disk of the computer is never plugged in, so there it is about this job only.
+        const isOwn = disk === own, name = isOwn && !isFar ? "" : await hadErrors(pathOf(await ground(fileOf(path))), isOwn, job.since);
+        if (name === "")
+            continue;
+        job.wrong.push({ path, why: "errors", ...!isOwn && { name } });
+        job.leaving = job.leaving.filter(one => one.waits || one.far);
+    }
+}
+// The name of the drive with this path, if there were errors since it was plugged in, or since a certain moment.
+// Somebody has looked at the card before copying it, and what is known already isn't read again.
+async function hadErrors(path, isOwn, moment) {
+    const text = (...command) => run(command).catch(() => "");
+    const { source = "", target } = JSON.parse(await text("findmnt", "-Jvo", "SOURCE,TARGET", "-T", path) || "{}").filesystems?.[0] ?? {};
+    if (!source.startsWith("/dev/"))
+        return "";                      // somewhere on the network, or a phone
+    const names = (await text("lsblk", "-nslo", "KNAME", source)).split(/\s+/);
+    const since = isOwn ? "" : (await text("systemctl", "show", "--timestamp=unix", "--property=ActiveEnterTimestamp", "--value", target)).trim();
+    // "critical medium error, dev sdb, sector 3211 op 0x0:(READ)", or "FAT-fs (sdb1): Directory bread(block 3211) failed". In
+    // brackets like [sdb] it only says what a drive that was plugged in can't do, and to give room back (DISCARD) isn't for every one.
+    const isError = line => /error|failed/i.test(line) && !/DISCARD|ZEROES/.test(line) && (line.replace(/\[[^\]]*\]/g, "").match(/[\w-]+/g) ?? []).some(word => names.includes(word));
+    return (await text("journalctl", "-kq", "-o", "cat", `--since=${since || `@${moment}`}`)).split("\n").some(isError) ? (await driveOf(target)).name : "";
 }
 // What was moved to another drive, or a folder that is empty now.
 async function letGo(job) {
@@ -1266,6 +1321,9 @@ async function back(job, file, target) {
     if (job.leaving.length === 0)
         return;
     await finish(job, (await ground(folder)).get_path());
-    if (whole)
-        await letGo(job);
+    if (!whole)
+        return;
+    const disk = await diskOf(file);
+    await doubt(job, new Map([[disk, pathOf(file)]]), disk !== there.disk);
+    await letGo(job);
 }

@@ -1820,6 +1820,11 @@ if command -v node > /dev/null 2>&1; then
         else
             fail "Files would lose or spoil something (listed above)."
         fi
+        if node tests/files-dying-tests.mjs /dev/shm; then
+            pass "a card or a drive that is dying loses nothing without a word"
+        else
+            fail "something of a dying card would be missing, and nobody would know (listed above)."
+        fi
         # The same with a pretended Miracle Drive, of which some files are not on this computer.
         # Its Trash is another one if its folder lies on a disk of its own, so that runs twice.
         for part in "" -jobs -safe -keep -trash "-trash /dev/shm"; do
