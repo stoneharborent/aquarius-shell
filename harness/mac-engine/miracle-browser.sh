@@ -129,21 +129,21 @@ if cmp /tmp/site/Still.png "${board}/Still.png"; then ok "a picture lands in a f
 
 say "The computer is started anew"
 # Somebody leaves the browser as a half in one project, and it fills the screen in the other. They go back,
-# and switch the computer off. After a start only the project that is open has a window of it. Firefox
-# counted the rim of that half twice (apps/browser/window/size.mjs).
-size() { busctl --user --json=short call org.gnome.Shell /io/github/stoneharborent/Miracle/Pictures io.github.stoneharborent.Miracle.Pictures Windows \
-    | python3 -c 'import json, sys; print(*("{width}x{height}".format(**w) for w in json.loads(json.load(sys.stdin)["data"][0]) if w["app"] == "miracleos-browser"))'; }
-to_project short-film; AQ_HOLD=2 hands chord Super Left; sleep 2; half="$(size)"
-to_project novel; AQ_HOLD=2 hands chord Super Down; sleep 2; AQ_HOLD=2 hands chord Super Up; sleep 2; whole="$(size)"
+# and switch the computer off. In the morning that half comes, and nothing else is seen on the way: Firefox
+# opened all windows, and ours closed them again (apps/browser/last.mjs). It also counted the rim of that
+# half twice (apps/browser/window/size.mjs).
+in_sight() { python3 "${HERE}/sizes.py" miracleos-browser "$@"; }
+to_project short-film; AQ_HOLD=2 hands chord Super Left; sleep 2; half="$(in_sight)"
+to_project novel; AQ_HOLD=2 hands chord Super Down; sleep 2; AQ_HOLD=2 hands chord Super Up; sleep 2; whole="$(in_sight)"
 to_project short-film; sleep 33      # after 30 seconds Firefox writes down how large the last window was
-for _ in 1 2; do
+if [ "${half}" = "${whole}" ]; then bad "in both projects it is ${half}"; fi
+for morning in first second; do
     kill "${number}"; sleep 3
-    miracleos-browser >> "${OUT}/browser.log" 2>&1 & sleep 12; settle
+    miracleos-browser >> "${OUT}/browser.log" 2>&1 & seen="$(in_sight 8)"; settle
     number="$(pgrep -o -f "${MIRACLE_BROWSER}/firefox")"
+    if [ "${seen}" = "${half}" ]; then ok "the ${morning} morning only that half comes (${half})"
+    else bad "it was a half (${half}), and the ${morning} morning somebody sees: ${seen}"; fi
 done
-now="$(size)"
-if [ "${now}" = "${half}" ] && [ "${half}" != "${whole}" ]; then ok "it was a half (${half}), and two starts later it is as large"
-else bad "it was a half (${half}, and ${whole} in the other project), and two starts later it is ${now}"; fi
 shot 21-browser-anew
 
 kill "${number}" "${site}" "${stays}"; pkill -f files.qml; sleep 3

@@ -162,8 +162,9 @@ A project on MiracleOS has its own windows. In the browser it has its own pages 
 
 A project that you never gave a name is called "My project" here, as it is on the desktop.
 
-When you start the browser, only the project you are in has a window. With two screens, open
-it once more on the other one.
+When you start the browser, only the project you are in has a window. The pages of the others
+sleep in it until you open the browser there, and what you had typed in them is still there.
+With two screens, open it once more on the other one.
 
 On a desktop without projects there are only groups. A new window goes on with the group of
 the window before.
@@ -250,6 +251,7 @@ after that. The normal one called ten, and didn't stop.
 | `apps/browser/app/miracle.cfg` | Our settings, each with its reason. You can change all of them in the browser. |
 | `apps/browser/app/policies.json` | What stays off for good. |
 | `apps/browser/start.mjs` | What runs first: the name and the picture, and then everything below. |
+| `apps/browser/last.mjs` | What was open the last time. It puts the pages of all projects together before Firefox opens a window. So no other window comes and goes, and the one that comes has its own size right away. |
 | `apps/browser/name/` | Its name, the picture it has instead of Firefox's logo, and everything that we say in other words than Firefox. Mozilla's rules say that a Firefox somebody changed must have neither the name nor the logo. |
 | `apps/browser/app/words.py` | Puts our words into Firefox's own files when the folder is made. Firefox loses words when it has to look for some of them with us and for the others at home, so it gets whole files. A sentence that a new Firefox has changed too much stays as Firefox has it, and the image says which one. |
 | `apps/browser/records.mjs` | The rules for two devices that changed the same thing. **The phone and the box follow the same ones, so nothing in here can be changed on this side alone.** |
