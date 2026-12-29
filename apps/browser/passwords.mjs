@@ -33,8 +33,10 @@ NativeManifests.lookupManifest = async function (type, name, context) {
 };
 
 // For Firefox it is a part of the system. So it doesn't open a page of its own when it comes,
-// its button is in the bar, and it works in private windows too.
-EnterprisePoliciesManager.prototype.setExtensionSettings({ [BITWARDEN]: { installation_mode: "normal_installed", default_area: "navbar", private_browsing: true } });
+// and it works in private windows too. And the button of every add-on is in the bar: Firefox would put
+// it into a menu that isn't here.
+const default_area = "navbar";
+EnterprisePoliciesManager.prototype.setExtensionSettings({ "*": { default_area }, [BITWARDEN]: { default_area, installation_mode: "normal_installed", private_browsing: true } });
 
 // The box can be there and not have a place for passwords yet.
 async function isThere(vault) {
