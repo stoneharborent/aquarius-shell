@@ -47,6 +47,8 @@
         & #urlbar-input::placeholder { color: var(--our-quiet) !important; opacity: 1 !important; }
         & #urlbar-input::selection { background: var(--our-chosen) !important; color: var(--our-chosen-ink) !important; }
     }
+    /* The Tab key goes from the address straight to the page. */
+    & #identity-box { -moz-user-focus: ignore !important; }
     /* What it suggests, with rows like those of a menu. */
     & .urlbarView {
         --urlbarview-row-min-height: 36px !important; --urlbarview-row-padding-block: 6px !important; --urlbarview-row-border-radius: 10px !important; --urlbarview-favicon-size: 18px !important; --urlbarview-small-font-size: 13px !important; --urlbarview-row-gutter: 1px !important; --urlbarview-padding: 8px !important;
@@ -82,10 +84,15 @@
     /* Firefox gives each of them its color, so the ones in colors.css don't get here, and the menu
        on a page would be light or dark like that page. The round sign for scrolling has a picture there. */
     & :is(menupopup, panel):not(.autoscroller) {
-        --panel-background-color: var(--our-pane) !important; --panel-text-color: var(--our-ink) !important;
+        --panel-border-color: var(--our-edge) !important; --panel-text-color: var(--our-ink) !important;
         color-scheme: inherit !important; font: 500 14px Figtree, sans-serif !important;
     }
     & panel { --panel-border-radius: 18px !important; & * { font-family: Figtree, sans-serif !important; } }
+    & :is(menupopup, panel):not(.autoscroller, .cui-widget-panel) { --panel-background-color: var(--our-pane) !important; }
+    /* The window of an add-on has its own color, or white, because its words may be black. Firefox draws the
+       page in it again and again over the shadow of the round corners, and never cleans up in between, so
+       they would turn black. */
+    & .cui-widget-panel { --panel-box-shadow: none !important; }
     & .our-panel { --panel-padding: 18px 20px 20px !important; --panel-padding-block: 0 !important; width: 372px !important; }
     & menupopup {
         --panel-border-radius: 18px !important; --panel-padding: 8px !important; --panel-padding-block: 8px !important;

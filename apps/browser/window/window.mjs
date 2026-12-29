@@ -64,6 +64,10 @@ const INSTEAD = {
     viewOpenTabsSidebarKb: null,
     key_showAllTabs: null,
 };
+// The pages by their place in the column, with Cmd as on a Mac, and with Alt as Firefox has it here.
+const PLACES = [1, 2, 3, 4, 5, 6, 7, 8, 9], LAST = 9;
+for (const at of PLACES)
+    INSTEAD[`our-key-${at}`] = INSTEAD[at === LAST ? "key_selectLastTab" : `key_selectTab${at}`] = frame => frame.turnTo(at);
 
 // What leads back to the page, when something lies over it.
 const BACK = ["cmd_close", "Browser:Back", "Browser:BackOrBackDuplicate"];
@@ -77,9 +81,10 @@ export class Frame {
         this.head = new Head(this);
         this.parts.push(this.head);
         // A small window that a page opens is only that page, and where it comes from.
-        if (this.isSmall)
+        if (this.isSmall) {
             keepTitle(window);
-        else {
+            window.delayedStartupPromise.then(() => plainTitle(window)).catch(complain);
+        } else {
             lower(document);
             this.layers = new Layers(this, { history: Past, downloads: Saved, settings: Choices });
             this.cards = new Cards(this);
@@ -95,9 +100,8 @@ export class Frame {
     }
     // What Firefox has no key for on this system.
     addKeys() {
-        const { document } = this, keys = document.createXULElement("keyset"), key = document.createXULElement("key");
-        put(key, { id: "our-settings-key", key: ",", modifiers: "accel" });
-        keys.append(key);
+        const { document } = this, keys = document.createXULElement("keyset"), key = (id, key) => put(document.createXULElement("key"), { id, key, modifiers: "accel" });
+        keys.append(key("our-settings-key", ","), ...PLACES.map(at => key(`our-key-${at}`, at)));
         document.getElementById("mainKeyset").after(keys);
         this.keys = keys;
     }
@@ -131,6 +135,7 @@ export class Frame {
     giveBack(error) {
         complain("our window didn't work:", error);
         const { window, document } = this;
+        this.layers?.skip(null);
         Object.assign(this, { parts: [], layers: null, cards: null });
         frames.delete(window);
         document.removeEventListener("command", this.instead, true);
@@ -164,6 +169,14 @@ export class Frame {
     fresh() {
         this.hide();
         this.shown.open();
+    }
+    // The last one is always the last, however many there are.
+    turnTo(at) {
+        const { pages } = this.shown, page = at === LAST ? pages.at(-1) : pages[at - 1];
+        if (!page)
+            return;
+        this.window.gBrowser.selectedTab = page.tab;
+        this.hide();
     }
     // To a site: here, or into a page behind this one, as the click says.
     go(url, event) {
@@ -236,6 +249,13 @@ function keepTitle({ CustomTitlebar: title }) {
     const { allowedBy } = title;
     title.allowedBy = (why, is) => allowedBy.call(title, why, is || why === "non-popup");
     title.allowedBy("non-popup", true);
+}
+
+// Firefox shows no address in a small window of an add-on, so whose it is stands in its title. Here our
+// line says that. What Firefox keeps of its windows it has written down by then.
+function plainTitle({ document: { documentElement: root }, gBrowser }) {
+    root.removeAttribute("web-extension-popup-window");
+    gBrowser.updateTitlebar();
 }
 
 // A bar with a message, for example about a window that a page wanted to open, belongs over that page.

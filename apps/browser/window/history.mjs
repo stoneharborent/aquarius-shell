@@ -98,6 +98,8 @@ export class Past extends Layer {
             make: one => one.day ? pieces.make("h2.our-day", {}, one.day) : this.row(one),
             show: (row, one) => one.day || this.show(row, one),
         });
+        // The Tab key stops once in a list that can go on for years. The arrow keys go through it.
+        this.list.querySelectorAll(".our-entry").forEach((row, at) => { row.tabIndex = at === 0 ? 0 : -1; });
         pieces.write(this.nothing, found.length > 0 ? "" : text ? "Nothing in your history is called that." : "You haven't been anywhere yet. The pages you visit stand here, day by day.");
     }
     row({ id }) {
@@ -106,7 +108,7 @@ export class Past extends Layer {
             this.drop(id);
         }, pieces.glyph("cross", 13));
         const go = event => event.button < 2 && frame.go(here().url, event);
-        return pieces.make("div.our-entry", { role: "link", tabindex: 0, "data-id": id, click: go, auxclick: go },
+        return pieces.make("div.our-entry", { role: "link", "data-id": id, click: go, auxclick: go },
             pieces.make("span.our-place"), pieces.make("span.our-words"), pieces.make("span.our-words.our-about"), pieces.make("span.our-number"), drop);
     }
     show(row, { title, url, at }) {

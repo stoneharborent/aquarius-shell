@@ -30,7 +30,7 @@ export class Layer {
 export class Layers {
     constructor(frame, kinds) {
         const { window: { gBrowser, isBlankPageURL } } = frame, { LOCATION_CHANGE_SAME_DOCUMENT, LOCATION_CHANGE_RELOAD } = Ci.nsIWebProgressListener;
-        Object.assign(this, { frame, kinds, made: {}, front: null });
+        Object.assign(this, { frame, kinds, made: {}, front: null, skipped: null });
         frame.window.addEventListener("keydown", event => {
             if (event.key !== "Escape" || !this.front || event.defaultPrevented || event.target.closest("#urlbar"))
                 return;
@@ -82,9 +82,19 @@ export class Layers {
         if (isBack)
             (shown.isStart ? gURLBar : gBrowser.selectedBrowser).focus();
     }
+    // The Tab key passes this one by.
+    skip(browser) {
+        if (this.skipped === browser)
+            return;
+        this.skipped?.removeAttribute("tabindex");
+        browser?.setAttribute("tabindex", -1);
+        this.skipped = browser;
+    }
     draw() {
-        const { front, frame: { document } } = this;
+        const { front, frame: { window: { gBrowser }, document, shown } } = this;
         document.documentElement.toggleAttribute("our-layered", front !== null);
+        // The start page lies over an empty one, too.
+        this.skip(front || shown.isStart ? gBrowser.selectedBrowser : null);
         try {
             front?.draw();
         } catch (error) {

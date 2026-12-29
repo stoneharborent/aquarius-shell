@@ -12,8 +12,9 @@
 //   - A page that another one opened is never where somebody begins. The other one can write
 //     into it, and as long as it can, nobody is told that a site is there that hasn't answered.
 //   - An address can turn out to be a file. No page comes then, and Firefox leaves the address in
-//     the field, where the next one would be written behind it. So the field says again where
-//     somebody is.
+//     the field, where the next one would be written behind it. It also does that when an add-on
+//     looks at every page and the first one needs a process of its own. So as soon as it is clear
+//     what came of an address, the field says again where somebody is.
 // =============================================================================
 import { isAsleep } from "./pages.mjs";
 import { NEWS } from "./sync.mjs";
@@ -49,7 +50,7 @@ export function openedByPage(browser, address) {
 }
 
 export function watch(window) {
-    const { document, gBrowser, gBrowserInit, gURLBar, isBlankPageURL } = window, [link] = [gBrowserInit.uriToLoadPromise].flat();
+    const { gBrowser, gBrowserInit, gURLBar, isBlankPageURL } = window, [link] = [gBrowserInit.uriToLoadPromise].flat();
     if (typeof link === "string" && !isBlankPageURL(link))
         ask(gBrowser.selectedBrowser, link);
     // Firefox tells of a new page first and writes down right after that what it is for.
@@ -57,34 +58,36 @@ export function watch(window) {
         if (!isAsleep(tab) && typedIn(tab.linkedBrowser))
             ask(tab.linkedBrowser, typedIn(tab.linkedBrowser));
     }));
+    // The address has done its work, so it leaves the field. Somebody may have typed something else in
+    // the meantime. That stays.
+    const clear = browser => {
+        const address = asked.get(browser);
+        asked.delete(browser);
+        if (!address || address !== typedIn(browser))
+            return;
+        if (browser === gBrowser.selectedBrowser)
+            gURLBar.handleRevert();
+        else
+            browser.userTypedValue = browser.urlbarOverrideValue = null;
+    };
     gBrowser.addTabsProgressListener({
         onStateChange(browser, { isTopLevel }, _request, flags, status) {
             if (!isTopLevel || !(flags & STATE_IS_NETWORK))
                 return;
-            const typed = typedIn(browser), isInFront = browser === gBrowser.selectedBrowser;
-            // Whoever is still typing hasn't asked for that yet.
-            if (flags & STATE_START && typed && !(isInFront && gURLBar.focused))
-                asked.set(browser, typed);
-            if (!(flags & STATE_STOP))
-                return;
-            const address = asked.get(browser);
-            asked.delete(browser);
-            // Somebody may have typed something else in the meantime. That stays.
-            if (!address || address !== typed || !Components.isSuccessCode(status))
-                return;
-            if (!isInFront) {
-                browser.userTypedValue = browser.urlbarOverrideValue = null;
-                return;
-            }
-            gURLBar.handleRevert();
-            // The keys went to the page that didn't come. Whoever is still on the start page types on.
-            if (document.activeElement === browser && isBlankPageURL(browser.currentURI.spec))
-                gURLBar.focus();
+            // Whoever is still typing hasn't asked for that yet. Return does, and the keys leave the field
+            // only when somebody lets go of it.
+            const isTyping = browser === gBrowser.selectedBrowser && gURLBar.focused;
+            if (flags & STATE_START && typedIn(browser) && (browser.isNavigating || !isTyping))
+                asked.set(browser, typedIn(browser));
+            else if (flags & STATE_STOP && Components.isSuccessCode(status))
+                clear(browser);
+            else if (flags & STATE_STOP)
+                asked.delete(browser);
         },
         onLocationChange(browser, { isTopLevel }, _request, { spec }) {
             if (!isTopLevel || isBlankPageURL(spec))
                 return;
-            asked.delete(browser);
+            clear(browser);
             others.delete(browser);
         },
     });
