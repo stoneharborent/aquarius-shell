@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Throwaway: windows of another project, with the mended hands, and with the desktop's own icons.
+# Throwaway: what the hands do when everything is put away, in both projects.
 set -uo pipefail
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck source=voice-agent/rehearsal/session.sh
@@ -75,65 +75,40 @@ away() { me python3 -I /tools/poke.py key Super "$1" > /dev/null; sleep 1.5; }
 click() { me python3 -I /tools/poke.py click "$1" "$2" > /dev/null; }
 to() { me miracleos-desktop project "$1" none; sleep 4; }
 
-say "the desktop answers"
-time me miracleos-desktop status > /dev/null 2>&1
-me miracleos-desktop nonsense a b; echo "nonsense: $?"
 
-say "in the first project"
-orders 'open "Text Editor"' 'type "first project"' 'open "Calculator"' 'press [2]' 'open "Files"' 'open "web"' 'open "Characters"' 'now'
-state
-say "in the second one"
+start_page
+each() { say "$1"; shift; orders "$@"; state; }
+each "in the first project" 'open "Text Editor"' 'type "first project"' 'open "Calculator"' 'press [2]' 'open "Files"' 'open "web"'
 to novel
-for app in "Text Editor" "Calculator" "Files" "web" "Characters"; do
-    orders "open \"${app}\"" 'now'
-    state
-done
-orders 'open "Text Editor"' 'lacks first project' 'type "second project"' 'open "Calculator"' 'press [3]'
-whole_screen "${out}/1-novel"
-say "back in the first: the ones from here"
-to short-film; state
-orders 'open "Text Editor"' 'has first project' 'open "Calculator"' 'has field: 2' 'open "Files"' 'open "web"'
-state; whole_screen "${out}/2-short-film"
-say "all of them away, and again"
-for _ in 1 2 3 4 5; do away h; done
-state
-orders 'open "Text Editor"' 'has first project' 'open "Calculator"' 'has field: 2' 'open "Files"' 'open "web"'
-state; whole_screen "${out}/3-again"
+each "in the second one" 'open "Text Editor"' 'lacks first project' 'type "second project"' 'open "Calculator"' 'lacks field: 2' 'press [3]' 'open "Files"' 'open "web"' \
+    'press ctrl+l' 'type "127.0.0.1:8000/page.html?second"' 'press enter' 'has C 3.21'
+to short-film
+for _ in 1 2 3 4; do away h; done; state
+each "all of them away, and nobody has clicked in the desktop yet" 'open "Text Editor"' 'now'
+to novel; to short-film; state
+click 600 24; sleep 1
+for _ in 1 2 3 4; do away h; done; state
+each "all of them away, after a click in the bar" 'open "Text Editor"' 'has first project' 'open "Calculator"' 'has field: 2' 'open "Files"' 'open "web"'
+whole_screen "${out}/1-again"
 
-say "the desktop's own icons: Text Editor"
-end_all() { me pkill -f gnome-text-editor; me pkill -f gnome-calculator; me pkill -f files.qml; me pkill -f gnome-characters; me pkill -f org.gnome.Characters; me systemctl --user stop 'app-miracleos\x2dbrowser-*.scope'; sleep 4; }
-end_all; to short-film; state
-click 252 24; sleep 6; state
+say "a page, while Browse is put away here and in the other project"
+away h; state
+orders 'open "http://127.0.0.1:8000/page.html?first"' 'has C 3.21' 'now'; state
+away h
+orders 'open "http://127.0.0.1:8000/page.html?once-more"' 'has C 3.21' 'now'; state
+whole_screen "${out}/2-page"
+say "a folder, while everything is put away"
+for _ in 1 2 3 4; do away h; done
+orders 'open "Downloads"' 'now'; state
+
+say "Browse was put away when it ended"
+orders 'open "web"' 'now'; away h; sleep 17; state
+me systemctl --user stop 'app-miracleos\x2dbrowser-*.scope'; sleep 4
+orders 'open "web"' 'now'; state; whole_screen "${out}/3-came-back"
+
+say "and the other project is as it was"
 to novel; state
-click 185 24; sleep 6; state; whole_screen "${out}/4-icon-novel"
-click 185 24; sleep 6; state
-
-say "Browse, ended while it is put away"
-end_all; to novel; me python3 -I /tools/sizes.py
-click 227 24; sleep 10; state
-to short-film; sleep 18; me python3 -I /tools/sizes.py
-me systemctl --user stop 'app-miracleos\x2dbrowser-*.scope'; sleep 3; me python3 -I /tools/sizes.py
-to novel
-click 227 24; sleep 10; state; whole_screen "${out}/5-browse"
-click 227 24; sleep 3; state
-
-say "every other app, started again in a second project"
-end_all; to short-film
-list=(org.gnome.Characters org.gnome.baobab org.gnome.DiskUtility org.gnome.Papers org.gnome.Loupe org.gnome.font-viewer org.gnome.Logs org.gnome.Software org.gnome.SystemMonitor org.gnome.tweaks ca.desrt.dconf-editor org.gnome.FileRoller org.gnome.TextEditor org.gnome.Calculator)
-me python3 -I /tools/entries.py "${list[@]}" > /tmp/entries; cat /tmp/entries
-each() { while read -r -u 9 name _ _ words; do
-    # shellcheck disable=SC2086
-    (me ${words} > /dev/null 2>&1 &); sleep 5
-    me /tools/agent miracle look > "${out}/look.json"
-    python3 -I - "${out}/look.json" "${name}" <<'PY'
-import json, sys
-d = json.load(open(sys.argv[1])); n = sys.argv[2].split(".")[-1].lower()
-print(f"  {sys.argv[2]}:", " / ".join(t[0].split(".")[-1] + (" front" if t[2] else "") + (" AWAY" if t[3] else "") for t in d["tops"] if n[:6] in t[0].lower() or (n == "systemmonitor" and "monitor" in t[0].lower())), "| shows:", sum(n[:6] in w[1].lower() or (n == "systemmonitor" and "monitor" in w[1].lower()) for w in d["windows"]))
-PY
-done 9< /tmp/entries; }
-each
-to novel; say "again, in the second"; each
-state; whole_screen "${out}/6-each"
+orders 'open "Text Editor"' 'has second project' 'open "Calculator"' 'has field: 3'
 root journalctl -b --no-pager > "${out}/journal.txt"
 echo ""
 echo "${failures} problem(s)"

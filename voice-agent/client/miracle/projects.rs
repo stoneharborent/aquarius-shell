@@ -54,10 +54,11 @@ impl Project {
     }
 
     /// Have the window of this app in front that is in this project. `app` is
-    /// what the window says itself. Test versions before 8 can't do that.
+    /// what the window says itself. Test versions before 8 can't do that, and
+    /// say so. That is the only time there is an answer.
     pub fn show(&self, app: &str) -> bool {
         let here = self.screens.iter().find(|s| s.here);
-        here.is_some_and(|s| ask(&["project", &s.project, app]).is_some())
+        here.and_then(|s| ask(&["project", &s.project, app])).is_some_and(|said| said.trim().is_empty())
     }
 }
 

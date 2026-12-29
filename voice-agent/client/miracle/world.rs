@@ -80,8 +80,9 @@ const STAYS: Duration = Duration::from_millis(120);
 /// How long an app may take to show its first window. Steam needs longer, and
 /// then says so itself.
 const START: Duration = Duration::from_secs(12);
-/// How long an app that has a window in another project may take to show one
-/// here. Some only ever have one, and then that has to do.
+/// How long an app may take to show a window here before one that is put away
+/// has to do. Some only ever have one, and it can be in another project. And
+/// the engine remembers of some that they were put away when they ended.
 const ONE_MORE: Duration = Duration::from_secs(4);
 /// Something opens in a window that looks as it did before: for how long to
 /// wait for a new one, if the name of the window fits and if it doesn't.
@@ -524,13 +525,14 @@ impl World {
             return Err(self.leaves_alone(&self.name_of(c)));
         }
         let before: Vec<(u64, String)> = self.desk.windows()?.into_iter().map(|w| (w.id, w.title)).collect();
+        let tops = self.tops.as_mut().map(Toplevels::list).transpose()?.unwrap_or_default();
         let there = if wanted.any_window { self.bring(|app| wanted.is(app))? } else { There::No };
         match there {
             There::Comes => {}
             There::Elsewhere => start(&wanted.more)?,
             There::No => start(&wanted.run)?,
         }
-        let win = self.arrival(&wanted, &before, there == There::Elsewhere)?;
+        let win = self.arrival(&wanted, &before, &tops)?;
         let mut target = self.aim(Some(&win))?;
         // An app tells about its window a moment after it shows it.
         let until = Instant::now() + Duration::from_millis(1800);
@@ -549,9 +551,10 @@ impl World {
     }
 
     /// Wait until a window of this app is in front, and help it there.
-    /// `elsewhere`: it has one in another project.
-    fn arrival(&mut self, wanted: &Wanted, before: &[(u64, String)], mut elsewhere: bool) -> Result<Win, String> {
+    /// `before` are the windows that could be seen before it, `tops` all of them.
+    fn arrival(&mut self, wanted: &Wanted, before: &[(u64, String)], tops: &[Top]) -> Result<Win, String> {
         let start = Instant::now();
+        let mut fetched = false;
         let mut behind: Option<Instant> = None;
         let mut came: Option<(u64, Instant)> = None;
         let own = |w: &Win| wanted.is(&w.app);
@@ -591,9 +594,10 @@ impl World {
                     behind = Some(Instant::now());
                 }
             }
-            if elsewhere && start.elapsed() > ONE_MORE && !windows.iter().any(own) {
-                self.raise(|app| wanted.is(app), None)?;
-                elsewhere = false;
+            if !fetched && !windows.iter().any(own) {
+                let waited = start.elapsed();
+                fetched = (!wanted.any_window && waited > SAME && self.fetch(wanted, tops)?)
+                    || (waited > ONE_MORE && self.raise(|app| wanted.is(app), None)?);
             }
             if !stop::nap(Duration::from_millis(50)) {
                 return Err(STOPPED.into());
@@ -607,6 +611,16 @@ impl World {
             Some(other) => format!("open_failed: {name} has a window, but {other} stays in front of it"),
             None => format!("open_failed: {name} didn't show a window"),
         })
+    }
+
+    /// A page has come into a window that is put away: bring that one. False:
+    /// there is none like that. `before` is how they were called until now.
+    fn fetch(&mut self, wanted: &Wanted, before: &[Top]) -> Result<bool, String> {
+        let Some(tops) = &mut self.tops else { return Ok(false) };
+        match stirred(&tops.list()?, |app| wanted.is(app), before) {
+            Some(nth) => tops.activate(nth).map(|()| true),
+            None => Ok(false),
+        }
     }
 
     /// Look at the window now. Our own apps list a question a moment before it
@@ -1081,6 +1095,12 @@ fn pick(all: &[Top], own: impl Fn(&str) -> bool, title: Option<&str>) -> Option<
     newest(&named).or_else(|| newest(&|t| !t.minimized)).or_else(|| newest(&|_| true))
 }
 
+/// The newest window of an app that is put away and has something new to show.
+fn stirred(all: &[Top], own: impl Fn(&str) -> bool, before: &[Top]) -> Option<usize> {
+    let same = |t: &Top| before.iter().any(|b| b.id == t.id && b.title == t.title);
+    all.iter().rposition(|t| t.minimized && own(&t.app) && !same(t))
+}
+
 /// What came of bringing an app to the front that may be open already.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub enum There {
@@ -1333,6 +1353,18 @@ mod tests {
         assert_eq!(pick(&all, files, Some("Downloads")), Some(4), "the newest belongs to another project");
         assert_eq!(pick(&all[3..4], files, None), Some(0), "it is put away, but there is no other");
         assert_eq!(pick(&all, |app| app == "web", None), None);
+    }
+
+    #[test]
+    fn a_page_in_a_window_that_is_put_away() {
+        let top = |id, title: &str, minimized| Top { id, app: "web".into(), title: title.into(), activated: false, minimized };
+        let web = |app: &str| app == "web";
+        let before = [top(1, "Mail", true), top(2, "Forum", true)];
+        assert_eq!(stirred(&before, web, &before), None);
+        assert_eq!(stirred(&[top(1, "Nikon", true), top(2, "Forum", true)], web, &before), Some(0));
+        assert_eq!(stirred(&[top(1, "Mail", true), top(2, "Forum", true), top(3, "Nikon", true)], web, &before), Some(2));
+        assert_eq!(stirred(&[top(1, "Nikon", false), top(2, "Forum", true)], web, &before), None, "it can be seen");
+        assert_eq!(stirred(&[top(1, "Nikon", true)], |app| app == "mail", &before), None);
     }
 
     #[test]
