@@ -6,7 +6,9 @@ The names are the ones a person reads on this computer. The agent can start
 nothing that is not on this list.
 """
 import json
+import os
 import shutil
+import subprocess
 
 from gi.repository import Gio, GLib
 
@@ -26,6 +28,7 @@ PAGES = {
     "keys": ("Keyboard and trackpad", ["keyboard", "trackpad"]),
     "easier": ("Easier to use", ["accessibility"]),
     "you": ("You", ["account", "password"]),
+    "drive": ("Miracle Drive", ["what stays on this computer"]),
     "battery": ("Battery", []),
     "computer": ("This computer", ["updates", "about this computer"]),
 }
@@ -56,6 +59,13 @@ def plain_id(app):
     return (app.get_id() or "").removesuffix(".desktop")
 
 
+def has_drive():
+    """Whether Miracle Drive is on this computer. Settings finds it out in the same way."""
+    card = f"{os.environ.get('AQUARIUS_SYNC_RUNTIME') or GLib.get_user_runtime_dir() + '/aquarius-sync'}/control.json"
+    service = ["systemctl", "--user", "cat", "aquarius-sync.service"]
+    return os.path.exists(card) or subprocess.run(service, capture_output=True, check=False).returncode == 0
+
+
 def classes(app):
     """What the windows of this app can say they belong to."""
     own = app.get_startup_wm_class() if hasattr(app, "get_startup_wm_class") else None
@@ -63,6 +73,7 @@ def classes(app):
 
 
 def everything():
+    drive = has_drive()
     also = {key: list(words) for key, words in ALSO.items()}
     default = {}
     for kind, words in OPENS.items():
@@ -82,7 +93,7 @@ def everything():
         apps += [
             {"id": SETTINGS, "name": f"{name} settings", "classes": [SETTINGS], "page": True,
              "run": ["miracleos-desktop", "settings", page], "also": [name, *words]}
-            for page, (name, words) in PAGES.items()
+            for page, (name, words) in PAGES.items() if drive or page != "drive"
         ]
     ways = {}
     folder = Gio.AppInfo.get_default_for_type("inode/directory", False)
@@ -90,7 +101,11 @@ def everything():
         if app:
             ways[name] = {"classes": classes(app), "run": [*START, "gio", "open"]}
     places = {name: GLib.get_user_special_dir(which) for name, which in PLACES.items()}
-    places["Home"] = GLib.get_home_dir()
+    places["Home"] = home = GLib.get_home_dir()
+    if drive:
+        # The older ones still have a folder with the old name.
+        folders = [f"{home}/{name}" for name in ("Miracle Drive", "Aquarius Drive")]
+        places["Miracle Drive"] = next(filter(os.path.isdir, folders), None)
     return {"apps": apps, **ways, "places": {name: path for name, path in places.items() if path}}
 
 

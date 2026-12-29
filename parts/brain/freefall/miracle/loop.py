@@ -126,6 +126,7 @@ class Run:
         self.same = 0
         self.posted: tuple[int, float, float | None] | None = None  # the last thing done
         self.twice = False  # the last look needed a second picture
+        self.agreed = ""  # the question that the person has said yes to with the last line
         self.limit: asyncio.Timeout | None = None
 
     async def go(self) -> str:
@@ -354,9 +355,12 @@ class Run:
 
     async def clear(self, cmd: Command, v: rules.Verdict, now: Now | None, t: Turn) -> str | None:
         """Whether the line may run. Asks the person where it has to."""
+        agreed, self.agreed = self.agreed, ""
         if v.do == "refuse":
             return self.leave(t, f"{cmd.as_written[:80]} didn't run: {v.text}")
         if v.do == "go" or v.do == "check" and not await self.risky(v, now or t.now):
+            return None
+        if now is not None and rules.asks_again(v, agreed, now):
             return None
         begun = time.monotonic()
         if not await self.person_agrees(v):
@@ -366,6 +370,7 @@ class Run:
             why = "the person said yes, but something else is chosen or in front now, so the line didn't run"
             return self.leave(t, why, anew=True)
         cmd.args["confirmed"] = True
+        self.agreed = v.text
         return None
 
     async def risky(self, v: rules.Verdict, now: Now) -> bool:
