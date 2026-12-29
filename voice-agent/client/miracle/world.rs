@@ -22,9 +22,10 @@ use serde_json::{Value, json};
 use super::access::{Access, App, Node, Obj, Raw, role, state};
 use super::apps::{Apps, Wanted};
 use super::ask;
-use super::desk::{Desk, Rect, Screen, Win, contains, fit, is_untold, overlap};
+use super::desk::{Desk, Rect, Screen, Win, bare, contains, fit, is_untold, overlap};
 use super::elements::{self, Item, Place, Shown};
 use super::hands::Hands;
+use super::projects;
 use super::stop;
 use super::toplevels::{Top, Toplevels};
 use crate::input;
@@ -79,6 +80,9 @@ const STAYS: Duration = Duration::from_millis(120);
 /// How long an app may take to show its first window. Steam needs longer, and
 /// then says so itself.
 const START: Duration = Duration::from_secs(12);
+/// How long an app that has a window in another project may take to show one
+/// here. Some only ever have one, and then that has to do.
+const ONE_MORE: Duration = Duration::from_secs(4);
 /// Something opens in a window that looks as it did before: for how long to
 /// wait for a new one, if the name of the window fits and if it doesn't.
 const SAME: Duration = Duration::from_millis(1200);
@@ -402,13 +406,26 @@ impl World {
     }
 
     /// Bring a window to the front that is open already: of several, the one
-    /// that was used last. False: there is none.
-    pub fn bring(&mut self, own: impl Fn(&str) -> bool) -> Result<bool, String> {
+    /// that was used last. Those of another project stay there.
+    pub fn bring(&mut self, own: impl Fn(&str) -> bool) -> Result<There, String> {
         let last = self.desk.windows()?.into_iter().find(|w| own(&w.app));
-        self.raise(own, last.map(|w| w.title).as_deref())
+        let Some(tops) = &mut self.tops else { return Ok(There::No) };
+        let all = tops.list()?;
+        let Some(nth) = pick(&all, &own, last.as_ref().map(|w| w.title.as_str())) else { return Ok(There::No) };
+        if all[nth].minimized {
+            // None of them shows. Somebody has put it away, or the desktop has.
+            let project = projects::open();
+            match whose(&all, &own, project.as_ref().map(|p| p.windows(&own))) {
+                Whose::Others => return Ok(There::Elsewhere),
+                Whose::Both if project.is_some_and(|p| p.show(&all[nth].app)) => return Ok(There::Comes),
+                _ => {}
+            }
+        }
+        tops.activate(nth).map(|()| There::Comes)
     }
 
-    /// The same with the one that has this title.
+    /// Bring the window with this title to the front, wherever it belongs.
+    /// False: the app has none.
     fn raise(&mut self, own: impl Fn(&str) -> bool, title: Option<&str>) -> Result<bool, String> {
         let Some(tops) = &mut self.tops else { return Ok(false) };
         match pick(&tops.list()?, own, title) {
@@ -507,11 +524,13 @@ impl World {
             return Err(self.leaves_alone(&self.name_of(c)));
         }
         let before: Vec<(u64, String)> = self.desk.windows()?.into_iter().map(|w| (w.id, w.title)).collect();
-        let there = wanted.any_window && self.bring(|app| wanted.is(app))?;
-        if !there {
-            start(&wanted.run)?;
+        let there = if wanted.any_window { self.bring(|app| wanted.is(app))? } else { There::No };
+        match there {
+            There::Comes => {}
+            There::Elsewhere => start(&wanted.more)?,
+            There::No => start(&wanted.run)?,
         }
-        let win = self.arrival(&wanted, &before)?;
+        let win = self.arrival(&wanted, &before, there == There::Elsewhere)?;
         let mut target = self.aim(Some(&win))?;
         // An app tells about its window a moment after it shows it.
         let until = Instant::now() + Duration::from_millis(1800);
@@ -521,7 +540,7 @@ impl World {
         self.acted = Some(Instant::now());
         Ok(Opened {
             kind: wanted.kind,
-            via: if there { "activate" } else { "launch" },
+            via: if there == There::Comes { "activate" } else { "launch" },
             display: target.display,
             binding: target.binding,
             name: target.name,
@@ -530,7 +549,8 @@ impl World {
     }
 
     /// Wait until a window of this app is in front, and help it there.
-    fn arrival(&mut self, wanted: &Wanted, before: &[(u64, String)]) -> Result<Win, String> {
+    /// `elsewhere`: it has one in another project.
+    fn arrival(&mut self, wanted: &Wanted, before: &[(u64, String)], mut elsewhere: bool) -> Result<Win, String> {
         let start = Instant::now();
         let mut behind: Option<Instant> = None;
         let mut came: Option<(u64, Instant)> = None;
@@ -570,6 +590,10 @@ impl World {
                     self.raise(|app| wanted.is(app), Some(&w.title))?;
                     behind = Some(Instant::now());
                 }
+            }
+            if elsewhere && start.elapsed() > ONE_MORE && !windows.iter().any(own) {
+                self.raise(|app| wanted.is(app), None)?;
+                elsewhere = false;
             }
             if !stop::nap(Duration::from_millis(50)) {
                 return Err(STOPPED.into());
@@ -1049,10 +1073,48 @@ fn brings(events: &[PlannedEvent]) -> Option<bool> {
 }
 
 /// Which window to bring to the front: the newest with this title, or else the
-/// newest that shows, or else one that is put away.
+/// newest. One that is put away only if none shows: it can have the same title
+/// and belong to another project.
 fn pick(all: &[Top], own: impl Fn(&str) -> bool, title: Option<&str>) -> Option<usize> {
     let newest = |fits: &dyn Fn(&Top) -> bool| all.iter().rposition(|t| own(&t.app) && fits(t));
-    newest(&|t| Some(t.title.as_str()) == title).or_else(|| newest(&|t| !t.minimized)).or_else(|| newest(&|_| true))
+    let named = |t: &Top| !t.minimized && Some(t.title.as_str()) == title;
+    newest(&named).or_else(|| newest(&|t| !t.minimized)).or_else(|| newest(&|_| true))
+}
+
+/// What came of bringing an app to the front that may be open already.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub enum There {
+    /// One of its windows comes.
+    Comes,
+    /// It has windows, but only in other projects.
+    Elsewhere,
+    No,
+}
+
+/// To which project the windows of an app belong when none of them shows.
+#[derive(Debug, PartialEq)]
+enum Whose {
+    /// To the one that is open.
+    Ours,
+    Others,
+    /// Some to this one and some to others, and only the desktop knows which.
+    Both,
+}
+
+/// `here` is how many of them the desktop counts in this project.
+fn whose(all: &[Top], own: impl Fn(&str) -> bool, here: Option<usize>) -> Whose {
+    // Without our desktop there are no projects.
+    let Some(here) = here else { return Whose::Ours };
+    let mine = all.iter().filter(|t| own(&t.app)).count();
+    let with_private = all.iter().filter(|t| own(bare(&t.app))).count();
+    match here {
+        n if n >= with_private => Whose::Ours,
+        0 => Whose::Others,
+        _ if mine == with_private => Whose::Both,
+        // The one from here could be a browser's private one. The browser knows
+        // which it is, so it is started, as its icon in the bar would do it.
+        _ => Whose::Others,
+    }
 }
 
 /// Start a program that lives on without us, also when somebody ends us and
@@ -1264,12 +1326,28 @@ mod tests {
         ];
         let files = |app: &str| app == "files";
         assert_eq!(pick(&all, files, Some("Home")), Some(0), "the one that was used last");
-        assert_eq!(pick(&all, files, Some("Trash")), Some(3));
         assert_eq!(pick(&all, files, Some("Notes")), Some(2), "another app's name says nothing");
         all.push(top("files", "Downloads", false));
         assert_eq!(pick(&all, files, Some("Downloads")), Some(4), "the new one of two with the same name");
+        all.push(top("files", "Downloads", true));
+        assert_eq!(pick(&all, files, Some("Downloads")), Some(4), "the newest belongs to another project");
         assert_eq!(pick(&all[3..4], files, None), Some(0), "it is put away, but there is no other");
         assert_eq!(pick(&all, |app| app == "web", None), None);
+    }
+
+    #[test]
+    fn whose_windows_are_put_away() {
+        let away = |app: &str| Top { app: app.into(), minimized: true, ..Default::default() };
+        let web = |app: &str| app == "web";
+        let all = [away("text"), away("web"), away("web")];
+        assert_eq!(whose(&all, web, None), Whose::Ours, "a desktop without projects");
+        assert_eq!(whose(&all, web, Some(2)), Whose::Ours);
+        assert_eq!(whose(&all, web, Some(1)), Whose::Both);
+        assert_eq!(whose(&all, web, Some(0)), Whose::Others);
+        // The desktop counts a private window as one of the browser's.
+        let all = [away("web"), away(&crate::miracle::desk::app_of("web", "Browse, private window"))];
+        assert_eq!(whose(&all, web, Some(2)), Whose::Ours);
+        assert_eq!(whose(&all, web, Some(1)), Whose::Others, "the one from here may be the private one");
     }
 
     #[test]

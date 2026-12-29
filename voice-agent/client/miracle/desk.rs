@@ -106,6 +106,11 @@ pub fn is_untold(app: &str) -> bool {
     app.ends_with(PRIVATELY)
 }
 
+/// The app itself, also for a private window of it.
+pub fn bare(app: &str) -> &str {
+    app.strip_suffix(PRIVATELY).unwrap_or(app)
+}
+
 pub fn contains(r: Rect, x: f64, y: f64) -> bool {
     x >= r[0] && y >= r[1] && x < r[0] + r[2] && y < r[1] + r[3]
 }
