@@ -41,5 +41,9 @@ set -- "${app}/firefox" "$@"
 # Whoever has opened a link may wait until this here is over, and nobody should have to wait
 # until the browser is closed. So it is over as soon as the browser is in that place: from
 # then on the browser doesn't write to this pipe any more, but into the journal.
-: "$(systemd-run --user --scope --quiet --collect --slice=app.slice --unit="app-miracleos\\x2dbrowser-$$.scope" -- \
-    systemd-cat --identifier=miracleos-browser "$@" < /dev/null &)"
+# The place has the time in its name, not the number of this program. The bar has given it one
+# with that number already, and systemd refuses a name that is taken.
+there="$(systemd-run --user --scope --quiet --collect --slice=app.slice --unit="app-miracleos\\x2dbrowser-$(date +%s%N).scope" -- \
+    sh -c 'echo yes; exec systemd-cat --identifier=miracleos-browser "$@"' sh "$@" < /dev/null &)"
+# No place for it? Better one that ends with somebody else than none at all.
+[ -n "${there}" ] || exec "$@" < /dev/null
