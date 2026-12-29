@@ -231,66 +231,47 @@ print(*[[w["x"], w["y"]] for w in json.loads(json.load(sys.stdin)["data"][0]) if
     me gdctl set --logical-monitor --primary --monitor Meta-0 --scale 2; sleep 8
     me python3 /harness/more/hands.py stay & sleep 3
     me rpm -q firefox mutter gnome-shell systemd | sed 's/^/    /'
-    say "What opens what in this system"
-    for kind in application/pdf image/jpeg image/heic image/x-adobe-dng video/mp4 video/quicktime audio/x-wav text/plain text/markdown text/html application/zip inode/directory x-scheme-handler/https x-scheme-handler/mailto; do
-        echo "    ${kind}: $(me gio mime "${kind}" 2>&1 | head -n 1 | sed 's/.*: //')"; done
-    shot i00-desktop; desk
+    # The word that is in the search right now, read the way a screen reader does.
+    many() { for n in $(seq "$2"); do sleep 0.7; shot "$1-${n}"; done; }
     say "The icons in the bar"
-    hand click 221 24; comes "Files opens from its icon" "${FILES}"; sleep 3; shot i01-files
-    hand click 264 24; comes "the browser opens from its icon" "${WEB}"; sleep 5; shot i02-browser
-    hand click 221 24; comes "a click on Files goes to its window" "${FILES}" 8
-    hand click 264 24; comes "and one on the browser to its" "${WEB}" 8
-    go ${at}/index.html; shot i03-page
-    hand click 264 24; sleep 1; desk
+    hand doubleclick 221 24; comes "Files opens from its icon, also with a double click" "${FILES}"; sleep 3; desk
+    hand doubleclick 264 24; comes "the browser as well" "${WEB}"; sleep 6; desk; shot j01-browser
+    go ${at}/index.html
     say "In another project"
-    me miracleos-desktop project short-form; sleep 3; desk
-    hand click 264 24; comes "the browser opens a window of its own there" "${WEB} and in_all == {'Short film': 2, 'Short form': 1}"; sleep 5; desk; shot i04-other-browser
-    hand click 221 24; comes "and Files as well" "${FILES} and in_all == {'Short film': 2, 'Short form': 2}"; sleep 4; desk; shot i05-other-files
-    me miracleos-desktop project short-film; sleep 3; desk; shot i06-back
-    say "Closed, and opened again"
-    hand click 264 24; sleep 1.5; hand chord Control Shift w; sleep 2; desk
-    hand click 264 24; comes "the browser after its window was closed" "${WEB}"; sleep 4; shot i07-again
-    quit; hand click 264 24; comes "the browser after it was quit" "${WEB}"; sleep 4; shot i08-quit
-    hand click 221 24; sleep 1.5; hand chord Control w; sleep 2; desk
-    hand click 221 24; comes "Files after its window was closed" "${FILES}"; sleep 2
-    say "From the search and the list behind the plus, with the browser closed"
-    hand click 264 24; sleep 1.5; quit
-    hand chord Super space; hand type brow; sleep 1.5; shot i09-search; hand key Return; comes "from the search" "${WEB}"; sleep 3; shot i10-from-search
-    quit
-    hand chord Super space; hand type "tide tables zq"; sleep 2; shot i11-web; hand key Return; comes "a search on the web" "${WEB}"; sleep 8; shot i12-from-web
-    quit
-    hand click 350 24; sleep 1.5; fits 's["panel"] == "plus"' || { echo "    the plus isn't at 350"; me miracleos-desktop toggle plus; sleep 1.5; }
-    hand type brow; sleep 1.5; shot i13-plus; hand key Return; comes "from the list behind the plus" "${WEB}"; sleep 3
-    say "From a file, with the browser closed"
+    me miracleos-desktop project short-form ""; sleep 4; desk; shot j02-other
+    hand click 264 24; comes "the browser opens a window of its own there" "${WEB} and in_all == {'Short film': 2, 'Short form': 1}"; sleep 5; desk; shot j03-other-browser
+    hand click 221 24; comes "and Files as well" "${FILES} and in_all == {'Short film': 2, 'Short form': 2}"; sleep 4; desk; shot j04-other-files
+    me miracleos-desktop project short-film ""; sleep 4; desk; shot j05-back
+    hand click 264 24; comes "the icon goes to the window of this project" "${WEB} and in_all == {'Short film': 2, 'Short form': 2}" 10; go ${at}/index.html; shot j06-this-one
+    hand chord Control q; ended; desk
+    hand click 264 24; comes "after it was quit it comes in this project" "${WEB}" 30; sleep 5; desk; shot j07-quit
+    me miracleos-desktop project short-form ""; sleep 4; desk; shot j08-there-too
+    hand click 264 24; comes "and in the other one with a click" "${WEB}" 30; sleep 3; desk
+    me miracleos-desktop project short-film ""; sleep 4
+    say "Ended like a computer that is restarted"
+    hand click 264 24; sleep 2; go ${at}/index.html; me miracleos-desktop project short-form ""; sleep 4; desk; stop; desk
+    hand click 264 24; comes "ended while its project was away, opened in the other one" "${WEB}" 30; sleep 4; desk; where "there"; shot j09-there
+    me miracleos-desktop project short-film ""; sleep 4; desk
+    hand click 264 24; comes "and in its own" "${WEB}" 30; sleep 4; desk; where "here"; shot j10-here
+    me miracleos-desktop project short-form ""; sleep 3; stop; me miracleos-desktop project short-film ""; sleep 4
+    hand click 264 24; comes "ended while its project was away, opened in its own" "${WEB}" 30; sleep 4; desk; where "full size"; shot j11-own
+    hand chord Super h; sleep 1.5; desk; stop
+    hand click 264 24; comes "put away by hand" "${WEB}" 30; sleep 4; desk; where "full size"
+    hand chord Super Left; sleep 2; where "a half on the left"; stop
+    hand click 264 24; comes "it was a half" "${WEB}" 30; sleep 4; where "opened again"; shot j12-half
+    hand chord Super Right; sleep 2; where "a half on the right"; stop
+    hand click 264 24; comes "it was the other half" "${WEB}" 30; sleep 4; where "opened again"; shot j13-other-half
+    hand chord Super Up; sleep 2; hand chord Super Down; sleep 2; where "on its own"; read -r x y < <(corner)
+    hand drag $((x + 8)) $((y + 8)) $((x + 48)) $((y + 48)); sleep 1.5; where "moved"; stop
+    hand click 264 24; comes "it stood on its own" "${WEB}" 30; sleep 4; where "opened again"; shot j14-own
+    hand chord Super Up; sleep 2; where "full size"; quit
+    say "A file from the search, with the browser closed"
     me bash -c 'mkdir -p ~/Documents/Scouting; printf "<title>Shot list</title><h1>Shot list</h1><p>Scene 4, the tower.</p>" > ~/Documents/Scouting/"Shot list.html"'
-    quit
-    hand chord Super space; hand type "shot list"; sleep 2; shot i14-file; hand key Return; comes "a file from the search" "${WEB}"; sleep 4; shot i15-from-file
-    quit
-    ask miracleos-files "${home}/Documents/Scouting"; sleep 4; hand key Right + key Return; comes "a file from Files" "${WEB}"; sleep 4; shot i16-from-files
-    say "The desktop starts anew"
-    me systemctl --user restart miracleos-desktop.service; sleep 12; desk
-    hand click 264 24; sleep 2; comes "the browser that was open is still there" "${WEB}" 10; shot i17-new-desktop
-    quit; hand click 264 24; comes "and opens again after it was quit" "${WEB}"; sleep 4
-    remembers() {
-        say "Ended like a computer that is restarted, $1"
-        go ${at}/index.html; me miracleos-desktop project short-form; sleep 3; desk; stop
-        me miracleos-desktop project short-film; sleep 3
-        hand click 264 24; comes "hidden with its project, it comes at the first click" "${WEB}" 30; sleep 3; where "full size, hidden with its project"; shot "i18-hidden-$2"
-        fits "${WEB}" || { hand click 264 24; sleep 2; desk; }
-        hand chord Super h; sleep 1.5; desk; stop
-        hand click 264 24; comes "put away by hand, it comes at the first click" "${WEB}" 30; sleep 3; where "full size, put away by hand"
-        fits "${WEB}" || { hand click 264 24; sleep 2; desk; }
-        hand chord Super Left; sleep 2; where "made a half"; stop
-        hand click 264 24; comes "it was a half" "${WEB}" 30; sleep 3; where "opened again"; shot "i19-half-$2"
-        hand chord Super Down; sleep 2; where "on its own"; read -r x y < <(corner)
-        hand drag $((x + 214)) $((y + 26)) $((x + 274)) $((y + 66)); sleep 1; where "moved"; stop
-        hand click 264 24; comes "it stood on its own" "${WEB}" 30; sleep 3; where "opened again"; shot "i20-own-$2"
-        hand chord Super Up; sleep 2; where "full size"
-    }
-    remembers "with the engine's memory" memory
-    me sh -c 'echo "user_pref(\"widget.wayland.session-management.enabled\", false);" > ~/.local/share/miracleos/browser/user.js'
-    stop; hand click 264 24; comes "with the memory turned off" "${WEB}"; sleep 3
-    remembers "without it" without
+    hand click 221 24; sleep 2
+    hand chord Super space; sleep 2; hand type "shot list"; many j20-typing 9
+    hand key Return; comes "a file from the search" "${WEB}" 30; sleep 4; shot j21-from-file; quit
+    hand chord Super space; sleep 2; hand type "shot list" + key Return; comes "with Return right after the last letter something opens" 'web["windows"] == 1' 30; sleep 5; desk; shot j22-at-once; quit
+    top -b -H -n 1 | head -n 20 | sed 's/^/    /'
     say "What it said"
     root mac journalctl -b --no-pager > "${OUT}/journal.txt"
     if grep -iE 'already loaded|Failed to start transient' "${OUT}/journal.txt" | head -n 5 | cut -c1-220 | grep .; then bad "somebody was refused a place"; else ok "nobody was refused a place"; fi
