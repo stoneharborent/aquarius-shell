@@ -1,0 +1,39 @@
+2026-12-28 22:28:57.708  INFO: Launching config: "/shell/miracle.qml"
+2026-12-28 22:28:57.708  INFO: Shell ID: "942c29fad6edcf58cd000aa6a043e051" Path ID "942c29fad6edcf58cd000aa6a043e051"
+2026-12-28 22:28:57.749  INFO: Saving logs to "/tmp/aq-run.p7vMAK/quickshell/by-id/ye9cnsqt/log.qslog"
+2026-12-28 22:28:57.881 ERROR quickshell.network: Network will not work. Could not find an available backend.
+2026-12-28 22:28:57.898  INFO: Configuration Loaded
+2026-12-28 22:28:57.900  WARN scene: QML FileView at @services/FocusState.qml[195:5]: Read of /var/home/tester/.local/state/quickshell/by-shell/942c29fad6edcf58cd000aa6a043e051/focus.json failed: File does not exist.
+2026-12-28 22:28:57.917 ERROR quickshell.wayland.buffer.dmabuf: Failed to query render formats: No GL context.
+2026-12-28 22:28:57.917  WARN quickshell.wayland.buffer: Render format initialization failed. All buffers will fall back to SHM.
+2026-12-28 22:28:57.928  WARN qt.qpa.services: Failed to register with host portal QDBusError("org.freedesktop.portal.Error.Failed", "Could not register app ID: Connection already associated with an application ID")
+2026-12-28 22:29:48.986  WARN qt.qml.context: qs:@/qs/miracle/ShotPanel.qml:225:13 Parameter "mouse" is not declared. Injection of parameters into signal handlers is deprecated. Use JavaScript functions with formal parameters instead.
+2026-12-28 22:30:09.705  WARN quickshell.dbus.objectmanager: Failed to create DBusObjectManagerInterface for "org.bluez" "/" : QDBusError("", "")
+2026-12-28 22:33:26.714  WARN qml: the video: 
+2026-12-28 22:33:26.714  WARN qml: the video: (gjs:1495): GStreamer-Video-CRITICAL **: 22:33:26.713: gst_video_meta_transform_matrix_init: assertion 'out_rectangle->w > 0' failed
+2026-12-28 22:33:27.934  WARN qml: the video: 
+2026-12-28 22:33:27.934  WARN qml: the video: (gjs:1495): GStreamer-Video-CRITICAL **: 22:33:27.929: gst_video_meta_transform_matrix_init: assertion 'out_rectangle->w > 0' failed
+2026-12-28 22:33:28.033  WARN qml: the video: 
+2026-12-28 22:33:28.034  WARN qml: the video: (gjs:1495): GStreamer-Video-CRITICAL **: 22:33:28.033: gst_video_meta_transform_matrix_init: assertion 'out_rectangle->w > 0' failed
+2026-12-28 22:33:28.141  WARN qml: the video: 
+2026-12-28 22:33:28.141  WARN qml: the video: (gjs:1495): GStreamer-Video-CRITICAL **: 22:33:28.140: gst_video_meta_transform_matrix_init: assertion 'out_rectangle->w > 0' failed
+2026-12-28 22:33:29.000  WARN qml: the video: 
+2026-12-28 22:33:29.000  WARN qml: the video: (gjs:1495): GStreamer-Video-CRITICAL **: 22:33:28.999: gst_video_meta_transform_matrix_init: assertion 'out_rectangle->w > 0' failed
+2026-12-28 22:33:30.209  WARN qml: the video: 
+2026-12-28 22:33:30.209  WARN qml: the video: (gjs:1495): GStreamer-Video-CRITICAL **: 22:33:30.208: gst_video_meta_transform_matrix_init: assertion 'out_rectangle->w > 0' failed
+2026-12-28 22:33:30.296  WARN qml: the video: 
+2026-12-28 22:33:30.296  WARN qml: the video: (gjs:1495): GStreamer-Video-CRITICAL **: 22:33:30.295: gst_video_meta_transform_matrix_init: assertion 'out_rectangle->w > 0' failed
+2026-12-28 22:33:30.776  WARN qml: the video: 
+2026-12-28 22:33:30.776  WARN qml: the video: (gjs:1495): GStreamer-Video-CRITICAL **: 22:33:30.769: gst_video_meta_transform_matrix_init: assertion 'out_rectangle->w > 0' failed
+2026-12-28 22:33:30.857  WARN qml: the video: 
+2026-12-28 22:33:30.857  WARN qml: the video: (gjs:1495): GStreamer-Video-CRITICAL **: 22:33:30.856: gst_video_meta_transform_matrix_init: assertion 'out_rectangle->w > 0' failed
+2026-12-28 22:33:30.943  WARN qml: the video: 
+2026-12-28 22:33:30.943  WARN qml: the video: (gjs:1495): GStreamer-Video-CRITICAL **: 22:33:30.942: gst_video_meta_transform_matrix_init: assertion 'out_rectangle->w > 0' failed
+2026-12-28 22:33:31.044  WARN qml: the video: 
+2026-12-28 22:33:31.045  WARN qml: the video: (gjs:1495): GStreamer-Video-CRITICAL **: 22:33:31.044: gst_video_meta_transform_matrix_init: assertion 'out_rectangle->w > 0' failed
+2026-12-28 22:33:31.134  WARN qml: the video: 
+2026-12-28 22:33:31.134  WARN qml: the video: (gjs:1495): GStreamer-Video-CRITICAL **: 22:33:31.133: gst_video_meta_transform_matrix_init: assertion 'out_rectangle->w > 0' failed
+2026-12-28 22:33:32.224  WARN qml: the video: 
+2026-12-28 22:33:32.224  WARN qml: the video: (gjs:1495): GStreamer-Video-CRITICAL **: 22:33:32.223: gst_video_meta_transform_matrix_init: assertion 'out_rectangle->w > 0' failed
+2026-12-28 22:33:32.612  WARN qml: the video: 
+2026-12-28 22:33:32.612  WARN qml: the video: (gjs:1495): GStreamer-Video-CRITICAL **: 22:33:32.611: gst_video_meta_transform_matrix_init: assertion 'out_rectangle->w > 0' failed
