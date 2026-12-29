@@ -29,9 +29,9 @@ come from [Freefall](https://github.com/walidboulanouar/freefall) (MIT, see
 - It asks with GNOME's own system question before it sends, deletes, pays,
   installs, overwrites or logs out (`brain/miracle/rules.py`). No app can answer
   that question, and the default is no.
-- Password fields are refused. Password managers, terminals and the private
-  windows of a browser are left out: no picture, no list, no key (`PRIVATE` in
-  `client/miracle/world.rs`, `UNTOLD` in `desk.rs`).
+- Password fields are refused, and black in the picture. Password managers,
+  terminals and the private windows of a browser are left out: no picture, no
+  list, no key (`PRIVATE` in `client/miracle/world.rs`, `UNTOLD` in `desk.rs`).
 - It stops when the key is pressed, when you go to another app, and when anything
   about the window is not as expected.
 - It can open only what is on the list that `agent/apps.py` makes.

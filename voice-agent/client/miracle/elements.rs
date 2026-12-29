@@ -100,6 +100,8 @@ pub struct Shown {
     pub dialogs: Vec<(String, Rect)>,
     /// Panels of the desktop beside or over the window, the one on top last.
     pub panels: Vec<Rect>,
+    /// Password fields, as far as they are in view, also behind a question.
+    pub secrets: Vec<Rect>,
     /// They have the keyboard: nothing behind them can be used.
     pub taken: bool,
     /// How many of the dialogs wait for an answer. One in a panel that stands
@@ -191,6 +193,7 @@ struct Walk<'a> {
     place: Place,
     found: Vec<Found>,
     popups: Vec<Rect>,
+    secrets: Vec<Rect>,
     dialogs: Vec<(String, Rect)>,
 }
 
@@ -285,6 +288,9 @@ impl Walk<'_> {
             at.clip = overlap(at.clip, grown(rect, 6.0)).unwrap_or([0.0; 4]);
         }
 
+        if n.secure() {
+            self.secrets.extend(overlap(rect, at.clip));
+        }
         let what = if submenu { "menuitem" } else { what };
         if there && (is_control(what) || matches!(what, "text" | "image" | "document")) {
             let me = self.found.len();
@@ -525,6 +531,7 @@ pub fn shown(raw: &Raw, places: &[(usize, Place)], keys: bool) -> Shown {
             place,
             found: Vec::new(),
             popups: Vec::new(),
+            secrets: std::mem::take(&mut out.secrets),
             dialogs: std::mem::take(&mut out.dialogs),
         };
         let window = Inside {
@@ -552,6 +559,7 @@ pub fn shown(raw: &Raw, places: &[(usize, Place)], keys: bool) -> Shown {
             asking = top;
         }
         out.dialogs = w.dialogs;
+        out.secrets = w.secrets;
         if place.panel {
             // The bar and the wallpaper are windows like that as well.
             let Some((_, pane)) = out.dialogs.get(before) else { continue };
@@ -903,6 +911,44 @@ mod tests {
         assert_eq!(in_view([1089.0, 36.0, 37.0, 24.0], clip), None, "half of a button");
         assert_eq!(in_view([0.0, 700.0, 200.0, 80.0], clip), Some([0.0, 700.0, 200.0, 53.0]), "most of a row");
         assert_eq!(in_view([0.0, 48.0, 1204.0, 9000.0], clip), Some(clip), "a long page");
+    }
+
+    #[test]
+    fn password_fields_are_known_where_they_can_be_seen() {
+        let node = |role, rect, kids: &[usize]| Node {
+            role,
+            states: 1 << state::ENABLED | 1 << state::SHOWING,
+            rect: Some(rect),
+            kids: kids.to_vec(),
+            ..Default::default()
+        };
+        let mut raw = Raw {
+            nodes: vec![
+                node(role::FRAME, [0, 0, 400, 300], &[1, 2]),
+                node(role::PASSWORD_TEXT, [20, 40, 300, 30], &[]),
+                node(role::SCROLL_PANE, [0, 100, 400, 206], &[3]),
+                node(role::PASSWORD_TEXT, [20, 290, 300, 40], &[]),
+                node(role::DIALOG, [0, 0, 400, 300], &[5]),
+                node(role::PASSWORD_TEXT, [50, 120, 200, 30], &[]),
+            ],
+            roots: vec![0],
+            partial: false,
+        };
+        let win = Win {
+            app: "browser".into(),
+            x: 100.0,
+            y: 10.0,
+            width: 400.0,
+            height: 300.0,
+            ..Default::default()
+        };
+        let look = |raw: &Raw| shown(raw, &pair(&raw.nodes[..1], std::slice::from_ref(&win)), true);
+        let behind = [[120.0, 50.0, 300.0, 30.0], [120.0, 300.0, 300.0, 10.0]];
+        assert_eq!(look(&raw).secrets, behind, "the second one is almost scrolled away");
+        raw.nodes[0].kids.push(4);
+        let s = look(&raw);
+        assert_eq!(s.secrets, [behind[0], behind[1], [150.0, 130.0, 200.0, 30.0]], "a question doesn't hide the others");
+        assert!(s.items.iter().filter(|i| i.secure).all(|i| i.name.is_empty() && i.value.is_none()));
     }
 
     #[test]

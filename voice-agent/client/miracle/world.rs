@@ -215,6 +215,18 @@ impl Look {
         self.shown.popups.iter().chain(&self.shown.panels).copied()
     }
 
+    /// What is black in a picture: other apps, and whatever stands in a password
+    /// field. Most of them can show it.
+    fn hidden(&self, plan: &CapturePlan) -> Vec<Rect> {
+        let mut all = privacy::visible_parts(plan.region, plan.keep.as_deref().unwrap_or_default());
+        let on_top: Vec<Rect> = self.on_top().collect();
+        for o in &self.over {
+            all.extend(privacy::visible_parts(*o, &on_top));
+        }
+        all.extend(&self.shown.secrets);
+        all
+    }
+
     /// Whether a click there goes to the agent's app.
     fn may_click(&self, x: f64, y: f64) -> bool {
         if self.shown.taken {
@@ -653,13 +665,7 @@ impl World {
             return Ok(c);
         }
         let mut c = self.desk.picture([x as i32, y as i32, w as i32, h as i32])?;
-        let keep = plan.keep.clone().unwrap_or_default();
-        let mut hide = privacy::visible_parts(plan.region, &keep);
-        let on_top: Vec<Rect> = self.look.on_top().collect();
-        for o in &self.look.over {
-            hide.extend(privacy::visible_parts(*o, &on_top));
-        }
-        privacy::black_out(&mut c.rgb, c.width, c.height, 3, plan.region, &hide);
+        privacy::black_out(&mut c.rgb, c.width, c.height, 3, plan.region, &self.look.hidden(plan));
         Ok(fit(c))
     }
 
@@ -1305,6 +1311,34 @@ mod tests {
         for app in ["org.gnome.TextEditor", "org.mozilla.firefox", "com.footballmanager", "miracleos-settings", ""] {
             assert!(!is_private(app), "{app}");
         }
+    }
+
+    #[test]
+    fn other_apps_and_password_fields_are_black_in_a_picture() {
+        let all = [0.0, 0.0, 800.0, 600.0];
+        let plan = CapturePlan {
+            region: all,
+            keep: Some(vec![all]),
+            windows: Some(1),
+            hide: Vec::new(),
+            target_pid: None,
+            hide_password_managers: false,
+        };
+        let (menu, password) = ([600.0, 0.0, 200.0, 100.0], [20.0, 40.0, 300.0, 30.0]);
+        let look = Look {
+            over: vec![[600.0, 0.0, 300.0, 600.0]],
+            shown: Shown {
+                popups: vec![menu],
+                secrets: vec![password],
+                ..Default::default()
+            },
+            ..Default::default()
+        };
+        let black = look.hidden(&plan);
+        assert!(black.contains(&password));
+        assert!(black.iter().any(|r| contains(*r, 700.0, 300.0)), "another app's window");
+        assert!(!black.iter().any(|r| contains(*r, 700.0, 50.0)), "a menu of its own on top of that");
+        assert!(!black.iter().any(|r| contains(*r, 400.0, 300.0)));
     }
 
     #[test]

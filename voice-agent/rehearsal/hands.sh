@@ -116,14 +116,29 @@ if grep -q 'You went to Text Editor' "${out}/away.txt"; then ok "it stopped"; el
 # Miracle Drive, where the desktop knows it. Somebody is signed in who is only pretended, and most of the files aren't here.
 if me test -e /desktop/harness/mac-engine/pretend-drive.mjs; then
     cp "$(command -v node)" /tmp/tools/
-    (me /tools/node /desktop/harness/mac-engine/pretend-drive.mjs "${home}/Miracle Drive" > "${out}/pretend-drive.log" 2>&1 &)
-    sleep 2
-    me python3 -I /tools/apps.py | me tee /tmp/apps.json > "${out}/apps-drive.json"
+    pretend_drive() {    # pretend_drive NAME FOLDER [new]: its log is NAME.log, and with "new" nobody has signed in yet
+        local name="$1"; shift
+        root pkill -f pretend-drive.mjs; sleep 1
+        (me /tools/node /desktop/harness/mac-engine/pretend-drive.mjs "$@" > "${out}/${name}.log" 2>&1 &)
+        sleep 2
+        me python3 -I /tools/apps.py | me tee /tmp/apps.json > "${out}/apps-drive.json"
+    }
+    pretend_drive pretend-drive "${home}/Miracle Drive"
     answer Return
     try drive 'open "Miracle Drive settings"' 'in Settings' 'wait 2000' 'now' 'see' 'open "Miracle Drive"' 'has row:Exports' 'press [row:Exports]' \
         'press return' 'has row:Horizon' 'see' 'press [row:Horizon]' 'ask Delete “Horizon” for good?' 'press delete' 'has for good?' 'now' 'see' \
         'press [button:Delete]' 'lacks row:Horizon' 'see'
     if grep -q '^POST /delete ' "${out}/pretend-drive.log"; then ok "it is gone from the Drive"; else bad "the Drive wasn't told"; fi
+    # Its main folders belong to all devices, and there Files asks something else.
+    answer Return
+    try everywhere 'open "Miracle Drive"' 'has row:Films' 'press [row:Films]' 'ask Delete “Films”?' 'press delete' 'has on all devices?' 'now' 'see' \
+        'press [Keep it]' 'lacks on all devices?' 'has row:Films'
+    if grep -q '"asks":\["Delete “Films” on all devices?"' "${out}/everywhere.log"; then ok "its question is seen"; else bad "its question isn't seen"; fi
+    # The email can be typed for somebody, but never a password. In the pictures it has to be black.
+    pretend_drive pretend-drive-new "${home}/Another Miracle Drive" new
+    try sign-in 'open "Miracle Drive settings"' 'in Settings' 'has Your email' 'type [Your email] you@example.com' 'has you@example.com' \
+        'fails secure_field: type [password:] a-good-password' 'now' 'see' 'press [Create an account]' 'has password:' 'see' \
+        'open "Files"' 'press [Sign in]' 'has Your email' 'fails secure_field: type [password:] a-good-password' 'see'
 fi
 
 root journalctl -b --no-pager > "${out}/journal.txt"

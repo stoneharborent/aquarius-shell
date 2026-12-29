@@ -63,8 +63,8 @@ Learned from `miracleos-files` as it is in `484ee19`. Every other app of ours wi
 
 ## Miracle Drive
 
-Tried on the test desktop as it is in `2b1e3a9`, with somebody who is only pretended to be signed in
-(`harness/mac-engine/pretend-drive.mjs`). No image has it yet.
+Tried in the Mac image with the desktop as it is in `00a9496`, with somebody who is only pretended to be signed in
+(`harness/mac-engine/pretend-drive.mjs`). No test version has its service yet, and nothing of it shows without that.
 
 - It is a part of Files, and a page in Settings that is only there together with the service. `apps.py` looks for that service in
   the same way. "Miracle Drive" opens the folder, because in `apps.rs` a folder comes before a page of Settings. The page is
@@ -73,12 +73,16 @@ Tried on the test desktop as it is in `2b1e3a9`, with somebody who is only prete
   "Not in your Drive yet" means that it is here.
 - There is no trash for what is only in the Drive, and Files says that in a question of its own. Ours has to be right as well, so
   `ELSEWHERE` in `rules.py` knows these words. Whoever changes them in Files (`Words.stands`) has to change them there too.
+- Its main folders belong to all devices. When one is thrown away, Files asks "Delete “Films” on all devices?", and ours
+  before that only spoke of the trash. So this one doesn't count as the same, and the person hears both.
+- Its sign-in is in Settings and in Files. A password there can be read while a new one is typed, or once somebody presses the
+  eye, and the field still says that it is one for passwords. So the hands make every such field black in the picture.
 - GNOME by itself has no layer windows, so on a test desktop without our engine these questions never come up.
 
 ## Browse, our own browser
 
-Tried in the Mac image with the desktop as it is in `0e33e41`: all orders of `hands.sh` and all sentences of `agent.sh`. No test
-version has it yet.
+Tried in test version 8, the first one that has it: all orders of `hands.sh`, all sentences of `agent.sh`, and every way to
+think in `choices.sh`.
 
 - It is Firefox with a start-up file of ours. The app id of its windows is `miracleos-browser`, and on the accessibility bus it
   is called "Firefox". What is said about Firefox here is true for it too.

@@ -126,6 +126,17 @@ def test_miracle_drive_has_no_trash():
     assert judge("press delete", ours, place) == trash
 
 
+def test_a_main_folder_of_miracle_drive_is_asked_about_twice():
+    """The first yes was only for the trash."""
+    theirs = "Delete “Films” on all devices?", "On this computer it goes to the Trash. From all others it is gone."
+    now = Now(True, "miracleos-files", "Files", panel=True, asks=theirs, chosen=("Films",))
+    table = screen(("button", "Keep it"), ("button", "Delete"))
+    assert do("press #1", now, table) == "go"
+    v = judge("press #2", now, table)
+    assert v == rules.ask(*theirs)
+    assert not rules.asks_again(v, "Delete “Films”?", now)
+
+
 def test_our_own_files():
     """It moves things with the same keys, and its question belongs to the desktop."""
     ours = Now(True, "miracleos-files", "Files", chosen=("Shoot Day 3",))
