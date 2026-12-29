@@ -805,7 +805,7 @@ FocusScope {
                 { text: qsTr("List"), hint: "Cmd 2", on: root.shape === "list", does: () => root.turn("list") },
                 { text: qsTr("Columns"), hint: "Cmd 3", on: root.shape === "columns", does: () => root.turn("columns") }, null,
                 { text: qsTr("Details"), hint: "Cmd I", on: Memory.details, does: () => Memory.set("details", !Memory.details) },
-                { text: qsTr("Hidden files"), hint: "Cmd H", on: Memory.hidden, does: () => Memory.set("hidden", !Memory.hidden) }] },
+                { text: qsTr("Hidden files"), hint: "Shift Cmd .", on: Memory.hidden, does: () => Memory.set("hidden", !Memory.hidden) }] },
             { text: qsTr("Go"), more: [
                 { text: qsTr("Back"), hint: "Cmd [", off: root.behind.length === 0, does: () => root.back() },
                 { text: qsTr("Forward"), hint: "Cmd ]", off: root.ahead.length === 0, does: () => root.forward() },

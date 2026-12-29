@@ -47,7 +47,7 @@ export function nameRows(frame) {
         { text: "Print…", hint: "Cmd P", off: page, does: run(frame, "cmd_print") },
         { text: "Save this page…", hint: "Cmd S", off: page, does: run(frame, "Browser:SavePage") },
         LINE,
-        { text: "History", hint: "Cmd H", does: () => frame.open("history") },
+        { text: "History", hint: "Cmd Y", does: () => frame.open("history") },
         { text: "Downloads", hint: "Shift Cmd Y", does: () => frame.open("downloads") },
         { text: "Settings", hint: "Cmd ,", does: () => frame.open("settings") },
     ];

@@ -87,11 +87,12 @@ projects, and it forgets everything when you close the last one.
 | Cmd [, Cmd ], Cmd R | Back, forward, load the page again |
 | Cmd D | Make this page a favorite, or stop that |
 | Cmd F | Find something on this page |
-| Cmd H, Shift Cmd Y, Cmd , | History, Downloads, Settings |
+| Cmd Y, Shift Cmd Y, Cmd , | History, Downloads, Settings |
 | Cmd +, Cmd -, Cmd 0 | Larger, smaller, the usual size |
 | F11 | The page alone, on the whole screen |
 
-On a keyboard without Cmd it is Ctrl.
+On a keyboard without Cmd it is Ctrl, and Ctrl H for the history. Cmd H puts the window away, as
+on a Mac.
 
 **Every button has a name of its own.** Somebody who has the screen read aloud hears "Allow:
 Camera" and "Close: Night permit", not just "Allow" and "Close". Our own voice agent finds its
