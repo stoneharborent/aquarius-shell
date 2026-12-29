@@ -22,7 +22,7 @@ Singleton {
 
     property bool there: false
     Process {
-        running: Settings.open
+        running: Settings.open || First.open
         command: ["sh", "-c", 'systemctl --user cat aquarius-sync.service > /dev/null 2>&1 || test -e "${AQUARIUS_SYNC_RUNTIME:-$XDG_RUNTIME_DIR/aquarius-sync}/control.json"']
         onExited: code => root.there = code === 0
     }
@@ -37,6 +37,7 @@ Singleton {
     // The last order that failed, and the reason if there is one to tell.
     property string wrong: ""
     property string why: ""
+    property int code: 0
     signal did(what: string)
     signal failed(what: string)
     signal planned(plan: var)
@@ -69,6 +70,7 @@ Singleton {
         } else if (told.wrong) {
             console.warn("Miracle Drive,", told.wrong + ":", told.why);
             root.why = told.why;
+            root.code = told.code;
             root.wrong = told.wrong;
             root.failed(told.wrong);
         }

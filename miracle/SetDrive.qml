@@ -5,7 +5,8 @@
 // =============================================================================
 // What stays on this computer (DriveRoom.qml), who is signed in, and where the folder
 // lives. If something stands in the way of all that, the page says what, and that
-// nobody has to be afraid for their files.
+// nobody has to be afraid for their files. As long as nobody is signed in it is the way in
+// (DriveDoor.qml). Whose Drive it is hears here who wants an account on it.
 // =============================================================================
 import QtQuick
 
@@ -21,8 +22,8 @@ SettingPage {
     Component.onDestruction: Drive.looks--
 
     readonly property var now: Drive.now
-    readonly property bool isOut: ["out", "none"].includes(root.now.state)
-    readonly property bool isIn: !root.isOut && root.now.state !== null
+    readonly property bool isShut: ["out", "none", "signIn"].includes(root.now.state)
+    readonly property bool isIn: !root.isShut && root.now.state !== null
     readonly property bool isStopped: ["away", "moving"].includes(root.now.state)
 
     readonly property var frame: root.QsWindow.window
@@ -34,11 +35,32 @@ SettingPage {
     component Head: Text { width: parent.width; wrapMode: Text.Wrap; textFormat: Text.PlainText; color: Look.ink; font { family: Look.words; pixelSize: 18; weight: Font.DemiBold } }
     component Lines: Text { width: parent.width; topPadding: 6; wrapMode: Text.Wrap; textFormat: Text.PlainText; color: Look.quiet; lineHeight: 1.2; font { family: Look.words; pixelSize: Look.text } }
 
-    Column {
-        visible: root.isOut
+    Loader {
+        active: root.isShut
+        visible: active
         width: parent.width
-        Head { text: qsTr("Nobody is signed in here") }
-        Lines { text: qsTr("Miracle Drive keeps your folders the same on all of your devices.") }
+        sourceComponent: Column {
+            Head { text: door.title }
+            Lines { text: door.about; bottomPadding: 22 }
+            DriveDoor { id: door; width: parent.width }
+        }
+    }
+    Repeater {
+        model: root.isIn ? root.now.asks : []
+        Column {
+            id: somebody
+            required property var modelData
+            width: parent.width
+            bottomPadding: 28
+            Head { text: qsTr("Give %1 a place on your Drive?").arg(somebody.modelData.email) }
+            Lines { text: qsTr("They get a place of their own, and nobody sees the other's files. They asked on “%1”.").arg(somebody.modelData.device) }
+            Row {
+                topPadding: 14
+                spacing: 12
+                PushButton { label: qsTr("No"); width: 90; onUse: Drive.tell({ answer: somebody.modelData.id, yes: false }) }
+                PushButton { main: true; label: qsTr("Yes, make the account"); onUse: Drive.tell({ answer: somebody.modelData.id, yes: true }) }
+            }
+        }
     }
     Column {
         readonly property string name: (root.now.lost || "").split("/").pop()

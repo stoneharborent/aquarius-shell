@@ -33,6 +33,6 @@ Rectangle {
         width: implicitWidth > 0 ? Math.floor((root.width - 18) * root.dots / implicitWidth) * implicitWidth / root.dots : 0
         height: width
         smooth: false
-        source: Qr.picture(root.text, String(Look.print), String(Look.paper))
+        source: Qr.picture(root.text, String(Look.paperInk), String(Look.paper))
     }
 }

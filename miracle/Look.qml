@@ -86,7 +86,7 @@ Singleton {
     readonly property color space: "#05080C"
     // A code for a phone's camera is always dark on light.
     readonly property color paper: "#F4FAFC"
-    readonly property color print: "#10181E"
+    readonly property color paperInk: "#10181E"
     // As black as the notch of a MacBook, and the red light on it.
     readonly property color notch: "#000000"
     readonly property color recording: "#FF8650"

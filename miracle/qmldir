@@ -28,6 +28,7 @@ BluetoothPage 1.0 BluetoothPage.qml
 CameraView 1.0 CameraView.qml
 Choice 1.0 Choice.qml
 ColorDots 1.0 ColorDots.qml
+DriveDoor 1.0 DriveDoor.qml
 DriveRoom 1.0 DriveRoom.qml
 FilePanel 1.0 FilePanel.qml
 FileTile 1.0 FileTile.qml
