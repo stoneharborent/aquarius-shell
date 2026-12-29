@@ -18,10 +18,17 @@ try() {
 boot
 root bash -c "echo 'nameserver ${host}' > /etc/resolv.conf"
 drop() { root nft -f - <<'NFT'
-table inet deaf { chain out { type filter hook output priority 0; udp dport 53 drop; tcp dport 53 drop; } }
+table inet deaf {
+  chain out {
+    type filter hook output priority 0; policy accept;
+    udp dport 53 drop
+    tcp dport 53 drop
+  }
+}
 NFT
 }
-drop && root nft list ruleset | grep -A4 deaf
+drop || exit 1
+root nft list table inet deaf; root systemctl restart systemd-resolved; sleep 1; root resolvectl dns | head -n 3
 echo "== Questions about names vanish without an answer"
 ( time podman exec -i --user tester -w /home/tester mac curl -fsSL https://claude.ai/install.sh ) 2>&1 | grep -v '^$\|user\|sys' | sed 's/^/      claude.ai: /' &
 try "vanish"
