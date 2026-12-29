@@ -110,6 +110,37 @@ AQ_HOLD=2 hands key Escape; sleep 2
 pkill -f files.qml; sleep 2
 cp /tmp/desktop.json "${desk_file}"; sleep 3
 
+say "Windows of other projects"
+one=io.github.stoneharborent.Single
+printf '[Desktop Entry]\nType=Application\nName=Zebra\nExec=gjs -m %s/single.js\n' "${HERE}" > "${apps_folder}/${one}.desktop"
+python3 - "${desk_file}" <<'PY'
+import json, sys
+saved = json.load(open(sys.argv[1]))
+saved["projects"]["novel"] = {"name": "Novel", "apps": ["org.gnome.Nautilus"]}
+json.dump(saved, open(sys.argv[1], "w"))
+PY
+sleep 3
+to_project() { miracleos-desktop project "$1" "${one}"; sleep 4; settle; }
+by_name() { miracleos-desktop toggle search; sleep 3; AQ_HOLD=2 hands type "$1"; sleep 1; AQ_HOLD=3 hands key Return; sleep "$2"; settle; }
+windows() { is "$1" "s[\"project\"] == \"$2\" and [p[\"windows\"] for p in s[\"projects\"]] == $3 and $4"; }
+by_name zebra 7
+windows "a window that its app opens hidden is seen all the same" "Short film" "[1, 0]" 'apps["io.github.stoneharborent.single"]["front"]'
+to_project novel
+is "it stays in its project" 's["project"] == "Novel" and s["hidden"] == 1'
+by_name zebra 9; shot 4-fetched
+windows "an app that has one window only brings it along" Novel "[0, 1]" 's["hidden"] == 0 and apps["io.github.stoneharborent.single"]["front"]'
+to_project short-film
+case "$(miracleos-desktop open "${one}")" in ?*) bad "another program can't open an app";; esac; sleep 6; settle
+windows "another program can ask for the same" "Short film" "[1, 0]" 's["hidden"] == 0 and apps["io.github.stoneharborent.single"]["front"]'
+case "$(miracleos-desktop open no.such.App)" in "There is no app"*) ok "and hears if there is no such app";; *) bad "it doesn't hear that there is no such app";; esac
+pkill -f single.js; sleep 2
+by_name "text editor" 7
+windows "an app that can open more of them" "Short film" "[1, 0]" 'apps["org.gnome.texteditor"]["front"]'
+to_project novel; by_name "text editor" 9
+windows "gets a new one, and the other stays where it was" Novel "[1, 1]" 's["hidden"] == 1 and apps["org.gnome.texteditor"]["front"]'
+pkill -x gnome-text-edit; sleep 2; to_project short-film
+rm "${apps_folder}/${one}.desktop"; cp /tmp/desktop.json "${desk_file}"; sleep 3
+
 say "Doing nothing, with the real clock"
 start_at ""; settle; sleep 5
 effort "the clock running" 60

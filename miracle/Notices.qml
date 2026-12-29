@@ -117,7 +117,7 @@ Singleton {
         const n = item.n;
         const stays = n.resident;
         const wish = n.actions.find(action => action.identifier === "default");
-        const mine = root.windowsOf(item.key);
+        const mine = Start.windowsOf(item.key);
         const window = mine.find(one => Projects.ownerOf(one) === item.project) || mine[0];
         const project = window ? Projects.ownerOf(window) : item.project;
         if (project !== "")
@@ -134,9 +134,6 @@ Singleton {
             root.clear(item);
         }
         Panels.close();
-    }
-    function windowsOf(key: string): var {
-        return key === "" ? [] : ToplevelManager.toplevels.values.filter(window => AppIdentity.keyFor(window.appId || "", AppIdentity.lookup(window.appId)) === key);
     }
     // A window that opens because of that click comes to the front too. An app that has
     // no window, and doesn't open one, is started. A click always does something.
@@ -164,7 +161,7 @@ Singleton {
                 fresh[fresh.length - 1].activate();
                 late.stop();
             } else if (late.turns === 12) {
-                if (late.entry && root.windowsOf(late.key).length === 0)
+                if (late.entry && Start.windowsOf(late.key).length === 0)
                     Start.app(late.entry);
                 late.stop();
             }
