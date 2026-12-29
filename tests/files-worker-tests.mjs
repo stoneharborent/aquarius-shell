@@ -9,7 +9,8 @@
 //   node tests/files-worker-tests.mjs /dev/shm
 //
 // The folder at the end is on another drive, for moving between two. It needs
-// gjs, dbus and gvfs (for the Trash). LOUD=1 shows what they all say.
+// gjs, dbus and gvfs (for the Trash). LOUD=1 shows what they all say. With
+// MIRACLE_DRIVES="ciopfs -o use_ino" (as root) there is also a drive that falls asleep.
 // =============================================================================
 import { spawn, spawnSync } from "node:child_process";
 import { createHash, randomBytes } from "node:crypto";
@@ -59,15 +60,15 @@ function check(what, found, wanted) {
 // --- the helper, and what it says ------------------------------------------------------
 const heard = [];
 let waiting = null, helper = null;
-function start() {
-    helper = spawn("gjs", ["-m", join(root, "apps/files/worker.js")], { stdio: ["pipe", "pipe", "pipe"] });
-    helper.errors = "";
-    helper.stderr.on("data", text => helper.errors += text);
-    createInterface({ input: helper.stdout }).on("line", line => {
-        heard.push(JSON.parse(line));
+function start(hears = heard) {
+    const one = spawn("gjs", ["-m", join(root, "apps/files/worker.js")], { stdio: ["pipe", "pipe", "pipe"] });
+    one.errors = "";
+    one.stderr.on("data", text => one.errors += text);
+    createInterface({ input: one.stdout }).on("line", line => {
+        hears.push(JSON.parse(line));
         waiting?.();
     });
-    return helper;
+    return one;
 }
 const tell = order => helper.stdin.write(JSON.stringify(order) + "\n");
 // The first thing it says that fits, and that nobody waited for yet.
@@ -107,7 +108,7 @@ const text = path => fs.existsSync(path) ? fs.readFileSync(path, "utf8") : null;
 // All that lies there, also what is hidden: nothing half may be left behind.
 const all = folder => fs.existsSync(folder) ? fs.readdirSync(folder, { recursive: true }).sort() : null;
 
-start();
+helper = start();
 await hear(one => one.can, "that it is there");
 
 // --- looking ----------------------------------------------------------------------------------
@@ -397,7 +398,7 @@ if (other) {
     check("then something half is left, but not under its name", all(other).map(name => /^\.miracle-.{8}\.part$/.test(name)), [true]);
     put(join(other, ".miracle-0a1b2c3d.old.Tower.mov"), "was put aside");
     heard.length = 0;
-    start();
+    helper = start();
     await hear(each => each.can, "the next start");
     for (let n = 0; n < 50 && all(other).length !== 1; n++)
         await new Promise(next => setTimeout(next, 100));
@@ -420,7 +421,7 @@ if (other) {
     fs.renameSync(`${stick} away`, stick);
     helper.stdin.end();
     await new Promise(end => helper.on("exit", end));
-    start();
+    helper = start();
     await hear(each => each.can, "a start with the drive back");
     for (let n = 0; n < 50 && all(stick).length > 0; n++)
         await new Promise(next => setTimeout(next, 100));
@@ -533,6 +534,50 @@ engine.kill();
 
 check("a quick look may take its time", await closing, "closing");
 check("but one that is stuck is ended", await Promise.race([stuck.gone, new Promise(late => setTimeout(late, 15000, "still there"))]), "SIGKILL");
+
+// --- a drive that is asleep ----------------------------------------------------------------------------------------------
+// A big one needs up to ten seconds to wake up. Only one that is a program of its own can do that
+// here, because that can be stopped. Until it goes on, whoever asks this drive hangs as well, so
+// nobody in here may do that.
+if (process.env.MIRACLE_DRIVES) {
+    const [program, ...how] = process.env.MIRACLE_DRIVES.split(" "), drive = join(home, "drives/t7"), store = join(home, "store");
+    const hold = how => spawnSync("pkill", [`-${how}`, "-f", `${program}.*${drive}`]), footage = join(drive, "film/footage"), named = list => list.files.map(file => file.name);
+    fs.mkdirSync(drive, { recursive: true });
+    put(join(store, "film/footage/tower.mov"));
+    spawnSync(program, [...how, store, drive]);
+    hold("STOP");
+    process.on("exit", () => spawnSync("umount", ["-l", drive]));
+
+    // Files is opened at that moment. The program that keeps the Trash looks for one on every drive.
+    const second = [], other = start(second), says = async fits => {
+        for (let n = 0; n < 50; n++, await still(100))
+            if (second.some(fits))
+                return second.find(fits);
+        return null;
+    };
+    other.stdin.write(`${JSON.stringify({ look: film })}\n`);
+    check("Files starts while a drive is asleep", [(await says(one => one.list === film))?.wrong, (await says(one => one.places))?.places.drives.map(one => [one.folder, one.size])], [undefined, [[drive, 0]]]);
+
+    const since = Date.now();
+    tell({ look: footage });
+    check("and the other folders don't wait for it", [(await job({ make: "Meanwhile", in: film, tag: 7 })).state, Date.now() - since < 1000], ["done", true]);
+    const slow = await hear(one => one.list === footage, "a word about it");
+    check("the window hears why there is nothing to see yet", [slow.files, slow.more, slow.wrong], [[], true, "slow"]);
+    hold("CONT");
+    check("once it is awake, everything is there", [named(await hear(one => one.list === footage && !one.more, "its files")), (await says(one => one.places?.drives[0]?.size > 0)) !== null], [["tower.mov"], true]);
+    other.stdin.end();
+
+    // It falls asleep again, and gets a file meanwhile. This one forgets after a second what it was told.
+    await still(1200);
+    hold("STOP");
+    heard.length = 0;
+    tell({ copy: [put(join(film, "hands.mov"), "hands")], to: footage });
+    tell({ make: "Meanwhile 2", in: film, tag: 8 });
+    check("nor does a new folder", (await hear(one => one.job?.kind === "make" && over(one), "the new folder")).job.state, "done");
+    hold("CONT");
+    check("and the copy arrives", [(await hear(one => one.job?.kind === "copy" && over(one), "the copy")).job.state, text(join(footage, "hands.mov"))], ["done", "hands"]);
+    tell({ leave: footage });
+}
 
 // --- the end ---------------------------------------------------------------------------------------------------------
 const left = join(home, ".local/state/miracleos/files-unfinished.json");

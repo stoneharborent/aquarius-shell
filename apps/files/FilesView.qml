@@ -862,7 +862,7 @@ FocusScope {
         }
 
         Column {
-            visible: !root.beside && root.files.length === 0 && root.ready && !root.finding
+            visible: !root.beside && root.files.length === 0 && (root.ready || root.wrong !== "") && !root.finding
             anchors.centerIn: middle
             width: Math.min(300, parent.width - 40)
             spacing: 12

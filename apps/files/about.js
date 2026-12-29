@@ -13,7 +13,7 @@ import GioUnix from "gi://GioUnix";
 import GLib from "gi://GLib";
 
 import { complain, later, run, say, wait } from "../talk.js";
-import { kindOf, places, plan } from "./folders.js";
+import { kindOf, knock, places, plan } from "./folders.js";
 
 let small = null, wide = null;
 try {
@@ -114,6 +114,7 @@ async function next() {
     busy++;
     let picture = "", seconds = 0;
     try {
+        await knock(Gio.File.new_for_path(real ?? path));
         const [from, type, when] = shownBy(real ?? path, real, changed), kind = kindOf(from, type);
         try {
             picture = await pictureOf(from, type, when);
@@ -144,6 +145,7 @@ export async function large(path, real, changed) {
         const one = looked;
         looked = null;
         try {
+            await knock(Gio.File.new_for_path(one.real ?? one.path));
             const [from, type, when] = shownBy(one.real ?? one.path, one.real, one.changed);
             say({ large: one.path, changed: one.changed, picture: PLAIN.test(type) ? from : await pictureOf(from, type, when, wide) });
         } catch {

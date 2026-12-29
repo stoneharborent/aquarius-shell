@@ -38,7 +38,7 @@ Singleton {
 
     // Why there is nothing to see in a folder.
     function nothingIn(wrong: string, bin: bool): string {
-        return wrong === "gone" ? qsTr("This folder isn't there any more.") : wrong === "closed" ? qsTr("This folder is closed for you.") : wrong
+        return ({ gone: qsTr("This folder isn't there any more."), closed: qsTr("This folder is closed for you."), slow: qsTr("No answer yet. A drive may be waking up.") })[wrong] || wrong
             || (bin ? qsTr("The Trash is empty.") : qsTr("Nothing in here yet."));
     }
 

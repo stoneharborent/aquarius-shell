@@ -20,8 +20,8 @@
 import Gio from "gi://Gio";
 import GLib from "gi://GLib";
 
-import { complain, later, say, wait } from "../talk.js";
-import { BIN, LOOK, children, entry, fileOf, isGone, isStopped, kindOf, pathOf, plan } from "./folders.js";
+import { complain, later, say, wait, within } from "../talk.js";
+import { BIN, LOOK, children, entry, fileOf, isGone, isStopped, kindOf, knock, pathOf, plan } from "./folders.js";
 import * as Unfinished from "./unfinished.js";
 
 const { FileCopyFlags: How, FileType: Type, IOErrorEnum: Wrong } = Gio;
@@ -50,17 +50,17 @@ class Over extends Error {}             // it makes no sense to go on
 
 // What the window needs to say "9 clips" or "“Dawn”". For the word a look at some of
 // them is enough.
-function look(path) {
-    const name = GLib.path_get_basename(path), folder = GLib.file_test(path, GLib.FileTest.IS_DIR);
+async function look(path) {
+    const name = GLib.path_get_basename(path), folder = path.startsWith("/") && (await knock(fileOf(path)))?.get_file_type() === Type.DIRECTORY;
     return { name, folder, kind: folder ? "folder" : kindOf(name, Gio.content_type_guess(name, null)[0]) };
 }
-export function called(files) {
-    const some = files.slice(0, 200).map(look);
+async function called(files) {
+    const some = await Promise.all(files.slice(0, 200).map(look));
     return { number: files.length, word: plan.wordFor(some), first: some.length > 0 ? plan.shortName(some[0]) : "" };
 }
 
 function begin(kind, files, to = "") {
-    const job = { id: ++count, kind, to, files, state: "waiting", all: 0, done: 0, ...called(files), at: 0,
+    const job = { id: ++count, kind, to, files, state: "waiting", all: 0, done: 0, number: files.length, word: "files", first: "", at: 0,
         name: files.length > 0 ? GLib.path_get_basename(files[0]) : "", began: 0, told: 0,
         stop: new Gio.Cancellable(), wrong: [], steps: [], rule: {}, leaving: [], gone: new Set(), drives: [], half: new Set() };
     jobs.set(job.id, job);
@@ -82,15 +82,15 @@ export const uses = folder => [...jobs.values()].some(job => [job.to, ...job.fil
 
 // Somebody pulled a drive out. The folder where it was can still be there, and then the
 // rest would go to the computer's own drive without a word.
-function diskNow(path) {
+async function diskNow(path) {
     try {
-        return fileOf(path).query_info("id::filesystem", Gio.FileQueryInfoFlags.NONE, null).get_attribute_string("id::filesystem");
+        return (await later(fileOf(path), "query_info_async", "id::filesystem", Gio.FileQueryInfoFlags.NONE, NORMAL, null)).get_attribute_string("id::filesystem");
     } catch {
         return "";
     }
 }
-function stillThere(job) {
-    const gone = job.drives.find(drive => diskNow(drive.path) !== drive.disk);
+async function stillThere(job) {
+    const now = await Promise.all(job.drives.map(drive => diskNow(drive.path))), gone = job.drives.find((drive, at) => now[at] !== drive.disk);
     if (!gone)
         return;
     job.pulled = { name: gone.name, to: gone.path === job.to };
@@ -98,14 +98,14 @@ function stillThere(job) {
 }
 
 const REASONS = new Map([[Wrong.NOT_FOUND, "gone"], [Wrong.PERMISSION_DENIED, "closed"], [Wrong.READ_ONLY, "locked"], [Wrong.NOT_SUPPORTED, "cannot"]]);
-function fail(job, file, error) {
+async function fail(job, file, error) {
     if (error instanceof Over || error instanceof Stopped)
         throw error;
     if (isStopped(error))
         throw new Stopped();
     if (is(error, Wrong.NO_SPACE))
         throw new Over("full");
-    stillThere(job);
+    await stillThere(job);
     job.wrong.push({ path: pathOf(file), why: [...REASONS].find(([kind]) => is(error, kind))?.[1] ?? error.message });
 }
 // Runs one. Big ones wait for each other.
@@ -115,6 +115,8 @@ async function carry(job, big, work) {
     let free = () => {};
     if (big)
         line = new Promise(done => free = done);
+    // A drive that is asleep says later what these are.
+    await within(called(job.files).then(words => Object.assign(job, words)), 500);
     tell(job, "waiting");
     await before;
     let end = "done";
@@ -304,11 +306,7 @@ async function copyFile(job, from, info, folder, name, makeRoom) {
         return at;
     } catch (error) {
         job.done = before;
-        try {
-            part.delete(null);
-        } catch {
-            // It never got that far.
-        }
+        await later(part, "delete_async", NORMAL, null).catch(() => {});    // it may never have got that far
         throw error;
     } finally {
         GLib.source_remove(watch);
@@ -321,7 +319,7 @@ async function copyFile(job, from, info, folder, name, makeRoom) {
 async function put(job, from, info, folder, target, answer) {
     if (job.stop.is_cancelled())
         throw new Stopped();
-    stillThere(job);
+    await stillThere(job);
     const old = folder.get_child(nameFor(info, target)), name = old.get_basename(), how = answer?.how;
     job.name = from.get_basename();
     tell(job);
@@ -386,13 +384,13 @@ async function bringOver(job, from, info, folder, name, target, answer, makeRoom
                 try {
                     whole = await put(job, file, one, at, target, into ? answer.inside.get(one.get_name()) ?? { how: "" } : null) && whole;
                 } catch (error) {
-                    fail(job, file, error);
+                    await fail(job, file, error);
                     whole = false;
                 }
             }
         }
     } catch (error) {
-        fail(job, from, error);
+        await fail(job, from, error);
         whole = false;
     }
     if (!into) {
@@ -415,7 +413,7 @@ async function about(folder) {
 }
 async function driveOf(path) {
     const file = fileOf(path), mount = await later(file, "find_enclosing_mount_async", NORMAL, null).catch(() => null);
-    return { path, disk: diskNow(path), name: mount?.get_name() || file.get_basename() };
+    return { path, disk: await diskNow(path), name: mount?.get_name() || file.get_basename() };
 }
 const diskOf = async file => (await infoOf(file, "id::filesystem"))?.get_attribute_string("id::filesystem") ?? "";
 
@@ -445,7 +443,7 @@ export async function transfer(kind, wished, to, twin = "") {
         // What is left out isn't counted as copied.
         const wanted = sources.filter(source => source[2].how !== "skip");
         if (wanted.length < sources.length) {
-            Object.assign(job, called(wanted.map(([file]) => pathOf(file))), { skipped: sources.length - wanted.length });
+            Object.assign(job, await called(wanted.map(([file]) => pathOf(file))), { skipped: sources.length - wanted.length });
             sources = wanted;
         }
         if (sources.length === 0)
@@ -470,7 +468,7 @@ export async function transfer(kind, wished, to, twin = "") {
             try {
                 await put(job, file, info, folder, target, answer);
             } catch (error) {
-                fail(job, file, error);
+                await fail(job, file, error);
             }
         }
         if (far)
@@ -504,7 +502,7 @@ async function letGo(job) {
             job.gone.add(path);
         } catch (error) {
             if (!is(error, Wrong.NOT_EMPTY))
-                fail(job, file, error);
+                await fail(job, file, error);
             else if (!job.wrong.some(one => plan.isInside(one.path, path)))
                 job.wrong.push({ path, why: "filled" });
         }
@@ -542,9 +540,9 @@ async function binOr(cannot, job, file) {
         cannot.push(pathOf(file));
     }
 }
-function askAbout(cannot) {
+async function askAbout(cannot) {
     if (cannot.length > 0)
-        say({ cannot, ...called(cannot) });
+        say({ cannot, ...await called(cannot) });
 }
 // The one that has to make room. Null if it is in the Trash.
 async function away(job, old, folder) {
@@ -569,13 +567,13 @@ export function trash(paths) {
             try {
                 await binOr(cannot, job, file);
             } catch (error) {
-                fail(job, file, error);
+                await fail(job, file, error);
             }
             tell(job);
         }
         if (cannot.length > 0)
-            Object.assign(job, called(job.steps.map(step => step[1])));
-        askAbout(cannot);
+            Object.assign(job, await called(job.steps.map(step => step[1])));
+        await askAbout(cannot);
     });
 }
 async function erase(job, file, info) {
@@ -600,7 +598,7 @@ export function remove(paths) {
                 if (info)
                     await erase(job, file, info);
             } catch (error) {
-                fail(job, file, error);
+                await fail(job, file, error);
             }
         }
     });
@@ -630,6 +628,7 @@ async function found(path, id) {
 }
 async function restore(job, one) {
     const folder = GLib.path_get_dirname(one.from);
+    await knock(fileOf(folder));
     GLib.mkdir_with_parents(folder, 0o755);
     const at = await settle(fileOf(one.path), fileOf(folder), GLib.path_get_basename(one.from), one.folder);
     job.steps.push(["made", pathOf(at)]);
@@ -642,7 +641,7 @@ export function bring(paths) {
             try {
                 await restore(job, one);
             } catch (error) {
-                fail(job, fileOf(one.path), error);
+                await fail(job, fileOf(one.path), error);
             }
         }
     });
@@ -652,6 +651,7 @@ export function bring(paths) {
 export function make(name, path, tag) {
     const job = begin("make", [], path), folder = fileOf(path);
     return carry(job, false, async () => {
+        await knock(folder);
         const at = folder.get_child(free(folder, name, true));
         await later(at, "make_directory_async", NORMAL, null);
         job.steps.push(["made", pathOf(at)]);
@@ -716,8 +716,7 @@ export function pack(paths, path, name) {
                 tool.start_async(job.stop);
             });
         } catch (error) {
-            if (part.query_exists(null))
-                part.delete(null);
+            await later(part, "delete_async", NORMAL, null).catch(() => {});
             throw error;
         }
         job.steps.push(["made", pathOf(await settle(part, folder, `${name}.zip`, false))]);
@@ -766,10 +765,10 @@ export async function goBack(way) {
                         job.wrong.push({ path, why: "gone" });
                 }
             } catch (error) {
-                fail(job, file, error);
+                await fail(job, file, error);
             }
         }
-        askAbout(cannot);
+        await askAbout(cannot);
     });
     tellPast();
 }
@@ -779,6 +778,7 @@ async function back(job, file, target) {
         job.wrong.push({ path: pathOf(file), why: "gone" });
         return;
     }
+    await knock(folder);
     GLib.mkdir_with_parents(folder.get_path(), 0o755);
     try {
         job.steps.push(["moved", pathOf(file), pathOf(await settle(file, folder, target.get_basename(), isFolder(info)))]);
