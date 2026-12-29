@@ -1,5 +1,5 @@
 # An experiment, not part of the desktop: what do programs hear when one sector of a card's folder
-# can't be read any more? This branch goes away again.
+# can't be read any more, and does Files say it now? This branch goes away again.
 name: A dying card
 on:
   push:
@@ -14,8 +14,7 @@ jobs:
       - uses: actions/checkout@v4
       - run: |
           sudo apt-get update -q > /dev/null
-          sudo apt-get install -qy exfatprogs dosfstools dmsetup gjs rsync > /dev/null
-          for one in exfat vfat dm_mod; do sudo modprobe $one || find "/lib/modules/$(uname -r)" -name "$one*"; done
-          apt-cache search "linux-modules.*$(uname -r)" | head
-          uname -r
-          sudo python3 -I dying/card.py
+          sudo apt-get install -qy exfatprogs exfat-fuse dosfstools dmsetup gjs gvfs gvfs-daemons rsync dbus > /dev/null
+          for one in exfat vfat dm_mod scsi_debug fuse; do find "/lib/modules/$(uname -r)" -name "$one.ko*"; done
+          uname -r; id; node --version; gjs --version
+          sudo env "PATH=$PATH" python3 -I dying/card.py
