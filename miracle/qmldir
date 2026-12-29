@@ -56,6 +56,7 @@ OwnNotice 1.0 OwnNotice.qml
 PlusList 1.0 PlusList.qml
 ProjectCard 1.0 ProjectCard.qml
 PushButton 1.0 PushButton.qml
+QrCode 1.0 QrCode.qml
 Question 1.0 Question.qml
 QuickPanel 1.0 QuickPanel.qml
 QuickTile 1.0 QuickTile.qml
