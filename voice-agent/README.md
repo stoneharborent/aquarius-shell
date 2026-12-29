@@ -87,6 +87,8 @@ from a plan to something that costs money.
 
 Then push it to a branch, and GitHub's ARM machine tries it in the real Mac
 image. The results, with every picture, land on the branch `voice-agent-results`.
+After a try that failed, `hands.sh` also keeps the whole screen (`NAME-screen.png`)
+and which windows there were, the one in front first (`NAME-screen.txt`).
 
 | Branch | What runs |
 | --- | --- |

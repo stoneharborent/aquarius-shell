@@ -182,3 +182,12 @@ think in `choices.sh`.
 - That kernel stops before its first program in QEMU 8.2, which Ubuntu has. Fedora's 11.1 runs it in 40 seconds.
 - While one of our panels is open, painting it takes most of that machine's time, and everything else waits.
 - It pulls the image in about two minutes. The whole rehearsal needs about ten.
+- While it pulls, its disk is busy, and writing one small file can take a quarter of a second. One of the tests of the talk key
+  counted a pause from the start of a program, and so it failed twice. A test has to count from a moment that it knows.
+- A picture takes the engine longer than a tenth of a second there. Qt then believes that its window is hidden, and paints all
+  of it again as soon as it is seen, without end. `QT_WAYLAND_FRAME_CALLBACK_TIMEOUT=0` switches that off. The desktop's own
+  tests give it to the whole session, but what `podman exec` starts doesn't get it from there. So `slow` in `session.sh` does.
+- Without it, two windows of Files kept the engine busy, and now and then Browse's first window after a login never showed (in
+  5 of 33 logins). The engine enlarges a new window that takes more than 80 percent of the room, but only in a quiet moment,
+  and hides it until then (`auto-maximize`, in Mutter 51 `idle_auto_maximize_cb`). Asking for the window again doesn't help.
+  With a graphics chip there is time between two pictures.
