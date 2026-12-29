@@ -77,7 +77,8 @@ Tried on the test desktop as it is in `2b1e3a9`, with somebody who is only prete
 
 ## Browse, our own browser
 
-Tried on the test desktop as it is in `5580594`. No image has it yet.
+Tried in the Mac image with the desktop as it is in `0e33e41`: all orders of `hands.sh` and all sentences of `agent.sh`. No test
+version has it yet.
 
 - It is Firefox with a start-up file of ours. The app id of its windows is `miracleos-browser`, and on the accessibility bus it
   is called "Firefox". What is said about Firefox here is true for it too.
@@ -86,6 +87,16 @@ Tried on the test desktop as it is in `5580594`. No image has it yet.
   Firefox "Private Browsing". Out of that `app_of` in `desk.rs` makes an app of its own, which is left alone, so the way back to
   a normal window is the way to any other app. In other languages the title ends in other words, and those aren't there yet.
 - With `/etc/firefox/policies/policies.json` it leaves its own rules aside. So the rehearsals write that file only for Firefox.
+
+## The line in the Terminal
+
+- The first thing that happened on a real Neo (December 28, 2026) was `Could not resolve host: codeload.github.com`. So
+  `fetch.txt` tries twice in the usual way, and then has curl ask 1.1.1.1 or 8.8.8.8 over https for the address (`--doh-url`).
+- With a name server that never answers, curl says nothing for two minutes. With `--connect-timeout 8` it is through after 19
+  seconds.
+- Tried in the image with no lookup at all, with GitHub's address blocked, with a name server that never answers, and without
+  a network.
+- Only the package comes in that way. Claude Code, the sign-in and the agent itself need a lookup that works.
 
 ## Apps
 

@@ -72,6 +72,7 @@ from a plan to something that costs money.
 | `brain/miracle/` | Our part of the brain: the loop, the words for the model, the rules, everybody who can do the thinking, `serve.py` that starts it |
 | `client/miracle/` | Our part of the hands and eyes, in Rust |
 | `patches/` | The few changes to Freefall's own files |
+| `fetch.txt` | The one line for the Terminal that fetches the package and starts the setup. In the place of `COMMIT` comes a commit of the branch `voice-agent-package`. If the Mac can't look up GitHub's address, it asks Cloudflare or Google |
 | `freefall.pin` | Which Freefall, down to the last byte |
 | `build.sh` | Fetches Freefall, puts ours on top, builds the program |
 | `package.sh`, `wheels.txt`, `licenses.py`, `pages.py` | Everything a Mac needs in one folder, with fixed checksums, all licenses, and a check that a Mac can load it |
@@ -91,6 +92,7 @@ image. The results, with every picture, land on the branch `voice-agent-results`
 | --- | --- |
 | `try/voice-agent-agent` | `agent.sh`: the whole test, from the command in the Terminal to the remover, with a key for Claude and with a Claude plan. When it passes, that package goes to `voice-agent-package` |
 | `try/voice-agent-choices` | `choices.sh`: all other ways to get the thinking done, and changing over |
+| `try/voice-agent-update` | `update.sh`: the new package over the last one that people have |
 | `try/voice-agent-pages` | `pages.sh`: the kernel of the Mac image in a pretend computer, to see that Claude Code and our own programs get along with the memory of a Mac |
 | `try/voice-agent-hands` | `hands.sh`: eyes and hands through written orders, in every app of the test |
 | `try/voice-agent-probe` | `probe.sh`: how the image behaves around notes, shortcuts and the keyring |

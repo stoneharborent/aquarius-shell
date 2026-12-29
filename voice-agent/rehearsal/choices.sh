@@ -19,7 +19,7 @@ change() { say "somebody else: $1"; terminal "${agent} brain"; sees "Number: " &
 kept() { echo "  chosen: $(me cat "${home}/miracle-agent/thinks.json" | tr -d '\n')"; }
 
 say "the one command, with a key for OpenAI"
-fetch_it
+fetch_it package
 sees "Number: " 60 && types 4
 sees "You make one at" && types sk-ant-somebody-elses
 sees "That isn't a key for OpenAI" && types sk-this-one-is-wrong

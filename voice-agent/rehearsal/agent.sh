@@ -38,7 +38,7 @@ me gtk-launch org.gnome.Ptyxis; sleep 6    # so that its own files are there bef
 files > "${out}/files-before.txt"
 
 say "the one command, with a key for Claude"
-fetch_it
+fetch_it package
 sees "Number: " 60 && shot setup-list 753 && types 2
 sees "You make one at" && types sk-ant-this-one-is-wrong
 sees "Try again" && types sk-ant-this-one-is-pretend
@@ -49,7 +49,7 @@ as_before
 new_files
 
 say "the one command, with a Claude plan"
-fetch_it
+fetch_it package
 sees "Number: " 60 && types 1
 sees "Fetch it? Type yes: " && types yes
 sees "It works: Claude answered" 240

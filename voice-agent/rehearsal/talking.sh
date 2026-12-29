@@ -93,8 +93,11 @@ in_front() {    # in_front PATTERN [SECONDS]: until that window is, by its app a
     bad "in front is ${window}"
     return 1
 }
-# The one command, as it is written in the steps.
-fetch_it() { terminal 'mkdir -p ~/miracle-agent && curl -fsSL http://127.0.0.1:8000/package.tar.gz | tar -xz --strip-components=1 -C ~/miracle-agent && ~/miracle-agent/miracle setup'; }
+# The one command, as it is written in the steps. Only the package comes from here.
+fetch_it() {    # fetch_it package, or an older one
+    local line; line="$(cat "$(dirname "${BASH_SOURCE[0]}")/../fetch.txt")"
+    terminal "${line/https:\/\/codeload*COMMIT/http://127.0.0.1:8000/$1.tar.gz}"
+}
 ready() {    # ready NAME: until the setup is through
     sees "Ready." 60; sleep 1; shot "$1" 753
     me cat /tmp/terminal.log
