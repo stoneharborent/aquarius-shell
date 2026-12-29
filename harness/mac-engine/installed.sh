@@ -349,6 +349,10 @@ files() {            # files "what" 'python about f'
     then ok "$1"; else bad "$1. Files says: ${now:0:600}"; fi
 }
 lives() { root mac cat "/proc/$(me pgrep -f "$1" | head -n 1)/cgroup" | sed 's|.*/||'; }
+# In hundredths of a second, and all of its threads together.
+worked() { root mac cat "/proc/$(me pgrep -f "$1" | head -n 1)/stat" | awk '{print $14 + $15}'; }
+# Whose memory it listens for, if it isn't its own (session/gnome/miracleos-files).
+told() { root mac cat "/proc/$(me pgrep -f "$1" | head -n 1)/environ" | tr '\0' '\n' | sed -n 's/^MEMORY_PRESSURE_WATCH=//p'; }
 me bash -c 'mkdir -p ~/Videos/Reel && touch ~/Videos/Reel/Hands.mov ~/Videos/Reel/Tower.mov'
 same "folders open in our own" "$(folders_open)" miracleos-files.desktop
 ask xdg-open "${home}/Videos"; sleep 8
@@ -362,6 +366,9 @@ case "$(lives "${us}")" in
     app-miracleos*files*.scope) ok "it doesn't end together with the app that asked for it";;
     *) bad "it ends together with whoever asked for it: $(lives "${us}")";;
 esac
+# Whoever asked for it is gone by now.
+helper=files/worker.js; before="$(worked "${helper}")"; sleep 5; effort="$(($(worked "${helper}") - before))"
+if [ "${effort}" -lt 50 ]; then ok "and its helper rests when there is nothing to do"; else bad "its helper has worked for ${effort} hundredths of a second in 5 s, though there was nothing to do"; fi
 me pkill -f files.qml; sleep 2
 # The second one in the bar. It stays open, because further down the desktop falls. What
 # an app from there belongs to also decides what goes with it when there is no memory left.
@@ -370,6 +377,7 @@ case "$(lives gnome-control-center)" in
     app-*.scope) ok "an app from the bar doesn't belong to the desktop";;
     *) bad "an app from the bar belongs to: $(lives gnome-control-center)";;
 esac
+same "and listens only for its own memory" "$(told gnome-control-center)" ""
 
 say "Settings stay apart"
 same "it knows what was set in GNOME" "$(setting miracleos get org.gnome.desktop.interface cursor-size)" 33
