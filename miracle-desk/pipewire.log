@@ -1,0 +1,14 @@
+[W][22:39:12.870445] mod.rt       | [     module-rt.c:  331 translate_error()] RTKit error: org.freedesktop.DBus.Error.NoReply
+[W][22:39:12.870537] mod.rt       | [     module-rt.c:  995 do_rtkit_setup()] RTKit does not give us MaxRealtimePriority, using 1
+[W][22:39:12.875400] mod.rt       | [     module-rt.c:  331 translate_error()] RTKit error: org.freedesktop.DBus.Error.NoReply
+[W][22:39:12.875416] mod.rt       | [     module-rt.c: 1000 do_rtkit_setup()] RTKit does not give us MinNiceLevel, using 0
+[W][22:39:12.879771] mod.rt       | [     module-rt.c:  331 translate_error()] RTKit error: org.freedesktop.DBus.Error.NoReply
+[W][22:39:12.879788] mod.rt       | [     module-rt.c: 1005 do_rtkit_setup()] RTKit does not give us RTTimeUSecMax, using -1
+N 22:39:13.919076 wp-internal-comp-l ../lib/wp/private/internal-comp-loader.c:589:on_component_loaded: <WpCore:0xaae3e8cb9b60> optional component 'support.logind [module: libwireplumber-module-logind]' failed to load: failed to start systemd logind monitor: -2 (No such file or directory)
+N 22:39:13.946248 wp-internal-comp-l ../lib/wp/private/internal-comp-loader.c:641:wp_component_array_load_task_execute_step: <WpCore:0xaae3e8cb9b60> skipping component 'monitor.bluez.seat-monitoring [virtual]' because some of its dependencies were not loaded
+W 22:39:13.961726         spa.bluez5 ../spa/plugins/bluez5/bluez5-dbus.c:6545:get_managed_objects_reply: BlueZ system service is not available
+N 22:39:13.964905 wp-internal-comp-l ../lib/wp/private/internal-comp-loader.c:641:wp_component_array_load_task_execute_step: <WpCore:0xaae3e8cb9b60> skipping component 'monitor.camera.seat-monitoring [virtual]' because some of its dependencies were not loaded
+[0:18:19.741501420] [481]  INFO Camera camera_manager.cpp:340 libcamera v0.7.2
+[0:18:19.747466464] [510] ERROR DmaBufAllocator dma_buf_allocator.cpp:119 Could not open any dma-buf provider
+N 22:50:46.662295  m-dbus-connection ../modules/module-dbus-connection.c:141:on_connection_closed: <WpDBusConnection:0xaae3e8da7530> DBus connection closed: Underlying GIOStream returned 0 bytes on an async read
+N 22:50:46.663162  m-dbus-connection ../modules/module-dbus-connection.c:149:on_connection_closed: <WpDBusConnection:0xaae3e8da7530> Trying to reconnect after core sync

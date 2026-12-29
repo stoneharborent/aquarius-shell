@@ -1,0 +1,26 @@
+2026-12-28 22:37:08.063  INFO: Launching config: "/shell/miracle.qml"
+2026-12-28 22:37:08.064  INFO: Shell ID: "942c29fad6edcf58cd000aa6a043e051" Path ID "942c29fad6edcf58cd000aa6a043e051"
+2026-12-28 22:37:08.102  INFO: Saving logs to "/tmp/aq-run.Z3lY3A/quickshell/by-id/cewpnsqt/log.qslog"
+2026-12-28 22:37:08.220  INFO qml: projects: in front nothing | busy on Meta-0 changing 
+2026-12-28 22:37:08.226 ERROR quickshell.network: Network will not work. Could not find an available backend.
+2026-12-28 22:37:08.246  INFO: Configuration Loaded
+2026-12-28 22:37:08.250  WARN scene: QML FileView at @services/FocusState.qml[195:5]: Read of /var/home/tester/.local/state/quickshell/by-shell/942c29fad6edcf58cd000aa6a043e051/focus.json failed: File does not exist.
+2026-12-28 22:37:08.265 ERROR quickshell.wayland.buffer.dmabuf: Failed to query render formats: No GL context.
+2026-12-28 22:37:08.265  WARN quickshell.wayland.buffer: Render format initialization failed. All buffers will fall back to SHM.
+2026-12-28 22:37:08.280  WARN qt.qpa.services: Failed to register with host portal QDBusError("org.freedesktop.portal.Error.Failed", "Could not register app ID: Connection already associated with an application ID")
+2026-12-28 22:37:09.683  INFO qml: projects: stay short-film nothing to do | busy on Meta-0  not sure yet
+2026-12-28 22:37:10.884  INFO qml: projects: stay short-film nothing to do | busy on Meta-0  
+2026-12-28 22:37:19.833  WARN quickshell.dbus.objectmanager: Failed to create DBusObjectManagerInterface for "org.bluez" "/" : QDBusError("", "")
+2026-12-28 22:37:24.052  INFO qml: projects: in front Calculator | busy on Meta-0  
+2026-12-28 22:37:34.861  INFO qml: projects: in front nothing | busy on Meta-0  
+2026-12-28 22:37:34.861  INFO qml: projects: in front Home | busy on Meta-0  
+2026-12-28 22:38:02.121  INFO qml: projects: in front nothing | busy on Meta-1  
+2026-12-28 22:38:14.315  INFO qml: projects: in front Home | busy on Meta-1 changing 
+2026-12-28 22:38:14.443  INFO qml: projects: stay short-film Calculator | busy on Meta-1  not sure yet
+2026-12-28 22:38:14.445  INFO qml: projects: in front Calculator | busy on Meta-1  not sure yet
+2026-12-28 22:38:53.971  INFO qml: projects: in front nothing | busy on Meta-0 changing 
+2026-12-28 22:38:53.972  INFO qml: projects: in front Home | busy on Meta-0 changing 
+2026-12-28 22:38:54.178  INFO qml: projects: stay family-channel nothing to do | busy on Meta-0  not sure yet
+2026-12-28 22:39:03.900  INFO qml: projects: stay family-channel nothing to do | busy on Meta-0  not sure yet
+2026-12-28 22:39:05.102  INFO qml: projects: stay family-channel nothing to do | busy on Meta-0  
+2026-12-28 22:39:11.126  INFO qml: projects: in front nothing | busy on Meta-0  

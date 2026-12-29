@@ -1,0 +1,7 @@
+127.0.0.1 - - [28/Dec/2026 22:43:05] "GET /Script.html HTTP/1.1" 200 -
+127.0.0.1 - - [28/Dec/2026 22:43:05] code 404, message File not found
+127.0.0.1 - - [28/Dec/2026 22:43:05] "GET /favicon.ico HTTP/1.1" 404 -
+127.0.0.1 - - [28/Dec/2026 22:43:44] "GET /Words.html HTTP/1.1" 200 -
+127.0.0.1 - - [28/Dec/2026 22:43:50] "GET /Casting.html HTTP/1.1" 200 -
+127.0.0.1 - - [28/Dec/2026 22:45:25] "GET /Stills.html HTTP/1.1" 200 -
+127.0.0.1 - - [28/Dec/2026 22:45:25] "GET /Still.png HTTP/1.1" 200 -
