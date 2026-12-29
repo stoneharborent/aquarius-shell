@@ -1,127 +1,21 @@
-# =============================================================================
-# The voice agent, in the real Mac image
-# =============================================================================
-# Builds the agent on one of GitHub's ARM machines and tries it in the finished
-# Mac image, with systemd and a login, in the size of a MacBook Neo. No Mac is
-# involved, and the image stays as it is. voice-agent/README.md says more.
-#
-# try/voice-agent-NAME runs voice-agent/rehearsal/NAME.sh, any other name the
-# one for the hands. NAME-2 runs the same one beside it, and NAME-next runs it with
-# the newest desktop in the place of the one in the image. When `agent` has passed,
-# which is the whole test with all of its sentences, exactly that package goes to
-# the branch voice-agent-package.
-# =============================================================================
+# Throwaway: the line that fetches the voice agent, in the real Mac image, where looking up names is broken.
 name: Voice agent
-
 on:
   push:
     branches: ['try/voice-agent-*']
-  workflow_dispatch:
-
-concurrency:
-  group: voice-agent-${{ github.ref }}
-  cancel-in-progress: true
-
 permissions:
   contents: read
-
 env:
   IMAGE: ghcr.io/stoneharborent/aquarius-os-mac:miracle-testing
-  PROGRAM: /tmp/agent-source/clients/target/release/freefall-linux
-
 jobs:
-  rehearsal:
-    name: In the Mac image
+  lookup:
+    name: The line, with a broken lookup
     runs-on: ubuntu-24.04-arm
-    timeout-minutes: 40
-    # Only for the last step.
-    permissions:
-      contents: write
+    timeout-minutes: 30
     steps:
-      - name: Get the code
-        uses: actions/checkout@v4
-      - name: Which rehearsal
-        run: |
-          folder="$(basename "${GITHUB_REF_NAME#try/voice-agent-}")"
-          what="${folder%%-*}"
-          [ -e "voice-agent/rehearsal/${what}.sh" ] || what=hands
-          printf 'WHAT=%s\nFOLDER=%s\n' "${what}" "${folder}" | tee -a "${GITHUB_ENV}"
-      - name: Get the newest desktop
-        if: endsWith(github.ref_name, '-next')
-        run: |
-          git fetch -q --depth=1 origin feat/mac-miracle-look
-          git worktree add -q --detach /tmp/desktop FETCH_HEAD
-          git -C /tmp/desktop log -1 --format='The desktop is %h: %s'
-          echo DESKTOP=/tmp/desktop >> "${GITHUB_ENV}"
-      - name: Make room on the build machine
-        run: |
-          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc \
-            /usr/local/.ghcup /usr/share/swift /opt/hostedtoolcache
-      # Side by side: each takes some minutes.
-      - name: Build the package and fetch the image
-        run: |
-          set -euo pipefail
-          sudo podman pull -q "${IMAGE}" &
-          pull=$!
-          rustc --version
-          python3 voice-agent/agent/test_agent.py 2>&1 | tail -n 3
-          bash voice-agent/build.sh /tmp/agent-source 2>&1 | tail -n 5
-          bash voice-agent/package.sh /tmp/agent-source "${PROGRAM}" /tmp/agent-package
-          wait "${pull}"
-      - name: Try them
-        timeout-minutes: 20
-        run: |
-          set -o pipefail
-          mkdir -p results
-          sudo desktop="${DESKTOP:-}" bash "voice-agent/rehearsal/${WHAT}.sh" "${IMAGE}" "${PROGRAM}" results /tmp/agent-package 2>&1 | tee results/log.txt
-      - name: Keep the pictures and logs
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: voice-agent-${{ env.FOLDER }}
-          path: results/
-      # Also as a branch, so that they can be looked at in the browser.
-      - name: Put the pictures where they can be seen
-        if: always()
-        run: |
-          set -euo pipefail
-          sudo chown -R "$(id -u)" results
-          from="https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
-          # Each rehearsal keeps its own folder there, and nothing older. Another one
-          # can end at the same time: then once more, with what that one has put there.
-          for _ in $(seq 8); do
-            there="$(mktemp -d)"
-            git clone -q --depth=1 --branch voice-agent-results "${from}" "${there}" || git init -q "${there}"
-            was="$(git -C "${there}" rev-parse -q --verify HEAD || true)"
-            git -C "${there}" checkout -q --orphan new
-            git -C "${there}" rm -rqf --ignore-unmatch "${FOLDER}"
-            cp -r results "${there}/${FOLDER}"
-            git -C "${there}" config user.name "github-actions[bot]"
-            git -C "${there}" config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git -C "${there}" add -A
-            git -C "${there}" commit -q -m "Voice agent: ${FOLDER}, run ${GITHUB_RUN_ID}, commit ${GITHUB_SHA}"
-            git -C "${there}" push -q --force-with-lease="voice-agent-results:${was}" "${from}" new:voice-agent-results && exit 0
-            sleep "$((RANDOM % 10 + 3))"
-          done
-          exit 1
-        env:
-          GH_TOKEN: ${{ github.token }}
-      # Nothing but what has just passed, byte for byte.
-      - name: Put the package where a Mac can fetch it
-        if: env.FOLDER == 'agent'
-        run: |
-          set -euo pipefail
-          from="https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
-          git clone -q --depth=1 --branch voice-agent-package "${from}" package || git init -q -b voice-agent-package package
-          cd package
-          git rm -rqf --ignore-unmatch .
-          cp -r /tmp/agent-package/. .
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -Af .
-          if git diff --cached --quiet; then echo "It is there already, as $(git rev-parse HEAD)"; exit 0; fi
-          git commit -q -m "Voice agent: the package of run ${GITHUB_RUN_ID}, commit ${GITHUB_SHA}"
-          git push -q "${from}" HEAD:voice-agent-package
-          echo "The package is commit $(git rev-parse HEAD)"
-        env:
-          GH_TOKEN: ${{ github.token }}
+      - uses: actions/checkout@v4
+      - name: Fetch the image
+        run: sudo podman pull -q "${IMAGE}"
+      - name: Try the lines
+        timeout-minutes: 14
+        run: sudo bash lookup.sh "${IMAGE}"
