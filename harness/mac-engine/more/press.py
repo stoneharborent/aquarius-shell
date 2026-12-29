@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# press.py NAME: presses what is called that in our browser, the way a screen reader does.
+# press.py NAME: presses what is called that in our browser, the way a screen reader does. NAME* is the beginning of it.
 # press.py ? [WORD]: writes down what everything in its windows is called.
 import sys
 import time
@@ -46,7 +46,7 @@ for app in found:
             if sys.argv[1] == "?":
                 if one.get_n_actions() > 0 and one.get_role_name() not in ("panel", "section"):
                     print("   ", one.get_role_name(), repr(name))
-            elif name == sys.argv[1] and one.get_n_actions() > 0:
+            elif (name.startswith(sys.argv[1][:-1]) if sys.argv[1].endswith("*") else name == sys.argv[1]) and one.get_n_actions() > 0:
                 print("  pressed:", one.get_role_name(), repr(name), one.do_action(0))
                 sys.exit(0)
 if sys.argv[1] != "?":

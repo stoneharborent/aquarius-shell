@@ -27,7 +27,7 @@ ok()  { echo "  OK    $*"; }
 bad() { echo "  FAIL  $*"; failures=$((failures + 1)); }
 
 podman rm -f mac > /dev/null 2>&1
-podman run -d --name mac --privileged --systemd=always \
+podman run -d --name mac --privileged --systemd=always --pids-limit=-1 \
     -v "${HERE}:/harness:ro" -v "${OUT}:/results" "${IMAGE}" /sbin/init > /dev/null || exit 1
 trap 'podman rm -f mac > /dev/null 2>&1' EXIT
 root() { podman exec "$@"; }
@@ -164,6 +164,30 @@ if [ "${ONLY}" = browser ]; then
 JSON
 fi
 
+if [ "${ONLY}" = browser ]; then
+    # podman's own resolv.conf lies over the one of systemd-resolved, which nobody tells who knows the names.
+    server="$(root mac sed -n 's/^nameserver //p' /etc/resolv.conf | grep -v '^127\.' | head -n 1)"
+    echo "  the name server: ${server:-none, so 1.1.1.1}"
+    root -i mac bash -s "${server:-1.1.1.1}" <<'IN'
+mkdir -p /etc/systemd/resolved.conf.d
+printf '[Resolve]\nDNS=%s\nDomains=~.\n' "$1" > /etc/systemd/resolved.conf.d/pretend.conf
+systemctl restart systemd-resolved; sleep 2
+for host in duckduckgo.com www.youtube.com; do getent hosts "${host}" || echo "  nobody knows ${host}"; done
+IN
+    root -d mac bash -c 'resolvectl monitor --json=short 2> /tmp/names.err | while read -r line; do echo "$(date +%s.%N) ${line}"; done > /tmp/names.txt'
+    # A pretend box with a certificate that this computer trusts.
+    box="$(mktemp -d)"
+    printf '[req]\ndistinguished_name=who\nx509_extensions=what\n[who]\n[what]\nbasicConstraints=critical,CA:TRUE\nkeyUsage=critical,keyCertSign\n' > "${box}/ca.cnf"
+    openssl req -x509 -newkey rsa:2048 -nodes -days 3 -config "${box}/ca.cnf" -subj "/CN=A pretend box" -keyout "${box}/ca.key" -out "${box}/ca.pem" 2> /dev/null
+    openssl req -newkey rsa:2048 -nodes -subj "/CN=neo.tail1234.ts.net" -keyout "${box}/box.key" -out "${box}/box.csr" 2> /dev/null
+    echo "subjectAltName=DNS:neo.tail1234.ts.net" > "${box}/names"
+    openssl x509 -req -in "${box}/box.csr" -CA "${box}/ca.pem" -CAkey "${box}/ca.key" -CAcreateserial -days 3 -extfile "${box}/names" -out "${box}/box.pem" 2> /dev/null
+    podman cp "${box}" mac:/var/pretend-box; podman cp "${box}/ca.pem" mac:/etc/pki/ca-trust/source/anchors/pretend-box.pem
+    root mac sh -c 'update-ca-trust; echo "127.0.0.1 neo.tail1234.ts.net" >> /etc/hosts'
+    root -d mac sh -c 'python3 /harness/more/box.py /var/pretend-box > /tmp/box.log 2>&1'; sleep 1
+    root mac curl -s -m 10 -w ' (the pretend box says %{http_code})\n' https://neo.tail1234.ts.net:8443/alive
+fi
+
 say "Logging in to MiracleOS"
 root mac systemctl start pretend-login@miracleos
 if wait_for 120 running miracleos-desktop.service; then ok "the desktop is running"; else
@@ -187,101 +211,72 @@ if [ "${ONLY}" = browser ]; then
     hand() { me env AQ_HOLD=0.3 timeout 30 python3 /harness/more/hands.py "$@"; sleep 0.8; }
     press() { me timeout 40 python3 /harness/more/press.py "$@"; sleep 1.2; }
     desk() { me miracleos-desktop status | tail -n 1 | cut -c1-700 | sed 's/^/  /'; }
-    go() { hand chord Control l + type "$1" + key Return; sleep 3; }
-    # Where the window of an app is: "x y width height".
-    place() { me busctl --user call --json=short org.gnome.Shell /io/github/stoneharborent/Miracle/Pictures io.github.stoneharborent.Miracle.Pictures Windows | python3 -c 'import json, sys
-for one in json.loads(json.load(sys.stdin)["data"][0]):
-    if one["app"] == sys.argv[1]:
-        print(one["x"], one["y"], one["width"], one["height"]); break' "$1"; }
-    where() { read -r x y w h < <(place "$1"; echo 0 0 0 0); echo "  $2: $1 at ${x} ${y}, ${w} by ${h}"; }
-    front() { me miracleos-desktop project short-film "$1"; sleep 2.5; }
+    go() { hand chord Control l + type "$1" + key Return; sleep "${2:-3}"; }
+    units() { me systemctl --user list-units 'app-miracleos*browser*' --no-legend --plain | awk '{print $1}'; }
+    weigh() { units | while read -r unit; do
+        echo "  $1: $(me systemctl --user show -P MemoryCurrent "${unit}" | awk '{printf "%.0f MB", $1 / 1048576}'), $(me systemctl --user show -P TasksCurrent "${unit}") of $(me systemctl --user show -P TasksMax "${unit}") processes and threads"; done; }
     me busctl --user set-property org.a11y.Bus /org/a11y/bus org.a11y.Status IsEnabled b true
     setting miracleos set org.gnome.desktop.interface toolkit-accessibility true
     root -d mac runuser -u tester -- python3 /harness/more/site.py; sleep 2
     # As on a MacBook Neo.
     me gdctl set --logical-monitor --primary --monitor Meta-0 --scale 2; sleep 8
     me python3 /harness/more/hands.py stay & sleep 3
-    shot c00-desktop
-    say "In a project"
-    ask xdg-open ${at}/index.html; sleep 24; shot c01-first; where miracleos-browser first
-    ask xdg-open ${at}/permit.html; sleep 4; shot c02-two; desk
-    say "What opens over it"
-    press "About this site"; shot c03-lock; hand key Escape
-    press "Short film"; shot c04-menu; hand key Escape
-    hand rightclick $((x + 700)) $((y + 460)); shot c05-page-menu; hand key Escape
-    hand chord Control l + type cal; sleep 1; shot c06-suggestions; hand key Escape + key Escape
-    hand chord Control f + type permit; shot c07-find; hand key Escape
-    hand chord Control l + key Tab + key Tab + key Tab; shot c08-tab
-    go ${at}/choose.html; hand key space; sleep 1; shot c09-choose; hand key Escape
-    say "Small windows"
-    go ${at}/order.html; hand key Return; sleep 3; shot c10-small; hand chord Control w
-    go ${at}/place.html; hand key Return; sleep 1; shot c11-asks; hand key Escape
-    say "A download, while somebody is in Files"
-    go ${at}/fetch.html; hand key Return; sleep 1; shot c12-comes
-    ask xdg-open "${home}/Videos"
-    for n in 1 2 3 4 5 6 7; do sleep 1.5; shot "c13-message-${n}"; done
-    say "Two halves, and the file goes from one to the other"
-    where miracleos-files "before"
-    hand chord Super Right; sleep 1; where miracleos-files "right half"
-    front miracleos-browser; where miracleos-browser "before"
-    hand chord Super Left; sleep 1; where miracleos-browser "left half"; shot c14-halves
-    me env AQ_BEFORE_DROP=1.5 AQ_HOLD=1 timeout 30 python3 /harness/more/hands.py drag $((x + 29)) $((y + h - 75)) 860 420; sleep 3; shot c15-pulled
-    me sh -c 'ls -l ~/Videos ~/Downloads' | sed 's/^/  /'
-    say "How large it is"
-    hand doubleclick $((x + w - 8)) $((y + 26)); sleep 1; where miracleos-browser "a double click on its head"; shot c16-whole
-    hand doubleclick $((x + 214)) $((y + 26)); sleep 1; where miracleos-browser "and another"; shot c17-again
-    press "Fill the screen"; where miracleos-browser "the square"; press "Fill the screen"; where miracleos-browser "and again"; shot c18-square
-    hand chord Super Down; sleep 1; where miracleos-browser "Super Down"
-    hand chord Super Left; sleep 1; where miracleos-browser "Super Left"
-    hand chord Super Down; sleep 1; where miracleos-browser "Super Down"; shot c19-own
-    hand drag $((x + w + 4)) $((y + 300)) $((x + w - 196)) $((y + 300)); sleep 1; where miracleos-browser "its right edge pulled 200 to the left"
-    hand drag $((x + 214)) $((y + 26)) $((x + 264)) $((y + 66)); sleep 1; where miracleos-browser "its head pulled by 50 and 40"; shot c20-moved
-    front miracleos-files; where miracleos-files "the same with Files"
-    hand chord Super Down; sleep 1; where miracleos-files "Super Down"
-    hand chord Super Left; sleep 1; where miracleos-files "Super Left"
-    hand chord Super Down; sleep 1; where miracleos-files "Super Down"; shot c20-files
-    say "The other pages"
-    front miracleos-browser; hand chord Super Up; sleep 1; where miracleos-browser "Super Up"
-    go ${at}/permit.pdf; shot c21-pdf
-    go nowhere.invalid; shot c22-nowhere
-    hand chord Control ,; shot c23-settings; hand key Escape
-    hand chord Control h; shot c24-history; hand key Escape
-    hand chord Control p; sleep 4; shot c25-print; hand key Escape
-    say "Private"
-    ask miracleos-browser --private-window ${at}/index.html; sleep 6; shot c26-private; desk
-    hand chord Control w; sleep 1; shot c27-private-over
-    say "Another project"
-    me miracleos-desktop project novel miracleos-browser; sleep 6; shot c28-novel
-    front miracleos-browser; shot c29-back; desk
-    say "By daylight, and to another project from the menu of the browser"
-    hand chord Control Shift w; sleep 1
-    me python3 -c 'import json, os
-path = os.path.expanduser("~/.config/miracleos/desktop.json")
-kept = json.load(open(path)) | {"look": "light"}
-json.dump(kept, open(path, "w"))'
-    sleep 5; shot d00-day; desk
-    press "Short film"; shot d01-menu; press "Novel"; sleep 4; shot d02-other-project; desk
-    go ${at}/permit.html; shot d03-page; press "About this site"; shot d04-lock; hand key Escape
-    hand chord Control ,; shot d05-settings; hand key Escape
-    hand chord Control h; shot d06-history; hand key Escape
-    hand chord Control j; shot d07-downloads; hand key Escape
-    hand chord Control t; shot d08-start; hand key Escape
-    go nowhere.invalid; shot d09-nowhere
-    front miracleos-files; shot d10-files
-    say "Films, and real websites"
-    front miracleos-browser
-    go ${at}/films.html; sleep 6; shot e00-films
-    go "tide table monterey"; sleep 8; shot e01-search
-    go en.wikipedia.org/wiki/Cinematography; sleep 6; shot e02-wikipedia
-    go "https://www.youtube.com/watch?v=aqz-KE-bpKQ"; sleep 16; shot e03-youtube; sleep 5; shot e04-youtube-later
-    hand key f; sleep 4; shot e05-whole-screen; hand key Escape; sleep 1; shot e06-back
-    go https://vimeo.com/1084537; sleep 12; shot e07-vimeo
-    go https://studio.youtube.com; sleep 9; shot e08-studio
-    go https://www.blackmagicdesign.com/products/davinciresolve; sleep 9; shot e09-resolve
+    root mac sh -c 'date +%s.%N > /tmp/began'
+    ask xdg-open ${at}/index.html; sleep 24; shot a00-first
+    say "Two fingers"
+    go ${at}/permit.html
+    me timeout 20 python3 /harness/more/fingers.py 700 420 300 400 2500 & sleep 2.6; shot a01-fingers; wait $!; sleep 1.5; shot a02-went-back
+    me timeout 20 python3 /harness/more/fingers.py 700 420 -300 400 200; sleep 1.5; shot a03-forward-again
+    hand chord Control h; me timeout 20 python3 /harness/more/fingers.py 700 420 300 400 200; sleep 1.5; shot a04-out-of-the-history
+    say "Somebody signs in at the box, and Bitwarden comes"
+    type_in bash -c 'mkdir -p ~/.local/state/aquarius-sync && cat > ~/.local/state/aquarius-sync/session.json' <<'JSON'
+{ "server": "https://neo.tail1234.ts.net", "token": "good" }
+JSON
+    warden='{446900e4-71c2-419f-a6a7-df9c091e268b}.xpi'
+    if wait_for 150 me test -s "${home}/.local/share/miracleos/browser/extensions/${warden}"; then ok "it is there"; else bad "it didn't come"; fi
+    me ls -l "${home}/.local/share/miracleos/browser/extensions" | sed 's/^/  /'
+    root mac cat /tmp/box.log | sort | uniq -c | sed 's/^/  /'
+    sleep 8; shot b00-bitwarden; press "?" > "${OUT}/names-b00.txt"; grep -i "bitwarden" "${OUT}/names-b00.txt"
+    press "Bitwarden*"; sleep 6; shot b01-its-window; hand key Escape
+    hand chord Control ,; shot b02-settings; me timeout 20 python3 /harness/more/hands.py wheel 700 500 12; sleep 1; shot b03-passwords; hand key Escape
+    weigh "One page of our own, and Bitwarden"
+    say "Real websites"
+    go "tide table monterey" 9; shot e01-search
+    hand chord Control l; shot e02-its-words; hand key End + type " today" + key Return; sleep 8; shot e03-other-words
+    hand chord Alt Left; sleep 5; shot e04-back
+    press "About this site"; shot e05-lock; hand key Escape
+    hand chord Control t; go en.wikipedia.org/wiki/Cinematography 8; shot e06-wikipedia
+    hand chord Control t; go "https://www.youtube.com/watch?v=aqz-KE-bpKQ" 18; shot e07-youtube; sleep 6; shot e08-youtube-later
+    hand type f; sleep 5; shot e09-whole-screen; hand key Escape; sleep 2; shot e10-back
+    press "About this site"; shot e11-lock; hand key Escape
+    hand chord Control t; go https://vimeo.com/1084537 14; shot e12-vimeo
+    hand chord Control t; go nofilmschool.com 14; shot e13-many-ads; press "About this site"; shot e14-lock; hand key Escape
+    hand chord Control t; go https://studio.youtube.com 10; shot e15-studio
+    hand chord Control t; go https://www.blackmagicdesign.com/products/davinciresolve 10; shot e16-resolve
+    hand chord Control t; go https://www.nikon-image.com 10; shot e17-japanese
+    weigh "Eight pages, seven of them real"
+    hand chord Control t; go nowhere.invalid 3; shot e18-nowhere
+    go ${at}/place.html; hand key Return; sleep 1; shot e19-asks; hand key Escape
+    hand chord Control l + type tide; sleep 1; shot e20-suggestions; hand key Escape + key Escape
+    hand chord Control h; shot e21-history; hand key Escape
     desk
-    me systemctl --user list-units 'app-miracleos*browser*' --no-legend --plain | awk '{print $1}' | while read -r unit; do
-        echo "  ${unit}: $(me systemctl --user show -P MemoryCurrent "${unit}" | awk '{printf "%.0f MB", $1 / 1048576}')"; done
     me free -m | sed 's/^/  /'
+    say "Which names were asked for, and when (seconds after the browser was opened)"
+    root mac cat /tmp/names.txt > "${OUT}/names.txt"; root mac cat /tmp/began > "${OUT}/began.txt"
+    python3 - "${OUT}/names.txt" "${OUT}/began.txt" <<'PY'
+import json, sys
+began, seen = float(open(sys.argv[2]).read()), {}
+for line in open(sys.argv[1]):
+    when, _, rest = line.partition(" ")
+    try:
+        asked = json.loads(rest)
+    except ValueError:
+        continue
+    for question in asked.get("question") or []:
+        seen.setdefault((question.get("name") or question.get("key", {}).get("name") or "?"), float(when) - began)
+for name, when in sorted(seen.items(), key=lambda one: one[1]):
+    print(f"  {when:7.1f}  {name}")
+PY
     say "What it said"
     root mac journalctl -b --no-pager > "${OUT}/journal.txt"
     me journalctl --user -b -t miracleos-browser --no-pager -o cat | sort | uniq -c | sort -rn | head -n 40 | cut -c1-300

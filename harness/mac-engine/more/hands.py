@@ -33,7 +33,7 @@ from gi.repository import Gio, GLib
 
 KEYS = {"Escape": 0xff1b, "Return": 0xff0d, "Tab": 0xff09, "Alt": 0xffe9, "Super": 0xffeb,
         "Shift": 0xffe1, "Control": 0xffe3, "Left": 0xff51, "Up": 0xff52, "Right": 0xff53,
-        "Down": 0xff54, "space": 0x20, "Print": 0xff61, "Delete": 0xffff, "F2": 0xffbf, "F11": 0xffc8}
+        "Down": 0xff54, "space": 0x20, "Print": 0xff61, "Delete": 0xffff, "End": 0xff57, "F2": 0xffbf, "F11": 0xffc8}
 NAME = "org.gnome.Mutter.RemoteDesktop"
 bus = Gio.bus_get_sync(Gio.BusType.SESSION)
 
@@ -125,6 +125,10 @@ def act(what, *rest):
         tap(named(rest[-1]))
         for held in reversed(rest[:-1]):
             key(KEYS[held], False)
+    elif what == "wheel":
+        move(*rest[:2])
+        for _ in range(int(rest[2])):
+            do("NotifyPointerAxisDiscrete", "(ui)", 0, 1)
     elif what == "stay":
         signal.pause()
     else:
