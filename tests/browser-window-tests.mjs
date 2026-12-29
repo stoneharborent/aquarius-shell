@@ -703,6 +703,7 @@ try {
     await click(".unified-extensions-item-action-button", "Call sheets", 2);
     await sees("and can't be put away into a menu that isn't here", ["About this add-on", "Remove this add-on…"], () => firefox.run(() => [...document.getElementById("toolbar-context-menu").children].filter(one => one.checkVisibility()).map(({ label, localName }) => label || localName)));
     await press(ESCAPE);
+    await sees("whoever removes one can report it, and hears who gets that", "Report it to Mozilla", () => firefox.run(() => new Localization(["branding/brand.ftl", "browser/addonNotifications.ftl"]).formatValue("addon-removal-abuse-report-checkbox")));
     await firefox.run(() => void window.BrowserAddonUI.openAddonsMgr("addons://detail/sheets%40example.com"));
     await sees("the page about it has our words, no way into Mozilla's help, and menus that cover what is behind them", ["In private windows", 0, true], () => firefox.run(() => {
         const { contentDocument: page, contentWindow: inside } = gBrowser.selectedBrowser, menus = [...page.querySelectorAll("panel-list")];

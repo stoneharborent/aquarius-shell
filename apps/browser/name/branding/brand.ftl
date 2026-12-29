@@ -6,5 +6,6 @@
 -brand-shortcut-name = Browse
 -brand-full-name = Browse
 -brand-product-name = Browse
--vendor-short-name = MiracleOS
+# Who gets a report about an add-on, or keeps a list of sites where add-ons don't work. That is still Mozilla.
+-vendor-short-name = Mozilla
 trademarkInfo = Made from Firefox by Mozilla. Firefox is a trademark of the Mozilla Foundation.
