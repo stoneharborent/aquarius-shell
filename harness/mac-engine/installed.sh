@@ -239,7 +239,7 @@ for one in json.loads(json.load(sys.stdin)["data"][0]):
     front miracleos-files; where miracleos-files "the same with Files"
     hand chord Super Down; sleep 1; where miracleos-files "Super Down"
     hand chord Super Left; sleep 1; where miracleos-files "Super Left"
-    hand chord Super Down; sleep 1; where miracleos-files "Super Down"
+    hand chord Super Down; sleep 1; where miracleos-files "Super Down"; shot c20-files
     say "The other pages"
     front miracleos-browser; hand chord Super Up; sleep 1; where miracleos-browser "Super Up"
     go ${at}/permit.pdf; shot c21-pdf
@@ -253,6 +253,35 @@ for one in json.loads(json.load(sys.stdin)["data"][0]):
     say "Another project"
     me miracleos-desktop project novel miracleos-browser; sleep 6; shot c28-novel
     front miracleos-browser; shot c29-back; desk
+    say "By daylight, and to another project from the menu of the browser"
+    hand chord Control Shift w; sleep 1
+    me python3 -c 'import json, os
+path = os.path.expanduser("~/.config/miracleos/desktop.json")
+kept = json.load(open(path)) | {"look": "light"}
+json.dump(kept, open(path, "w"))'
+    sleep 5; shot d00-day; desk
+    press "Short film"; shot d01-menu; press "Novel"; sleep 4; shot d02-other-project; desk
+    go ${at}/permit.html; shot d03-page; press "About this site"; shot d04-lock; hand key Escape
+    hand chord Control ,; shot d05-settings; hand key Escape
+    hand chord Control h; shot d06-history; hand key Escape
+    hand chord Control j; shot d07-downloads; hand key Escape
+    hand chord Control t; shot d08-start; hand key Escape
+    go nowhere.invalid; shot d09-nowhere
+    front miracleos-files; shot d10-files
+    say "Films, and real websites"
+    front miracleos-browser
+    go ${at}/films.html; sleep 6; shot e00-films
+    go "tide table monterey"; sleep 8; shot e01-search
+    go en.wikipedia.org/wiki/Cinematography; sleep 6; shot e02-wikipedia
+    go "https://www.youtube.com/watch?v=aqz-KE-bpKQ"; sleep 16; shot e03-youtube; sleep 5; shot e04-youtube-later
+    hand key f; sleep 4; shot e05-whole-screen; hand key Escape; sleep 1; shot e06-back
+    go https://vimeo.com/1084537; sleep 12; shot e07-vimeo
+    go https://studio.youtube.com; sleep 9; shot e08-studio
+    go https://www.blackmagicdesign.com/products/davinciresolve; sleep 9; shot e09-resolve
+    desk
+    me systemctl --user list-units 'app-miracleos*browser*' --no-legend --plain | awk '{print $1}' | while read -r unit; do
+        echo "  ${unit}: $(me systemctl --user show -P MemoryCurrent "${unit}" | awk '{printf "%.0f MB", $1 / 1048576}')"; done
+    me free -m | sed 's/^/  /'
     say "What it said"
     root mac journalctl -b --no-pager > "${OUT}/journal.txt"
     me journalctl --user -b -t miracleos-browser --no-pager -o cat | sort | uniq -c | sort -rn | head -n 40 | cut -c1-300

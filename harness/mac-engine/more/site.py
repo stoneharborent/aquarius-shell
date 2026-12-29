@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 # site.py: a few pretend pages for a walk through the browser
+import os
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
@@ -15,6 +16,15 @@ PAGES = {
     "place.html": ("Tide table", "<h1>Tide table</h1><button autofocus onclick='navigator.geolocation.getCurrentPosition(() => {})'>The tide where I am</button>"),
     "fetch.html": ("Clips", "<h1>Clips</h1><p>The drone shots of day 2.</p><a href='clips.zip' autofocus id=a>All clips, 24 MB</a><script>document.querySelector('a').focus()</script>"),
 }
+
+FILMS = {"h264.mp4": "H.264, as almost everywhere", "hevc.mp4": "HEVC, as from an iPhone or the ZR", "vp9.webm": "VP9, as on YouTube", "av1.mp4": "AV1, the newest"}
+PAGES["films.html"] = ("Films", "<h1>Films</h1><style>body{max-width:none;margin:24px}div{display:inline-block;vertical-align:top;width:208px;margin:0 12px 18px 0;font-size:14px;line-height:1.4}video{width:208px;height:117px;background:#8884}</style>" + "".join(
+    f"<div><video src={name} muted autoplay loop playsinline></video><br>{text}: <b></b></div>" for name, text in FILMS.items()) + """<p id=all></p><script>
+    const say = () => document.querySelectorAll('div').forEach(one => { const film = one.querySelector('video'); one.querySelector('b').textContent = film.error ? 'does not play: ' + film.error.message.slice(0, 80) : film.videoWidth ? 'plays, second ' + film.currentTime.toFixed(1) : 'nothing yet'; });
+    setInterval(say, 500);
+    const kinds = { 'H.264': 'video/mp4; codecs="avc1.640028"', 'HEVC': 'video/mp4; codecs="hvc1.2.4.L120.B0"', 'VP9': 'video/webm; codecs="vp9"', 'AV1': 'video/mp4; codecs="av01.0.08M.08"', 'AAC': 'audio/mp4; codecs="mp4a.40.2"', 'Dolby': 'audio/mp4; codecs="ec-3"', 'Opus': 'audio/webm; codecs="opus"' };
+    document.querySelector('#all').textContent = 'In pieces, as big sites send it: ' + Object.entries(kinds).map(([name, kind]) => name + (MediaSource.isTypeSupported(kind) ? ' yes' : ' NO')).join(', ');
+</script>""")
 
 
 def pdf():
@@ -43,6 +53,10 @@ class Site(BaseHTTPRequestHandler):
                 time.sleep(0.25)
             return
         kind, body = "text/html; charset=utf-8", None
+        if name in FILMS:
+            kind = "video/webm" if name.endswith(".webm") else "video/mp4"
+            with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), name), "rb") as film:
+                body = film.read()
         if name == "permit.pdf":
             kind, body = "application/pdf", pdf()
         elif name in PAGES:
