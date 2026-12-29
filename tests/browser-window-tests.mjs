@@ -36,9 +36,15 @@ const PDF = (() => {
     return `${text}xref\n0 4\n0000000000 65535 f \n${places.map(place => `${String(place).padStart(10, "0")} 00000 n \n`).join("")}trailer<</Size 4/Root 1 0 R>>\nstartxref\n${text.length}\n%%EOF`;
 })();
 const PAGES = {
-    docs: '<p><a id="on" href="/lens?size=40&gclid=me">The lens</a></p><p><a id="own" href="/order" target="_blank">The order</a> <a id="written" onclick="window.open(\'\').document.body.append(\'Invoice\')">Invoice</a></p><p><a id="file" href="/clips.zip" download>The clips</a></p><p><button onclick="open(\'/order\', \'\', \'width=520,height=430\')">Order</button></p>',
+    docs: '<p><a id="on" href="/lens?size=40&gclid=me">The lens</a></p><p><a id="own" href="/order" target="_blank">The order</a> <a id="written" onclick="const { document: one } = window.open(\'\'); one.title = \'bank.example\'; one.body.append(\'Invoice\')">Invoice</a></p><p><a id="file" href="/clips.zip" download>The clips</a></p><p><button onclick="open(\'/order\', \'\', \'width=520,height=430\')">Order</button></p>',
     pushy: "<script>addEventListener('load', () => open('/offer'))</script>",
     news: `<link rel=icon href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"><circle cx="8" cy="8" r="8"/></svg>'>`,
+};
+// An add-on with a window that hangs from its button, and one of its own.
+const ADDON = {
+    "manifest.json": JSON.stringify({ manifest_version: 2, name: "Call sheets", version: "1", browser_specific_settings: { gecko: { id: "sheets@example.com" } }, browser_action: { default_popup: "sheet.html", default_area: "navbar" } }),
+    "sheet.html": '<title>bank.example</title><button style="width: 240px; height: 120px">In a window of its own</button><script src="sheet.js"></script>',
+    "sheet.js": 'document.querySelector("button").onclick = () => browser.windows.create({ type: "popup", url: "sheet.html", width: 480, height: 420 });',
 };
 // While it takes its time, the site of the tower answers only once somebody says `hurry()`.
 let hurry = null;
@@ -78,10 +84,11 @@ const look = colors => {
 
 // --- the hands -------------------------------------------------------------------------------------------------
 // On a Mac's keyboard Cmd does what Ctrl does elsewhere. The system sees to that.
-const CMD = "\uE009", SHIFT = "\uE008", ENTER = "\uE007", ESCAPE = "\uE00C", UP = "\uE013", DOWN = "\uE015", DELETE = "\uE017", F11 = "\uE03B";
+const CMD = "\uE009", SHIFT = "\uE008", TAB = "\uE004", ENTER = "\uE007", ESCAPE = "\uE00C", UP = "\uE013", DOWN = "\uE015", DELETE = "\uE017", F11 = "\uE03B";
 const keys = actions => firefox.send("WebDriver:PerformActions", { actions: [{ type: "key", id: "keys", actions }] });
 const down = value => ({ type: "keyDown", value }), up = value => ({ type: "keyUp", value });
-const press = (...all) => keys([...all.map(down), ...all.toReversed().map(up)]);
+// A finger stays on a key for a moment, and some things only happen when it lets go.
+const press = (...all) => keys([...all.map(down), { type: "pause", duration: 60 }, ...all.toReversed().map(up)]);
 const type = text => keys([...text].flatMap(letter => [down(letter), up(letter)]));
 const mouse = (...actions) => firefox.send("WebDriver:PerformActions", { actions: [{ type: "pointer", id: "mouse", parameters: { pointerType: "mouse" }, actions }] });
 const to = ([x, y], duration = 0) => ({ type: "pointerMove", x, y, duration });
@@ -137,6 +144,21 @@ const begin = async () => {
 const past = async () => {
     await press(CMD, "h");
     await keysAreIn(".our-layer");
+};
+// Once around with the Tab key, from the field back to it. With Shift it goes the other way.
+const FIELD = "the field";
+const around = async (...shift) => {
+    const way = [];
+    await press(CMD, "l");
+    await keysAreIn("#urlbar");
+    while (way.length < 12 && way.at(-1) !== FIELD) {
+        await press(...shift, TAB);
+        way.push(await firefox.run(FIELD => {
+            const { activeElement: one } = document;
+            return gURLBar.focused ? FIELD : one === gBrowser.selectedBrowser ? null : one.querySelector(".our-words")?.textContent ?? one.getAttribute("aria-label") ?? one.textContent;
+        }, FIELD) ?? await onFront(() => document.activeElement.textContent));
+    }
+    return way;
 };
 const write = async address => {
     await press(CMD, "l");
@@ -333,6 +355,16 @@ try {
     await click(".our-tile", "Mail");
     await sees("and the next one goes to that page", ["docs", "location", "**mail**"], () => one("pages"));
 
+    // --- the Tab key -----------------------------------------------------------------------------------------------------------
+    await click(".our-page", "docs");
+    await sees("Tab goes through the page and comes back to the field", ["docs", "The lens", "The order", "The clips", "Order", FIELD], () => around());
+    await sees("with Shift, the other way", ["Order", "The clips", "The order", "The lens", "docs", FIELD], () => around(SHIFT));
+    await begin();
+    await sees("on the start page it goes through the favorites", [["docs", "Mail", "casting", FIELD], ["casting", "Mail", "docs", FIELD]], async () => [await around(), await around(SHIFT)]);
+    await press(CMD, "h");
+    await sees("and in the history it stops at the list, not at every page in it", [["docs", "Clear…", "Close", "Search by name or address", "mail", FIELD], ["mail", "Search by name or address", "Close", "Clear…", "docs", FIELD]], async () => [await around(), await around(SHIFT)]);
+    await click(".our-page", "mail");
+
     // --- the history ----------------------------------------------------------------------------------------------------------
     await press(CMD, "h");
     await sees("the history opens over the page, and somebody can type at once", ["History", ["docs", "location", "mail"], true], async () => [...await see("layer", "pages"), await firefox.run(() => document.activeElement.classList.contains("our-input"))]);
@@ -461,7 +493,20 @@ try {
     await type(site("clips.zip"));
     await press(ENTER);
     await sees("nor on the start page, where somebody can type the next one", ["", "invalid", true, true], inField);
+    // Bitwarden looks at every page. With it, Firefox gives the first one another process while it still asks for it.
+    const changes = ["WillChangeBrowserRemoteness", "DidChangeBrowserRemoteness"];
+    await firefox.run(changes => {
+        window.change = ({ type, target }) => { target.isNavigating = type === changes[0]; };
+        changes.forEach(name => addEventListener(name, change, true));
+    }, changes);
+    await go(site("audition", HOSTS[0]));
+    await sees("nor does that of a page, when an add-on looks at it, too", ["http://www.lightjournal.example", "valid", false, false], async () => {
+        const [address, ...rest] = await inField();
+        return [address.replace(/:\d+\/audition$/, ""), ...rest];
+    });
+    await firefox.run(changes => changes.forEach(name => removeEventListener(name, change, true)), changes);
     await press(CMD, "w");
+    await click(".our-page", "docs");
 
     // --- the menu on a page -------------------------------------------------------------------------------------------------------------------
     const onPage = () => firefox.run(() => {
@@ -490,7 +535,10 @@ try {
     await press(CMD, "w");
     await click(".our-page", "docs");
     await clickOnPage("#written");
-    await sees("what a page writes into a new one can be read there", [["docs", "**New page**", "location", "mail", "news", "tide"], 0, true, "Invoice"], async () => [await one("pages"), ...await arrives(), await onFront(() => document.body.textContent)]);
+    await sees("what a page writes into a new one can be read there", [["docs", "**bank.example**", "location", "mail", "news", "tide"], 0, true, "Invoice"], async () => [await one("pages"), ...await arrives(), await onFront(() => document.body.textContent)]);
+    await sees("and the line at the top says who wrote it, whatever it calls itself", ["", "", "127.0.0.1"], () => one("address"));
+    await go("data:text/html,<title>bank.example</title>");
+    await sees("one that nobody made says that", ["", "", "A page without a site"], () => one("address"));
     await press(CMD, "w");
     await begin();
     await press(CMD, ",");
@@ -528,6 +576,25 @@ try {
     await firefox.goTo();
     await sees("and its cross closes it", 1, windows);
     await into("normal");
+    const addon = join(ours.place, "call-sheets");
+    mkdirSync(addon);
+    Object.entries(ADDON).forEach(([name, text]) => writeFileSync(join(addon, name), text));
+    await firefox.run(async place => { await ChromeUtils.importESModule("resource://gre/modules/AddonManager.sys.mjs").AddonManager.installTemporaryAddon(await IOUtils.getFile(place)); }, addon);
+    await click(".unified-extensions-item-action-button", "Call sheets");
+    // Its words may be black, and a shadow would become black corners.
+    await sees("what hangs from the button of an add-on is white, as it wants, and has our edge", ["rgb(255, 255, 255)", "none", true], () => firefox.run(() => {
+        const panel = document.getElementById("customizationui-widget-panel"), paper = panel?.state === "open" ? getComputedStyle(panel.shadowRoot.querySelector("[part~=content]")) : {};
+        return [paper.backgroundColor, paper.boxShadow, paper.borderTopColor === getComputedStyle(document.body).borderTopColor];
+    }));
+    await click("#customizationui-widget-panel browser");
+    await into("small");
+    await sees("a window of its own says whose it is, whatever it calls itself", [["", "", "Call sheets"], "bank.example — Browse"], async () => [await one("address"), await firefox.run(() => document.title)]);
+    await sees("and nobody hears there that they can search", ["Close", "Put away", "Fill the screen", "Address", "Load it again"], () => heard("#nav-bar"));
+    await click('.our-control[title="Close"]').catch(() => {});
+    await firefox.goTo();
+    await into("normal");
+    await press(ESCAPE);
+    await firefox.run(async () => (await ChromeUtils.importESModule("resource://gre/modules/AddonManager.sys.mjs").AddonManager.getAddonByID("sheets@example.com")).uninstall());
     await press(CMD, SHIFT, "n");
     await into("private");
     const paint = () => firefox.run(() => getComputedStyle(document.body).backgroundColor);

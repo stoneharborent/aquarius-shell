@@ -23,6 +23,7 @@ const { PrivateBrowsingUtils } = part("resource://gre/modules/PrivateBrowsingUti
 const NO_NAME = "My project";           // the desktop calls it that too
 const PATIENCE = 2000;                  // how long a new window waits for its pages
 const UNSAFE = ["not-secure", "secure-cert-user-overridden"];
+const MADE = ["blob", "data", "moz-extension"];
 const EVENTS = ["TabOpen", "TabClose", "TabSelect", "TabMove", "TabShow", "TabHide", "TabAttrModified"];
 const tellAll = () => Services.obs.notifyObservers(null, NEWS);
 
@@ -193,9 +194,22 @@ export class Shown {
             return { kind: "file", before: "", name: decodeURIComponent(uri.filePath).replace(/\/$/, "").split("/").at(-1) || "/", isSafe: true };
         const host = isWeb(uri.spec) ? hostOf(uri.spec) : "";
         if (host === "")
-            return { kind: "own", before: "", name: this.window.isBlankPageURL(uri.spec) && this.loads ? "" : tab.label, isSafe: true };
+            return { kind: "own", before: "", isSafe: true, ...this.makerOf(tab) };
         const state = gIdentityHandler.getConnectionSecurityInformation();
         return { kind: "web", ...halves(uri, host), isSafe: !UNSAFE.includes(state), isBroken: state.endsWith("-error-page") };
+    }
+
+    // Firefox's own pages have a name. Anybody else's without an address could call itself "bank.com". So whoever
+    // made it stands there: an add-on, or the site that filled an empty page.
+    makerOf({ label, linkedBrowser: { currentURI: uri, contentPrincipal: who } }) {
+        const isBlank = this.window.isBlankPageURL(uri.spec);
+        if (!isBlank && !MADE.includes(uri.scheme))
+            return { name: label };
+        if (isBlank && this.loads)
+            return { name: "" };
+        if (who?.isContentPrincipal && isWeb(who.spec))
+            return { ...halves(who.URI, hostOf(who.spec)), isSafe: who.isOriginPotentiallyTrustworthy };
+        return { name: who?.addonPolicy?.name ?? (isBlank ? "" : "A page without a site") };
     }
 
     // What is known of any address.

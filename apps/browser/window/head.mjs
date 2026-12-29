@@ -57,6 +57,12 @@ export class Head {
         const seek = pieces.glyph("search", 16);
         seek.classList.add("our-seek");
         window.gURLBar.querySelector(".urlbar-input-container").prepend(seek);
+        // Firefox writes something else in its field now and then, for example when another search engine is
+        // chosen. In a small window nobody can type there.
+        const { inputField: field } = window.gURLBar, asks = frame.isSmall ? "Address" : "Search, or type an address";
+        const ask = () => field.placeholder !== asks && (field.placeholder = asks);
+        new window.MutationObserver(ask).observe(field, { attributes: true, attributeFilter: ["placeholder"] });
+        ask();
 
         this.share = tool("our-share", "Share", "share", () => frame.pop(shareRows(frame), this.share));
         this.plus = tool("our-plus", "New page", "plus", () => frame.fresh(), 17);

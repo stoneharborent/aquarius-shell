@@ -81,9 +81,10 @@ export class Frame {
         this.head = new Head(this);
         this.parts.push(this.head);
         // A small window that a page opens is only that page, and where it comes from.
-        if (this.isSmall)
+        if (this.isSmall) {
             keepTitle(window);
-        else {
+            window.delayedStartupPromise.then(() => plainTitle(window)).catch(complain);
+        } else {
             lower(document);
             this.layers = new Layers(this, { history: Past, downloads: Saved, settings: Choices });
             this.cards = new Cards(this);
@@ -134,6 +135,7 @@ export class Frame {
     giveBack(error) {
         complain("our window didn't work:", error);
         const { window, document } = this;
+        this.layers?.skip(null);
         Object.assign(this, { parts: [], layers: null, cards: null });
         frames.delete(window);
         document.removeEventListener("command", this.instead, true);
@@ -247,6 +249,13 @@ function keepTitle({ CustomTitlebar: title }) {
     const { allowedBy } = title;
     title.allowedBy = (why, is) => allowedBy.call(title, why, is || why === "non-popup");
     title.allowedBy("non-popup", true);
+}
+
+// Firefox shows no address in a small window of an add-on, so whose it is stands in its title. Here our
+// line says that. What Firefox keeps of its windows it has written down by then.
+function plainTitle({ document: { documentElement: root }, gBrowser }) {
+    root.removeAttribute("web-extension-popup-window");
+    gBrowser.updateTitlebar();
 }
 
 // A bar with a message, for example about a window that a page wanted to open, belongs over that page.

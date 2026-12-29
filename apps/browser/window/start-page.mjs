@@ -9,12 +9,11 @@
 // =============================================================================
 import { favoriteRows } from "./menus.mjs";
 
-const ASKS = "Search, or type an address";
 const HOLDS = ".our-side, .our-dim, .our-start";                // what may keep the keys
 
 export class StartPage {
     constructor(frame) {
-        const { window, document, pieces, shown } = frame, { gURLBar } = window;
+        const { window, window: { gBrowser }, document, pieces, shown } = frame;
         this.frame = frame;
         this.root = document.documentElement;
         this.grid = pieces.make("div.our-grid");
@@ -23,18 +22,22 @@ export class StartPage {
         this.secret = shown.isPrivate ? pieces.make("p.our-hint", {}, pieces.glyph("hand", 18), pieces.make("span", {}, "What you do in this window isn't kept: no history, no cookies, nothing on your other devices. The sites you visit, and whoever runs your network, can still see you.")) : null;
         this.element = pieces.make("main.our-start", { "aria-label": "New page" }, pieces.make("div.our-sheet", {}, this.secret, this.heading, this.grid, this.hint));
         document.getElementById("tabbrowser-tabbox").append(this.element);
-
-        // Firefox writes something else in it now and then, for example when another search engine is chosen.
-        const ask = () => gURLBar.inputField.placeholder !== ASKS && (gURLBar.inputField.placeholder = ASKS);
-        new window.MutationObserver(ask).observe(gURLBar.inputField, { attributes: true, attributeFilter: ["placeholder"] });
-        ask();
+        // The page below is empty, so the keys are never for it. Firefox gives them to it when somebody lets go
+        // of Return, and by then the address can have turned out to be a file. A link from another app begins
+        // as an empty page, too, and a moment later it is known what it is for.
+        gBrowser.tabpanels.addEventListener("focus", () => window.requestAnimationFrame(() => frame.show([this])), true);
+    }
+    // Without our layers the window is Firefox's own again.
+    get isHere() {
+        const { shown, layers } = this.frame;
+        return shown.isStart && layers?.front === null;
     }
     draw() {
-        const { shown, pieces, layers } = this.frame, isHere = shown.isStart && !layers.front, wasHere = this.root.hasAttribute("our-start");
+        const { window: { gBrowser }, document, shown, pieces } = this.frame, { isHere } = this, wasHere = this.root.hasAttribute("our-start");
         this.root.toggleAttribute("our-start", isHere);
         if (!isHere)
             return;
-        if (!wasHere)
+        if (!wasHere || document.activeElement === gBrowser.selectedBrowser)
             this.takeKeys();
         const { favorites } = shown;
         this.heading.hidden = favorites.length === 0;

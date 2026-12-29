@@ -42,7 +42,9 @@ would rather have your links open in Firefox, choose it in Settings, under "Proj
 **The address says where you really are.** "paypal.com.signin.example" belongs to
 signin.example, and so that is the part in strong letters. A page that others can read along
 says "Not secure". Click the lock to see what this one site may do: use the camera, the
-microphone or your location, or load trackers. The size of its letters is there too.
+microphone or your location, or load trackers. The size of its letters is there too. A page
+without an address of its own can call itself whatever it likes, so there you see who made it:
+the site that opened it, or an add-on.
 
 **History, Downloads and Settings lie over the page.** The way back, Escape or Cmd W brings
 the page back.
@@ -63,6 +65,7 @@ projects, and it forgets everything when you close the last one.
 | Cmd N, Shift Cmd N | A new window, a private window |
 | Cmd 1 to Cmd 8, Cmd 9 | The first eight pages of the column, and the last one |
 | Cmd L | To the address |
+| Tab, Shift Tab | From the address through the links and fields of the page, and back to the address |
 | Cmd [, Cmd ], Cmd R | Back, forward, load the page again |
 | Cmd D | Make this page a favorite, or stop that |
 | Cmd F | Find something on this page |
@@ -299,7 +302,7 @@ journalctl --user -t miracleos-browser --since today | grep MiracleOS:
 | `node tests/browser-projects-tests.mjs /usr/lib64/firefox` | A day with projects: links from other apps, windows that close and come back, also beside a private one, and what somebody does on the phone meanwhile | Linux with Firefox |
 | `node tests/browser-shown-tests.mjs /usr/lib64/firefox` | What a window gets to show, the way to another project, adding and removing favorites, and the history: searching it, and clearing it | Linux with Firefox |
 | `node tests/browser-app-tests.mjs /usr/lib64/firefox` | The whole browser: its name and its picture, its promises, who it talks to, when Bitwarden comes and what it gets to know, and whether this Firefox still has every part that we use | Linux with Firefox |
-| `node tests/browser-window-tests.mjs /usr/lib64/firefox` | The window, used with keys and a mouse: opening, closing and pulling pages, the address, favorites, history, settings, the lock, a download, private and small windows, links from other apps and from other pages, by day and by night, the names of the buttons, and what somebody sees when a part of it breaks | Linux with Firefox |
+| `node tests/browser-window-tests.mjs /usr/lib64/firefox` | The window, used with keys and a mouse: opening, closing and pulling pages, the address, the Tab key, favorites, history, settings, the lock, a download, private and small windows, the windows of an add-on, links from other apps and from other pages, by day and by night, the names of the buttons, and what somebody sees when a part of it breaks | Linux with Firefox |
 
 None of them needs the internet, and none touches your own Firefox. One after the other they
 take about two minutes.
@@ -308,6 +311,7 @@ The checks use a small stand-in with Bitwarden's name, because Firefox only take
 that Mozilla has signed. **The real one was tried by hand** on December 28, 2026: version
 2026.11.1, built from its source, with a real Vaultwarden 1.38.0 as the place for the
 passwords. It came by itself after the sign-in, kept a password in the box, filled it in
-again, also in a private window, and made a passkey.
+again, also in a private window, and made a passkey. In the finished window all of that was
+tried once more with version 2026.11.2, and signing in with that passkey, too.
 
 **Not tried yet:** a real Mac and a real box.
