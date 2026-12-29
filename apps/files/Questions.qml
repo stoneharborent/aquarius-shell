@@ -26,6 +26,11 @@ Scope {
     function tell(title: string, about: string): void {
         root.ask({ title: title, about: about, no: "", yes: qsTr("All right"), does: () => {} });
     }
+    // What isn't on this computer. A number and what it counts stay in one line.
+    function rest(away: var): string {
+        const whole = words => words.replace(/ /g, "\u00a0");
+        return qsTr("The rest, %1 with %2, is only in your Drive, and there is no Trash for that.").arg(whole(Words.many(away.files, "files"))).arg(whole(Plan.sizeText(away.bytes)));
+    }
 
     // On every screen, because all of them are dimmed.
     Variants {
@@ -60,10 +65,20 @@ Scope {
         }
         // A drive without a Trash, or something that isn't on this computer.
         function onWithout(paths: var, called: string, away: var): void {
-            const about = !away ? qsTr("This drive has no Trash, so it can't be brought back.")
-                : away.rest ? qsTr("What was on this computer is in the Trash. The rest, %1 with %2, is only in your Drive, and there is no Trash for that.").arg(Words.many(away.files, "files")).arg(Plan.sizeText(away.bytes))
-                : qsTr("It is only in your Drive, and there is no Trash for that. It goes from all of your devices.");
-            root.ask({ title: qsTr("Delete %1 for good?").arg(called), about: about, no: qsTr("Keep it"), yes: qsTr("Delete"), does: () => Worker.tell({ "delete": paths }) });
+            const some = paths.length > 1, isRest = !!away && away.rest, about = isRest ? qsTr("What was on this computer is in the Trash. %1").arg(root.rest(away))
+                : !away ? some ? qsTr("This drive has no Trash, so they can't be brought back.") : qsTr("This drive has no Trash, so it can't be brought back.")
+                : some ? qsTr("They are only in your Drive, and there is no Trash for that. They go from all of your devices.") : qsTr("It is only in your Drive, and there is no Trash for that. It goes from all of your devices.");
+            root.ask({ title: qsTr("Delete %1 for good?").arg(called), about: about, no: some && !isRest ? qsTr("Keep them") : qsTr("Keep it"), yes: qsTr("Delete"), does: () => Worker.tell({ "delete": paths }) });
+        }
+        // The main folders of Miracle Drive belong to all devices. Then it says once more what to throw away.
+        function onEverywhere(paths: var, called: string, away: var): void {
+            const some = paths.length > 1;
+            root.ask({
+                title: qsTr("Delete %1 on all devices?").arg(called),
+                about: away.files > 0 ? qsTr("What is on this computer goes to the Trash. %1").arg(root.rest(away))
+                    : some ? qsTr("On this computer they go to the Trash, so they can be brought back. From all others they are gone.") : qsTr("On this computer it goes to the Trash, so it can be brought back. From all others it is gone."),
+                no: some ? qsTr("Keep them") : qsTr("Keep it"), yes: qsTr("Delete"), does: () => Worker.tell({ trash: paths, sure: true })
+            });
         }
         // It goes from this computer, but never from Miracle Drive.
         function onLeaves(said: var): void {
@@ -98,9 +113,10 @@ Scope {
                 root.tellAway(job, where);
             if (!view)
                 return;
-            const count = Words.name(job);
+            const count = Words.name(job), one = job.number === 1;
             if (job.kind === "trash" && job.number > 0)
-                view.say((job.number === 1 ? qsTr("%1 is in the Trash.") : qsTr("%1 are in the Trash.")).arg(count), qsTr("Undo"), () => view.undo());
+                view.say([job.partly ? qsTr("What was here is in the Trash.") : (one ? qsTr("%1 is in the Trash.") : qsTr("%1 are in the Trash.")).arg(count),
+                    !job.shared ? "" : one ? qsTr("It goes from your other devices, too.") : qsTr("They go from your other devices, too.")].join(" ").trim(), qsTr("Undo"), () => view.undo());
             else if (job.kind === "copy" || job.kind === "move")
                 root.sayCopied(job, count, where);
         }

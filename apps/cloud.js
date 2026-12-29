@@ -41,7 +41,10 @@ let at = null;                          // { url, token }: where the service lis
 let stop = null;                        // ends the line that is open now
 export let status = null;               // how it says it is, null while it doesn't answer
 export let root = "";                   // its folder, "" if there is none
-export const holds = path => root !== "" && (path === root || path.startsWith(`${root}/`));
+export let lately = "";                 // the same, but also while it doesn't answer
+const isIn = (path, folder) => folder !== "" && (path === folder || path.startsWith(`${folder}/`));
+export const holds = path => isIn(path, root);
+export const owns = path => isIn(path, lately);
 // Whether it can fetch something now.
 export const isConnected = () => status?.connected === true;
 // Whether somebody is signed in, also while the service isn't running.
@@ -156,6 +159,8 @@ function hearStatus(now) {
     const before = status, was = root;
     status = now;
     root = now?.signedIn && now.state !== "moving" ? now.root : "";
+    if (now && now.state !== "moving")
+        lately = root;
     hasStarted();
     const isNew = root !== was || now?.location?.available !== before?.location?.available;
     if (isNew)

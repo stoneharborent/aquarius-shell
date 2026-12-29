@@ -629,9 +629,10 @@ FocusScope {
             Worker.tell({ trash: root.picked.map(file => file.path) });
     }
     function erase(): void {
-        const files = root.picked;
+        const files = root.picked, some = files.length > 1, shared = files.some(file => file.away || Worker.holds(file.path));
         if (files.length > 0)
-            root.window.ask({ picture: root.icon, title: qsTr("Delete %1 for good?").arg(Words.called(files)), about: qsTr("This can't be undone."), no: qsTr("Keep it"), yes: qsTr("Delete"),
+            root.window.ask({ picture: root.icon, title: qsTr("Delete %1 for good?").arg(Words.called(files)), about: !shared ? qsTr("This can't be undone.")
+                    : some ? qsTr("They go from all of your devices, and this can't be undone.") : qsTr("It goes from all of your devices, and this can't be undone."), no: some ? qsTr("Keep them") : qsTr("Keep it"), yes: qsTr("Delete"),
                 does: () => Worker.tell({ "delete": files.map(file => file.path) }) });
     }
     function emptyBin(): void {

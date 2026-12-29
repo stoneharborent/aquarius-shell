@@ -128,8 +128,10 @@ What it promises:
 - **Nothing leaves your Drive before all of it has arrived** in the other place. If something in
   it isn't on this computer, it is fetched first.
 - **It never leaves out something silently.** If your Drive can't be reached, the copy says so.
-- **Throwing something away throws it away on all of your devices.** Here it lies in the Trash. What
-  was only in your Drive has no Trash, so Files asks first.
+- **Throwing something away throws it away on all of your devices.** Here it lies in the Trash, and
+  Undo brings it back on all of them. What was only in your Drive has no Trash, so Files asks first.
+- **It asks before a whole folder of the left side goes,** because that takes everything in it from
+  all of your devices. Moved to another place, such a folder is only copied, and stays in your Drive.
 - **"Only in your Drive" waits** until your Drive has every byte. If a file was changed here and
   hasn't been sent yet, it stays.
 - **The folder of Miracle Drive itself can't be renamed, moved or thrown away.** Otherwise it
@@ -198,6 +200,14 @@ That is why the window never stands still while something big is copied.
 way round. So the files in `apps/` may use the look of the desktop (`Look`, `Glyph`, the
 buttons), but not the parts that run it. A check in `tests/test-shell.sh` watches over that.
 
+**The Trash of Miracle Drive** has two ways, and `jobs.js` knows both. If its folder is an ordinary
+one, GNOME puts things into the Trash, as everywhere. In MiracleOS it is a part of the disk by
+itself (a subvolume), so that the hourly snapshots don't keep what has left this computer. From
+there GNOME puts nothing into the Trash. So Files asks the service of Miracle Drive to do it,
+and for Undo it copies things back, which takes no room on that kind of disk. The main folders, the
+ones on the left side, always go through the service: if one is only missing here, the service
+brings it back.
+
 ---
 
 ## Trying it
@@ -220,7 +230,7 @@ If something goes wrong, `qs log -p files.qml` shows what it said last.
 |---|---|---|
 | `node tests/files-tests.mjs` | The rules in `plan.js` | anywhere with Node |
 | `node tests/files-worker-tests.mjs /dev/shm` | The helper, with real files: copies that are stopped, cards that are pulled out, names that are taken | Linux with `gjs` |
-| `node tests/files-cloud-tests.mjs`, and the same with `-jobs`, `-safe` and `-keep` before `-tests` | The helper with a Miracle Drive that is pretended (`tests/pretend-cloud.mjs`): what is shown, copying and moving what isn't here, what happens when it breaks off, and bringing files here or letting them go | Linux with `gjs` |
+| `node tests/files-cloud-tests.mjs`, and the same with `-jobs`, `-safe`, `-keep` and `-trash` before `-tests` | The helper with a Miracle Drive that is pretended (`tests/pretend-cloud.mjs`): what is shown, copying and moving what isn't here, what happens when it breaks off, bringing files here or letting them go, and throwing away and Undo. That last one runs a second time with `/dev/shm` behind it, on a disk where GNOME has no Trash | Linux with `gjs` |
 | `node tests/drive-plan-tests.mjs` | What the bar in Settings shows, and what fits | anywhere with Node |
 | `node tests/drive-helper-tests.mjs` | The switches in Settings, with the same pretended Miracle Drive | Linux with `gjs` |
 | `node tests/drive-door-tests.mjs` | Signing in: with a password, with a phone, with a new account, and with a Drive that isn't there | Linux with `gjs` |

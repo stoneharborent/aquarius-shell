@@ -47,6 +47,7 @@ Singleton {
     signal ended(var job)
     signal asked(var clash)
     signal without(var paths, string called, var away)  // the Trash can't have these
+    signal everywhere(var paths, string called, var away)   // main folders of Miracle Drive go from all devices
     signal broke()                          // the helper fell over in the middle of something
     signal closed(string path)              // no app opens it
     signal stepped(string way, int tag)     // the quick look wants the next one, or its name, or the Trash
@@ -224,6 +225,8 @@ Singleton {
             root.renamed(said.renamed[0], said.renamed[1], said.tag || 0);
         } else if (said.taken !== undefined) {
             root.taken(said.taken, said.tag || 0);
+        } else if (said.cannot && said.main) {
+            root.everywhere(said.cannot, Words.name(said), said.away);
         } else if (said.cannot) {
             root.without(said.cannot, Words.name(said), said.away || null);
         } else if (said.start) {

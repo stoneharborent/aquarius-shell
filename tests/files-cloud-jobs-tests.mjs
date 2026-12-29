@@ -101,7 +101,7 @@ const out = join(home, "Out"), inOut = path => join(out, path);
 fs.mkdirSync(out);
 [ended, bytes, asked] = await cost(() => job({ move: [inDrive("Names/Two.mov")], to: out }));
 check("moved out, it comes first, and then it is gone there", [fine(ended), text(inOut("Two.mov")), bytes, asked.map(([what]) => what), has("Names/Two.mov")],
-    [DONE, "two", 3, ["GET /item", "POST /delete"], null]);
+    [DONE, "two", 3, ["POST /delete"], null]);
 ended = await job({ back: "undo" });
 check("going back brings it there again", [fine(ended), all(out), text(inDrive("Names/Two.mov"))], [DONE, [], "two"]);
 ended = await job({ move: [inDrive("Story worlds/Raw")], to: out });
@@ -139,7 +139,7 @@ pretend.put("Day 2/Selects/E001.mov", { text: "e001 old" });
 const second = has("Day 1/Selects/E002.mov").id;
 [[questions, ended], bytes, asked] = await cost(() => asking({ move: [inDrive("Day 1/Selects")], to: inDrive("Day 2") }, { how: "replace" }, { how: "replace" }));
 check("only what takes the place of another has to come", [fine(ended), questions.map(each => [each.name, each.folders, each.away]), bytes, asked.map(([what]) => what)],
-    [DONE, [["Selects", true, false], ["E001.mov", false, false]], 8, ["POST /move", "GET /item", "POST /delete"]]);
+    [DONE, [["Selects", true, false], ["E001.mov", false, false]], 8, ["POST /move", "POST /delete", "POST /delete"]]);
 check("and all of them are in one", [holds("Day 1"), holds("Day 2/Selects"), text(inDrive("Day 2/Selects/E001.mov")), has("Day 2/Selects/E002.mov")?.id], [[], ["E001.mov", "E003.mov", "~E002.mov"], "e001 new", second]);
 ended = await job({ back: "undo" });
 check("they come apart again", [fine(ended), holds("Day 1/Selects"), holds("Day 2/Selects"), text(inDrive("Day 1/Selects/E001.mov")), text(inDrive("Day 2/Selects/E001.mov"))],

@@ -15,7 +15,7 @@
 //         {"peek": path, "stays", "tag"} {"unpeek": true}    a quick look, and the end of it
 //         {"copy": [path], "to", "twin": "%1 copy"} {"move": [path], "to"} {"drop": [path], "to", "twin"}
 //         {"pulled": true}                          files hang from the mouse, false: no longer
-//         {"trash": [path]} {"delete": [path]} {"empty": true} {"bring": [path]}
+//         {"trash": [path], "sure"} {"delete": [path]} {"empty": true} {"bring": [path]}
 //         {"make": name, "in", "tag"} {"makeAll": folder, "names", "tag"}
 //         {"rename": path, "name", "tag"} {"zip": [path], "in", "name"}
 //         {"stop": job} {"answer": job, "how": "skip" "both" "replace" "stop", "all"}
@@ -35,7 +35,7 @@
 //         {"used": path, in: [name]} {"apps": path, type, first, usual, all, more} {"closed": path}
 //         {"step": "left" "right" "up" "down" "open" "rename" "trash", tag}   what the quick look wants
 //         {"unseen": path, why: "large" "far" "app"}   why there is no quick look
-//         {"job": {...}} {"ask": {...}} {"cannot": [path], number, word, first, away} {"past": { undo, redo }}
+//         {"job": {...}} {"ask": {...}} {"cannot": [path], number, word, first, away, main} {"past": { undo, redo }}
 //         {"made": path, tag} {"renamed": [from, to], tag} {"taken": name, tag}
 //         {"found": text, in, files, done}
 //         {"mounted": drive, folder} {"unplug": drive} {"wrong": what, why, drive}
@@ -236,7 +236,7 @@ await hear({
     move: (paths, all) => Jobs.transfer("move", paths, all.to),
     pulled: along => pulled(along),
     drop: (paths, all) => drop(paths, all.to, all.twin),
-    trash: paths => Jobs.trash(paths),
+    trash: (paths, all) => Jobs.trash(paths, all.sure === true),
     delete: paths => Jobs.remove(paths),
     empty: () => Jobs.empty(),
     bring: paths => Jobs.bring(paths),

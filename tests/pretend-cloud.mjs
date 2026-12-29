@@ -14,11 +14,12 @@
 //   cloud.holding = true;              what is wanted now waits, see arrive()
 //   cloud.before = async item => {};   somebody changes something at this very moment
 //   cloud.signedIn = false;            nobody is signed in. Then see nearby, people and decide()
+//   cloud.trash = null;                its disk has no Trash
 // =============================================================================
 import { randomBytes, randomUUID } from "node:crypto";
 import fs from "node:fs";
 import http from "node:http";
-import { basename, dirname, extname, join, relative, sep } from "node:path";
+import { basename, dirname, extname, join, parse, relative, sep } from "node:path";
 
 // A player wants to know what it gets.
 const TYPES = { ".mov": "video/quicktime", ".mp4": "video/mp4", ".webm": "video/webm", ".wav": "audio/wav", ".mp3": "audio/mpeg", ".jpg": "image/jpeg", ".png": "image/png", ".txt": "text/plain", ".pdf": "application/pdf" };
@@ -38,6 +39,7 @@ export class PretendCloud {
     connected = true;
     noRoom = null;
     mustChoose = false;
+    trash = join(process.env.XDG_DATA_HOME ?? "", "Trash");
     disk = { size: 1e6, others: 3e5, keep: 5e4 };     // how large it is, what else is on it, and what stays empty
     drives = [];                        // that are plugged in, as GET /external says it
     // For somebody who has to sign in first: the Drives at home and elsewhere, one that doesn't
@@ -194,39 +196,88 @@ export class PretendCloud {
     drop(item) {
         this.all(item).forEach(one => this.items.delete(one.id));
     }
-    // What somebody did in the folder itself: new things, new names, other places, and what is gone.
-    follow() {
+    // Into the Trash of the home folder, that can be on another disk. Gives where it is then.
+    bin(path) {
+        const [files, info] = ["files", "info"].map(name => join(this.trash, name)), { name, ext } = parse(path);
+        [files, info].forEach(folder => fs.mkdirSync(folder, { recursive: true, mode: 0o700 }));
+        const now = new Date(), here = new Date(now - now.getTimezoneOffset() * 60000).toISOString().slice(0, 19);
+        let as = basename(path);
+        for (let n = 2; fs.existsSync(join(info, `${as}.trashinfo`)); n++)
+            as = `${name}.${n}${ext}`;
+        fs.writeFileSync(join(info, `${as}.trashinfo`), `[Trash Info]\nPath=${path.split("/").map(encodeURIComponent).join("/")}\nDeletionDate=${here}\n`);
+        fs.cpSync(path, join(files, as), { recursive: true, preserveTimestamps: true, verbatimSymlinks: true });
+        fs.rmSync(path, { recursive: true });
+        return { path, to: join(files, as) };
+    }
+    // Everything that lies in a folder now. Files may be moving something just then: so once more.
+    lying(folder, tries = 20) {
         const found = new Map();
         const walk = folder => {
             for (const one of fs.readdirSync(folder, { withFileTypes: true })) {
-                const path = join(folder, one.name), { ino } = fs.lstatSync(path);
                 if (one.name.startsWith(".") || one.name.endsWith(".half"))
                     continue;
-                found.set(ino, path);
+                const path = join(folder, one.name);
+                found.set(fs.lstatSync(path).ino, path);
                 if (one.isDirectory())
                     walk(path);
             }
         };
-        walk(this.root);
-        const known = new Map([...this.items.values()].filter(one => one.ino !== null).map(one => [one.ino, one]));
+        try {
+            walk(folder);
+            return found;
+        } catch (error) {
+            if (error.code !== "ENOENT" || tries === 0)
+                throw error;
+            return this.lying(folder, tries - 1);
+        }
+    }
+    // What somebody did in the folder itself: new things, new names, other places, and what is gone.
+    follow() {
+        const found = this.lying(this.root), now = Date.now();
+        // The main folders belong to all devices. One that is only gone here comes back a moment later, with all that
+        // was in it. And in another folder it is a new one, so then it comes back too.
+        const lost = new Map();
+        for (const main of this.children(null).filter(one => one.folder && one.ino !== null)) {
+            const at = found.get(main.ino);
+            if (at && dirname(at) === this.root) {
+                delete main.lost;
+                continue;
+            }
+            main.lost ??= now;
+            lost.set(main, this.all(main).filter(one => one.ino !== null && (!found.has(one.ino) || at && `${found.get(one.ino)}/`.startsWith(`${at}/`))));
+        }
+        const away = new Set([...lost.values()].flat());
+        const known = new Map([...this.items.values()].filter(one => one.ino !== null && !away.has(one)).map(one => [one.ino, one]));
         for (const [ino, path] of found) {
-            const parent = dirname(path) === this.root ? null : this.at(dirname(path)), info = fs.statSync(path), item = known.get(ino);
+            const parent = dirname(path) === this.root ? null : this.at(dirname(path)), info = fs.statSync(path, { throwIfNoEntry: false }), item = known.get(ino);
+            if (!info)
+                continue;               // gone since: that is for the next time
             if (item && this.items.has(item.id)) {
                 Object.assign(item, { parent: parent?.id ?? null, name: basename(path) });
             } else {
                 const other = this.at(path), about = { folder: info.isDirectory(), size: info.isDirectory() ? 0 : info.size, changed: Math.floor(info.mtimeMs), version: info.isDirectory() ? null : randomUUID(), kept: true, ino };
                 const one = other ? Object.assign(other, about) : this.add(parent, basename(path), about);
-                if (!one.folder)
+                if (!one.folder && fs.existsSync(path))
                     fs.copyFileSync(path, join(this.store, one.id));
             }
         }
+        const empty = new Set([...this.items.values()].filter(one => one.folder && !one.kept && this.children(one.id).length === 0));
         for (const one of [...this.items.values()].reverse()) {
-            if (one.ino === null || found.has(one.ino))
+            if (one.ino === null || found.has(one.ino) || away.has(one))
                 continue;
-            // What isn't on this computer nobody has thrown away, and the folder stays for that.
+            // What isn't on this computer nobody has thrown away, and the folder stays for that. And one that was only
+            // here for what was in it can have left by itself.
             one.ino = null;
-            if (!one.folder || this.children(one.id).length === 0)
+            if (!one.folder || this.children(one.id).length === 0 && !empty.has(one))
                 this.items.delete(one.id);
+        }
+        for (const [main, all] of lost) {
+            if (!found.has(main.ino) && now - main.lost < 1000)
+                continue;               // it may hear in a moment what that means
+            all.forEach(one => one.ino = null);
+            delete main.lost;
+            this.make(main);
+            this.arrive(main.name);
         }
     }
 
@@ -265,8 +316,9 @@ export class PretendCloud {
             else if (mark)
                 marks[one.name] = mark;
         }
-        const files = inside.flatMap(one => this.all(one)).filter(one => !one.folder), amount = some => ({ files: some.length, bytes: some.reduce((all, one) => all + one.size, 0) });
-        return { isInside: true, id: item?.id ?? null, path: path ?? folder, isHere: fs.existsSync(folder), kept: "some", total: amount(files), notHere: amount(files.filter(one => one.ino === null)), marks, away };
+        const all = inside.flatMap(one => this.all(one)), files = all.filter(one => !one.folder), amount = some => ({ files: some.length, bytes: some.reduce((all, one) => all + one.size, 0) });
+        const kept = new Set((item ? [item, ...all] : all).map(one => one.kept));
+        return { isInside: true, id: item?.id ?? null, path: path ?? folder, isHere: fs.existsSync(folder), kept: kept.size > 1 ? "some" : kept.has(false) ? "none" : "all", total: amount(files), notHere: amount(files.filter(one => one.ino === null)), marks, away };
     }
     status() {
         const coming = [...this.items.values()].filter(one => !one.folder && one.ino === null && one.kept);
@@ -452,11 +504,28 @@ export class PretendCloud {
                 return { ok: true };
             },
             "POST /delete": () => {
-                for (const item of body.ids.map(one)) {
-                    this.leave(item);
+                // Not in another version than the one that they have seen, and an emptied folder not with something in it.
+                const filled = item => this.children(item.id).length > 0 || fs.existsSync(this.pathOf(item)) && fs.readdirSync(this.pathOf(item)).length > 0;
+                const all = body.ids.map(id => this.items.get(id)).filter(Boolean), stays = all.filter(item => body.emptied ? filled(item) : body.seen && body.seen[item.id] !== item.version);
+                const items = all.filter(item => !stays.includes(item)), trashed = this.trash && !body.emptied ? items.map(item => this.pathOf(item)).filter(path => fs.existsSync(path)).map(path => this.bin(path)) : [];
+                for (const item of items) {
+                    if (fs.existsSync(this.pathOf(item)))
+                        this.leave(item);
                     this.drop(item);
                 }
-                return { keptAt: null };
+                return { keptAt: null, trashed, stays: stays.map(item => item.id) };
+            },
+            // For a file manager that can't do it itself. A moment later that is noticed as if it had.
+            "POST /trash": () => {
+                const trashed = [], stays = [];
+                for (const path of body.paths) {
+                    const why = !path.startsWith(`${this.root}/`) ? "notInside" : !fs.existsSync(path) ? "gone" : dirname(path) === this.root && this.at(path) ? "location" : !this.trash ? "noTrash" : this.busy === path ? "changed" : "";
+                    if (why)
+                        stays.push({ path, why, reason: `it is ${why}` });
+                    else
+                        trashed.push(this.bin(path));
+                }
+                return { trashed, stays };
             },
         }[what];
         if (!does)

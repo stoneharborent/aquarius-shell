@@ -78,8 +78,8 @@ function tell(job, state) {
         return;
     job.told = now;
     job.state = state ?? job.state;
-    const { id, kind, to, all, done, number, skipped, word, first, at, name, wrong, made, need, pulled, kept } = job;
-    say({ job: { id, kind, state: job.state, to, all, done, number, skipped, word, first, at, name, wrong, made, need, pulled, kept, seconds: job.began ? (now - job.began) / 1e6 : 0 } });
+    const { id, kind, to, all, done, number, skipped, word, first, at, name, wrong, made, need, pulled, kept, shared, partly } = job;
+    say({ job: { id, kind, state: job.state, to, all, done, number, skipped, word, first, at, name, wrong, made, need, pulled, kept, shared, partly, seconds: job.began ? (now - job.began) / 1e6 : 0 } });
 }
 export const busy = () => jobs.size > 0;
 // Whether one of them has something to do in this folder, or below it.
@@ -117,7 +117,7 @@ function fail(job, file, error) {
 // Miracle Drive keeps its files in this folder, or in one that lies in it. With another name
 // or somewhere else, nothing in it would come to the other devices any more. So it stays.
 function stays(job, path) {
-    const isNeeded = Cloud.root !== "" && plan.isInside(Cloud.root, path);
+    const isNeeded = Cloud.lately !== "" && plan.isInside(Cloud.lately, path);
     if (isNeeded)
         job.wrong.push({ path, why: "needed" });
     return isNeeded;
@@ -243,6 +243,10 @@ async function settle(file, folder, name, inside) {
 const isElsewhere = error => is(error, Wrong.NOT_SUPPORTED, Wrong.WOULD_RECURSE);
 
 // --- what is only in Miracle Drive -------------------------------------------------------------
+// Its service does something. One that doesn't answer can't be reached.
+const service = (...what) => Cloud.ask(...what).catch(error => {
+    throw error.status ? error : new Far("far");
+});
 // It gets the same `info` as a file, with its id there. So whoever has to do with a folder
 // sees all of it, and only the last step is another one.
 const idOf = info => info?.get_attribute_string("miracle::id") ?? "";
@@ -316,6 +320,37 @@ async function restOf(job, file) {
         return idOf(info) ? { id: idOf(info), files: 1, bytes: info.get_size() } : null;
     const found = await cloudAt(job, pathOf(file), true);
     return found?.id && (found.notHere.files > 0 || !found.isHere) ? { id: found.id, ...found.notHere } : null;
+}
+// Whether it lies in Miracle Drive, for what nobody may decide without the service. One that is just
+// being started again is back in a moment.
+async function isShared(job, path) {
+    for (let tries = 1; Cloud.owns(path) && Cloud.root === ""; tries++) {
+        if (job.stop.is_cancelled())
+            throw new Stopped();
+        if (tries === 10)
+            throw new Far("far");
+        await wait(500);
+    }
+    return Cloud.owns(path);
+}
+// The folders that lie directly in Miracle Drive are its main ones. Each belongs to all devices as a
+// whole, so when one is only gone here, the service brings it back. It has to hear of what happens to them.
+const liesOnTop = path => Cloud.lately !== "" && plan.parentOf(path) === Cloud.lately;
+// What it knows of such a folder: { id, path, files, bytes, here, empty }, with how much of it is only
+// in Miracle Drive. Null if this is none, or one that it hasn't noticed yet.
+async function mainAt(job, file) {
+    const path = pathOf(file), found = liesOnTop(path) && await isShared(job, path) ? await cloudAt(job, path, true) : null;
+    if (!found && liesOnTop(path) && Cloud.root === "")
+        throw new Far("far");           // it has just gone
+    return found?.id ? { id: found.id, path, ...found.notHere, here: found.isHere, empty: found.total.files === 0 } : null;
+}
+const mainOf = info => info?.get_attribute_string("miracle::main") ?? "";
+// The same as known(), for something that is to be moved: a main folder that is here has its id with it.
+async function toMove(job, file) {
+    const info = await known(job, file), main = info && isFolder(info) && !idOf(info) ? await mainAt(job, file) : null;
+    if (main)
+        info.set_attribute_string("miracle::main", main.id);
+    return info;
 }
 // Something goes into this folder, so it has to be here.
 async function ready(job, folder) {
@@ -528,19 +563,27 @@ async function put(job, from, info, folder, target, answer) {
 }
 // In one go, if that is possible. Null if it has to be copied.
 async function moveAtOnce(job, from, info, folder, name, target) {
+    const main = mainOf(info);
+    if (target.cloud && (idOf(info) || main))
+        return moveThere(idOf(info) || main, from.get_basename(), folder, name, await parentId(job, folder));
     if (idOf(info))
-        return target.cloud ? moveThere(idOf(info), from.get_basename(), folder, name, await parentId(job, folder)) : null;
+        return null;
     // What isn't on this computer would stay behind.
     if (!target.cloud && isFolder(info) && await restOf(job, from))
         return null;
+    let at = null;
     try {
         await ready(job, folder);
-        return await settle(from, folder, name, isFolder(info));
+        at = await settle(from, folder, name, isFolder(info));
     } catch (error) {
         if (!isElsewhere(error))
             throw error;
         return null;
     }
+    // If nobody hears of that, it is still in Miracle Drive as well.
+    if (main)
+        await service("POST", "/delete", { ids: [main], whole: true }).catch(complain);
+    return at;
 }
 async function bringOver(job, from, info, folder, name, target, answer, makeRoom = null) {
     const into = answer?.how === "into";
@@ -595,7 +638,7 @@ async function bringOver(job, from, info, folder, name, target, answer, makeRoom
         await later(at, "set_attributes_async", day, LINKS, NORMAL, null).catch(() => {});
     }
     if (job.moving && whole)
-        job.leaving.push({ file: from, at, far: idOf(info) ? info : null });
+        job.leaving.push({ file: from, at, far: idOf(info) ? info : null, main: mainOf(info) });
     return whole;
 }
 
@@ -611,6 +654,16 @@ async function driveOf(path) {
     return { path, disk: diskNow(path), name: mount?.get_name() || file.get_basename() };
 }
 const diskOf = async file => (await infoOf(ground(file), "id::filesystem"))?.get_attribute_string("id::filesystem") ?? "";
+// In MiracleOS the folder of Miracle Drive is a part of the disk by itself (a subvolume of btrfs).
+// Nothing can only get another name to go in there or out of it, so it is copied. But for people
+// it is the same disk, and there a copy takes no room.
+async function diskAround(file) {
+    const disk = await diskOf(file), root = Cloud.root !== "" ? fileOf(Cloud.root) : null, around = root?.get_parent();
+    if (!root || disk !== await diskOf(root))
+        return disk;
+    const kinds = await Promise.all([root, around].map(async one => (await later(ground(one), "query_filesystem_info_async", "filesystem::type", NORMAL, null).catch(() => null))?.get_attribute_string("filesystem::type")));
+    return kinds.every(kind => kind === "btrfs") ? diskOf(around) : disk;
+}
 
 // `twin` is what a copy beside the first one is called, see freeName(), and `kept` says that
 // it was only copied because it should stay in Miracle Drive.
@@ -619,6 +672,11 @@ export async function transfer(kind, wished, to, twin = "", kept = false) {
     const paths = kind === "move" ? wished.filter(path => plan.parentOf(path) !== to) : wished;
     if (paths.length === 0)
         return;
+    // One of the main folders of Miracle Drive belongs to all devices. Out of there it is only copied.
+    if (kind === "move" && !Cloud.holds(to) && paths.some(path => liesOnTop(path) && look(path).folder)) {
+        await transfer("copy", paths, to, twin, true);
+        return;
+    }
     const job = begin(kind, paths, to), folder = fileOf(to), from = GLib.path_get_dirname(paths[0]);
     Object.assign(job, { moving: kind === "move", twin, kept });
     await carry(job, true, async () => {
@@ -629,11 +687,12 @@ export async function transfer(kind, wished, to, twin = "", kept = false) {
         target.cloud = there !== null && to !== Cloud.root;
         let sources = [];
         job.drives = [{ ...await driveOf(pathOf(top)), to: true }, await driveOf(pathOf(ground(fileOf(from))))].filter(drive => drive.disk !== "");
-        let far = false, rest = false;
+        const around = await diskAround(top);
+        let far = false, rest = false, elsewhere = false;
         for (const path of paths) {
             if (job.moving && stays(job, path))
                 continue;
-            const file = fileOf(path), info = await known(job, file);
+            const file = fileOf(path), info = job.moving ? await toMove(job, file) : await known(job, file);
             // A folder in itself would never end. And a file that lies beside the folders of
             // Miracle Drive would look safe, but it would never be sent.
             const why = !info ? "gone" : isFolder(info) ? plan.isInside(to, path) && "inside" : there && !target.cloud && "loose";
@@ -643,6 +702,7 @@ export async function transfer(kind, wished, to, twin = "", kept = false) {
             }
             sources.push([file, info, await foresee(job, file, info, folder, target, false)]);
             far ||= await diskOf(file) !== target.disk;
+            elsewhere ||= await diskAround(file) !== around;
             rest ||= !(job.moving && target.cloud) && await restOf(job, file) !== null;
         }
         // What is left out isn't counted as copied.
@@ -661,7 +721,7 @@ export async function transfer(kind, wished, to, twin = "", kept = false) {
                 await weigh(job, file, info, target, answer);
             if (job.wrong.some(one => one.why === "large"))
                 return;
-            const need = far ? job.all : job.far;
+            const need = elsewhere ? job.all : job.far;
             if (need > 0 && target.free >= 0 && need > target.free) {
                 job.need = need - target.free;
                 throw new Over("full");
@@ -686,7 +746,7 @@ export async function transfer(kind, wished, to, twin = "", kept = false) {
 // Let go with the mouse: on the same drive that moves it, on another one it copies. Out of
 // Miracle Drive too: moved, it would be gone from all other devices.
 export async function drop(paths, to) {
-    const disk = await diskOf(fileOf(to)), there = await Promise.all(paths.map(path => diskOf(fileOf(path)))), moves = there.every(one => one === disk), leaves = !Cloud.holds(to) && paths.some(Cloud.holds);
+    const disk = await diskAround(fileOf(to)), there = await Promise.all(paths.map(path => diskAround(fileOf(path)))), moves = there.every(one => one === disk), leaves = !Cloud.holds(to) && paths.some(Cloud.holds);
     await transfer(moves && !leaves ? "move" : "copy", paths, to, "", moves && leaves);
 }
 // Until here a part of it may only be in the memory of the computer. "Done" has to
@@ -698,7 +758,7 @@ async function finish(job, path) {
 // What was moved to another drive, or a folder that is empty now.
 async function letGo(job) {
     for (const one of job.leaving) {
-        const { file, was, far } = one, path = pathOf(file);
+        const { file, was, far, main } = one, path = pathOf(file);
         try {
             if (one.waits) {
                 one.at = await settle(file, one.at.get_parent(), one.at.get_basename(), false);
@@ -707,8 +767,12 @@ async function letGo(job) {
                 job.gone.add(path);
                 continue;
             }
-            if (far) {
-                await letGoThere(job, far);
+            // A folder that isn't meant to be on this computer is only here for what was in it. Once that
+            // is gone the service takes it away itself, and doesn't know that nobody wants it any more.
+            const own = far || main || was ? null : await cloudAt(job, path, true);
+            const id = far ? idOf(far) : main || (own?.id && (own.kept !== "all" || own.notHere.files > 0 || !own.isHere) ? own.id : "");
+            if (id) {
+                await (far && !isFolder(far) ? letGoThere(id, far.get_attribute_string("miracle::version")) : letGoEmptied(file, id));
                 job.gone.add(path);
                 continue;
             }
@@ -718,9 +782,6 @@ async function letGo(job) {
                 job.wrong.push({ path, why: "newer" });
                 continue;
             }
-            // What came into a folder meanwhile may only be in Miracle Drive.
-            if (!was && await restOf(job, file))
-                throw new Error("filled");
             await later(file, "delete_async", NORMAL, null);
             job.gone.add(path);
         } catch (error) {
@@ -748,17 +809,43 @@ async function letGo(job) {
     });
 }
 
-// The same for what is only in Miracle Drive, if it is still what was fetched.
-async function letGoThere(job, far) {
-    const id = idOf(far);
-    if (isFolder(far)) {
-        const { total, away: rest } = await Cloud.ask("GET", `/folder?id=${id}`);
-        if (total.files + rest.length > 0)
-            throw new Error("filled");
-    } else if ((await Cloud.ask("GET", `/item?id=${id}`)).item.versionId !== far.get_attribute_string("miracle::version")) {
+// The same for a file that is only in Miracle Drive, if it is still the one that was fetched.
+async function letGoThere(id, version) {
+    if ((await service("POST", "/delete", { ids: [id], seen: { [id]: version } })).stays.length > 0)
         throw new Error("newer");
+}
+// And for a folder there, if nothing is left in it. The service looks for that once more itself. But it
+// needs a moment to notice what was moved out of there, and with many files some more.
+async function letGoEmptied(file, id) {
+    for (let tries = 1, before = -1; tries <= 30; tries++) {
+        const now = await service("GET", `/folder?id=${id}`).catch(error => {
+            if (error.status !== 404)
+                throw error;
+            return null;
+        });
+        if (!now)
+            return;                     // it has gone on another device
+        if (now.away.length > 0 || await isFilled(file))
+            break;
+        if (now.total.files === 0 && (await service("POST", "/delete", { ids: [id], emptied: true })).stays.length === 0)
+            return;
+        if (now.total.files !== before)
+            tries = 1;
+        before = now.total.files;
+        await wait(300);
     }
-    await Cloud.ask("POST", "/delete", { ids: [id] });
+    throw new Error("filled");
+}
+async function isFilled(folder) {
+    try {
+        for await (const some of children(folder, WISH, null, LINKS))
+            if (some.length > 0)
+                return true;
+    } catch (error) {
+        if (!isGone(error))
+            throw error;                // it isn't on this computer
+    }
+    return false;
 }
 
 // --- the Trash ------------------------------------------------------------------------------------
@@ -769,35 +856,102 @@ async function bin(job, file) {
     await later(file, "trash_async", NORMAL, null);
     job.steps.push(["binned", path, id]);
 }
-// Some drives have no Trash. Then the window asks what has to happen with these.
-async function binOr(cannot, job, file) {
-    try {
-        await bin(job, file);
-    } catch (error) {
-        if (!is(error, Wrong.NOT_SUPPORTED))
-            throw error;
-        cannot.push(pathOf(file));
+// GNOME puts nothing into the Trash from a part of the disk by itself, see diskAround(). The service of
+// Miracle Drive does that, and says where it lies now. Gives what stays: [{ path, why, reason }].
+async function binThere(job, paths) {
+    const { trashed, stays } = await service("POST", "/trash", { paths });
+    await binned(job, trashed);
+    return stays;
+}
+async function binned(job, trashed) {
+    for (const { path, to } of trashed)
+        job.steps.push(["binned", path, await which(fileOf(to)).catch(() => "")]);
+}
+// Throws one after the other away. What nobody can bring back it leaves alone, and in the end the window
+// asks about that. Then the same is said once more, and `isSure`.
+class Rubbish {
+    there = [];                         // for the service of Miracle Drive
+    cannot = [];                        // some drives have no Trash
+    rests = [];                         // what is only in Miracle Drive has none either
+    mains = [];                         // the main folders of it
+    partly = new Set();                 // the Trash only gets a part of these
+    constructor(job, isSure = false) {
+        Object.assign(this, { job, isSure });
     }
-}
-// In Miracle Drive there is none either. Of a folder the Trash gets what is on this computer,
-// and the rest stays in Miracle Drive until somebody has said what has to happen with it.
-async function throwAway(cannot, rests, job, file) {
-    const rest = await restOf(job, file).catch(() => null), here = await infoOf(file) !== null;
-    if (here || !rest)
-        await binOr(cannot, job, file);
-    if (rest)
-        rests.push({ ...rest, path: pathOf(file), here });
-}
-function askAbout(cannot, rests) {
-    if (cannot.length > 0)
-        say({ cannot, ...called(cannot) });
-    if (rests.length > 0) {
-        const paths = rests.map(rest => rest.path), sum = what => rests.reduce((all, rest) => all + rest[what], 0);
-        say({ cannot: paths, ...called(paths), away: { files: sum("files"), bytes: sum("bytes"), rest: rests.every(rest => rest.here) } });
+    async add(file) {
+        const { job } = this, path = pathOf(file), main = await mainAt(job, file);
+        if (main)
+            return this.addMain(main);
+        // The service may be noticing a new one in this very moment. It does one after the other.
+        if (liesOnTop(path) && look(path).folder)
+            return this.there.push(path);
+        // Of a folder the Trash gets what is on this computer. The rest stays in Miracle Drive until
+        // somebody has said what has to happen with it.
+        const rest = await restOf(job, file).catch(() => null), here = await infoOf(file) !== null;
+        if (here || !rest) {
+            try {
+                await bin(job, file);
+            } catch (error) {
+                if (!is(error, Wrong.NOT_SUPPORTED))
+                    throw error;
+                (await isShared(job, path) ? this.there : this.cannot).push(path);
+            }
+        }
+        if (rest)
+            this.rests.push({ ...rest, path, here });
+        if (rest && here)
+            this.partly.add(path);
+    }
+    // On all devices. Going back is an answer already, if nothing gets lost by it.
+    async addMain(main) {
+        const { job } = this;
+        if (main.files > 0)
+            this.partly.add(main.path);
+        if (this.isSure || main.empty || job.of && main.here && main.files === 0)
+            await binned(job, (await service("POST", "/delete", { ids: [main.id], whole: true })).trashed);
+        else
+            this.mains.push(main);
+    }
+    // All of them in one go, because each time the disk has to have it for certain.
+    async empty() {
+        const { job } = this, paths = this.there.splice(0);
+        let left = [];
+        try {
+            left = paths.length > 0 ? await binThere(job, paths) : [];
+        } catch (error) {
+            // Some of them may have gone before that.
+            paths.map(fileOf).filter(file => file.query_exists(null)).forEach(file => fail(job, file, error));
+        }
+        for (const { path, why, reason } of left) {
+            const main = why === "location" ? await mainAt(job, fileOf(path)) : null;
+            if (main)
+                await this.addMain(main).catch(error => fail(job, fileOf(path), error));
+            else if (why === "noTrash")
+                this.cannot.push(path);
+            else
+                job.wrong.push({ path, why: reason });
+        }
+    }
+    ask() {
+        const isGone = new Set(this.job.steps.filter(([what]) => what === "binned").map(([, path]) => path)), sum = (some, what) => some.reduce((all, one) => all + one[what], 0);
+        const about = (some, more) => {
+            const paths = some.map(one => one.path ?? one);
+            if (paths.length > 0)
+                say({ cannot: paths, ...called(paths), ...more });
+        };
+        // If the first part of one had to stay, there is nothing to say about the rest. And if nothing of
+        // the main folders is here, they are like all others that are only in Miracle Drive.
+        const { cannot } = this, isAnyHere = this.mains.some(main => main.here), mains = isAnyHere ? this.mains : [];
+        const rests = this.rests.filter(rest => !rest.here || isGone.has(rest.path)).concat(isAnyHere ? [] : this.mains);
+        about(cannot);
+        about(rests, { away: { files: sum(rests, "files"), bytes: sum(rests, "bytes"), rest: rests.every(rest => rest.here) } });
+        about(mains, { main: true, away: { files: sum(mains, "files"), bytes: sum(mains, "bytes"), rest: true } });
+        return cannot.length + rests.filter(rest => !rest.here).length + mains.length > 0;
     }
 }
 // The one that has to make room. Null if it is in the Trash.
 async function away(job, old, folder) {
+    const path = pathOf(old);
     try {
         await bin(job, old);
         return null;
@@ -807,27 +961,37 @@ async function away(job, old, folder) {
         if (!is(error, Wrong.NOT_SUPPORTED))
             throw error;
     }
+    if (await isShared(job, path)) {
+        const [stays] = await binThere(job, [path]);
+        if (!stays || stays.why === "gone")
+            return null;
+        if (stays.why !== "noTrash")
+            throw new Error(stays.reason);
+    }
     const aside = hidden(folder, `old.${old.get_basename()}`);
     note(job, folder);
     return settle(old, folder, aside.get_basename(), false);
 }
-export function trash(paths) {
-    const job = begin("trash", paths), cannot = [], rests = [];
+export function trash(paths, isSure = false) {
+    const job = begin("trash", paths), rubbish = new Rubbish(job, isSure);
     return carry(job, false, async () => {
         for (const file of paths.map(fileOf)) {
             job.at++;
             if (stays(job, pathOf(file)))
                 continue;
             try {
-                await throwAway(cannot, rests, job, file);
+                await rubbish.add(file);
             } catch (error) {
                 fail(job, file, error);
             }
             tell(job);
         }
-        if (cannot.length > 0 || rests.some(rest => !rest.here))
+        await rubbish.empty();
+        if (rubbish.ask() || isSure)
             Object.assign(job, called(job.steps.map(step => step[1])));
-        askAbout(cannot, rests);
+        // Then it goes from all other devices, too.
+        job.shared = job.steps.some(step => Cloud.owns(step[1]));
+        job.partly = job.steps.length === 1 && rubbish.partly.has(job.steps[0][1]);
     });
 }
 async function erase(job, file, info) {
@@ -850,11 +1014,17 @@ export function remove(paths) {
             job.name = file.get_basename();
             tell(job);
             try {
-                const info = await infoOf(file), rest = await restOf(job, file);
+                const main = await mainAt(job, file), info = main ? null : await infoOf(file), rest = main ?? await restOf(job, file);
                 if (info)
                     await erase(job, file, info);
-                if (rest)
-                    await Cloud.ask("POST", "/delete", { ids: [rest.id] });
+                if (!rest)
+                    continue;
+                // What is here of a main folder is in the Trash then.
+                for (const { path, to } of (await service("POST", "/delete", { ids: [rest.id], whole: main !== null })).trashed) {
+                    const one = main && await found(path, await which(fileOf(to)));
+                    if (one)
+                        await later(fileOf(one.path), "delete_async", NORMAL, null);
+                }
             } catch (error) {
                 fail(job, file, error);
             }
@@ -885,10 +1055,31 @@ async function found(path, id) {
     return null;
 }
 async function restore(job, one) {
-    const folder = GLib.path_get_dirname(one.from);
-    GLib.mkdir_with_parents(folder, 0o755);
-    const at = await settle(fileOf(one.path), fileOf(folder), GLib.path_get_basename(one.from), one.folder);
-    job.steps.push(["made", pathOf(at)]);
+    const folder = fileOf(GLib.path_get_dirname(one.from)), name = GLib.path_get_basename(one.from);
+    GLib.mkdir_with_parents(pathOf(folder), 0o755);
+    try {
+        const at = await settle(fileOf(one.path), folder, name, one.folder);
+        job.steps.push(["made", pathOf(at)]);
+    } catch (error) {
+        if (!isElsewhere(error) || !one.real)
+            throw error;
+        await copyBack(job, one, folder, name);
+    }
+}
+// The Trash is on another part of the disk. So it is copied from there, and the Trash keeps it until
+// all of it has arrived.
+async function copyBack(job, one, folder, name) {
+    const from = fileOf(one.real), info = await infoOf(from), target = await about(folder), away = await awayIn(job, folder);
+    Object.assign(job, { moving: false, leaving: [], fetches: false });
+    await weigh(job, from, info, target);
+    tell(job);
+    // What was only in Miracle Drive is still there. The two become one folder again.
+    if (isFolder(info) && away.has(name) && isFolder(away.get(name)))
+        away.delete(name);
+    if (!await bringOver(job, from, info, folder, free(folder, name, isFolder(info), "", away), target, { how: "" }))
+        return;
+    await finish(job, pathOf(folder));
+    await later(fileOf(one.path), "delete_async", NORMAL, null);
 }
 export function bring(paths) {
     const job = begin("restore", paths);
@@ -1027,14 +1218,17 @@ export async function goBack(way) {
     const from = way === "undo" ? past : ahead;
     if (from.length === 0 || busy())
         return;
-    const one = from.pop(), todo = plan.opposite(one.steps), job = begin(way, todo.map(step => step[1])), cannot = [], rests = [];
+    const one = from.pop(), todo = plan.opposite(one.steps), job = begin(way, todo.map(step => step[1])), rubbish = new Rubbish(job);
     Object.assign(job, { of: one.kind, number: one.number });
     await carry(job, false, async () => {
         for (const [what, path, more] of todo) {
             const file = fileOf(path);
+            // The next one may need the place.
+            if (what !== "bin")
+                await rubbish.empty();
             try {
                 if (what === "bin") {
-                    await throwAway(cannot, rests, job, file);
+                    await rubbish.add(file);
                 } else if (what === "move") {
                     await back(job, file, fileOf(more));
                 } else {
@@ -1048,13 +1242,14 @@ export async function goBack(way) {
                 fail(job, file, error);
             }
         }
-        askAbout(cannot, rests);
+        await rubbish.empty();
+        rubbish.ask();
     });
     tellPast();
 }
 // It goes back the same careful way that it came.
 async function back(job, file, target) {
-    const folder = target.get_parent(), path = pathOf(folder), info = await known(job, file), name = target.get_basename();
+    const folder = target.get_parent(), path = pathOf(folder), info = await toMove(job, file), name = target.get_basename();
     if (!info) {
         job.wrong.push({ path: pathOf(file), why: "gone" });
         return;

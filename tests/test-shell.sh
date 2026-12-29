@@ -1809,9 +1809,11 @@ if command -v node > /dev/null 2>&1; then
             fail "Files would lose or spoil something (listed above)."
         fi
         # The same with a pretended Miracle Drive, of which some files are not on this computer.
-        for part in "" -jobs -safe -keep; do
-            if node "tests/files-cloud${part}-tests.mjs"; then
-                pass "Files and Miracle Drive agree (files-cloud${part}-tests.mjs)"
+        # Its Trash is another one if its folder lies on a disk of its own, so that runs twice.
+        for part in "" -jobs -safe -keep -trash "-trash /dev/shm"; do
+            read -r part place <<< "${part}"
+            if node "tests/files-cloud${part}-tests.mjs" ${place:+"${place}"}; then
+                pass "Files and Miracle Drive agree (files-cloud${part}-tests.mjs${place:+ ${place}})"
             else
                 fail "something of Miracle Drive would get lost, or look wrong (listed above)."
             fi
