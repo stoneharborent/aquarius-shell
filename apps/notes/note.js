@@ -106,13 +106,19 @@ function show(path, words) {
 // --- pieces ---------------------------------------------------------------------------------
 
 // What other apps write down above a note, between two lines "---". Gives how many lines
-// that is.
+// that is. It is a list like "title: The tower", and words between two lines that somebody
+// drew across are none.
 function topOf(lines) {
     if (lines.length < 2 || lines[0].trim() !== "---")
         return 0;
-    for (var at = 1; at < lines.length; at++)
+    for (var at = 1, isList = false; at < lines.length; at++) {
         if (lines[at].trim() === "---")
-            return at + 1;
+            return isList ? at + 1 : 0;
+        if (/^[^\s#:-][^:]*:(?:\s|$)/.test(lines[at]))
+            isList = true;
+        else if (!/^(?:\s|[#\]}-]|$)/.test(lines[at]))
+            return 0;
+    }
     return 0;
 }
 // { title: "The tower at night", created: "2026-12-28T18:31" }, for the simple ones. Lists
@@ -140,26 +146,35 @@ function factsOf(top) {
 //
 // `head`, `words` and `tail` are together what `raw` is.
 function pieces(text, kindOf) {
-    var lines = String(text).match(/[^\n]*\n|[^\n]+$/g) || [], out = [], at = topOf(lines), found;
+    var lines = String(text).match(/[^\n]*\n|[^\n]+$/g) || [], out = [], at = topOf(lines), found, until, open = {};
+    // Where code that begins here ends. If it doesn't, it is none, or everything below would turn
+    // into code while somebody types the first three signs.
+    var endOf = function (from, fence) {
+        var sign = fence.charAt(0), closed = new RegExp("^ {0,3}" + sign + "{" + fence.length + ",}[ \\t]*\\r?\\n?$");
+        if (fence.length >= open[sign])
+            return -1;
+        for (var until = from + 1; until < lines.length; until++)
+            if (closed.test(lines[until]))
+                return until;
+        open[sign] = fence.length;
+        return -1;
+    };
     if (at > 0)
         out.push({ kind: "top", raw: lines.slice(0, at).join("") });
     for (; at < lines.length; at++) {
         var line = lines[at], end = /\r?\n$/.exec(line), tail = end ? end[0] : "", bare = line.slice(0, line.length - tail.length);
         var before = out[out.length - 1] || { kind: "" };
-        if ((found = /^ {0,3}(`{3,}|~{3,})/.exec(bare))) {
-            var from = at, closed = new RegExp("^ {0,3}" + found[1].charAt(0) + "{" + found[1].length + ",}[ \\t]*\\r?\\n?$");
-            do {
-                at++;
-            } while (at < lines.length && !closed.test(lines[at]));
-            out.push({ kind: "code", raw: lines.slice(from, at + 1).join("") });
+        if ((found = /^ {0,3}(`{3,}(?!.*`)|~{3,})/.exec(bare)) && (until = endOf(at, found[1])) > 0) {
+            out.push({ kind: "code", raw: lines.slice(at, until + 1).join("") });
+            at = until;
         } else if (/^\s*$/.test(bare)) {
             if (before.kind === "space")
                 before.raw += line;
             else
                 out.push({ kind: "space", raw: line });
-        } else if ((found = /^( {0,3}#{1,6}[ \t]+)(.*?)([ \t]+#+[ \t]*|[ \t]*)$/.exec(bare)) && found[2] !== "") {
+        } else if ((found = /^( {0,3}#{1,6}[ \t]+)(.*?)([ \t]+#+[ \t]*|[ \t]*)$/.exec(bare))) {
             out.push({ kind: "heading", raw: line, head: found[1], words: found[2], tail: found[3] + tail });
-        } else if ((found = /^([ \t]*(?:>[ \t]?)*(?:[-*+]|\d{1,9}[.)])[ \t]+\[([ xX])\](?:[ \t]+|$))(.*)$/.exec(bare))) {
+        } else if ((found = /^([ \t]*(?:>[ \t]*)*(?:[-*+]|\d{1,9}[.)])[ \t]+\[([ xX])\](?:[ \t]+|$))(.*)$/.exec(bare))) {
             out.push({ kind: "todo", raw: line, head: found[1], words: found[3], tail: tail, done: found[2] !== " " });
         } else if ((found = alone(bare, kindOf))) {
             found.raw = line;
@@ -229,7 +244,7 @@ function about(text, name, kindOf) {
             out.made = momentOf(facts.created || facts.date || "");
             return;
         }
-        if (piece.kind === "space" || piece.kind === "code")
+        if (piece.kind === "space" || piece.kind === "code" || piece.kind === "heading" && plain(piece.words) === "")
             return;
         if (piece.kind === "heading" && !begun)
             out.title = out.title || plain(piece.words);

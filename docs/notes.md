@@ -3,8 +3,8 @@
 *The third app that belongs to MiracleOS itself, after Files and the browser.*
 
 **There is no window yet.** How Notes looks is Royce's choice, from three drawings. What is here
-so far is the part nobody sees: where notes are kept, and that none of them ever gets lost. It is
-the same for all three drawings.
+so far is the part nobody sees: where notes are kept, that none of them ever gets lost, and what the
+keys do in one. It is the same for all three drawings.
 
 ---
 
@@ -48,6 +48,22 @@ any other text editor, on any computer. Nothing about it is secret, and nothing 
   plugged in, until it does. Your words wait on this computer.
 - **What you throw away goes to the Trash.**
 
+## What the keys do
+
+As in the Notes of a Mac. A row is a to-do beside its circle, a title, a picture, or some words.
+
+| Key | What happens |
+|---|---|
+| Return in a to-do or a list | The next one begins. In an empty one the list ends. |
+| Shift Return | A line of plain words below it |
+| Tab and Shift Tab in a list | One step deeper, and back |
+| Backspace in front of the first word | A to-do or a title becomes plain words. Once more, and they go to the end of the line above. |
+| Backspace below a picture | The picture is only selected. It goes the second time. The same with a sound, a clip or a page. |
+| `[]` and a space at the beginning of a line | A to-do |
+| The arrow keys, also with Shift | From one row into the next |
+| Pasting several lines into a list | Each line is one more of it |
+| Cmd Z, and Shift Cmd Z | What you did is taken back, and comes again. Words that somebody else wrote in the meantime stay. |
+
 ## Voice notes
 
 You can also say it instead of typing it. The sound is a file of its own in `Notes/Media`, called
@@ -71,6 +87,7 @@ computer can play it. An hour takes about 60 MB. The note has a row that shows i
 | `apps/notes/note.js` | What a note is: its pieces, links, to-dos, its name, and finding words in it. Plain rules, the window will use them too. |
 | `apps/notes/both.js` | One note in two places: which one goes where, and how two versions become one. The window will use it, too, for the field that you type in. |
 | `apps/notes/pen.js` | What somebody is typing, until it is in its note. The window will use this, whatever it looks like. |
+| `apps/notes/keys.js` | What the keys do in a note, and what Cmd Z brings back. The window will use this, too. |
 | `apps/notes/worker.js` | The helper, a small program of its own that does everything with files. At its top is a list of all it understands and says. |
 | `apps/notes/shelf.js` | The notes of one project, and what somebody does with them. |
 | `apps/notes/couch.js` | A project on a drive: the copy on this computer, and bringing both sides together. |
@@ -111,6 +128,26 @@ is different in the field is changed in the note.
 It works the other way round as well. If somebody else's words arrive while you are typing, only those
 lines are put into the field, and your cursor stays where it is.
 
+### From one row to the next
+
+A field only knows its own words, so `keys.js` decides everything that has to do with more than one row.
+It gets the whole note with the place of the cursor, and gives back the next one. The window shows that.
+This was tried with Qt's real fields and 54,000 real key presses, in a bare window without any look.
+Whoever builds the real one has to know:
+
+- **When the cursor moves, `field.text` can still say the old words.** `field.getText(0, field.length)`
+  says the new ones.
+- **A field that has just lost the keys still tells about its cursor.** Only listen to the one with
+  `activeFocus`, and to none while the rows are being changed.
+- **Never bind the words of a field.** A space in front of the first word of a to-do belongs to its sign, so
+  the row's words stay as they were, and a binding doesn't notice that the field says more. Compare both
+  after each key and set `text` if they differ.
+- **What is selected can begin in another row.** So remember where, don't ask the field for it.
+- **Only change the rows that are different,** and leave those above and below alone. A new row can
+  take over the keys within the same key press.
+- **Cmd Z has to be caught before the field gets it,** or it takes back something of its own.
+- **Don't call the file `Keys` when you import it.** Qt has something with that name.
+
 ### Trying it without a window
 
 The helper listens to lines, and answers in lines. This shows all loose ideas and makes a new one:
@@ -138,12 +175,13 @@ own, because no window has put it into another one.
 | `node tests/notes-tests.mjs` | The rules in `note.js`, also with 3,000 notes made of odd signs that have to stay as they are | anywhere with Node |
 | `node tests/notes-both-tests.mjs` | The rules in `both.js`: 600 stories in which two sides change, throw away and rename notes. No word may be lost. And 3,000 times somebody types in a field that can't show all of the note. | anywhere with Node |
 | `node tests/notes-pen-tests.mjs` | The rules in `pen.js`: 2,400 stories in which somebody types, goes from note to note, moves them and throws them away. The helper, a pretended one, is slow or falls over, the computer goes off, and somebody else writes in the same notes. Every word has to be there in the end, and only once. | anywhere with Node |
+| `node tests/notes-keys-tests.mjs` | The rules in `keys.js`: each key in each kind of row. And 1,500 stories in which somebody presses any key at any time, while somebody else writes in the same note. No word may vanish, and Cmd Z has to find all the way back. | anywhere with Node |
 | `node tests/notes-worker-tests.mjs` | The helper with real files. A drive goes and comes back, somebody else writes on it, the helper is ended in the middle of its work, and one drive is full, can only be read, or is taken out. And words that came too late have to be in their notes. | Linux with `gjs` |
 | `node tests/notes-typing-tests.mjs` | Both together, from the keys to the real file: the same stories, and a drive that comes and goes as well. Here everything takes its real time, so it is only a few stories, eight seconds each. | Linux with `gjs` |
 | `node tests/notes-voice-tests.mjs` | Recording for real, with a pretend microphone that hums. The window closes in the middle of it, the program dies, the drive is away or full, and the microphone is pulled out. Every sound has to be in a note after that. | Linux with `gjs`, GStreamer and `ffmpeg` |
 
 A number behind one that tells stories makes others: `node tests/notes-worker-tests.mjs 7`. Behind the
-two about typing a second number says how many stories, or how many seconds each takes.
+ones about typing and about the keys a second number says how many stories, or how many seconds each takes.
 
 Drives of a Mac, and most memory cards, take "Tower.md" and "tower.md" for the same name. With the
 small program `ciopfs` the drives in the test do that, too, and one of them hangs for some seconds:

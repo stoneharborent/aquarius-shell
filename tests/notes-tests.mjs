@@ -63,11 +63,16 @@ check("where a website is", n.pieces(tower, kindOf).filter(piece => piece.kind =
 check("in Obsidian's way", kinds("![[Tower.jpg]]\n![[Radio.m4a|300]]\n[[Old Sennet]]\n"), "image audio words");
 check("in a sentence it is a word like others", kinds("See ![](a.jpg) and https://frame.io\n"), "words");
 check("signs in code are no to-do", kinds("```\n- [ ] not one\n# not a title\n```\n- [ ] one\n"), "code todo");
-check("code that nobody ended", kinds("~~~\n- [ ] not one\n"), "code");
+check("code that nobody ended isn't any, so nothing jumps while somebody types", kinds("~~~\n- [ ] one\n```\n![](a.jpg)\n"), "words todo words image");
+check("only up to where it ends", kinds("```\n- [ ] no\n```\n```\n- [ ] one\n"), "code words todo");
+check("a title that is just being typed", [kinds("# \nwords"), about("# \n\n## The tower\n")], ["heading words", ["The tower", ""]]);
+check("words between two lines across are still there", kinds("---\nThe tower\n---\n"), "words");
+check("and a list above the note isn't shown", ["title: x", "Release date: 2026", "tags:\n- a\n- b", "# mine\nsynopsis: |\n  Fifty\n\n  three", "title: x\nThe tower", ""].map(top => kinds(`---\n${top}\n---\n`)), ["top", "top", "top", "top", "words", "words space words"]);
+check("a line that has its code in it begins none", kinds("```ffmpeg -i``` makes one\n- [ ] one\n```\n- [ ] no\n```\n"), "words todo code");
 check("a longer fence has shorter ones in it", kinds("````\n```\n- [ ] no\n```\n````\nwords"), "code words");
 check("a tag is no title", kinds("#lighthouse\n"), "words");
 check("a line across is none either", kinds("one\n\n---\n\ntwo\n"), "words space words space words");
-check("to-dos in every way they are written", kinds("* [ ] a\n+ [X] b\n1. [ ] c\n> - [x] d\n- [ ]\n"), "todo todo todo todo todo");
+check("to-dos in every way they are written", kinds("* [ ] a\n+ [X] b\n1. [ ] c\n> - [x] d\n>   - [ ] e\n- [ ]\n"), "todo todo todo todo todo todo");
 check("a list is no to-do", kinds("- a\n- [a](b)\n- [link]\n"), "words");
 check("nothing at all", [kinds(""), n.about("", "Note.md", kindOf).first], ["", ""]);
 

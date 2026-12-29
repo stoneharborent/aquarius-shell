@@ -108,9 +108,9 @@ function typed(words, now) {
     var left = words.slice(0, placeOf(rim.from)), right = now.slice(rim.from, now.length - rim.until) + words.slice(placeOf(was.length - rim.until));
     return (right[0] === "\n" ? left.replace(/\r+$/, shown) : left) + right;
 }
-// How to make `to` out of `from` in a field: [{ at, cut, put }], and `cut` is a number of signs. The
-// last one comes first, so none moves the place of another. Whoever is typing in a line that
-// stays keeps the cursor where it was.
+// How to make `to` out of `from` in a field: [{ at, cut, put, lines }], and `cut` is a number of signs.
+// The last one comes first, so none moves the place of another. Whoever is typing in a line that
+// stays keeps the cursor where it was. `lines` is the same change once more, in whole lines.
 function steps(from, to) {
     var a = from.split("\n"), b = to.split("\n"), same = pairs(a, b).concat(b.length), out = [];
     // Where each line begins, and where one more would.
@@ -124,7 +124,7 @@ function steps(from, to) {
             continue;
         var old = from.slice(x, inA[n]), now = to.slice(y, inB[same[n]]), rim = rimOf(old, now);
         if (old !== now)
-            out.push({ at: x + rim.from, cut: old.length - rim.from - rim.until, put: now.slice(rim.from, now.length - rim.until) });
+            out.push({ at: x + rim.from, cut: old.length - rim.from - rim.until, put: now.slice(rim.from, now.length - rim.until), lines: { at: x, cut: old.length, put: now } });
         x = inA[n + 1] - 1;
         y = inB[same[n] + 1] - 1;
     }
