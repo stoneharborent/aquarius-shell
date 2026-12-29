@@ -1821,6 +1821,11 @@ if command -v node > /dev/null 2>&1; then
         else
             fail "Settings would bring or let go the wrong folders (listed above)."
         fi
+        if node tests/drive-door-tests.mjs; then
+            pass "whoever wants to sign in to Miracle Drive gets there, whatever comes in between"
+        else
+            fail "somebody would stand in front of Miracle Drive and not get in (listed above)."
+        fi
     else
         echo "  SKIP gjs or gvfs is not installed; what Files and Settings do with real files isn't tried."
     fi
@@ -1847,6 +1852,18 @@ if command -v node > /dev/null 2>&1; then
         pass "the bar on Miracle Drive's page adds up, and nothing is let in that doesn't fit"
     else
         fail "Miracle Drive's page would show or allow something wrong (listed above)."
+    fi
+
+    if node tests/door-plan-tests.mjs; then
+        pass "an email, a password and an address are taken for what they are"
+    else
+        fail "signing in to Miracle Drive would say something wrong (listed above)."
+    fi
+
+    if node tests/qr-tests.mjs; then
+        pass "a phone can read the code"
+    else
+        fail "a phone couldn't read the code (listed above)."
     fi
 
     if node tests/notices-js-tests.mjs; then
@@ -2255,7 +2272,7 @@ echo "=== 28. every enum namespace is one the shipped build actually has ==="
 aq_ns_ours="Theme FocusState Overlays SettingsLauncher SystemAppearance Fuzzy
 Calc Progress GreeterState LockState AppIdentity KeyProfile MountTable
 Ask SwitcherKeys SwitcherTrace Look Sun SunMath AccentMath DeskFile Desk ProjectApps Panels Projects Notices NoticeText Levels Shots FileAsk RecordPlan First Plan Notch Settings Start StandardPaths
-Drive Names Sizes"
+Drive Names Sizes Qr"
 
 # Names Qt itself provides — globals, value types and attached types.
 aq_ns_qt="GraphicsInfo Binding Qt Math JSON Date Object Array Locale Accessible Component Keys Easing

@@ -81,9 +81,29 @@ in, and everything comes back by itself when you do.
 
 ### Miracle Drive
 
-If you have signed in to Miracle Drive, it has a part of its own on the left, with the folders
-in it. They are the same on all of your devices, and what you do in them happens on all of
-them. Nothing else changes: it is a folder on your computer, and every app can use it.
+It has a part of its own on the left, with the folders in it. They are the same on all of your
+devices, and what you do in them happens on all of them. Nothing else changes: it is a folder on
+your computer, and every app can use it.
+
+**Signing in.** As long as nobody is signed in, that part says "Sign in". Click it, and there are
+two ways:
+
+- Type the email and the password of your Drive.
+- Or point the camera of your phone at the code, tap what it shows, and say yes there. Then
+  nothing has to be typed on this computer.
+
+It finds your Drive at home by itself. If there are two, or if yours is somewhere else, click
+"Change" and pick it, or type its address.
+
+**You have no account yet?** Click "Create an account". You get a place of your own on that Drive,
+and nobody sees the other's files. The owner of the Drive says yes to it first, on a phone or a
+computer. You don't have to wait for that: your Drive comes by itself after the yes, even if you
+restart the computer in between.
+
+Right after signing in you choose what stays on this computer. You can leave that page and choose
+later: "What stays here" is on the left until you have. If you don't want a Miracle Drive at all,
+click "Sign in" with the right button and choose "Don't show this here". The same page is in
+Settings, and on a new computer the first start asks for it too.
 
 Not everything in it has to lie on this computer. What is only in your Drive looks a little
 fainter and has a small arrow down. A ring shows how far something on its way has come, and
@@ -169,6 +189,8 @@ That is why the window never stands still while something big is copied.
 | `apps/files/cloud.js`, `keep.js` | The helper's part for Miracle Drive. A service of its own (`aquarius-sync`) carries the files to and fro, and `apps/cloud.js` is how a helper asks it. `cloud.js` finds out what is only in your Drive and how far things are, and `keep.js` brings files here or lets them go. In the code it is called "cloud", because a drive is something you plug in. |
 | `apps/files/CloudSign.qml` | The small sign at the end of a row: an arrow, or the ring. |
 | `miracle/SetDrive.qml`, `DriveRoom.qml` | The page "Miracle Drive" in Settings, and the bar and the switches on it. `Drive.qml` starts its helper, `drive.js`, and `drive-plan.js` works out what fits. |
+| `miracle/DriveDoor.qml` | Where somebody signs in. Its helper is `drive-door.js`, and `door-plan.js` has its rules without a picture. `QrCode.qml` draws the code for the phone, and `qr.js` works out its squares. |
+| `apps/files/CloudPage.qml`, `miracle/FirstDrive.qml` | The two halves, signing in and what stays here, in Files and in the first start. |
 | `apps/files/door.js` | Listens when another app says "show me this file". |
 | `session/gnome/miracleos-files` | The command that starts it. |
 
@@ -201,6 +223,8 @@ If something goes wrong, `qs log -p files.qml` shows what it said last.
 | `node tests/files-cloud-tests.mjs`, and the same with `-jobs`, `-safe` and `-keep` before `-tests` | The helper with a Miracle Drive that is pretended (`tests/pretend-cloud.mjs`): what is shown, copying and moving what isn't here, what happens when it breaks off, and bringing files here or letting them go | Linux with `gjs` |
 | `node tests/drive-plan-tests.mjs` | What the bar in Settings shows, and what fits | anywhere with Node |
 | `node tests/drive-helper-tests.mjs` | The switches in Settings, with the same pretended Miracle Drive | Linux with `gjs` |
+| `node tests/drive-door-tests.mjs` | Signing in: with a password, with a phone, with a new account, and with a Drive that isn't there | Linux with `gjs` |
+| `node tests/door-plan-tests.mjs`, `node tests/qr-tests.mjs` | How good a password is and what an address looks like, and whether a phone can read the code | anywhere with Node |
 | `harness/mac-engine/check.sh miracle-apps` | The whole app on the Mac version's own window manager, with a real mouse and real keys. It takes pictures. | in the container, see `harness/mac-engine/README.md` |
 | `harness/mac-engine/installed.sh` | The app on an installed MiracleOS: "Show in folder", two windows, and that GNOME keeps its own | on GitHub, "Installed session" |
 
