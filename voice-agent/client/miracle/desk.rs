@@ -25,6 +25,11 @@ const PICTURES: &str = "io.github.stoneharborent.Miracle.Pictures";
 const DISPLAYS: &str = "org.gnome.Mutter.DisplayConfig";
 const DISPLAYS_PATH: &str = "/org/gnome/Mutter/DisplayConfig";
 
+/// Up to test version 8 of MiracleOS our extension may answer nobody after the
+/// screen was unlocked, until the next time. What helps, and how that is done.
+const UNLOCK: &str =
+    "Lock the screen once, then try again\nOpen Search at the top, type “lock” and press Return. Then unlock it.";
+
 /// The longest edge of a picture the model gets. On a 200% screen the picture
 /// is halved, which leaves one pixel for every point.
 const LONGEST_EDGE: u32 = 1280;
@@ -65,6 +70,14 @@ pub struct Screen {
 
 fn e<E: std::fmt::Display>(err: E) -> String {
     format!("desktop: {err}")
+}
+
+/// GNOME is there, but nobody answers behind our extension's door.
+fn unheard(err: zbus::Error) -> String {
+    match &err {
+        zbus::Error::MethodError(name, ..) if name.as_str() == "org.freedesktop.DBus.Error.UnknownMethod" => UNLOCK.into(),
+        _ => e(err),
+    }
 }
 
 /// The app this window belongs to. A browser's private windows count as an app
@@ -140,7 +153,7 @@ impl Desk {
         let reply = self
             .bus
             .call_method(Some(SHELL), PICTURES_PATH, Some(PICTURES), "Windows", &())
-            .map_err(e)?;
+            .map_err(unheard)?;
         let text: String = reply.body().deserialize().map_err(e)?;
         let mut all: Vec<Win> = serde_json::from_str(&text).map_err(e)?;
         all.iter_mut().for_each(|w| w.app = app_of(&w.app, &w.title));
@@ -279,5 +292,18 @@ mod tests {
         let text = r#"[{"id":928608239,"title":"Calculator","app":"org.gnome.Calculator","x":460,"y":92,"width":360,"height":616}]"#;
         let list: Vec<Win> = serde_json::from_str(text).unwrap();
         assert_eq!(list[0].rect(), [460.0, 92.0, 360.0, 616.0]);
+    }
+
+    #[test]
+    fn a_door_that_nobody_answers_says_what_helps() {
+        let asked = zbus::Message::method_call(PICTURES_PATH, "Windows").unwrap().build(&()).unwrap();
+        let said = |name: &str, words: &str| {
+            let error = zbus::Message::error(&asked.header(), name).unwrap().build(&words).unwrap();
+            unheard(zbus::Error::from(error))
+        };
+        // What gjs answered behind a door that had gone deaf.
+        assert_eq!(said("org.freedesktop.DBus.Error.UnknownMethod", "No such method “Windows”"), UNLOCK);
+        let late = said("org.freedesktop.DBus.Error.NoReply", "too late");
+        assert_eq!(late, "desktop: org.freedesktop.DBus.Error.NoReply: too late");
     }
 }

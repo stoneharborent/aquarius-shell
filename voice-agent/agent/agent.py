@@ -329,7 +329,9 @@ class Hands:
         try:
             first = await asyncio.wait_for(hands.next(), 15)
             if first["event"] != "ready":
-                raise Trouble("I can't see your windows", first["why"])
+                # The bar has room for a few words only: what helps comes first, and how to do it after that.
+                helps, _, how = first["why"].partition("\n")
+                raise Trouble(helps, how) if how else Trouble("I can't see your windows", helps)
         except TimeoutError:
             await hands.close()
             raise Trouble("I can't see your windows", "The desktop doesn't answer.") from None

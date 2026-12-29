@@ -128,6 +128,11 @@ think in `choices.sh`.
   anything. Our bar says so with a note, up to test version 7 only the first time (`feat/mac-waiting-window` mends that). So
   `hands miracle page` runs beside the two sign-ins: it brings the page to the front, once, and Terminal back at the end. In
   the rehearsals `front.py` does the same for the windows that a click opens.
+- Up to test version 8, our extension's door on GNOME Shell (`Pictures`) answers nobody after about one of fourteen unlockings,
+  until the next one: "No such method". #22 mends that. So the hands ask for the windows before they say that they are ready,
+  while one is still speaking, and the note says what helps. In the bar it has room for its title and a few words, so that is
+  the title.
+- At the lock screen GNOME ends every mouse and keyboard of this kind itself (`inhibit_remote_access`). Read, not tried.
 
 ## Freefall
 
@@ -157,6 +162,15 @@ think in `choices.sh`.
 - It adds a short message of its own behind our question, with today's date. No switch leaves that out, and it does no harm.
 - `MAX_THINKING_TOKENS=0` doesn't stop Haiku 5.5 from thinking.
 - `API_TIMEOUT_MS` ends with the first line of an answer.
+
+## A night with the lid closed
+
+Tried with a server of our own and a line that goes dead without a word (`unshare -n`), not on a Mac.
+
+- Claude Code makes a new connection for each question, so the first answer in the morning is as quick as any other.
+- With a key, the brain knocks on the old one at the first press, and nobody answers. The question behind it doesn't wait for
+  that and makes a new one: as quick as any other too.
+- Only a question that was on its way when the line died hangs for a minute. Then the second try works.
 
 ## A ChatGPT plan
 

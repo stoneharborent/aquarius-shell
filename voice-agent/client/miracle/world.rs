@@ -324,6 +324,8 @@ impl World {
         let session = zbus::blocking::Connection::session().map_err(|e| format!("desktop: {e}"))?;
         let runtime = std::env::var("XDG_RUNTIME_DIR").map_err(|_| "desktop: no XDG_RUNTIME_DIR")?;
         let desk = Desk::connect(session.clone(), std::path::Path::new(&runtime))?;
+        // If the desktop can't tell, one hears so before a long speech.
+        desk.windows()?;
         let screens = desk.screens()?;
         let me = process(std::process::id()).ok_or("desktop: no /proc")?;
         Ok(World {

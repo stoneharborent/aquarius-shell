@@ -135,6 +135,21 @@ me env XDG_SESSION_DESKTOP=miracleos "${pretend}" "${agent}" check || bad "check
 me "${agent}" report > "${out}/report.txt"; wc "${out}/report.txt"
 podman cp mac:/tmp/said "${out}/said" > /dev/null 2>&1
 
+say "a desktop that can't tell where the windows are"
+# Up to test version 8 it is like that after some unlockings. Here our extension is off for a moment, and GNOME gives the
+# same answer. In those versions it can also happen as it comes back, and then another turn helps, as it does for a person.
+extension() { me gnome-extensions "$1" aquarius-engine@stoneharborent.github.io; sleep 1; }
+tells() { me "${home}/miracle-agent/parts/hands" miracle look > /dev/null 2>&1; }
+extension disable
+me env XDG_SESSION_DESKTOP=miracleos "${pretend}" "${agent}" | tee "${out}/unlock.txt"    # as if the key was pressed
+if grep -q "^Lock the screen once" "${out}/unlock.txt"; then ok "it says what helps"; else bad "it doesn't say what helps"; fi
+if [ "$(me cat "/run/user/${id}/ears/phase")" = idle ]; then ok "and doesn't wait for the words"; else bad "it still listens"; fi
+for _ in 1 2 3 4 5; do extension enable; tells && break; extension disable; done
+me gsettings reset org.gnome.shell disabled-extensions
+shot note-8-unlock
+me miracleos-desktop toggle notices > /dev/null; sleep 2; shot note-9-unlock-list 400; me miracleos-desktop toggle notices > /dev/null
+talk "What is 24 times 18?"; expect "24 times 18 is 432."
+
 say "the page where one signs in to Claude"
 # The one step that everything above has skipped. This is the real page, and only whether it opens: nobody signs in.
 # Web is open already, so it has to come over Terminal, and Terminal back at the end.

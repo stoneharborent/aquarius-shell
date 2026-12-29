@@ -62,9 +62,9 @@ def stop(*_):
     tell(event="end", state="stopped", why="")
     os._exit(0)
 if sys.argv[2] == "look":
-    sys.exit("no windows here" if (here / "blind").exists() else 0)
+    sys.exit((here / "blind").read_text() if (here / "blind").exists() else 0)
 if (here / "blind").exists():
-    tell(event="end", state="failed", why="no windows here")
+    tell(event="end", state="failed", why=(here / "blind").read_text())
     sys.exit(1)
 if not (here / "deaf").exists():
     signal.signal(signal.SIGUSR1, stop)
@@ -401,8 +401,12 @@ class TalkKey(unittest.TestCase):
         self.assertIn("systemctl --user start aquarius-dictate.service", self.get("calls"))
 
     def test_windows_that_can_not_be_seen(self):
-        self.put("blind")
-        self.assertIn("no windows here", self.do("--text", "Sort it", code=1))
+        self.put("blind", "no windows here")
+        self.assertIn("I can't see your windows\nno windows here\n", self.do("--text", "Sort it", code=1))
+        # The bar has room for a few words only, so what helps comes first.
+        self.put("blind", "Lock the screen once\nThe search finds it.")
+        self.do("--text", "Sort it", code=1)
+        self.assertEqual(self.notes()[-1][2:], ("Lock the screen once", "The search finds it."))
 
     def test_hands_that_break_off(self):
         self.put("events", json.dumps(DONE[:1]))
