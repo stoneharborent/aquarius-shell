@@ -330,7 +330,7 @@ PanelWindow {
                 y: grid.y + (grid.height - height) / 2
                 horizontalAlignment: Text.AlignHCenter
                 wrapMode: Text.Wrap
-                text: FileAsk.wrong !== "" ? qsTr("This folder can't be opened")
+                text: FileAsk.slow ? qsTr("No answer yet. A drive may be waking up.") : FileAsk.wrong !== "" ? qsTr("This folder can't be opened")
                     : FileAsk.ask.kind !== "open" ? qsTr("There are no folders in here") : qsTr("Nothing in here that fits")
                 color: Look.quiet
                 font { family: Look.words; pixelSize: 15 }
@@ -476,7 +476,7 @@ PanelWindow {
             Text {
                 x: 2
                 y: 60
-                text: FileAsk.wrong !== "" ? FileAsk.wrong : qsTr("Where")
+                text: FileAsk.wrong !== "" ? FileAsk.wrong : FileAsk.slow ? qsTr("No answer yet. A drive may be waking up.") : qsTr("Where")
                 color: FileAsk.wrong !== "" ? Look.warning : Look.quiet
                 font { family: Look.words; pixelSize: Look.small; weight: Font.Medium }
             }

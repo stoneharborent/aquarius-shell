@@ -12,6 +12,7 @@
 //          filters: [name], filter, places: [place], all: [place], name, end, folder, choices}}
 //         {"gone": id}                              the app no longer wants it
 //         {"list": folder, "name", "up": folder or "", "files": [{path, name, folder, kind, changed}]}
+//          and "wrong": why, or "slow": true while its drive wakes up. Then the files come later.
 //         {"about": path, "picture": file, "changed": time, "seconds": number}
 //         {"there": folder}                         a new folder is made
 //         {"taken": path}                           there is a file with that name
@@ -26,6 +27,9 @@
 //         {"cancel": id}
 //
 // A place is {name, folder, glyph}. Closing stdin ends it.
+//
+// A drive that is asleep takes ten seconds to answer, and nothing else may wait for
+// that. So whatever is asked of a folder ends in "_async".
 // =============================================================================
 import Gio from "gi://Gio";
 import GLib from "gi://GLib";
@@ -36,13 +40,15 @@ const ASKS = ["OpenFile", "SaveFile", "SaveFiles"].map(name => `<method name="${
     <arg type="o" direction="in"/><arg type="s" direction="in"/><arg type="s" direction="in"/><arg type="s" direction="in"/>
     <arg type="a{sv}" direction="in"/><arg type="u" direction="out"/><arg type="a{sv}" direction="out"/></method>`).join("");
 const DOOR = `<node><interface name="org.freedesktop.impl.portal.FileChooser">${ASKS}</interface></node>`;
-const REQUEST = '<node><interface name="org.freedesktop.impl.portal.Request"><method name="Close"/></interface></node>';
+// Read once and kept. GLib remembers a description by its place in memory and never forgets
+// it, so a new one in the place of an old one that is gone can lose its "Close".
+const REQUEST = Gio.DBusInterfaceInfo.new_for_xml('<node><interface name="org.freedesktop.impl.portal.Request"><method name="Close"/></interface></node>');
 const MOST = 600;                       // files shown of one folder
 
 const here = Gio.File.new_for_uri(import.meta.url).get_parent();
 const places = (() => {
     const text = new TextDecoder().decode(here.get_child("places.js").load_contents(null)[1]).replace(/^\.pragma library$/m, "");
-    return new Function(`${text}; return { ending, kindOfType, fits, kindOf, endingOf, split, fileName, likely, remember, order };`)();
+    return new Function(`${text}; return { ending, kindOfType, fits, kindOf, endingOf, split, fileName, likely, wishes, remember, order };`)();
 })();
 
 const loop = new GLib.MainLoop(null, false);
@@ -62,6 +68,13 @@ const later = (object, method, ...args) => new Promise((done, failed) =>
             failed(error);
         }
     }));
+const wait = time => new Promise(done => GLib.timeout_add(GLib.PRIORITY_DEFAULT, time, () => {
+    done();
+    return GLib.SOURCE_REMOVE;
+}));
+// What is there: a Gio.FileInfo, or null if nothing is.
+const knock = (path, what = "standard::type") =>
+    later(Gio.File.new_for_path(path), "query_info_async", what, Gio.FileQueryInfoFlags.NONE, GLib.PRIORITY_DEFAULT, null).catch(() => null);
 
 // --- where things are ----------------------------------------------------------
 const HOME = GLib.get_home_dir();
@@ -72,7 +85,7 @@ for (const [key, which] of Object.entries({ videos: "VIDEOS", pictures: "PICTURE
     if (folder && folder !== HOME)
         own[key] = folder;
 }
-const isFolder = path => GLib.file_test(path, GLib.FileTest.IS_DIR);
+const isFolder = async path => (await knock(path))?.get_file_type() === Gio.FileType.DIRECTORY;
 const GLYPHS = { videos: "video", pictures: "photo", music: "headphones", documents: "page", downloads: "tray", desktop: "screen" };
 const drives = Gio.VolumeMonitor.get();
 
@@ -87,7 +100,22 @@ function mounts() {
         // Not the folder through which apps in a sandbox get their files.
         .filter((one, at, all) => one.folder && one.folder !== `${GLib.get_user_runtime_dir()}/doc` && all.findIndex(other => other.folder === one.folder) === at);
 }
-const everywhere = () => [...Object.values(own).filter(isFolder).map(place), place(HOME), ...mounts()];
+// Which of these folders are there. A drive is asked one thing after another, and if it
+// is asleep, its folders count: it says so when somebody looks into one.
+async function standing(folders) {
+    const there = new Set(folders), roots = mounts().map(one => one.folder), last = new Map();
+    const all = folders.map(folder => {
+        const drive = roots.find(root => `${folder}/`.startsWith(`${root}/`)) ?? folder, before = last.get(drive);
+        last.set(drive, (async () => {
+            await before;
+            if (!await isFolder(folder))
+                there.delete(folder);
+        })());
+        return last.get(drive);
+    });
+    await Promise.race([wait(400), Promise.all(all)]);
+    return new Set(there);
+}
 
 // Which folders were used, for each project.
 const state = Gio.File.new_for_path(`${GLib.get_user_state_dir()}/miracleos/folders.json`);
@@ -113,7 +141,7 @@ function remember(folder, kind) {
 const asks = [];
 let count = 0;
 
-function begin(kind, [handle, app, _parent, title, options], invocation) {
+async function begin(kind, [handle, app, _parent, title, options], invocation) {
     const has = name => options[name]?.deepUnpack();
     const path = name => {
         const bytes = has(name);        // ends in a zero
@@ -135,18 +163,24 @@ function begin(kind, [handle, app, _parent, title, options], invocation) {
     ask.end = name.end || (kind === "save" ? ends[ask.filter] ?? "" : "");
     ask.of = kind === "folder" ? "folder" : kind === "save" ? places.kindOfType(Gio.content_type_guess(`a.${ask.end}`, null)[0]) : places.kindOf(ask.filters[ask.filter]);
     const asked = path("current_folder") || (before && GLib.path_get_dirname(before)) || "";
-    const three = places.likely(asked, used[project] ?? [], ask.of || "other", own, isFolder).map(place);
-
-    ask.show = {
+    const about = {
         id: ask.id, kind, title, app, accept: (has("accept_label") ?? "").replace(/_/g, ""),
         many: has("multiple") ?? false, filters: ask.filters.map(filter => filter[0]), filter: ask.filter,
-        places: three.length > 0 ? three : [place(HOME)], all: everywhere(), name: name.name, end: ask.end, ends, of: ask.of,
+        name: name.name, end: ask.end, ends, of: ask.of,
         choices: ask.choices.map(([id, label, values, value]) => ({ id, label, values, value })),
     };
     ask.close = Gio.DBusExportedObject.wrapJSObject(REQUEST, { Close: () => finish(ask, 2, {}) });
     ask.close.export(Gio.DBus.session, handle);
     asks.push(ask);
-    if (asks.length === 1)
+
+    const wish = [asked, used[project] ?? [], ask.of || "other", own], mine = Object.values(own);
+    const there = await standing([...places.wishes(...wish), ...mine]);
+    const three = places.likely(...wish, folder => there.has(folder)).map(place);
+    ask.show = {
+        ...about, places: three.length > 0 ? three : [place(HOME)],
+        all: [...mine.filter(folder => there.has(folder)).map(place), place(HOME), ...mounts()],
+    };
+    if (asks[0] === ask)
         show(ask);
 }
 function show(ask) {
@@ -160,12 +194,14 @@ function finish(ask, code, results) {
     ask.close.unexport();
     ask.invocation.return_value(new GLib.Variant("(ua{sv})", [code, results]));
     say({ gone: ask.id });
-    if (asks.length > 0)
-        show(asks[0]);
-    else
+    if (asks.length === 0)
         rest();
+    else if (asks[0].show)              // or it is still asking around
+        show(asks[0]);
 }
 function answer(ask, files, choices) {
+    if (!asks.includes(ask))
+        return;
     const results = {
         uris: new GLib.Variant("as", files.map(file => GLib.filename_to_uri(file, null))),
         choices: new GLib.Variant("a(ss)", choices ?? ask.choices.map(one => [one[0], one[3]])),
@@ -192,6 +228,14 @@ async function look(folder) {
     const ask = asks[0];
     if (!ask)
         return;
+    const about = { list: folder, name: place(folder).name, up: up(folder) }, reading = read(folder, ask, stop);
+    if (await Promise.race([reading, wait(1500)]) === undefined && !stop.is_cancelled())
+        say({ ...about, files: [], slow: true });
+    const found = await reading;
+    if (!stop.is_cancelled())
+        say({ ...about, ...found });
+}
+async function read(folder, ask, stop) {
     const filter = ask.kind === "open" ? ask.filters[ask.filter] : null;
     const found = [];
     try {
@@ -213,14 +257,9 @@ async function look(folder) {
         }
         all.close(null);
     } catch (error) {
-        if (error.matches?.(Gio.IOErrorEnum, Gio.IOErrorEnum.CANCELLED))
-            return;
-        say({ list: folder, name: place(folder).name, up: up(folder), files: [], wrong: error.message });
-        return;
+        return { files: [], wrong: error.message };
     }
-    if (stop.is_cancelled())
-        return;
-    say({ list: folder, name: place(folder).name, up: up(folder), files: places.order(found).slice(0, MOST), more: Math.max(0, found.length - MOST) });
+    return { files: places.order(found).slice(0, MOST), more: Math.max(0, found.length - MOST) };
 }
 // Not out of a drive or your own folder, where there is nothing of yours.
 function up(folder) {
@@ -239,33 +278,30 @@ try {
 }
 let waiting = [];
 let busy = 0;
+let seen = 0;
 const known = new Map();                // path, when it was changed: what we found
-function about(paths) {
-    waiting = paths.filter(path => !told(path));
+async function about(paths) {
+    const now = ++seen, left = await Promise.all(paths.map(async path => await told(path) ? "" : path));
+    if (now !== seen)
+        return;                         // somebody has moved on
+    waiting = left.filter(path => path !== "");
     while (busy < 2 && waiting.length > 0)
         next();
 }
-function told(path) {
+async function told(path) {
     const found = known.get(path);
-    if (found && found.changed === changed(path)) {
-        say({ about: path, picture: found.picture, changed: found.changed, seconds: found.seconds });
-        return true;
-    }
-    return false;
+    if (!found || found.changed !== await changed(path))
+        return false;
+    say({ about: path, picture: found.picture, changed: found.changed, seconds: found.seconds });
+    return true;
 }
-const changed = path => {
-    try {
-        return Gio.File.new_for_path(path).query_info("time::modified", Gio.FileQueryInfoFlags.NONE, null).get_modification_date_time().to_unix();
-    } catch {
-        return 0;
-    }
-};
+const changed = async path => (await knock(path, "time::modified"))?.get_modification_date_time()?.to_unix() ?? 0;
 async function next() {
     const path = waiting.shift();
     if (!path)
         return;
     busy++;
-    const type = typeOf(path), found = { picture: "", seconds: 0, changed: changed(path) };
+    const type = typeOf(path), found = { picture: "", seconds: 0, changed: await changed(path) };
     try {
         found.picture = await picture(path, type, found.changed);
     } catch {
@@ -332,6 +368,7 @@ function length(path) {
     });
 }
 function rest() {
+    seen++;
     waiting = [];
     looking?.cancel();
     measure?.run.force_exit();
@@ -349,19 +386,22 @@ const orders = {
         asks[0].filter = number;
         look(all.in);
     },
-    make: (name, all) => {
-        const folder = GLib.build_filenamev([all.in, places.fileName(name, "")]);
-        if (places.fileName(name, "") !== "" && (isFolder(folder) || GLib.mkdir_with_parents(folder, 0o755) === 0))
+    make: async (name, all) => {
+        const called = places.fileName(name, ""), folder = GLib.build_filenamev([all.in, called]);
+        // If there is one already, that is the one.
+        if (called !== "")
+            await later(Gio.File.new_for_path(folder), "make_directory_async", GLib.PRIORITY_DEFAULT, null).catch(() => null);
+        if (called !== "" && await isFolder(folder))
             say({ there: folder });
         else
             say({ wrong: "folder" });
     },
-    answer: (id, all) => {
+    answer: async (id, all) => {
         const ask = find(id);
         if (!ask || all.files.length === 0)
             return;
         // Files an app wants to put somewhere keep their names. None is replaced.
-        answer(ask, ask.names ? ask.names.map(name => free(all.files[0], name)) : all.files, all.choices);
+        answer(ask, ask.names ? await Promise.all(ask.names.map(name => free(all.files[0], name))) : all.files, all.choices);
     },
     // One file for an app that wants one. Only the engine knows where the mouse is.
     drop: async (id, all) => {
@@ -371,38 +411,41 @@ const orders = {
         if (ask?.kind === "open" && !held && app.toLowerCase() === all.app.toLowerCase())
             answer(ask, ask.show.many ? all.files : all.files.slice(0, 1), all.choices);
     },
-    save: (id, all) => {
-        const ask = find(id), name = places.fileName(all.name, all.end ?? "");
-        if (!ask || name === "")
+    save: async (id, all) => {
+        const name = places.fileName(all.name, all.end ?? "");
+        if (name === "")
             return;
-        const file = GLib.build_filenamev([all.folder, name]);
-        if (isFolder(file) || !all.sure && GLib.file_test(file, GLib.FileTest.EXISTS))
-            say({ taken: file, folder: isFolder(file) });
+        const file = GLib.build_filenamev([all.folder, name]), there = await knock(file), folder = there?.get_file_type() === Gio.FileType.DIRECTORY;
+        const ask = find(id);
+        if (!ask)
+            return;                     // closed before the drive was awake
+        if (folder || there && !all.sure)
+            say({ taken: file, folder });
         else
             answer(ask, [file], all.choices);
     },
 };
-function free(folder, name) {
+async function free(folder, name) {
     const { name: first, end } = places.split(name, []);
     let file = GLib.build_filenamev([folder, name]);
-    for (let n = 2; GLib.file_test(file, GLib.FileTest.EXISTS); n++)
+    for (let n = 2; await knock(file); n++)
         file = GLib.build_filenamev([folder, `${first} ${n}${end && `.${end}`}`]);
     return file;
 }
 
+async function follow(line) {
+    const all = JSON.parse(new TextDecoder().decode(line));
+    const what = Object.keys(orders).find(name => name in all);
+    await orders[what](all[what], all);
+}
 const input = new Gio.DataInputStream({ base_stream: Gio.File.new_for_path("/dev/stdin").read(null) });
 async function hear() {
     for (;;) {
         const [line] = await later(input, "read_line_async", GLib.PRIORITY_DEFAULT, null);
         if (line === null)
             break;
-        try {
-            const all = JSON.parse(new TextDecoder().decode(line));
-            const what = Object.keys(orders).find(name => name in all);
-            await orders[what](all[what], all);
-        } catch (error) {
-            printerr(`${error.message}\n${error.stack}`);
-        }
+        // What comes next doesn't wait for this one: its drive may be asleep.
+        follow(line).catch(error => printerr(`${error.message}\n${error.stack}`));
     }
     loop.quit();
 }
