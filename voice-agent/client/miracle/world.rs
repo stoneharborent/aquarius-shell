@@ -574,7 +574,13 @@ impl World {
             }
         }
         let name = wanted.classes.first().map_or("it".into(), |c| self.name_of(c));
-        Err(format!("open_failed: {name} didn't show a window"))
+        // Whoever reads the report wants to know which of the two it was.
+        let windows = self.desk.windows()?;
+        let over = self.sort_out(&windows).window.filter(|w| !own(w) && windows.iter().any(own));
+        Err(match over.map(|w| self.name_of(&w.app)) {
+            Some(other) => format!("open_failed: {name} has a window, but {other} stays in front of it"),
+            None => format!("open_failed: {name} didn't show a window"),
+        })
     }
 
     /// Look at the window now. Our own apps list a question a moment before it

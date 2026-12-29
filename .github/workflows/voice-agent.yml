@@ -64,7 +64,8 @@ jobs:
           sudo podman pull -q "${IMAGE}" &
           pull=$!
           rustc --version
-          python3 voice-agent/agent/test_agent.py 2>&1 | tail -n 3
+          python3 voice-agent/agent/test_agent.py > /tmp/talk-key.txt 2>&1 || { cat /tmp/talk-key.txt; exit 1; }
+          tail -n 3 /tmp/talk-key.txt
           bash voice-agent/build.sh /tmp/agent-source 2>&1 | tail -n 5
           bash voice-agent/package.sh /tmp/agent-source "${PROGRAM}" /tmp/agent-package
           wait "${pull}"

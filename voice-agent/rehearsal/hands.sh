@@ -41,7 +41,7 @@ try() {    # try NAME ORDER...: a list of orders, and every picture the brain wo
     say "${name}"
     me mkdir -p "/tmp/keep/${name}"
     if ! me timeout 150 /tools/agent miracle try --apps /tmp/apps.json --ask /tools/ask.js --keep "/tmp/keep/${name}" "$@" \
-        | tee "${out}/${name}.log" | grep --line-buffered -v '"event":"\(picture\|did\)"'; then bad "${name}"; fi
+        | tee "${out}/${name}.log" | grep --line-buffered -v '"event":"\(picture\|did\)"'; then bad "${name}"; whole_screen "${out}/${name}-screen"; fi
     took="$(sed -n 's/.*"event":"picture","look":\([0-9]*\),"ms":\([0-9]*\).*/\1 \2/p' "${out}/${name}.log")"
     echo "  pictures took $(cut -d' ' -f2 <<< "${took}" | sort -n | tr '\n' ' ')ms, the looks in that $(cut -d' ' -f1 <<< "${took}" | sort -n | tr '\n' ' ')ms"
     podman cp "mac:/tmp/keep/${name}" "${out}/${name}" > /dev/null 2>&1

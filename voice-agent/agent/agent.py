@@ -80,7 +80,6 @@ class Key:
     the first repetition comes late."""
 
     PAUSE, SURE, FOLLOWS = 0.7, 1.5, 0.2
-    REPEATS = 0.6  # after this long without another one, the finger is off the key
 
     def __init__(self):
         self.pressed = asyncio.Event()
@@ -104,7 +103,7 @@ class Key:
 
     async def let_go(self):
         """What is typed while Control and Command are down turns into shortcuts."""
-        while (left := self.last + self.REPEATS - time.monotonic()) > 0:
+        while (left := self.last + self.PAUSE - time.monotonic()) > 0:
             await asyncio.sleep(left)
 
     async def once_more(self):

@@ -147,5 +147,14 @@ answer() {
     done > /dev/null 2>&1 &)
 }
 
+# whole_screen FILE: what a person would look at first when something goes wrong. The
+# windows are in FILE.txt, the one in front first, and FILE.png is the whole screen.
+whole_screen() {
+    local door=io.github.stoneharborent.Miracle.Pictures there; there="/tmp/$(basename "$1").png"
+    me gdbus call --session -d org.gnome.Shell -o /io/github/stoneharborent/Miracle/Pictures -m "${door}.Windows" > "$1.txt" 2>&1
+    me gdbus call --session -d org.gnome.Shell -o /io/github/stoneharborent/Miracle/Pictures -m "${door}.Take" "${there}" 0 "[0, 0, 1204, 753]" >> "$1.txt" 2>&1
+    podman cp "mac:${there}" "$1.png" > /dev/null 2>&1
+}
+
 # A page to look at, for a computer without internet.
 start_page() { (me python3 -m http.server --bind 127.0.0.1 --directory /tools 8000 > /dev/null 2>&1 &); }

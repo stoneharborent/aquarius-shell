@@ -202,10 +202,15 @@ class TalkKey(unittest.TestCase):
         return p
 
     def hold(self, p):
-        """What a key does that stays down for another half a second."""
+        """What a key does that stays down for another half a second. Gives the
+        time when it was heard last: on a busy computer everything else is late."""
         for _ in range(16):
             os.kill(p.pid, signal.SIGUSR1)
             time.sleep(0.03)
+        return time.monotonic()
+
+    def sleep_until(self, when):
+        time.sleep(max(0, when - time.monotonic()))
 
     def notes(self):
         """(number it replaces, urgency, title, text) of each."""
@@ -257,10 +262,10 @@ class TalkKey(unittest.TestCase):
         self.assertEqual(self.get("heard"), "Sort it by date")
 
     def test_a_key_held_down_on_a_busy_computer(self):
-        first = self.listen()
-        time.sleep(0.2)
-        self.hold(first)
-        time.sleep(0.4)
+        first = self.start()
+        self.until(lambda: self.get("phase") == "recording")
+        self.sleep_until(self.hold(first) + 1.1)
+        self.sleep_until(self.hold(first) + 0.4)
         self.assertEqual(self.get("phase"), "recording")
         time.sleep(0.5)
         self.do()
@@ -269,7 +274,7 @@ class TalkKey(unittest.TestCase):
 
     def test_nothing_is_done_while_the_key_is_down(self):
         first = self.listen()
-        self.do()
+        os.kill(first.pid, signal.SIGUSR1)
         time.sleep(0.5)
         for _ in range(3):
             self.hold(first)
@@ -278,30 +283,32 @@ class TalkKey(unittest.TestCase):
         self.assertEqual(self.get("heard"), "Sort it by date")
 
     def stopped(self):
-        """At work, and then the stop key."""
+        """At work, and then the stop key. Gives the time when that was pressed."""
         self.put("events", json.dumps([*DONE[:1], 30]))
         first = self.listen()
         self.do()
         self.until(lambda: "Working in Files" in self.get("notes"))
         time.sleep(1.6)
         self.do()
-        self.until(lambda: "Stopped" in self.get("notes"), within=0.5)
+        pressed = time.monotonic()
+        # Hands that don't hear it are stopped after three seconds.
+        self.until(lambda: "Stopped" in self.get("notes"), within=1)
         self.assertEqual(self.notes()[-1], (41, "normal", "Stopped", "What is done so far stays."))
-        return first
+        return first, pressed
 
     def test_the_key_stops_the_work(self):
-        first = self.stopped()
+        first, pressed = self.stopped()
         # Held a little long: it may not start the next request.
-        time.sleep(0.8)
+        self.sleep_until(pressed + 1)
         self.hold(first)
         self.ends(first)
         self.assertEqual(self.get("phase"), "idle")
         self.assertEqual(self.get("calls").count("listener start"), 1)
 
     def test_a_press_soon_after_the_stop_is_the_next_request(self):
-        first = self.stopped()
+        first, pressed = self.stopped()
         self.put("events", json.dumps(DONE))
-        time.sleep(0.8)
+        self.sleep_until(pressed + 1)
         self.do()
         self.until(lambda: self.get("phase") == "recording")
         time.sleep(1)
@@ -515,4 +522,6 @@ class TalkKey(unittest.TestCase):
 
 
 if __name__ == "__main__":
+    # In the background of a script Control-C means nothing, also to whoever is started there.
+    signal.signal(signal.SIGINT, signal.default_int_handler)
     unittest.main()
