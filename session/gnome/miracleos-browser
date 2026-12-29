@@ -29,6 +29,10 @@ export MOZ_CRASHREPORTER_DISABLE=1
 calls=/usr/lib64/mozilla/plugins/gmp-gmpopenh264/system-installed
 [ ! -d "${calls}" ] || export MOZ_GMP_PATH="${calls}"
 
+# Whoever opens it may be over long before the browser is. Listening for that one's memory
+# would keep a core busy then, see miracleos-files.
+unset MEMORY_PRESSURE_WATCH MEMORY_PRESSURE_WRITE
+
 # systemd ends whatever an app has started together with that app, and a link is often
 # opened from another one. So the browser gets a place of its own, and what it has to say
 # goes into the journal.

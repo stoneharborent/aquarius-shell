@@ -188,12 +188,14 @@ check("and times too", clockText(now).replace(/\s/g, " "), "9:05 AM");
 const place = mkdtempSync(join(tmpdir(), "miracle-browser-")), app = join(place, "app"), stamp = text => writeFileSync(join(app, "stamp"), text);
 mkdirSync(app);
 writeFileSync(join(app, "firefox"), '#!/bin/sh\necho "${MOZ_PURGE_CACHES:-keeps} $*"\n', { mode: 0o755 });
-const start = (...args) => execFileSync("sh", [here("session/gnome/miracleos-browser"), ...args], { env: { PATH: process.env.PATH, HOME: place, MIRACLE_BROWSER: app } }).toString().trim();
+const start = (...args) => execFileSync("sh", [here("session/gnome/miracleos-browser"), ...args], { env: { PATH: process.env.PATH, HOME: place, MIRACLE_BROWSER: app, MEMORY_PRESSURE_WATCH: "/gone" } }).toString().trim();
 stamp("one");
 const starts = [start("https://a.example"), start("https://a.example")];
 stamp("two");
 starts.push(start("--private-window"), start());
 check("a new version of ours makes Firefox look again, and only once", starts, ["1 https://a.example", "keeps https://a.example", "1 --private-window", "keeps"]);
+writeFileSync(join(app, "firefox"), '#!/bin/sh\necho "${MEMORY_PRESSURE_WATCH:-its own}"\n');
+check("and the browser listens for its own memory, not for that of whoever opened it", start(), "its own");
 
 // Whoever opens a link may wait until the launcher is over, and may read along. That is over once the
 // browser has a place of its own, and not when it is closed. Here systemd is two small scripts.
