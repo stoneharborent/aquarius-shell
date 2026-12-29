@@ -49,6 +49,9 @@ the site that opened it, or an add-on.
 **History, Downloads and Settings lie over the page.** The way back, Escape or Cmd W brings
 the page back.
 
+**Two fingers on the trackpad go back and forward.** An arrow comes in from the side. Once it is
+in color, letting go takes you there. The buttons on the side of a mouse do the same.
+
 **In the column** you can pull a page up or down, onto the favorites, or onto another project.
 Among the favorites it lands right where you let go, and Escape puts it back. A finished
 download can be pulled into a folder in Files. The middle button of a mouse closes a page, and

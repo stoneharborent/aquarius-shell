@@ -109,6 +109,15 @@
         & .pointerlockfswarning-domain { font-weight: 600 !important; }
         & #fullscreen-exit-button { appearance: none !important; height: 34px !important; padding: 0 14px !important; border: 0 !important; border-radius: 10px !important; background: var(--our-button) !important; color: inherit !important; font: 600 14px Figtree, sans-serif !important; &:hover { background: var(--our-lit) !important; } }
     }
+    /* The arrow for two fingers on a trackpad: once it is in color, letting go leads back or forward. It
+       lies over our layers, too. */
+    & #historySwipeAnimationContainer {
+        position: absolute !important; inset: 0 !important; z-index: 3 !important;
+        & svg { --swipe-nav-icon-primary-color: var(--our-ink) !important; --swipe-nav-icon-accent-color: var(--our-pane) !important; }
+        & .will-navigate { --swipe-nav-icon-primary-color: var(--our-chosen) !important; --swipe-nav-icon-accent-color: var(--our-chosen-ink) !important; }
+        & svg * { transition-duration: .15s !important; transition-delay: 0s !important; }
+        & .swipe-nav-icon-circle { stroke: var(--our-edge) !important; }
+    }
     /* A question has the size that it needs. */
     & .dialogBox { resize: none !important; }
     /* Where a link leads to. "Looking up example.com…" is left out: the ring in the list turns meanwhile. */

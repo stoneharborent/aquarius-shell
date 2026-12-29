@@ -69,9 +69,6 @@ const PLACES = [1, 2, 3, 4, 5, 6, 7, 8, 9], LAST = 9;
 for (const at of PLACES)
     INSTEAD[`our-key-${at}`] = INSTEAD[at === LAST ? "key_selectLastTab" : `key_selectTab${at}`] = frame => frame.turnTo(at);
 
-// What leads back to the page, when something lies over it.
-const BACK = ["cmd_close", "Browser:Back", "Browser:BackOrBackDuplicate"];
-
 export class Frame {
     constructor(window) {
         const { document } = window;
@@ -135,7 +132,7 @@ export class Frame {
     giveBack(error) {
         complain("our window didn't work:", error);
         const { window, document } = this;
-        this.layers?.skip(null);
+        this.layers?.end();
         Object.assign(this, { parts: [], layers: null, cards: null });
         frames.delete(window);
         document.removeEventListener("command", this.instead, true);
@@ -149,15 +146,12 @@ export class Frame {
 
     // --- what somebody does ------------------------------------------------------------------------
     command(event) {
-        const { id } = event.target, isBack = this.layers?.front && BACK.includes(id);
-        if (!isBack && !(id in INSTEAD))
+        const { id } = event.target;
+        if (!(id in INSTEAD))
             return;
         event.stopPropagation();
         event.preventDefault();
-        if (isBack)
-            this.hide();
-        else
-            INSTEAD[id]?.(this, event);
+        INSTEAD[id]?.(this, event);
     }
     // The history, the downloads or the settings, over the page.
     open(name) {
@@ -207,10 +201,12 @@ export class Frame {
         says(true);
         popup.openPopup(under, how ?? { position: left + width / 2 > this.window.innerWidth / 2 ? "after_end" : "after_start", y: 6 });
     }
-    // The page in front goes. With nothing left in it, the window does.
+    // What is in front goes: what lies over the page, or the page. With nothing left in it, the window does.
     shut(event) {
         const { BrowserCommands } = this.window;
-        if (this.shown.isStart && this.shown.pages.length === 0)
+        if (this.layers?.front)
+            this.hide();
+        else if (this.shown.isStart && this.shown.pages.length === 0)
             BrowserCommands.tryToCloseWindow(event);
         else
             BrowserCommands.closeTabOrWindow(event);

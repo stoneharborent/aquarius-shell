@@ -115,6 +115,25 @@ const pull = async (from, onto) => {
     await hold(from, onto);
     await letGo();
 };
+// Two fingers on a trackpad, to the LEFT or to the RIGHT as Firefox calls it: LEFT is back. Once it has understood
+// that they go to the side, all of it happens here. It says whether there was a way, and whether the arrow could be seen.
+const swipe = where => firefox.run(where => {
+    const box = document.getElementById("tabbrowser-tabbox"), { x, y, width, height } = box.getBoundingClientRect(), side = SimpleGestureEvent[`DIRECTION_${where}`];
+    const send = (name, direction, delta) => windowUtils.sendSimpleGestureEvent(`MozSwipeGesture${name}`, x + width / 2, y + height / 2, direction, delta, 0);
+    let ways = 0;
+    box.addEventListener("MozSwipeGestureMayStart", event => { ways = event.allowedDirections; }, { capture: true, once: true });
+    send("MayStart", side, 0);
+    if (!(ways & side))
+        return "no way";
+    send("Start", 0, 0);
+    send("Update", 0, where === "LEFT" ? 0.3 : -0.3);
+    const arrow = document.querySelector("#historySwipeAnimationContainer > :not([collapsed]) > svg"), place = arrow?.getBoundingClientRect();
+    arrow?.style.setProperty("pointer-events", "auto");
+    const isSeen = place && arrow.contains(document.elementFromPoint(place.x + place.width / 2, place.y + place.height / 2));
+    send("", side, 0);
+    send("End", 0, 0);
+    return isSeen ? "an arrow" : "nothing to see";
+}, where);
 // The same on the page in front.
 async function onFront(work, ...args) {
     await firefox.goTo(await firefox.run(() => ChromeUtils.importESModule("chrome://remote/content/shared/NavigableManager.sys.mjs").NavigableManager.getIdForBrowser(gBrowser.selectedBrowser)));
@@ -237,7 +256,7 @@ try {
     desktop.show("short-film");
     paper(DAY);
     ours.make(process.argv[2] ?? "/usr/lib64/firefox");
-    firefox = await ours.start({ port: 2836, env: desktop.env, prefs: { ...through(9), "network.dns.localDomains": HOSTS.join(), "network.proxy.no_proxies_on": ["127.0.0.1", ...HOSTS].join() } });
+    firefox = await ours.start({ port: 2836, env: desktop.env, prefs: { ...through(9), "network.dns.localDomains": HOSTS.join(), "network.proxy.no_proxies_on": ["127.0.0.1", ...HOSTS].join(), "ui.swipeAnimationEnabled": 1 } });
     // These sites have no secure page, and somebody said yes to that.
     await firefox.run(hosts => hosts.forEach(host => Services.perms.addFromPrincipal(Services.scriptSecurityManager.createContentPrincipal(Services.io.newURI(`http://${host}`), {}), "https-only-load-insecure", 1)), HOSTS.flatMap(host => [host, `${host}:${port}`]));
 
@@ -264,6 +283,10 @@ try {
     await press(ESCAPE);
     await click(".our-back");
     await sees("the way back", ["open", "Not secure  ", "lightjournal.example"], () => one("address"));
+    let seen = await swipe("RIGHT");
+    await sees("two fingers on a trackpad go forward, with an arrow", ["an arrow", "signin.example"], async () => [seen, (await one("address"))[2]]);
+    seen = await swipe("LEFT");
+    await sees("and back", ["an arrow", "lightjournal.example"], async () => [seen, (await one("address"))[2]]);
     await write(site("slow"));
     await sees("while a page is on its way the line at the top already has its name", ["", "127.0.0.1", "Stop"], () => one("onItsWay"));
     await click(".our-again");
@@ -391,6 +414,16 @@ try {
     await sees("the middle button opens one behind", ["History", ["docs", "location", "mail", "permit", "tide"]], () => see("layer", "pages"));
     await press(CMD, "w");
     await sees("Cmd W only closes what lies over the page", [null, ["docs", "location", "mail", "**permit**", "tide"]], () => see("layer", "pages"));
+    // This page has no way back of its own.
+    await past();
+    await press(CMD, "[");
+    await sees("the keys for the way back do the same", [null, true], async () => [await one("layer"), await firefox.run(() => document.querySelector(".our-back").disabled)]);
+    await past();
+    await firefox.run(() => HandleAppCommandEvent({ command: "Back", stopPropagation() {}, preventDefault() {} }));
+    await sees("and the button on the side of a mouse", null, () => one("layer"));
+    await past();
+    seen = await swipe("LEFT");
+    await sees("and two fingers on a trackpad, with an arrow over the list", ["an arrow", null], async () => [seen, await one("layer")]);
     await press(CMD, "h");
     await click(".our-top .our-push", "Clear");
     await click(".our-menu menuitem", "Today and yesterday");
