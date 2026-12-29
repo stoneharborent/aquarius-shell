@@ -26,6 +26,7 @@ Item {
 
     Accessible.role: Accessible.ListItem
     Accessible.name: root.file.name
+    Accessible.description: Words.stands(picture.mark, root.file.folder)
     Accessible.selected: root.on
     Accessible.onPressAction: root.view.pick(root.file.path, "only")
 
@@ -50,14 +51,15 @@ Item {
     Text {
         visible: !root.named
         x: 70
-        width: parent.width - x - root.columns.name - 14
+        width: parent.width - x - root.columns.name - 14 - (mark.visible ? 26 : 0)
         anchors.verticalCenter: parent.verticalCenter
         elide: Text.ElideMiddle
         textFormat: Text.PlainText
         text: Plan.shortName(root.file)
-        color: root.ink
+        color: root.file.away && !root.on ? Look.faint : root.ink
         font { family: Look.words; pixelSize: Look.text; weight: root.on ? Font.DemiBold : Font.Medium }
     }
+    CloudSign { id: mark; x: parent.width - root.columns.name - 14 - width; anchors.verticalCenter: parent.verticalCenter; mark: picture.mark; on: root.on; opacity: root.named ? 0 : 1 }
     Repeater {
         model: [["length", picture.fact.seconds > 0 ? Plan.lengthText(picture.fact.seconds) : ""], ["size", root.file.folder ? "" : Plan.sizeText(root.file.size)], ["new", Words.day(root.file.changed, false)]]
         Text {

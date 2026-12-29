@@ -13,10 +13,12 @@
 
 // The folders of a project get a drawing after what they are called.
 var SIGNS = [
-    ["film", /foot|clip|video|movie|rushes|dailies|\bcam(era)?\b|b-?roll|a-?roll/i],
+    ["film", /foot|clip|film|video|movie|rushes|dailies|\bcam(era)?\b|b-?roll|a-?roll/i],
+    ["video", /channel|youtube|vlog|\breels?\b|\bshorts\b/i],
     ["sound", /sound|audio|music|\bsfx\b|\bvo\b|voice|score/i],
     ["download", /export|render|deliver|master|output|final/i],
     ["photo", /photo|still|image|picture|thumb|poster|art/i],
+    ["book", /\b(worlds?|books?|novels?|lore|manuscripts?)\b/i],
     ["page", /script|doc|note|story|writing|draft|paper|text|screenplay/i]
 ];
 function signOf(name) {
@@ -128,6 +130,27 @@ function sceneOf(name) {
 // Without its ending, when the picture and the length say that already.
 function shortName(file) {
     return file.folder || !file.kind || file.kind === "other" || file.kind === "zip" ? file.name : file.name.replace(/(.)\.[A-Za-z0-9]{1,5}$/, "$1");
+}
+// Where a file of Miracle Drive stands, as a small sign: an arrow down for what is only there,
+// up for what isn't there yet, and a ring that fills while it is on its way. `part` is how
+// far that is, or -1 for no ring. What is in step has none, and neither has a folder of which
+// only some isn't here.
+function signFor(mark) {
+    var state = mark ? mark.state : "", part = mark && mark.totalBytes > 0 && mark.doneBytes >= 0 ? Math.min(1, mark.doneBytes / mark.totalBytes) : -1;
+    var glyph = { away: "get", coming: "get", noRoom: "get", sending: "send", edited: "send", waiting: "lock", never: "alert" }[state];
+    return glyph ? { glyph: glyph, part: state === "coming" || state === "sending" ? part : -1, warns: state === "noRoom" || state === "never" } : null;
+}
+// How clear its picture is: what isn't here can be seen through.
+function seenOf(file, mark) {
+    return !file.away ? 1 : mark && mark.state === "coming" ? 0.72 : 0.4;
+}
+// What Miracle Drive could do with these: bring them here, let them go, or both.
+function choicesFor(marks) {
+    var states = marks.map(function (mark) { return mark ? mark.state : ""; });
+    return {
+        bring: states.some(function (state) { return state === "away" || state === "partly"; }),
+        let: states.some(function (state) { return ["away", "leaving", "never"].indexOf(state) < 0; })
+    };
 }
 // How long it still takes, from what is done after so many seconds.
 function timeLeft(done, all, seconds) {
@@ -344,7 +367,7 @@ function nameOnDrive(name) {
 }
 // The folders of a project in the order the work goes, and then all the others.
 function projectOrder(rows) {
-    var line = ["film", "sound", "page", "photo", "folder", "download"];
+    var line = ["film", "video", "sound", "page", "book", "photo", "folder", "download"];
     return rows.map(function (row) { return { row: row, at: line.indexOf(signOf(row.name)), key: sortKey(row.name) }; })
         .sort(function (a, b) { return a.at - b.at || (a.key < b.key ? -1 : 1); }).map(function (one) { return one.row; });
 }

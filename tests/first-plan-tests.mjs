@@ -25,6 +25,9 @@ function check(what, found, wanted) {
     }
 }
 
+check("without a Drive there are six questions", p.steps(false), ["language", "wifi", "you", "color", "project", "ready"]);
+check("with one there is one more, before the first project", p.steps(true), ["language", "wifi", "you", "color", "drive", "project", "ready"]);
+
 for (const [name, account] of [["Mara Quinn", "mara"], ["  Zoë ", "zoe"], ["Jean-Luc", "jean"], ["Søren", "soren"], ["Straße 5", "strasse"],
     ["2Pac", "pac"], ["美咲", "me"], ["", "me"], ["Root", "root2"], ["Admin", "admin2"], ["x".repeat(60), "x".repeat(24)]])
     check(`an account for "${name}"`, p.accountName(name, []), account);

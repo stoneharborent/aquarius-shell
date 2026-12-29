@@ -34,6 +34,7 @@ Item {
     property var facts: ({})
     property var sum: ({})
     property var uses: ({})
+    property var origin: ({})               // the device it came into Miracle Drive from
     property int tag: 0
     // The small pictures are 512 points wide. Where there is more room a sharp one takes over.
     property var large: ({})
@@ -41,7 +42,7 @@ Item {
     onWideChanged: if (root.wide) later.restart()
     // Only a folder with others in it holds more than what is seen.
     readonly property bool deep: root.none && root.view.projectFolder !== "" && Plan.isInside(root.view.folder, root.view.projectFolder) && root.view.all.some(file => file.folder)
-    readonly property string which: root.none ? root.view.folder + (root.deep ? root.view.all.length : "") : root.files.map(file => file.path + (file.writing ? "" : file.changed)).join("\n")
+    readonly property string which: root.none ? root.view.folder + (root.deep ? root.view.all.length : "") : root.files.map(file => file.path + (file.writing ? "" : file.changed) + (file.away ? "~" + (file.holds ? file.holds.files : "") : "")).join("\n")
     onWhichChanged: later.restart()
     Component.onCompleted: {
         root.shown = root.one;
@@ -52,17 +53,20 @@ Item {
         interval: 90
         onTriggered: {
             root.tag = Worker.tag();
-            if (root.one && !root.one.folder)
-                Worker.tell({ facts: root.one.path, real: root.one.real });
+            const one = root.one, inside = { path: root.view.folder, folder: true };
+            if (one && !one.folder)
+                Worker.tell({ facts: one.path, real: one.real, changed: one.changed, id: one.id });
             // Counting all of a home folder or a drive would take minutes.
             if (!root.none && root.files.some(file => file.folder))
-                Worker.tell({ sum: root.view.real(root.files), tag: root.tag });
+                Worker.tell({ sum: root.view.real(root.files.filter(file => !file.away)), away: root.files.filter(file => file.away), tag: root.tag });
             else if (root.deep)
-                Worker.tell({ sum: [root.view.folder], tag: root.tag });
+                Worker.tell({ sum: root.view.listed.away ? [] : [inside.path], away: root.view.listed.away ? [inside] : [], tag: root.tag });
             if (root.film)
-                Worker.tell({ used: root.one.path, in: root.view.projectFolder });
+                Worker.tell({ used: one.path, in: root.view.projectFolder });
             if (root.wide)
-                Worker.tell({ large: root.one.path, real: root.one.real, changed: root.one.changed });
+                Worker.tell({ large: one.path, real: one.real, changed: one.changed, id: one.id, size: one.size });
+            if (one && !one.folder && Worker.reaches && (one.away || Worker.holds(one.path)))
+                Worker.tell({ added: one.path, id: one.id });
         }
     }
     Connections {
@@ -71,16 +75,24 @@ Item {
         function onEnlarged(path: string, said: var): void { if (root.one && path === root.one.path) root.large = said; }
         function onSummed(tag: int, sum: var): void { if (tag === root.tag) root.sum = sum; }
         function onUsed(path: string, names: var): void { if (root.one && path === root.one.path) root.uses = { path: path, names: names }; }
+        function onCame(path: string, device: string): void { if (root.one && path === root.one.path) root.origin = { path: path, device: device }; }
     }
     readonly property var known: root.one && root.facts.facts === root.one.path ? root.facts : {}
     readonly property var all: root.sum.sum === root.tag ? root.sum : {}
     readonly property var usedIn: root.one && root.uses.path === root.one.path ? root.uses.names : []
+
+    // Whether something of it has to come from Miracle Drive first.
+    readonly property bool brings: !root.none && !root.view.bin && root.files.some(file => file.away) && Plan.choicesFor(root.files.map(file => Worker.markOf(file))).bring
 
     readonly property int seconds: root.files.reduce((sum, file) => sum + Worker.fact(file.path).seconds, 0)
     readonly property var scene: root.film ? Plan.sceneOf(root.one.name) : { scene: "", take: "" }
     readonly property var drive: Worker.places.drives.find(drive => drive.folder && Plan.isInside(root.view.folder, drive.folder))
 
     readonly property string name: root.one ? Plan.shortName(root.one) : root.none ? root.view.title : Words.many(root.files.length, Plan.wordFor(root.files))
+    // Where it stands in Miracle Drive.
+    readonly property var mark: root.one ? Worker.markOf(root.one) : null
+    readonly property string stands: root.one ? Words.stands(root.mark, root.one.folder) : ""
+    readonly property bool some: root.files.some(file => file.away)
     readonly property string about: {
         const scene = root.scene;
         if (scene.scene !== "" && scene.take !== "")
@@ -88,7 +100,7 @@ Item {
         if (scene.scene !== "" || scene.take !== "")
             return scene.scene !== "" ? qsTr("Scene %1").arg(scene.scene) : qsTr("Take %1").arg(scene.take);
         if (root.none)
-            return root.view.bin || root.view.searching ? "" : Words.together(root.view.files);
+            return root.view.bin || root.view.searching ? "" : Words.inside(root.view.files);
         if (root.one && root.one.folder)
             return root.all.files === undefined ? "" : root.all.files === 0 ? qsTr("Empty") : Words.many(root.all.files, "files");
         return root.one && !["video", "image", "audio"].includes(root.one.kind) ? root.known.type || "" : "";
@@ -115,6 +127,7 @@ Item {
         else
             add(root.view.bin ? qsTr("Thrown away") : qsTr("Changed"), Words.day(one.changed, false));
         add(qsTr("Camera"), Plan.cameraText(known.camera));
+        add(qsTr("Added on"), root.origin.path === one.path ? root.origin.device : "");
         if (one.from)
             add(qsTr("From"), Plan.nameOf(Plan.parentOf(one.from)));
         else if (root.view.searching)
@@ -152,6 +165,7 @@ Item {
                         radius: 12
                         glyph: 40
                         badge: false
+                        clear: 1
                         file: root.shown
                         room: stage.width
                         large: root.large.large === file.path && root.large.changed === file.changed ? Worker.address(root.large) : ""
@@ -176,6 +190,7 @@ Item {
                             radius: 12
                             glyph: 40
                             badge: false
+                            clear: 1
                             file: sheet.modelData
                         }
                     }
@@ -209,6 +224,18 @@ Item {
                 textFormat: Text.PlainText
                 text: root.about
                 color: Look.quiet
+                font { family: Look.words; pixelSize: Look.text }
+            }
+            Text {
+                visible: text !== ""
+                width: parent.width
+                topPadding: 6
+                wrapMode: Text.Wrap
+                maximumLineCount: 4
+                elide: Text.ElideRight
+                textFormat: Text.PlainText
+                text: root.stands
+                color: root.mark && ["noRoom", "never"].includes(root.mark.state) ? Look.warning : Look.quiet
                 font { family: Look.words; pixelSize: Look.text }
             }
             Item { width: 1; height: root.rows.length > 0 ? 16 : 0 }
@@ -252,14 +279,18 @@ Item {
                 label: {
                     if (root.view.bin)
                         return qsTr("Bring back");
+                    if (root.brings)
+                        return root.one ? qsTr("Bring it here") : qsTr("Bring them here");
                     const first = root.view.offer.first;
-                    return root.together && first ? qsTr("Open in %1").arg(first.name.replace(/^(Aquarius|Miracle) /, "")) : qsTr("Open");
+                    return root.together && first && !root.some ? qsTr("Open in %1").arg(first.name.replace(/^(Aquarius|Miracle) /, "")) : qsTr("Open");
                 }
                 onUse: {
                     const first = root.view.offer.first;
                     if (root.view.bin)
                         root.view.bring();
-                    else if (root.together && first)
+                    else if (root.brings)
+                        root.view.keep(root.files, true, false);
+                    else if (root.together && first && !root.some)
                         root.view.openWith(first.id);
                     else
                         root.view.open(root.files);
@@ -270,13 +301,14 @@ Item {
                 id: two
                 visible: !root.none
                 spacing: 10
-                readonly property bool plays: root.one !== null && !root.one.folder && !root.view.bin
+                // A folder that has to be brought here first can be opened anyway.
+                readonly property bool plays: root.one !== null && (!root.one.folder || root.brings) && !root.view.bin
                 PushButton {
                     visible: two.plays
                     width: (column.width - 10) / 2
                     height: 40
-                    label: root.one && ["video", "audio"].includes(root.one.kind) ? qsTr("Play") : qsTr("Look")
-                    onUse: root.view.peek()
+                    label: root.one && root.one.folder ? qsTr("Open") : root.one && ["video", "audio"].includes(root.one.kind) ? qsTr("Play") : qsTr("Look")
+                    onUse: root.one.folder ? root.view.open([root.one]) : root.view.peek()
                 }
                 PushButton {
                     id: share

@@ -79,6 +79,64 @@ the folder you are looking at.
 If that folder is on a drive that isn't plugged in, the left side says which drive to plug
 in, and everything comes back by itself when you do.
 
+### Miracle Drive
+
+It has a part of its own on the left, with the folders in it. They are the same on all of your
+devices, and what you do in them happens on all of them. Nothing else changes: it is a folder on
+your computer, and every app can use it.
+
+**Signing in.** As long as nobody is signed in, that part says "Sign in". Click it, and there are
+two ways:
+
+- Type the email and the password of your Drive.
+- Or point the camera of your phone at the code, tap what it shows, and say yes there. Then
+  nothing has to be typed on this computer.
+
+It finds your Drive at home by itself. If there are two, or if yours is somewhere else, click
+"Change" and pick it, or type its address.
+
+**You have no account yet?** Click "Create an account". You get a place of your own on that Drive,
+and nobody sees the other's files. The owner of the Drive says yes to it first, on a phone or a
+computer. You don't have to wait for that: your Drive comes by itself after the yes, even if you
+restart the computer in between.
+
+Right after signing in you choose what stays on this computer. You can leave that page and choose
+later: "What stays here" is on the left until you have. If you don't want a Miracle Drive at all,
+click "Sign in" with the right button and choose "Don't show this here". The same page is in
+Settings, and on a new computer the first start asks for it too.
+
+Not everything in it has to lie on this computer. What is only in your Drive looks a little
+fainter and has a small arrow down. A ring shows how far something on its way has come, and
+an arrow up says that it isn't in your Drive yet.
+
+| You want to | Do this |
+|---|---|
+| Play a clip that isn't here | Press Space, or double click it. It plays from your Drive and isn't kept here. |
+| Have it here, also without the internet | "Bring it here", on the right or in the menu |
+| Make room on this computer | "Only in your Drive" in the menu. It leaves this computer, but no other one. |
+| Stop what is coming | Click the × on the card below. What has come already stays. |
+| Copy something out of your Drive | Drag it to another place. It is a copy, and the first one stays in your Drive. To really take it out, use Ctrl+X and Ctrl+V. |
+
+**What stays on this computer** you choose in Settings, on the page "Miracle Drive". The bar at
+the top is your disk. Switch a folder on, and you see at once how much of the disk it takes.
+What doesn't fit can't be switched on, and a part of the disk always stays free. Nothing
+happens until you leave the switches alone for a moment, so you can try things out. Further
+down you can sign out, or move your whole Drive to another disk.
+
+What it promises:
+
+- **Nothing leaves your Drive before all of it has arrived** in the other place. If something in
+  it isn't on this computer, it is fetched first.
+- **It never leaves out something silently.** If your Drive can't be reached, the copy says so.
+- **Throwing something away throws it away on all of your devices.** Here it lies in the Trash, and
+  Undo brings it back on all of them. What was only in your Drive has no Trash, so Files asks first.
+- **It asks before a whole folder of the left side goes,** because that takes everything in it from
+  all of your devices. Moved to another place, such a folder is only copied, and stays in your Drive.
+- **"Only in your Drive" waits** until your Drive has every byte. If a file was changed here and
+  hasn't been sent yet, it stays.
+- **The folder of Miracle Drive itself can't be renamed, moved or thrown away.** Otherwise it
+  wouldn't be found any more.
+
 ### What it promises about your files
 
 - **It asks before it copies, not halfway.** If a file with the same name is there already,
@@ -136,13 +194,26 @@ nobody has to wait for, and does the rest once it has answered.
 | `apps/files/Details.qml` | The right side, and the end of the columns. |
 | `apps/files/Load.qml` | What hangs from the mouse while you drag, and where it would go. `Landing.qml` marks one such place. |
 | `apps/files/plan.js` | The rules without a picture: order, names, sizes, what fits where. |
-| `apps/files/worker.js` | The helper. Beside it: `jobs.js` copies and moves, `folders.js` reads folders and drives, `about.js` finds out what a clip says about itself, `edits.js` and `edits.py` look for the edits that use it. |
+| `apps/files/worker.js` | The helper. Beside it: `jobs.js` copies and moves, `folders.js` reads folders and drives, `about.js` finds out what a clip says about itself (its small picture comes from `apps/pictures.js`), `edits.js` and `edits.py` look for the edits that use it. |
+| `apps/files/cloud.js`, `keep.js` | The helper's part for Miracle Drive. A service of its own (`aquarius-sync`) carries the files to and fro, and `apps/cloud.js` is how a helper asks it. `cloud.js` finds out what is only in your Drive and how far things are, and `keep.js` brings files here or lets them go. In the code it is called "cloud", because a drive is something you plug in. |
+| `apps/files/CloudSign.qml` | The small sign at the end of a row: an arrow, or the ring. |
+| `miracle/SetDrive.qml`, `DriveRoom.qml` | The page "Miracle Drive" in Settings, and the bar and the switches on it. `Drive.qml` starts its helper, `drive.js`, and `drive-plan.js` works out what fits. |
+| `miracle/DriveDoor.qml` | Where somebody signs in. Its helper is `drive-door.js`, and `door-plan.js` has its rules without a picture. `QrCode.qml` draws the code for the phone, and `qr.js` works out its squares. |
+| `apps/files/CloudPage.qml`, `miracle/FirstDrive.qml` | The two halves, signing in and what stays here, in Files and in the first start. |
 | `apps/files/door.js` | Listens when another app says "show me this file". |
 | `session/gnome/miracleos-files` | The command that starts it. |
 
 **The app is a program of its own.** If it ever crashes, the desktop stays, and the other
 way round. So the files in `apps/` may use the look of the desktop (`Look`, `Glyph`, the
 buttons), but not the parts that run it. A check in `tests/test-shell.sh` watches over that.
+
+**The Trash of Miracle Drive** has two ways, and `jobs.js` knows both. If its folder is an ordinary
+one, GNOME puts things into the Trash, as everywhere. In MiracleOS it is a part of the disk by
+itself (a subvolume), so that the hourly snapshots don't keep what has left this computer. From
+there GNOME puts nothing into the Trash. So Files asks the service of Miracle Drive to do it,
+and for Undo it copies things back, which takes no room on that kind of disk. The main folders, the
+ones on the left side, always go through the service: if one is only missing here, the service
+brings it back.
 
 ---
 
@@ -167,6 +238,11 @@ If something goes wrong, `qs log -p files.qml` shows what it said last.
 | `node tests/files-tests.mjs` | The rules in `plan.js` | anywhere with Node |
 | `node tests/files-worker-tests.mjs /dev/shm` | The helper, with real files: copies that are stopped, cards that are pulled out, names that are taken | Linux with `gjs` |
 | `MIRACLE_DRIVES="ciopfs -o use_ino" node tests/files-worker-tests.mjs /dev/shm` | The same, and also a drive that falls asleep. `ciopfs` is a small program that pretends to be a drive, and it can be stopped. | the same, as root |
+| `node tests/files-cloud-tests.mjs`, and the same with `-jobs`, `-safe`, `-keep` and `-trash` before `-tests` | The helper with a Miracle Drive that is pretended (`tests/pretend-cloud.mjs`): what is shown, copying and moving what isn't here, what happens when it breaks off, bringing files here or letting them go, and throwing away and Undo. That last one runs a second time with `/dev/shm` behind it, on a disk where GNOME has no Trash | Linux with `gjs` |
+| `node tests/drive-plan-tests.mjs` | What the bar in Settings shows, and what fits | anywhere with Node |
+| `node tests/drive-helper-tests.mjs` | The switches in Settings, with the same pretended Miracle Drive | Linux with `gjs` |
+| `node tests/drive-door-tests.mjs` | Signing in: with a password, with a phone, with a new account, and with a Drive that isn't there | Linux with `gjs` |
+| `node tests/door-plan-tests.mjs`, `node tests/qr-tests.mjs` | How good a password is and what an address looks like, and whether a phone can read the code | anywhere with Node |
 | `harness/mac-engine/check.sh miracle-apps` | The whole app on the Mac version's own window manager, with a real mouse and real keys. It takes pictures. | in the container, see `harness/mac-engine/README.md` |
 | `harness/mac-engine/installed.sh` | The app on an installed MiracleOS: "Show in folder", two windows, and that GNOME keeps its own | on GitHub, "Installed session" |
 
@@ -182,6 +258,11 @@ If something goes wrong, `qs log -p files.qml` shows what it said last.
 - **A folder says "No answer yet. A drive may be waking up."** Give it ten seconds, and the files come
   by themselves. If they still aren't there after a minute, and nothing is being copied to that drive,
   unplug it and plug it in again.
+- **A clip in Miracle Drive has a small orange "!".** Then it can't be in your Drive, for example
+  because of its name. Click it, and the right side says why. An orange arrow down means that
+  there is no room for it on this computer.
+- **"Offline" beside Miracle Drive** means that your Drive can't be reached now. You can use
+  everything that is here, and what you change is sent later.
 - **The quick look freezes when you close it.** Wait a few seconds, then it goes away by
   itself. It is GNOME's own program (`sushi`), and it can get stuck with clips that are
   very small. Files asks it every second whether it still answers. If it doesn't, and

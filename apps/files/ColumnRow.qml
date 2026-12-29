@@ -32,6 +32,7 @@ Item {
 
     Accessible.role: Accessible.ListItem
     Accessible.name: root.file.name
+    Accessible.description: Words.stands(sign.mark, root.file.folder)
     Accessible.selected: root.on || root.passed
     Accessible.onPressAction: root.view.tapped(root.file, 1, 0)
 
@@ -48,6 +49,7 @@ Item {
         size: 19
         name: Plan.glyphOf(root.file)
         color: root.on ? root.ink : Look.accent
+        opacity: Plan.seenOf(root.file, sign.mark)
     }
     Loader {
         active: !root.file.folder
@@ -61,14 +63,15 @@ Item {
         id: name
         visible: !root.named
         x: 48
-        width: parent.width - x - (root.file.folder ? 28 : 12)
+        width: parent.width - x - (root.file.folder ? 28 : 12) - (sign.visible ? 24 : 0)
         anchors.verticalCenter: parent.verticalCenter
         elide: Text.ElideMiddle
         textFormat: Text.PlainText
         text: Plan.shortName(root.file)
-        color: root.ink
+        color: root.file.away && !root.on ? Look.faint : root.ink
         font { family: Look.words; pixelSize: Look.text; weight: Font.Medium }
     }
+    CloudSign { id: sign; anchors { right: parent.right; rightMargin: root.file.folder ? 28 : 10; verticalCenter: parent.verticalCenter } mark: Worker.markOf(root.file); on: root.on; opacity: root.named ? 0 : 1 }
     Glyph {
         // A folder in the Trash has to come back before it opens.
         visible: root.file.folder && !root.named && !root.view.bin

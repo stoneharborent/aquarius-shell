@@ -4,7 +4,7 @@
 // SettingPage: one page in Settings, with a picture first
 // =============================================================================
 // `picture` is drawn on 320 by 200, with a few words beside it. A page without one
-// has its name on top instead.
+// has its name on top instead, or begins right away if it has no name either.
 // =============================================================================
 import QtQuick
 
@@ -24,6 +24,12 @@ Flickable {
     interactive: contentHeight > height
     clip: true
 
+    // Something on it has unfolded, and all of that is to be seen, or as much as there is room for.
+    function bring(one: Item): void {
+        const top = one.mapToItem(root.contentItem, 0, 0).y;
+        root.contentY = Math.max(0, Math.min(top, Math.max(root.contentY, top + one.height + 12 - root.height)));
+    }
+
     // How far down it goes, when there is more.
     Rectangle {
         parent: root
@@ -40,9 +46,9 @@ Flickable {
     Item {
         id: head
         x: 33
-        y: 20
+        y: height > 0 ? 20 : 14
         width: column.width
-        height: root.picture === null ? 42 : frame.height + 32
+        height: root.picture !== null ? frame.height + 32 : root.title !== "" ? 42 : 0
 
         Text {
             visible: root.picture === null

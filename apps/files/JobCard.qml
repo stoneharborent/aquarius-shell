@@ -66,6 +66,8 @@ Rectangle {
         }
     }
     Rectangle {
+        // What is on its way into Miracle Drive goes on by itself, whatever happens here.
+        visible: root.job.kind !== "send"
         anchors { right: parent.right; rightMargin: 8; top: parent.top; topMargin: 7 }
         width: 26
         height: 26

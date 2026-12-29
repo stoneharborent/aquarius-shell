@@ -11,6 +11,7 @@ say "Settings"
 gsettings set org.gnome.mutter center-new-windows true
 touch /tmp/first.please /tmp/radios.please
 for _ in $(seq 20); do [ -e /tmp/first.ready ] && break; sleep 1; done
+export MIRACLE_DRIVE_PATIENCE=900000    # this machine is slow: only closing Settings tells Drive what was chosen
 start_at 2026-12-26T18:40; settle
 
 at() { press $((137 + $1)) $((58 + $2)); }
@@ -55,6 +56,8 @@ is "it knows which app opens what" '"pictures" in s["settings"]["opens"] or "web
 page battery; shot 18-battery
 page computer; shot 18-computer
 is "it knows this computer" 's["settings"]["computer"] != ""'
+AQ_HOLD=2 hands click 260 143; type_in "miracle drive"
+is "no Miracle Drive on a computer that can't have it" 's["settings"]["page"] != "drive"'
 
 page keys; sleep 3; settle; shot 18-keys
 is "it knows the keyboard" 's["settings"]["keyboard"] != ""'
@@ -89,3 +92,32 @@ at 460 -40; sleep 1       # the bar, so that the pointer is out of the way
 press 23 74; sleep 2
 is "it closes" 's["settings"] == {} and "miracleos-settings" not in apps'
 if pgrep -f miracle/keeper.js > /dev/null; then bad "its helper is still running"; else ok "and its helper is gone"; fi
+
+say "Miracle Drive's page"
+for part in helper door; do
+    if node "${SHELL_DIR}/tests/drive-${part}-tests.mjs"; then ok "its ${part} does what it says"; else bad "something is wrong with its ${part}"; fi
+done
+node "${SHELL_DIR}/harness/mac-engine/pretend-drive.mjs" "${HOME}/Miracle Drive" > "${OUT}/pretend-drive.log" 2>&1 & drive=$!
+sleep 2; page drive; shot 18-drive
+is "it says what stays here, and what doesn't fit" 's["drive"]["state"] == "" and s["drive"]["on"] == ["Drops", "Films", "Story worlds"] and s["drive"]["full"] == ["Exports"]'
+at 875 371; at 875 425; sleep 1; settle; shot 18-drive-films
+is "what doesn't fit stays off, and Films goes" 's["drive"]["on"] == ["Drops", "Story worlds"]'
+if grep -q "POST /keep" "${OUT}/pretend-drive.log"; then bad "Drive was told too early"; else ok "nothing happens yet"; fi
+at 23 31; sleep 2       # it isn't filling the screen now
+if grep -q '^POST /keep .*"keep":false' "${OUT}/pretend-drive.log"; then ok "whoever closes Settings has decided"; else bad "Drive wasn't told: $(cat "${OUT}/pretend-drive.log")"; fi
+if pgrep -f miracle/drive.js > /dev/null; then bad "its helper is still running"; else ok "and its helper is gone"; fi
+kill "${drive}"
+
+say "Signing in to Miracle Drive"
+node "${SHELL_DIR}/harness/mac-engine/pretend-drive.mjs" "${HOME}/Another Miracle Drive" new > "${OUT}/pretend-drive-new.log" 2>&1 & drive=$!
+sleep 2; page drive; sleep 2; settle; shot 18-drive-door
+is "it finds the Drive at home, and has a code for a phone" 's["drive"]["state"] == "out" and s["drive"]["from"] == "aquarius" and s["drive"]["hasCode"]'
+AQ_HOLD=2 hands type "you@example.com" + key Tab + type "nonsense" + key Return; sleep 3; settle; shot 18-drive-door-wrong
+is "a wrong password is noticed" 's["drive"]["state"] == "out" and s["drive"]["wrong"] == "enter"'
+AQ_HOLD=2 hands chord Control a + type "a-good-password" + key Return; sleep 4; settle; shot 18-drive-choose
+is "after the right one it asks what stays here" 's["drive"]["state"] == "" and s["drive"]["on"] == [] and s["drive"]["full"] == ["Exports"]'
+at 875 425; at 842 250; sleep 4; settle; shot 18-drive-chosen
+is "Films does" 's["drive"]["on"] == ["Films"]'
+if grep -q '^POST /choice {"keep":\["[^"]*"\]}' "${OUT}/pretend-drive-new.log"; then ok "and Drive hears it"; else bad "Drive wasn't told: $(cat "${OUT}/pretend-drive-new.log")"; fi
+if grep -q "a-good-password\|nonsense" "${OUT}"/*.log; then bad "a password is in a log"; else ok "no password is in a log"; fi
+at 23 31; sleep 2; kill "${drive}"

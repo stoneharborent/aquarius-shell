@@ -19,6 +19,7 @@ Item {
     property bool ready: false
     property string wrong: ""
     property int odd: 0                     // names that can't be read
+    property bool away: false               // the folder itself is only in Miracle Drive
 
     // How somebody wants to see this folder.
     readonly property var look: Memory.viewOf(root.folder)
@@ -59,6 +60,7 @@ Item {
             root.all = files;
             root.wrong = said.wrong || "";
             root.odd = said.odd || 0;
+            root.away = !!said.away;
             root.ready = !said.more;
         }
         function onChanged(folder: string, files: var, gone: var): void {

@@ -36,6 +36,8 @@ Singleton {
     readonly property bool strong: Desk.strong
     readonly property color ink: root.strong ? (root.day ? "#000000" : "#FFFFFF") : root.day ? "#14212A" : "#EAF1F4"
     readonly property color quiet: root.strong ? (root.day ? "#26343C" : "#DCE6EB") : root.day ? "#4C616D" : "#A9BAC4"
+    // Between the two, for the name of something that isn't on this computer.
+    readonly property color faint: Qt.tint(root.quiet, Qt.alpha(root.ink, 0.4))
     readonly property string ground: root.day ? "#EDF3F5" : "#181F25"
     readonly property color accent: AccentMath.readable(Desk.accent, root.ground)
     // Whatever is switched on or chosen, and the letters on it.
@@ -63,6 +65,15 @@ Singleton {
     readonly property color opened: Qt.alpha(root.day ? root.accent : root.chosen, 0.20)
     readonly property color openedEdge: Qt.alpha(root.day ? root.accent : root.chosen, 0.45)
 
+    // What fills a disk: the system, somebody's other files, and the folders of their Drive. Those
+    // lie side by side, so they go from strong to pale in four steps. By day the ground is pale
+    // too, so they begin darker.
+    readonly property color filled: root.day ? "#6B7F8B" : "#8FA3AF"
+    readonly property color filledToo: root.day ? "#A5B5BE" : "#5D717D"
+    function tone(step: int): color {
+        return root.day && step === 0 ? Qt.tint(Desk.accent, Qt.alpha("#000000", 0.18)) : Qt.tint(Desk.accent, Qt.alpha("#FFFFFF", (root.day ? [0, 0, 0.27, 0.48] : [0, 0.17, 0.42, 0.62])[step]));
+    }
+
     // On the wallpaper itself, which is dark at the top day and night.
     readonly property color scaleInk: "#C6E2EE"
     readonly property color scaleText: root.day ? "#EAF1F4" : "#A9BAC4"
@@ -73,6 +84,9 @@ Singleton {
     readonly property color cardEdge: "#40EAF4F8"
     readonly property color dusk: root.day ? "#800C1217" : "#590C1217"
     readonly property color space: "#05080C"
+    // A code for a phone's camera is always dark on light.
+    readonly property color paper: "#F4FAFC"
+    readonly property color paperInk: "#10181E"
     // As black as the notch of a MacBook, and the red light on it.
     readonly property color notch: "#000000"
     readonly property color recording: "#FF8650"
