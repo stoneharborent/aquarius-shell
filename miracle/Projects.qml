@@ -101,7 +101,7 @@ Singleton {
     readonly property var writer: ["miracle-writer", "aquarius-writer"]
     readonly property var editor: ["miracle-editor", "aquarius-editor"]
     readonly property var files: ["miracleos-files"]
-    readonly property var web: ["org.mozilla.firefox", "firefox"]
+    readonly property var web: ["miracleos-browser", "org.mozilla.firefox", "firefox"]
     readonly property var recorder: ["com.obsproject.Studio"]
     readonly property var notes: ["org.gnome.TextEditor"]
 
@@ -203,11 +203,16 @@ Singleton {
     }
     // What you type goes to the project you went to, not to the other screen.
     function stay(): void {
-        const key = root.current.key, mine = root.windowsOf(key).filter(window => !window.minimized);
-        const right = mine.includes(root.front) || Panels.open !== "" ? null : mine.find(window => window === root.lately[key]) || mine[0];
+        const key = root.current.key, isRight = root.windowsOf(key).some(window => window === root.front && !window.minimized);
+        const right = isRight || Panels.open !== "" ? undefined : root.latest(key);
         root.tell("stay", key, right ? right.title : "nothing to do");
         if (right)
             right.activate();
+    }
+    // The window that was last in front there, or else any that can be seen.
+    function latest(key: string): var {
+        const mine = root.windowsOf(key).filter(window => !window.minimized);
+        return mine.find(window => window === root.lately[key]) || mine[0];
     }
     // When a panel is gone, the engine goes back to the window that was in front
     // before it, and that can be after we chose another. So one more look.
@@ -323,10 +328,23 @@ Singleton {
             root.fetch(key);
         } else if (at !== root.here) {
             root.busy = at;
-            const window = root.windowsOf(key).find(one => !one.minimized);
+            const window = root.latest(key);
             if (window)
                 window.activate();
         }
+    }
+    // For another program, like the browser: goes there, and has the window of this app in front.
+    function visit(key: string, app: string): void {
+        if (!root.all.some(p => p.key === key))
+            return;
+        const mine = root.windowsOf(key).filter(window => window.appId === app);
+        const window = mine.find(one => one === root.lately[key]) || mine[0];
+        if (window)
+            root.lately = Object.assign({}, root.lately, { [key]: window });
+        root.open(key);
+        // With a second screen it may still be on its way there, and then stay() does this.
+        if (window && !root.changing)
+            window.activate();
     }
     // Always to this screen. That is what the wall of projects does.
     function fetch(key: string): void {

@@ -34,6 +34,14 @@ for app in miracleos-settings miracleos-files; do
     printf 'OnlyShowIn=MiracleOS;\n' >> "/usr/share/applications/${app}.desktop"
 done
 install -Dm644 -t /usr/share/applications "${here}/miracleos-mimeapps.list"
+# Our browser is made from the Firefox of this image, and again with every new one.
+firefox=/usr/lib64/firefox
+if [ -x "${firefox}/firefox" ]; then
+    "${from}/apps/browser/app/make.sh" "${firefox}" /usr/lib/miracleos-browser "${shell}/apps/browser"
+    install -m 755 "${gnome}/miracleos-browser" /usr/bin/
+    install -Dm644 -t /usr/share/applications "${gnome}/applications/miracleos-browser.desktop"
+    sed -i 's/^\[Desktop Entry\]$/&\nOnlyShowIn=MiracleOS;/' /usr/share/applications/miracleos-browser.desktop
+fi
 install -Dm644 -t /usr/share/fonts/figtree "${from}"/miracle/art/fonts/Figtree-*.ttf
 fc-cache /usr/share/fonts/figtree
 

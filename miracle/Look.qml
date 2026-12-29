@@ -116,25 +116,30 @@ Singleton {
     FontLoader { source: "art/fonts/Saira-Medium.ttf" }
 
     // --- telling the other apps ----------------------------------------------
-    // Waits a moment, because at the very start the place and the choice are
-    // still being read and the first answer can be the wrong one.
+    // Waits a moment at the very start, because the place and the choice are
+    // still being read and the first answer can be the wrong one. After that the
+    // apps change together with the desktop. The browser reads its colors from
+    // the file below as soon as it hears of this, so the file has to be first.
     onDayChanged: if (!Desk.app) tell.restart()
     onGnomeAccentChanged: if (!Desk.app) tell.restart()
     readonly property string gnomeAccent: AccentMath.gnomeName(Desk.accent)
+    property bool started: false
 
     Timer {
         id: tell
-        interval: 1500
+        interval: root.started ? 260 : 1500
         running: !Desk.app
         onTriggered: {
+            root.started = true;
             const set = ["gsettings", "set", "org.gnome.desktop.interface"];
             Quickshell.execDetached([...set, "color-scheme", root.day ? "default" : "prefer-dark"]);
             Quickshell.execDetached([...set, "accent-color", root.gnomeAccent]);
         }
     }
 
-    // The engine asks for passwords and permissions itself. It reads here what
-    // that should look like: questions.js in session/gnome.
+    // The engine asks for passwords and permissions itself, and the browser is no
+    // QML. Both read here what they should look like: questions.js in session/gnome,
+    // and apps/browser/window/look.mjs.
     function css(c: color): string {
         return "rgba(" + [c.r, c.g, c.b].map(part => Math.round(part * 255)).join(",") + "," + c.a.toFixed(2) + ")";
     }
@@ -142,7 +147,7 @@ Singleton {
         ink: root.css(root.ink), quiet: root.css(root.quiet), pane: root.css(root.asking), edge: root.css(root.sheetEdge),
         field: root.css(root.field), button: root.css(root.pill), lit: root.css(root.lit), accent: root.css(root.accent),
         chosen: root.css(root.chosen), chosenInk: root.css(root.chosenInk), waiting: root.css(Qt.alpha(root.chosen, 0.45)),
-        warning: root.css(root.warning), behind: root.css(Qt.alpha(root.dim, 1))
+        warning: root.css(root.warning), behind: root.css(Qt.alpha(root.dim, 1)), ground: root.css(root.ground), line: root.css(root.line)
     })
     onClothesChanged: if (!Desk.app) dress.restart()
     Timer { id: dress; interval: 200; running: !Desk.app; onTriggered: clothesFile.setText(root.clothes) }

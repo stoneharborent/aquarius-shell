@@ -17,8 +17,9 @@ Singleton {
     id: root
 
     // $1 is the name of the place. Where systemd doesn't look after things (the checks
-    // in a container), the app is simply started.
-    readonly property string own: 'place="$1-$$.scope"; shift
+    // in a container), the app is simply started. The two names would make it listen for
+    // the desktop's memory instead of its own, see session/gnome/miracleos-files.
+    readonly property string own: 'place="$1-$$.scope"; shift; unset MEMORY_PRESSURE_WATCH MEMORY_PRESSURE_WRITE
 [ -S "$XDG_RUNTIME_DIR/systemd/private" ] || exec "$@"
 exec systemd-run --user --scope --quiet --collect --expand-environment=no --slice=app.slice --unit="$place" -- "$@"'
 
