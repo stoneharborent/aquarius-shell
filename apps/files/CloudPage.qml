@@ -80,7 +80,8 @@ Flickable {
             readonly property int size: root.view.height < (pane.width < 560 ? 780 : 624) ? 72 : 104
             width: parent.width
             height: size + 26
-            Shadow { under: icon }
+            // By day the ground is light, and that one would lie on it like dirt.
+            Shadow { under: icon; opacity: Look.day ? 0.25 : 0.8 }
             Image {
                 id: icon
                 anchors.horizontalCenter: parent.horizontalCenter
