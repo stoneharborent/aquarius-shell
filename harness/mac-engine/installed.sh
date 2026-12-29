@@ -184,50 +184,75 @@ last_moments() {    # what the desktop was doing when it fell
 if [ "${ONLY}" = browser ]; then
     at=http://127.0.0.1:8125
     ask() { me systemd-run --user --quiet --pipe --wait --collect timeout 60 "$@"; }
-    hand() { me timeout 30 python3 /harness/more/hands.py "$@"; sleep 1.2; }
+    hand() { me env AQ_HOLD=0.3 timeout 30 python3 /harness/more/hands.py "$@"; sleep 0.8; }
     press() { me timeout 40 python3 /harness/more/press.py "$@"; sleep 1.2; }
     desk() { me miracleos-desktop status | tail -n 1 | cut -c1-700 | sed 's/^/  /'; }
     go() { hand chord Control l + type "$1" + key Return; sleep 3; }
+    # Where the window of an app is: "x y width height".
+    place() { me busctl --user call --json=short org.gnome.Shell /io/github/stoneharborent/Miracle/Pictures io.github.stoneharborent.Miracle.Pictures Windows | python3 -c 'import json, sys
+for one in json.loads(json.load(sys.stdin)["data"][0]):
+    if one["app"] == sys.argv[1]:
+        print(one["x"], one["y"], one["width"], one["height"]); break' "$1"; }
+    where() { read -r x y w h < <(place "$1"; echo 0 0 0 0); echo "  $2: $1 at ${x} ${y}, ${w} by ${h}"; }
+    front() { me miracleos-desktop project short-film "$1"; sleep 2.5; }
     me busctl --user set-property org.a11y.Bus /org/a11y/bus org.a11y.Status IsEnabled b true
     setting miracleos set org.gnome.desktop.interface toolkit-accessibility true
     root -d mac runuser -u tester -- python3 /harness/more/site.py; sleep 2
-    shot b00-desktop
+    # As on a MacBook Neo.
+    me gdctl set --logical-monitor --primary --monitor Meta-0 --scale 2; sleep 8
+    me python3 /harness/more/hands.py stay & sleep 3
+    shot c00-desktop
     say "In a project"
-    ask xdg-open ${at}/index.html; sleep 24; shot b01-first; desk
-    ask xdg-open ${at}/permit.html; sleep 4; shot b02-two
-    press "?"
+    ask xdg-open ${at}/index.html; sleep 24; shot c01-first; where miracleos-browser first
+    ask xdg-open ${at}/permit.html; sleep 4; shot c02-two; desk
     say "What opens over it"
-    press "About this site"; shot b03-lock; hand key Escape
-    press "Short film"; shot b04-menu; hand key Escape
-    hand rightclick 760 480; shot b05-page-menu; hand key Escape
-    hand chord Control l + type cal; shot b06-suggestions; hand key Escape + key Escape
-    hand chord Control f + type sheet; shot b07-find; hand key Escape
-    go ${at}/choose.html; hand key space; shot b08-choose; hand key Escape
+    press "About this site"; shot c03-lock; hand key Escape
+    press "Short film"; shot c04-menu; hand key Escape
+    hand rightclick $((x + 700)) $((y + 460)); shot c05-page-menu; hand key Escape
+    hand chord Control l + type cal; sleep 1; shot c06-suggestions; hand key Escape + key Escape
+    hand chord Control f + type permit; shot c07-find; hand key Escape
+    hand chord Control l + key Tab + key Tab + key Tab; shot c08-tab
+    go ${at}/choose.html; hand key space; sleep 1; shot c09-choose; hand key Escape
     say "Small windows"
-    go ${at}/order.html; hand key Return; sleep 3; shot b09-small; desk
-    press "?" small
-    hand chord Control w
-    go ${at}/place.html; hand key Return; sleep 1; shot b10-asks; hand key Escape
-    say "A download"
-    go ${at}/fetch.html; hand key Return; sleep 3; shot b11-comes
-    ask xdg-open "${home}/Videos"; sleep 14; shot b12-is-here; desk
+    go ${at}/order.html; hand key Return; sleep 3; shot c10-small; hand chord Control w
+    go ${at}/place.html; hand key Return; sleep 1; shot c11-asks; hand key Escape
+    say "A download, while somebody is in Files"
+    go ${at}/fetch.html; hand key Return; sleep 1; shot c12-comes
+    ask xdg-open "${home}/Videos"
+    for n in 1 2 3 4 5 6 7; do sleep 1.5; shot "c13-message-${n}"; done
+    say "Two halves, and the file goes from one to the other"
+    where miracleos-files "before"
+    hand chord Super Right; sleep 1; where miracleos-files "right half"
+    front miracleos-browser; where miracleos-browser "before"
+    hand chord Super Left; sleep 1; where miracleos-browser "left half"; shot c14-halves
+    me env AQ_BEFORE_DROP=1.5 AQ_HOLD=1 timeout 30 python3 /harness/more/hands.py drag $((x + 29)) $((y + h - 75)) 860 420; sleep 3; shot c15-pulled
+    me sh -c 'ls -l ~/Videos ~/Downloads' | sed 's/^/  /'
+    say "How large it is"
+    hand doubleclick $((x + w - 8)) $((y + 26)); sleep 1; where miracleos-browser "a double click on its head"; shot c16-whole
+    hand doubleclick $((x + 214)) $((y + 26)); sleep 1; where miracleos-browser "and another"; shot c17-again
+    press "Fill the screen"; where miracleos-browser "the square"; press "Fill the screen"; where miracleos-browser "and again"; shot c18-square
+    hand chord Super Down; sleep 1; where miracleos-browser "Super Down"
+    hand chord Super Left; sleep 1; where miracleos-browser "Super Left"
+    hand chord Super Down; sleep 1; where miracleos-browser "Super Down"; shot c19-own
+    hand drag $((x + w + 4)) $((y + 300)) $((x + w - 196)) $((y + 300)); sleep 1; where miracleos-browser "its right edge pulled 200 to the left"
+    hand drag $((x + 214)) $((y + 26)) $((x + 264)) $((y + 66)); sleep 1; where miracleos-browser "its head pulled by 50 and 40"; shot c20-moved
+    front miracleos-files; where miracleos-files "the same with Files"
+    hand chord Super Down; sleep 1; where miracleos-files "Super Down"
+    hand chord Super Left; sleep 1; where miracleos-files "Super Left"
+    hand chord Super Down; sleep 1; where miracleos-files "Super Down"
     say "The other pages"
-    me miracleos-desktop project short-film miracleos-browser; sleep 3; shot b13-front
-    go ${at}/permit.pdf; shot b14-pdf
-    go nowhere.invalid; shot b15-nowhere
-    hand chord Control ,; shot b16-settings; hand key Escape
-    hand chord Control h; shot b17-history; hand key Escape
-    hand key F11; sleep 1; shot b18-alone; hand key F11
-    hand chord Control p; sleep 4; shot b19-print; hand key Escape
-    hand chord Super Left; sleep 1; shot b20-left; hand chord Super Down
+    front miracleos-browser; hand chord Super Up; sleep 1; where miracleos-browser "Super Up"
+    go ${at}/permit.pdf; shot c21-pdf
+    go nowhere.invalid; shot c22-nowhere
+    hand chord Control ,; shot c23-settings; hand key Escape
+    hand chord Control h; shot c24-history; hand key Escape
+    hand chord Control p; sleep 4; shot c25-print; hand key Escape
     say "Private"
-    ask miracleos-browser --private-window ${at}/index.html; sleep 6; shot b21-private; desk
-    press "?" private
-    hand chord Control w; sleep 1; shot b22-private-over; desk
+    ask miracleos-browser --private-window ${at}/index.html; sleep 6; shot c26-private; desk
+    hand chord Control w; sleep 1; shot c27-private-over
     say "Another project"
-    me miracleos-desktop project novel miracleos-browser; sleep 6; shot b23-novel; desk
-    ask xdg-open ${at}/order.html; sleep 4; shot b24-novel-page
-    me miracleos-desktop project short-film miracleos-browser; sleep 3; shot b25-back; desk
+    me miracleos-desktop project novel miracleos-browser; sleep 6; shot c28-novel
+    front miracleos-browser; shot c29-back; desk
     say "What it said"
     root mac journalctl -b --no-pager > "${OUT}/journal.txt"
     me journalctl --user -b -t miracleos-browser --no-pager -o cat | sort | uniq -c | sort -rn | head -n 40 | cut -c1-300
