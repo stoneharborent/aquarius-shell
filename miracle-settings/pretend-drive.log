@@ -1,0 +1,3 @@
+ready
+POST /link {"id":"b08f53db-d578-4e95-aa9a-eb0a95c4a1df","prefer":"proxy"}
+POST /keep {"ids":["ac220ea9-6ec0-4ae6-82c4-99445d840f82"],"keep":false}
