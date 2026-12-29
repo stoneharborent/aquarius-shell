@@ -1,0 +1,306 @@
+libmutter-Message: 00:12:49.236: Running GNOME Shell (using mutter 51.2) as a Wayland display server
+libmutter-Message: 00:12:49.256: Created surfaceless renderer without GPU
+libmutter-Message: 00:12:49.267: Added virtual monitor Meta-0
+libmutter-Message: 00:12:49.269: wlr-screencopy: screen capture by Wayland clients allowed
+libmutter-Message: 00:12:49.269: Using Wayland display name 'aq-0'
+GNOME Shell-Message: 00:12:49.493: Registering session with GDM
+GNOME Shell-Message: 00:12:49.498: Error registering session with GDM: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name org.gnome.DisplayManager was not provided by any .service files
+GNOME Shell-Message: 00:12:49.586: GNOME Shell started at Tue Dec 29 2026 00:12:49 GMT-0800 (Pacific Standard Time)
+GNOME Shell-Message: 00:12:49.587: Registering display with GDM
+GNOME Shell-Message: 00:12:49.672: Error registering display with GDM: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name org.gnome.DisplayManager was not provided by any .service files
+
+(gnome-shell:2235): GNOME Shell-CRITICAL **: 00:12:49.675: TypeError: can't access property "join", this._xkbOptions is undefined
+
+Stack trace:
+  _buildOptionsString@resource:///org/gnome/shell/misc/keyboardManager.js:278:25
+  _updateCurrentKeymap@resource:///org/gnome/shell/misc/keyboardManager.js:85:30
+  _doApply@resource:///org/gnome/shell/misc/keyboardManager.js:140:18
+  apply@resource:///org/gnome/shell/misc/keyboardManager.js:162:14
+  activateInputSource@resource:///org/gnome/shell/ui/status/keyboard.js:511:31
+  _callHandlers@resource:///org/gnome/gjs/modules/core/_signals.js:130:42
+  _emit@resource:///org/gnome/gjs/modules/core/_signals.js:119:10
+  activate@resource:///org/gnome/shell/ui/status/keyboard.js:63:14
+  _inputSourcesChanged@resource:///org/gnome/shell/ui/status/keyboard.js:657:33
+  _ibusReadyCallback@resource:///org/gnome/shell/ui/status/keyboard.js:404:14
+  _callHandlers@resource:///org/gnome/gjs/modules/core/_signals.js:130:42
+  _emit@resource:///org/gnome/gjs/modules/core/_signals.js:119:10
+  _updateReadiness@resource:///org/gnome/shell/misc/ibusManager.js:230:14
+  _initPanelService@resource:///org/gnome/shell/misc/ibusManager.js:217:14
+  async*_onConnected@resource:///org/gnome/shell/misc/ibusManager.js:163:14
+  @resource:///org/gnome/shell/ui/init.js:20:20
+  
+GNOME Shell-Message: 00:12:49.677: Failed to register AuthenticationAgent
+
+(gnome-shell:2235): GNOME Shell-WARNING **: 00:12:49.692: Failed to record usage: GDBus.Error:org.freedesktop.DBus.Error.Spawn.ChildExited: Launch helper exited with unknown return code 64
+
+(gnome-shell:2235): GNOME Shell-CRITICAL **: 00:12:49.697: Extension aquarius-keys@stoneharborent.github.io: TypeError: can't access property "addExternalIndicator", Main.panel.statusArea.quickSettings is undefined
+
+Stack trace:
+  enable@file:///usr/share/gnome-shell/extensions/aquarius-keys@stoneharborent.github.io/extension.js:316:9
+  _callExtensionEnable@resource:///org/gnome/shell/ui/extensionSystem.js:268:38
+  loadExtension@resource:///org/gnome/shell/ui/extensionSystem.js:435:32
+  async*_loadExtensions@resource:///org/gnome/shell/ui/extensionSystem.js:762:24
+  async*_enableAllExtensions@resource:///org/gnome/shell/ui/extensionSystem.js:768:48
+  _sessionUpdated@resource:///org/gnome/shell/ui/extensionSystem.js:803:20
+  async*init@resource:///org/gnome/shell/ui/extensionSystem.js:77:14
+  _initializeUI@resource:///org/gnome/shell/ui/main.js:321:22
+  start@resource:///org/gnome/shell/ui/main.js:182:11
+  @resource:///org/gnome/shell/ui/init.js:12:47
+  @resource:///org/gnome/shell/ui/init.js:20:20
+  
+
+(gnome-shell:2235): libmutter-WARNING **: 00:12:50.489: Overwriting existing binding of keysym ff61 with keysym ff61 (keycode 6b).
+
+(gnome-shell:2235): libmutter-WARNING **: 00:12:50.489: Overwriting existing binding of keysym ff61 with keysym ff61 (keycode 6b).
+
+(gnome-shell:2235): libmutter-WARNING **: 00:12:50.489: Overwriting existing binding of keysym 20 with keysym 20 (keycode 41).
+libmutter-Message: 00:13:05.630: wlr-screencopy: grim (pid 2489) is capturing the screen; turn this off with 'gsettings set org.gnome.mutter.wayland allow-screen-capture false'
+libmutter-Message: 00:13:16.191: wlr-screencopy: grim (pid 2519) is capturing the screen; turn this off with 'gsettings set org.gnome.mutter.wayland allow-screen-capture false'
+libmutter-Message: 00:13:17.542: wlr-screencopy: grim (pid 2526) is capturing the screen; turn this off with 'gsettings set org.gnome.mutter.wayland allow-screen-capture false'
+libmutter-Message: 00:13:17.890: wlr-screencopy: grim (pid 2529) is capturing the screen; turn this off with 'gsettings set org.gnome.mutter.wayland allow-screen-capture false'
+libmutter-Message: 00:13:33.243: wlr-screencopy: grim (pid 2608) is capturing the screen; turn this off with 'gsettings set org.gnome.mutter.wayland allow-screen-capture false'
+libmutter-Message: 00:13:33.593: wlr-screencopy: grim (pid 2610) is capturing the screen; turn this off with 'gsettings set org.gnome.mutter.wayland allow-screen-capture false'
+libmutter-Message: 00:13:34.144: wlr-screencopy: grim (pid 2616) is capturing the screen; turn this off with 'gsettings set org.gnome.mutter.wayland allow-screen-capture false'
+libmutter-Message: 00:13:35.496: wlr-screencopy: grim (pid 2623) is capturing the screen; turn this off with 'gsettings set org.gnome.mutter.wayland allow-screen-capture false'
+libmutter-Message: 00:13:45.855: wlr-screencopy: grim (pid 2653) is capturing the screen; turn this off with 'gsettings set org.gnome.mutter.wayland allow-screen-capture false'
+libmutter-Message: 00:13:47.207: wlr-screencopy: grim (pid 2662) is capturing the screen; turn this off with 'gsettings set org.gnome.mutter.wayland allow-screen-capture false'
+libmutter-Message: 00:13:47.556: wlr-screencopy: grim (pid 2665) is capturing the screen; turn this off with 'gsettings set org.gnome.mutter.wayland allow-screen-capture false'
+libmutter-Message: 00:13:58.944: wlr-screencopy: grim (pid 2725) is capturing the screen; turn this off with 'gsettings set org.gnome.mutter.wayland allow-screen-capture false'
+libmutter-Message: 00:13:59.327: wlr-screencopy: grim (pid 2729) is capturing the screen; turn this off with 'gsettings set org.gnome.mutter.wayland allow-screen-capture false'
+libmutter-Message: 00:13:59.833: wlr-screencopy: grim (pid 2731) is capturing the screen; turn this off with 'gsettings set org.gnome.mutter.wayland allow-screen-capture false'
+libmutter-Message: 00:14:01.219: wlr-screencopy: grim (pid 2740) is capturing the screen; turn this off with 'gsettings set org.gnome.mutter.wayland allow-screen-capture false'
+libmutter-Message: 00:14:01.603: wlr-screencopy: grim (pid 2743) is capturing the screen; turn this off with 'gsettings set org.gnome.mutter.wayland allow-screen-capture false'
+libmutter-Message: 00:14:05.391: wlr-screencopy: grim (pid 2758) is capturing the screen; turn this off with 'gsettings set org.gnome.mutter.wayland allow-screen-capture false'
+libmutter-Message: 00:14:06.145: wlr-screencopy: grim (pid 2762) is capturing the screen; turn this off with 'gsettings set org.gnome.mutter.wayland allow-screen-capture false'
+libmutter-Message: 00:14:07.007: wlr-screencopy: grim (pid 2766) is capturing the screen; turn this off with 'gsettings set org.gnome.mutter.wayland allow-screen-capture false'
+libmutter-Message: 00:14:08.763: wlr-screencopy: grim (pid 2775) is capturing the screen; turn this off with 'gsettings set org.gnome.mutter.wayland allow-screen-capture false'
+libmutter-Message: 00:14:09.518: wlr-screencopy: grim (pid 2780) is capturing the screen; turn this off with 'gsettings set org.gnome.mutter.wayland allow-screen-capture false'
+libmutter-Message: 00:14:16.530: wlr-screencopy: grim (pid 2804) is capturing the screen; turn this off with 'gsettings set org.gnome.mutter.wayland allow-screen-capture false'
+libmutter-Message: 00:14:17.284: wlr-screencopy: grim (pid 2806) is capturing the screen; turn this off with 'gsettings set org.gnome.mutter.wayland allow-screen-capture false'
+libmutter-Message: 00:14:20.020: wlr-screencopy: grim (pid 2822) is capturing the screen; turn this off with 'gsettings set org.gnome.mutter.wayland allow-screen-capture false'
+libmutter-Message: 00:14:21.405: wlr-screencopy: grim (pid 2831) is capturing the screen; turn this off with 'gsettings set org.gnome.mutter.wayland allow-screen-capture false'
+libmutter-Message: 00:14:21.788: wlr-screencopy: grim (pid 2834) is capturing the screen; turn this off with 'gsettings set org.gnome.mutter.wayland allow-screen-capture false'
+libmutter-Message: 00:14:23.173: wlr-screencopy: grim (pid 2843) is capturing the screen; turn this off with 'gsettings set org.gnome.mutter.wayland allow-screen-capture false'
+libmutter-Message: 00:14:23.557: wlr-screencopy: grim (pid 2846) is capturing the screen; turn this off with 'gsettings set org.gnome.mutter.wayland allow-screen-capture false'
+libmutter-Message: 00:14:30.224: wlr-screencopy: grim (pid 2869) is capturing the screen; turn this off with 'gsettings set org.gnome.mutter.wayland allow-screen-capture false'
+libmutter-Message: 00:14:30.977: wlr-screencopy: grim (pid 2873) is capturing the screen; turn this off with 'gsettings set org.gnome.mutter.wayland allow-screen-capture false'
+libmutter-Message: 00:14:33.711: wlr-screencopy: grim (pid 2885) is capturing the screen; turn this off with 'gsettings set org.gnome.mutter.wayland allow-screen-capture false'
+libmutter-Message: 00:14:35.097: wlr-screencopy: grim (pid 2892) is capturing the screen; turn this off with 'gsettings set org.gnome.mutter.wayland allow-screen-capture false'
+libmutter-Message: 00:14:35.480: wlr-screencopy: grim (pid 2897) is capturing the screen; turn this off with 'gsettings set org.gnome.mutter.wayland allow-screen-capture false'
+libmutter-Message: 00:14:36.865: wlr-screencopy: grim (pid 2904) is capturing the screen; turn this off with 'gsettings set org.gnome.mutter.wayland allow-screen-capture false'
+libmutter-Message: 00:14:37.248: wlr-screencopy: grim (pid 2909) is capturing the screen; turn this off with 'gsettings set org.gnome.mutter.wayland allow-screen-capture false'
+libmutter-Message: 00:14:42.912: wlr-screencopy: grim (pid 2928) is capturing the screen; turn this off with 'gsettings set org.gnome.mutter.wayland allow-screen-capture false'
+libmutter-Message: 00:14:43.574: wlr-screencopy: grim (pid 2932) is capturing the screen; turn this off with 'gsettings set org.gnome.mutter.wayland allow-screen-capture false'
+libmutter-Message: 00:14:49.729: wlr-screencopy: grim (pid 2947) is capturing the screen; turn this off with 'gsettings set org.gnome.mutter.wayland allow-screen-capture false'
+libmutter-Message: 00:14:52.354: wlr-screencopy: grim (pid 2960) is capturing the screen; turn this off with 'gsettings set org.gnome.mutter.wayland allow-screen-capture false'
+libmutter-Message: 00:14:53.741: wlr-screencopy: grim (pid 2967) is capturing the screen; turn this off with 'gsettings set org.gnome.mutter.wayland allow-screen-capture false'
+libmutter-Message: 00:14:54.124: wlr-screencopy: grim (pid 2972) is capturing the screen; turn this off with 'gsettings set org.gnome.mutter.wayland allow-screen-capture false'
+libmutter-Message: 00:14:54.495: wlr-screencopy: grim (pid 2975) is capturing the screen; turn this off with 'gsettings set org.gnome.mutter.wayland allow-screen-capture false'
+libmutter-Message: 00:14:55.880: wlr-screencopy: grim (pid 2982) is capturing the screen; turn this off with 'gsettings set org.gnome.mutter.wayland allow-screen-capture false'
+libmutter-Message: 00:14:56.263: wlr-screencopy: grim (pid 2987) is capturing the screen; turn this off with 'gsettings set org.gnome.mutter.wayland allow-screen-capture false'
+libmutter-Message: 00:15:01.926: wlr-screencopy: grim (pid 3007) is capturing the screen; turn this off with 'gsettings set org.gnome.mutter.wayland allow-screen-capture false'
+libmutter-Message: 00:15:02.589: wlr-screencopy: grim (pid 3011) is capturing the screen; turn this off with 'gsettings set org.gnome.mutter.wayland allow-screen-capture false'
+libmutter-Message: 00:15:08.744: wlr-screencopy: grim (pid 3026) is capturing the screen; turn this off with 'gsettings set org.gnome.mutter.wayland allow-screen-capture false'
+libmutter-Message: 00:15:11.358: wlr-screencopy: grim (pid 3039) is capturing the screen; turn this off with 'gsettings set org.gnome.mutter.wayland allow-screen-capture false'
+libmutter-Message: 00:15:12.745: wlr-screencopy: grim (pid 3046) is capturing the screen; turn this off with 'gsettings set org.gnome.mutter.wayland allow-screen-capture false'
+libmutter-Message: 00:15:13.128: wlr-screencopy: grim (pid 3049) is capturing the screen; turn this off with 'gsettings set org.gnome.mutter.wayland allow-screen-capture false'
+libmutter-Message: 00:15:13.500: wlr-screencopy: grim (pid 3054) is capturing the screen; turn this off with 'gsettings set org.gnome.mutter.wayland allow-screen-capture false'
+libmutter-Message: 00:15:14.886: wlr-screencopy: grim (pid 3061) is capturing the screen; turn this off with 'gsettings set org.gnome.mutter.wayland allow-screen-capture false'
+libmutter-Message: 00:15:15.272: wlr-screencopy: grim (pid 3066) is capturing the screen; turn this off with 'gsettings set org.gnome.mutter.wayland allow-screen-capture false'
+libmutter-Message: 00:15:20.936: wlr-screencopy: grim (pid 3085) is capturing the screen; turn this off with 'gsettings set org.gnome.mutter.wayland allow-screen-capture false'
+libmutter-Message: 00:15:21.602: wlr-screencopy: grim (pid 3089) is capturing the screen; turn this off with 'gsettings set org.gnome.mutter.wayland allow-screen-capture false'
+libmutter-Message: 00:15:27.790: wlr-screencopy: grim (pid 3104) is capturing the screen; turn this off with 'gsettings set org.gnome.mutter.wayland allow-screen-capture false'
+libmutter-Message: 00:15:30.440: wlr-screencopy: grim (pid 3117) is capturing the screen; turn this off with 'gsettings set org.gnome.mutter.wayland allow-screen-capture false'
+libmutter-Message: 00:15:31.825: wlr-screencopy: grim (pid 3124) is capturing the screen; turn this off with 'gsettings set org.gnome.mutter.wayland allow-screen-capture false'
+libmutter-Message: 00:15:32.209: wlr-screencopy: grim (pid 3129) is capturing the screen; turn this off with 'gsettings set org.gnome.mutter.wayland allow-screen-capture false'
+libmutter-Message: 00:15:32.584: wlr-screencopy: grim (pid 3132) is capturing the screen; turn this off with 'gsettings set org.gnome.mutter.wayland allow-screen-capture false'
+libmutter-Message: 00:15:33.969: wlr-screencopy: grim (pid 3139) is capturing the screen; turn this off with 'gsettings set org.gnome.mutter.wayland allow-screen-capture false'
+libmutter-Message: 00:15:34.352: wlr-screencopy: grim (pid 3144) is capturing the screen; turn this off with 'gsettings set org.gnome.mutter.wayland allow-screen-capture false'
+libmutter-Message: 00:15:38.135: wlr-screencopy: grim (pid 3163) is capturing the screen; turn this off with 'gsettings set org.gnome.mutter.wayland allow-screen-capture false'
+libmutter-Message: 00:15:38.886: wlr-screencopy: grim (pid 3167) is capturing the screen; turn this off with 'gsettings set org.gnome.mutter.wayland allow-screen-capture false'
+libmutter-Message: 00:15:40.429: wlr-screencopy: grim (pid 3179) is capturing the screen; turn this off with 'gsettings set org.gnome.mutter.wayland allow-screen-capture false'
+libmutter-Message: 00:15:41.814: wlr-screencopy: grim (pid 3186) is capturing the screen; turn this off with 'gsettings set org.gnome.mutter.wayland allow-screen-capture false'
+libmutter-Message: 00:15:42.198: wlr-screencopy: grim (pid 3189) is capturing the screen; turn this off with 'gsettings set org.gnome.mutter.wayland allow-screen-capture false'
+libmutter-Message: 00:15:42.244: ext-session-lock: session locked by quickshell (pid 2535)
+libmutter-Message: 00:15:46.104: wlr-screencopy: grim (pid 3206) is capturing the screen; turn this off with 'gsettings set org.gnome.mutter.wayland allow-screen-capture false'
+libmutter-Message: 00:15:46.972: wlr-screencopy: grim (pid 3210) is capturing the screen; turn this off with 'gsettings set org.gnome.mutter.wayland allow-screen-capture false'
+
+(gnome-shell:2235): Clutter-CRITICAL **: 00:15:47.466: clutter_actor_get_x: assertion 'CLUTTER_IS_ACTOR (self)' failed
+
+(gnome-shell:2235): Clutter-CRITICAL **: 00:15:47.466: clutter_actor_get_y: assertion 'CLUTTER_IS_ACTOR (self)' failed
+
+(gnome-shell:2235): Clutter-CRITICAL **: 00:15:47.466: clutter_actor_get_x: assertion 'CLUTTER_IS_ACTOR (self)' failed
+
+(gnome-shell:2235): Clutter-CRITICAL **: 00:15:47.466: clutter_actor_get_y: assertion 'CLUTTER_IS_ACTOR (self)' failed
+
+(gnome-shell:2235): Clutter-CRITICAL **: 00:15:48.316: clutter_actor_get_x: assertion 'CLUTTER_IS_ACTOR (self)' failed
+
+(gnome-shell:2235): Clutter-CRITICAL **: 00:15:48.316: clutter_actor_get_y: assertion 'CLUTTER_IS_ACTOR (self)' failed
+
+(gnome-shell:2235): Clutter-CRITICAL **: 00:15:48.316: clutter_actor_get_x: assertion 'CLUTTER_IS_ACTOR (self)' failed
+
+(gnome-shell:2235): Clutter-CRITICAL **: 00:15:48.316: clutter_actor_get_y: assertion 'CLUTTER_IS_ACTOR (self)' failed
+
+(gnome-shell:2235): Clutter-CRITICAL **: 00:15:49.048: clutter_actor_get_x: assertion 'CLUTTER_IS_ACTOR (self)' failed
+
+(gnome-shell:2235): Clutter-CRITICAL **: 00:15:49.048: clutter_actor_get_y: assertion 'CLUTTER_IS_ACTOR (self)' failed
+
+(gnome-shell:2235): Clutter-CRITICAL **: 00:15:49.048: clutter_actor_get_x: assertion 'CLUTTER_IS_ACTOR (self)' failed
+
+(gnome-shell:2235): Clutter-CRITICAL **: 00:15:49.048: clutter_actor_get_y: assertion 'CLUTTER_IS_ACTOR (self)' failed
+
+(gnome-shell:2235): Clutter-CRITICAL **: 00:15:49.332: clutter_actor_get_x: assertion 'CLUTTER_IS_ACTOR (self)' failed
+
+(gnome-shell:2235): Clutter-CRITICAL **: 00:15:49.332: clutter_actor_get_y: assertion 'CLUTTER_IS_ACTOR (self)' failed
+
+(gnome-shell:2235): Clutter-CRITICAL **: 00:15:49.332: clutter_actor_get_x: assertion 'CLUTTER_IS_ACTOR (self)' failed
+
+(gnome-shell:2235): Clutter-CRITICAL **: 00:15:49.332: clutter_actor_get_y: assertion 'CLUTTER_IS_ACTOR (self)' failed
+
+(gnome-shell:2235): Clutter-CRITICAL **: 00:15:49.433: clutter_actor_get_x: assertion 'CLUTTER_IS_ACTOR (self)' failed
+
+(gnome-shell:2235): Clutter-CRITICAL **: 00:15:49.433: clutter_actor_get_y: assertion 'CLUTTER_IS_ACTOR (self)' failed
+
+(gnome-shell:2235): Clutter-CRITICAL **: 00:15:49.433: clutter_actor_get_x: assertion 'CLUTTER_IS_ACTOR (self)' failed
+
+(gnome-shell:2235): Clutter-CRITICAL **: 00:15:49.433: clutter_actor_get_y: assertion 'CLUTTER_IS_ACTOR (self)' failed
+
+(gnome-shell:2235): Clutter-CRITICAL **: 00:15:49.533: clutter_actor_get_x: assertion 'CLUTTER_IS_ACTOR (self)' failed
+
+(gnome-shell:2235): Clutter-CRITICAL **: 00:15:49.533: clutter_actor_get_y: assertion 'CLUTTER_IS_ACTOR (self)' failed
+
+(gnome-shell:2235): Clutter-CRITICAL **: 00:15:49.533: clutter_actor_get_x: assertion 'CLUTTER_IS_ACTOR (self)' failed
+
+(gnome-shell:2235): Clutter-CRITICAL **: 00:15:49.533: clutter_actor_get_y: assertion 'CLUTTER_IS_ACTOR (self)' failed
+
+(gnome-shell:2235): Clutter-CRITICAL **: 00:15:54.474: clutter_actor_get_x: assertion 'CLUTTER_IS_ACTOR (self)' failed
+
+(gnome-shell:2235): Clutter-CRITICAL **: 00:15:54.474: clutter_actor_get_y: assertion 'CLUTTER_IS_ACTOR (self)' failed
+
+(gnome-shell:2235): Clutter-CRITICAL **: 00:15:54.474: clutter_actor_get_x: assertion 'CLUTTER_IS_ACTOR (self)' failed
+
+(gnome-shell:2235): Clutter-CRITICAL **: 00:15:54.474: clutter_actor_get_y: assertion 'CLUTTER_IS_ACTOR (self)' failed
+libmutter-Message: 00:16:04.020: wlr-screencopy: grim (pid 3266) is capturing the screen; turn this off with 'gsettings set org.gnome.mutter.wayland allow-screen-capture false'
+
+(gnome-shell:2235): Clutter-CRITICAL **: 00:16:05.333: clutter_actor_get_x: assertion 'CLUTTER_IS_ACTOR (self)' failed
+
+(gnome-shell:2235): Clutter-CRITICAL **: 00:16:05.333: clutter_actor_get_y: assertion 'CLUTTER_IS_ACTOR (self)' failed
+
+(gnome-shell:2235): Clutter-CRITICAL **: 00:16:05.333: clutter_actor_get_x: assertion 'CLUTTER_IS_ACTOR (self)' failed
+
+(gnome-shell:2235): Clutter-CRITICAL **: 00:16:05.333: clutter_actor_get_y: assertion 'CLUTTER_IS_ACTOR (self)' failed
+
+(gnome-shell:2235): Clutter-CRITICAL **: 00:16:05.434: clutter_actor_get_x: assertion 'CLUTTER_IS_ACTOR (self)' failed
+
+(gnome-shell:2235): Clutter-CRITICAL **: 00:16:05.434: clutter_actor_get_y: assertion 'CLUTTER_IS_ACTOR (self)' failed
+
+(gnome-shell:2235): Clutter-CRITICAL **: 00:16:05.434: clutter_actor_get_x: assertion 'CLUTTER_IS_ACTOR (self)' failed
+
+(gnome-shell:2235): Clutter-CRITICAL **: 00:16:05.434: clutter_actor_get_y: assertion 'CLUTTER_IS_ACTOR (self)' failed
+
+(gnome-shell:2235): Clutter-CRITICAL **: 00:16:05.535: clutter_actor_get_x: assertion 'CLUTTER_IS_ACTOR (self)' failed
+
+(gnome-shell:2235): Clutter-CRITICAL **: 00:16:05.535: clutter_actor_get_y: assertion 'CLUTTER_IS_ACTOR (self)' failed
+
+(gnome-shell:2235): Clutter-CRITICAL **: 00:16:05.535: clutter_actor_get_x: assertion 'CLUTTER_IS_ACTOR (self)' failed
+
+(gnome-shell:2235): Clutter-CRITICAL **: 00:16:05.535: clutter_actor_get_y: assertion 'CLUTTER_IS_ACTOR (self)' failed
+
+(gnome-shell:2235): Clutter-CRITICAL **: 00:16:05.636: clutter_actor_get_x: assertion 'CLUTTER_IS_ACTOR (self)' failed
+
+(gnome-shell:2235): Clutter-CRITICAL **: 00:16:05.636: clutter_actor_get_y: assertion 'CLUTTER_IS_ACTOR (self)' failed
+
+(gnome-shell:2235): Clutter-CRITICAL **: 00:16:05.636: clutter_actor_get_x: assertion 'CLUTTER_IS_ACTOR (self)' failed
+
+(gnome-shell:2235): Clutter-CRITICAL **: 00:16:05.636: clutter_actor_get_y: assertion 'CLUTTER_IS_ACTOR (self)' failed
+
+(gnome-shell:2235): Clutter-CRITICAL **: 00:16:05.736: clutter_actor_get_x: assertion 'CLUTTER_IS_ACTOR (self)' failed
+
+(gnome-shell:2235): Clutter-CRITICAL **: 00:16:05.736: clutter_actor_get_y: assertion 'CLUTTER_IS_ACTOR (self)' failed
+
+(gnome-shell:2235): Clutter-CRITICAL **: 00:16:05.736: clutter_actor_get_x: assertion 'CLUTTER_IS_ACTOR (self)' failed
+
+(gnome-shell:2235): Clutter-CRITICAL **: 00:16:05.736: clutter_actor_get_y: assertion 'CLUTTER_IS_ACTOR (self)' failed
+
+(gnome-shell:2235): Clutter-CRITICAL **: 00:16:05.837: clutter_actor_get_x: assertion 'CLUTTER_IS_ACTOR (self)' failed
+
+(gnome-shell:2235): Clutter-CRITICAL **: 00:16:05.837: clutter_actor_get_y: assertion 'CLUTTER_IS_ACTOR (self)' failed
+
+(gnome-shell:2235): Clutter-CRITICAL **: 00:16:05.837: clutter_actor_get_x: assertion 'CLUTTER_IS_ACTOR (self)' failed
+
+(gnome-shell:2235): Clutter-CRITICAL **: 00:16:05.837: clutter_actor_get_y: assertion 'CLUTTER_IS_ACTOR (self)' failed
+
+(gnome-shell:2235): Clutter-CRITICAL **: 00:16:05.938: clutter_actor_get_x: assertion 'CLUTTER_IS_ACTOR (self)' failed
+
+(gnome-shell:2235): Clutter-CRITICAL **: 00:16:05.938: clutter_actor_get_y: assertion 'CLUTTER_IS_ACTOR (self)' failed
+
+(gnome-shell:2235): Clutter-CRITICAL **: 00:16:05.938: clutter_actor_get_x: assertion 'CLUTTER_IS_ACTOR (self)' failed
+
+(gnome-shell:2235): Clutter-CRITICAL **: 00:16:05.938: clutter_actor_get_y: assertion 'CLUTTER_IS_ACTOR (self)' failed
+
+(gnome-shell:2235): Clutter-CRITICAL **: 00:16:06.039: clutter_actor_get_x: assertion 'CLUTTER_IS_ACTOR (self)' failed
+
+(gnome-shell:2235): Clutter-CRITICAL **: 00:16:06.039: clutter_actor_get_y: assertion 'CLUTTER_IS_ACTOR (self)' failed
+
+(gnome-shell:2235): Clutter-CRITICAL **: 00:16:06.039: clutter_actor_get_x: assertion 'CLUTTER_IS_ACTOR (self)' failed
+
+(gnome-shell:2235): Clutter-CRITICAL **: 00:16:06.039: clutter_actor_get_y: assertion 'CLUTTER_IS_ACTOR (self)' failed
+
+(gnome-shell:2235): Clutter-CRITICAL **: 00:16:06.139: clutter_actor_get_x: assertion 'CLUTTER_IS_ACTOR (self)' failed
+
+(gnome-shell:2235): Clutter-CRITICAL **: 00:16:06.139: clutter_actor_get_y: assertion 'CLUTTER_IS_ACTOR (self)' failed
+
+(gnome-shell:2235): Clutter-CRITICAL **: 00:16:06.139: clutter_actor_get_x: assertion 'CLUTTER_IS_ACTOR (self)' failed
+
+(gnome-shell:2235): Clutter-CRITICAL **: 00:16:06.139: clutter_actor_get_y: assertion 'CLUTTER_IS_ACTOR (self)' failed
+
+(gnome-shell:2235): Clutter-CRITICAL **: 00:16:06.240: clutter_actor_get_x: assertion 'CLUTTER_IS_ACTOR (self)' failed
+
+(gnome-shell:2235): Clutter-CRITICAL **: 00:16:06.240: clutter_actor_get_y: assertion 'CLUTTER_IS_ACTOR (self)' failed
+
+(gnome-shell:2235): Clutter-CRITICAL **: 00:16:06.240: clutter_actor_get_x: assertion 'CLUTTER_IS_ACTOR (self)' failed
+
+(gnome-shell:2235): Clutter-CRITICAL **: 00:16:06.240: clutter_actor_get_y: assertion 'CLUTTER_IS_ACTOR (self)' failed
+
+(gnome-shell:2235): Clutter-CRITICAL **: 00:16:06.341: clutter_actor_get_x: assertion 'CLUTTER_IS_ACTOR (self)' failed
+
+(gnome-shell:2235): Clutter-CRITICAL **: 00:16:06.341: clutter_actor_get_y: assertion 'CLUTTER_IS_ACTOR (self)' failed
+
+(gnome-shell:2235): Clutter-CRITICAL **: 00:16:06.341: clutter_actor_get_x: assertion 'CLUTTER_IS_ACTOR (self)' failed
+
+(gnome-shell:2235): Clutter-CRITICAL **: 00:16:06.341: clutter_actor_get_y: assertion 'CLUTTER_IS_ACTOR (self)' failed
+
+(gnome-shell:2235): Clutter-CRITICAL **: 00:16:06.442: clutter_actor_get_x: assertion 'CLUTTER_IS_ACTOR (self)' failed
+
+(gnome-shell:2235): Clutter-CRITICAL **: 00:16:06.442: clutter_actor_get_y: assertion 'CLUTTER_IS_ACTOR (self)' failed
+
+(gnome-shell:2235): Clutter-CRITICAL **: 00:16:06.442: clutter_actor_get_x: assertion 'CLUTTER_IS_ACTOR (self)' failed
+
+(gnome-shell:2235): Clutter-CRITICAL **: 00:16:06.442: clutter_actor_get_y: assertion 'CLUTTER_IS_ACTOR (self)' failed
+
+(gnome-shell:2235): Clutter-CRITICAL **: 00:16:06.542: clutter_actor_get_x: assertion 'CLUTTER_IS_ACTOR (self)' failed
+
+(gnome-shell:2235): Clutter-CRITICAL **: 00:16:06.542: clutter_actor_get_y: assertion 'CLUTTER_IS_ACTOR (self)' failed
+
+(gnome-shell:2235): Clutter-CRITICAL **: 00:16:06.542: clutter_actor_get_x: assertion 'CLUTTER_IS_ACTOR (self)' failed
+
+(gnome-shell:2235): Clutter-CRITICAL **: 00:16:06.542: clutter_actor_get_y: assertion 'CLUTTER_IS_ACTOR (self)' failed
+
+(gnome-shell:2235): Clutter-CRITICAL **: 00:16:06.643: clutter_actor_get_x: assertion 'CLUTTER_IS_ACTOR (self)' failed
+
+(gnome-shell:2235): Clutter-CRITICAL **: 00:16:06.643: clutter_actor_get_y: assertion 'CLUTTER_IS_ACTOR (self)' failed
+
+(gnome-shell:2235): Clutter-CRITICAL **: 00:16:06.643: clutter_actor_get_x: assertion 'CLUTTER_IS_ACTOR (self)' failed
+
+(gnome-shell:2235): Clutter-CRITICAL **: 00:16:06.643: clutter_actor_get_y: assertion 'CLUTTER_IS_ACTOR (self)' failed
+
+(gnome-shell:2235): Clutter-CRITICAL **: 00:16:11.577: clutter_actor_get_x: assertion 'CLUTTER_IS_ACTOR (self)' failed
+
+(gnome-shell:2235): Clutter-CRITICAL **: 00:16:11.577: clutter_actor_get_y: assertion 'CLUTTER_IS_ACTOR (self)' failed
+
+(gnome-shell:2235): Clutter-CRITICAL **: 00:16:11.577: clutter_actor_get_x: assertion 'CLUTTER_IS_ACTOR (self)' failed
+
+(gnome-shell:2235): Clutter-CRITICAL **: 00:16:11.577: clutter_actor_get_y: assertion 'CLUTTER_IS_ACTOR (self)' failed
+libmutter-Message: 00:16:11.641: ext-session-lock: session unlocked
+libmutter-Message: 00:16:12.670: wlr-screencopy: grim (pid 3306) is capturing the screen; turn this off with 'gsettings set org.gnome.mutter.wayland allow-screen-capture false'
+** Message: 00:16:12.810: Shutting down GNOME Shell

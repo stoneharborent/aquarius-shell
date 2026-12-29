@@ -1,0 +1,20 @@
+  INFO: Launching config: "/shell/files.qml"
+  INFO: Shell ID: "3c2dc2a314082af9887d6f318560534b" Path ID "3c2dc2a314082af9887d6f318560534b"
+  INFO: Saving logs to "/tmp/aq-run.ASCQdy/quickshell/by-id/k510nqsqt/log.qslog"
+  INFO: Configuration Loaded
+  WARN qt.qpa.services: Failed to register with host portal QDBusError("org.freedesktop.portal.Error.Failed", "Could not register app ID: Connection already associated with an application ID")
+  WARN: Ignoring sourceSize request for image url that came from grabToImage. Use the targetSize parameter of the grabToImage() function instead.
+  WARN: Ignoring sourceSize request for image url that came from grabToImage. Use the targetSize parameter of the grabToImage() function instead.
+  WARN: Ignoring sourceSize request for image url that came from grabToImage. Use the targetSize parameter of the grabToImage() function instead.
+  WARN: Ignoring sourceSize request for image url that came from grabToImage. Use the targetSize parameter of the grabToImage() function instead.
+  WARN: Ignoring sourceSize request for image url that came from grabToImage. Use the targetSize parameter of the grabToImage() function instead.
+  INFO: Launching config: "/shell/files.qml"
+  INFO: Shell ID: "3c2dc2a314082af9887d6f318560534b" Path ID "3c2dc2a314082af9887d6f318560534b"
+  INFO: Saving logs to "/tmp/aq-run.ASCQdy/quickshell/by-id/kf3w2rsqt/log.qslog"
+  INFO: Configuration Loaded
+  WARN qt.qpa.services: Failed to register with host portal QDBusError("org.freedesktop.portal.Error.Failed", "Could not register app ID: Connection already associated with an application ID")
+  INFO: Launching config: "/shell/files.qml"
+  INFO: Shell ID: "3c2dc2a314082af9887d6f318560534b" Path ID "3c2dc2a314082af9887d6f318560534b"
+  INFO: Saving logs to "/tmp/aq-run.ASCQdy/quickshell/by-id/0k3h3rsqt/log.qslog"
+  INFO: Configuration Loaded
+  WARN qt.qpa.services: Failed to register with host portal QDBusError("org.freedesktop.portal.Error.Failed", "Could not register app ID: Connection already associated with an application ID")

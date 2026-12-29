@@ -1,0 +1,31 @@
+2026-12-29 00:10:59.574  INFO: Launching config: "/shell/miracle.qml"
+2026-12-29 00:10:59.575  INFO: Shell ID: "942c29fad6edcf58cd000aa6a043e051" Path ID "942c29fad6edcf58cd000aa6a043e051"
+2026-12-29 00:10:59.629  INFO: Saving logs to "/tmp/aq-run.UPugxj/quickshell/by-id/teb2ssqt/log.qslog"
+2026-12-29 00:10:59.858 ERROR quickshell.network: Network will not work. Could not find an available backend.
+2026-12-29 00:10:59.886  INFO: Configuration Loaded
+2026-12-29 00:10:59.890  WARN scene: QML FileView at @services/FocusState.qml[195:5]: Read of /var/home/tester/.local/state/quickshell/by-shell/942c29fad6edcf58cd000aa6a043e051/focus.json failed: File does not exist.
+2026-12-29 00:10:59.915 ERROR quickshell.wayland.buffer.dmabuf: Failed to query render formats: No GL context.
+2026-12-29 00:10:59.915  WARN quickshell.wayland.buffer: Render format initialization failed. All buffers will fall back to SHM.
+2026-12-29 00:10:59.925  WARN qt.qpa.services: Failed to register with host portal QDBusError("org.freedesktop.portal.Error.Failed", "Could not register app ID: Connection already associated with an application ID")
+2026-12-29 00:11:14.404  WARN quickshell.dbus.objectmanager: Failed to create DBusObjectManagerInterface for "org.bluez" "/" : QDBusError("", "")
+2026-12-29 00:16:23.953  WARN: Process failed to start, likely because the binary could not be found. Command: QList("brightnessctl", "-m", "-c", "backlight", "info")
+2026-12-29 00:22:05.146  INFO: Launching config: "/shell/miracle.qml"
+2026-12-29 00:22:05.146  INFO: Shell ID: "942c29fad6edcf58cd000aa6a043e051" Path ID "942c29fad6edcf58cd000aa6a043e051"
+2026-12-29 00:22:05.198  INFO: Saving logs to "/tmp/aq-run.UPugxj/quickshell/by-id/re2tkssqt/log.qslog"
+2026-12-29 00:22:05.404 ERROR quickshell.network: Network will not work. Could not find an available backend.
+2026-12-29 00:22:05.433  INFO: Configuration Loaded
+2026-12-29 00:22:05.465 ERROR quickshell.wayland.buffer.dmabuf: Failed to query render formats: No GL context.
+2026-12-29 00:22:05.465  WARN quickshell.wayland.buffer: Render format initialization failed. All buffers will fall back to SHM.
+2026-12-29 00:22:05.476  WARN qt.qpa.services: Failed to register with host portal QDBusError("org.freedesktop.portal.Error.Failed", "Could not register app ID: Connection already associated with an application ID")
+2026-12-29 00:22:17.153  WARN quickshell.dbus.objectmanager: Failed to create DBusObjectManagerInterface for "org.bluez" "/" : QDBusError("", "")
+2026-12-29 00:22:20.080  INFO: Launching config: "/shell/miracle.qml"
+2026-12-29 00:22:20.080  INFO: Shell ID: "942c29fad6edcf58cd000aa6a043e051" Path ID "942c29fad6edcf58cd000aa6a043e051"
+2026-12-29 00:22:20.133  INFO: Saving logs to "/tmp/aq-run.UPugxj/quickshell/by-id/fh28lssqt/log.qslog"
+2026-12-29 00:22:20.333 ERROR quickshell.network: Network will not work. Could not find an available backend.
+2026-12-29 00:22:20.361  INFO: Configuration Loaded
+2026-12-29 00:22:20.385 ERROR quickshell.wayland.buffer.dmabuf: Failed to query render formats: No GL context.
+2026-12-29 00:22:20.385  WARN quickshell.wayland.buffer: Render format initialization failed. All buffers will fall back to SHM.
+2026-12-29 00:22:20.397  WARN qt.qpa.services: Failed to register with host portal QDBusError("org.freedesktop.portal.Error.Failed", "Could not register app ID: Connection already associated with an application ID")
+2026-12-29 00:22:32.085  WARN quickshell.dbus.objectmanager: Failed to create DBusObjectManagerInterface for "org.bluez" "/" : QDBusError("", "")
+2026-12-29 00:23:12.025  WARN: Process failed to start, likely because the binary could not be found. Command: QList("brightnessctl", "-m", "-c", "backlight", "info")
+2026-12-29 00:25:54.736  WARN qml: desktop.json could not be read: JSON.parse: Parse error
