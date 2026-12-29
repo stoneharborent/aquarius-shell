@@ -106,6 +106,7 @@ export class Sync {
     }
     watch(window) {
         this.pages.watch(window);
+        this.visits.watch(window);
         window.addEventListener("activate", () => this.now());
     }
     async end() {

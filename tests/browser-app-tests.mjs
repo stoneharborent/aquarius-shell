@@ -222,6 +222,7 @@ try {
     await wait(Math.max(0, 15000 - (Date.now() - began)));
     const FOR = {
         "duckduckgo.com": "the search from above", "addons.mozilla.org": "Bitwarden", "firefox.settings.services.mozilla.com": "lists of trackers and of certificates that count no more",
+        "firefox-settings-attachments.cdn.mozilla.net": "the same lists", "content-signature-2.cdn.mozilla.net": "whether they really come from Mozilla",
         "safebrowsing.googleapis.com": "lists of dangerous sites", "shavar.services.mozilla.com": "lists of trackers",
         "aus5.mozilla.org": "what plays protected video", "update.googleapis.com": "what plays protected video", "ciscobinary.openh264.org": "the video in calls",
     };

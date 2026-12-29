@@ -98,7 +98,7 @@ found, the reader for PDFs. A website keeps its own colors, and doesn't get to k
 |---|---|
 | Open pages and tab groups | What you open on the phone is here too. It loads when you look at it, so twenty pages from the phone don't slow anything down. |
 | Favorites | The same ones, in the same order. |
-| History | A page you saw on the phone is found here when you type a piece of its name. |
+| History | A page you saw on the phone is found here when you type a piece of its name. Some pages give themselves another address as soon as they are there, and every search with DuckDuckGo does. Then only the last address is written down, so that the page isn't there twice. |
 | Settings | The search engine, whether trackers are blocked, the sites where you let them in, the zoom you gave a site, and Enhanced Security. |
 | Passwords | They are in Bitwarden, and Bitwarden keeps them in your box. The browser itself never saves one. |
 
@@ -199,7 +199,7 @@ it does at once for that check.
 | your box | what is the same on every device |
 | `addons.mozilla.org` | Bitwarden, once, when your box has a place for passwords, and its updates (`versioncheck-bg.addons.mozilla.org`) |
 | `api.bitwarden.com` | Bitwarden itself, once, in the moment it is installed. After that it only asks your box. |
-| `firefox.settings.services.mozilla.com`, `shavar.services.mozilla.com` | the lists of trackers, and of certificates that don't count any more |
+| `firefox.settings.services.mozilla.com`, and two that belong to it: `firefox-settings-attachments.cdn.mozilla.net` and `content-signature-2.cdn.mozilla.net`. Also `shavar.services.mozilla.com` | the lists of trackers, and of certificates that don't count any more |
 | `safebrowsing.googleapis.com` | the list of dangerous sites. The browser compares addresses with its own copy. Only when one looks like a match does it ask Google, and then with a short code that stands for many addresses. |
 | `aus5.mozilla.org`, `ciscobinary.openh264.org` | the part that plays the video in calls |
 | `update.googleapis.com`, and the server of Google's that it names, like `dl.google.com` or `www.google.com` | the part that plays protected video, once. On a Mac there is none yet. |
@@ -319,5 +319,10 @@ that Mozilla has signed. **The real one was tried by hand** on December 28, 2026
 passwords. It came by itself after the sign-in, kept a password in the box, filled it in
 again, also in a private window, and made a passkey. In the finished window all of that was
 tried once more with version 2026.11.2, and signing in with that passkey, too.
+
+**The whole browser was tried by hand on the test Mac,** four times, and the last time with
+internet: a search, Wikipedia, Vimeo, Google's sign-in, and pages with many ads. Bitwarden as
+Mozilla has signed it came by itself from Mozilla's website, two seconds after the sign-in.
+YouTube takes that test Mac for a robot, so nothing was played there.
 
 **Not tried yet:** a real Mac and a real box.

@@ -27,10 +27,15 @@ function check(what, found, wanted) {
     }
 }
 
-// A few pages to go to. "/letter" doesn't want to be left.
+// A few pages to go to. "/letter" doesn't want to be left, and some give themselves another address.
+const PAGES = {
+    letter: "<textarea></textarea><script>onbeforeunload = event => event.preventDefault()</script>",
+    find: "<script>history.replaceState(null, '', location.href + '&more=1')</script>", gate: "<script>history.replaceState(null, '', '/garden')</script>",
+    old: "<script>location.replace('/new')</script>", slides: "<script>history.pushState(null, '', '/slides?2')</script>",
+};
 const site = createServer((request, answer) => {
     const name = decodeURIComponent(request.url.slice(1).replace(/\?.*/, ""));
-    answer.writeHead(200, { "Content-Type": "text/html" }).end(`<title>${name}</title><p>${name}</p>${name === "letter" ? "<textarea></textarea><script>onbeforeunload = event => event.preventDefault()</script>" : ""}`);
+    answer.writeHead(200, { "Content-Type": "text/html" }).end(`<title>${name}</title><p>${name}</p>${PAGES[name] ?? ""}`);
 });
 await new Promise(ready => site.listen(0, "127.0.0.1", ready));
 site.unref();
@@ -73,13 +78,13 @@ const state = () => firefox.run(() => ChromeUtils.importESModule("resource://mir
 // What the window shows. A page that sleeps stands in brackets.
 const strip = () => firefox.run(() => gBrowser.visibleTabs.map(tab => tab.linkedPanel ? tab.label : `(${tab.label})`));
 const onPhone = group => r.sessionOf(phone.book).tabs.filter(tab => tab.group === group && tab.url.startsWith(web)).map(({ title, url }) => [title, url.replace(web, "")]);
-const go = (address, fresh = false) => firefox.run(async (address, fresh) => {
+const go = (address, fresh = false, until = address) => firefox.run(async (address, fresh, until) => {
     const tab = fresh ? gBrowser.addTrustedTab("about:blank") : gBrowser.selectedTab;
     gBrowser.selectedTab = tab;
     tab.linkedBrowser.fixupAndLoadURIString(address, { triggeringPrincipal: Services.scriptSecurityManager.getSystemPrincipal() });
-    while (tab.linkedBrowser.currentURI.spec !== address || tab.hasAttribute("busy") || tab.linkedBrowser.contentTitle === "")
+    while (tab.linkedBrowser.currentURI.spec !== until || tab.hasAttribute("busy") || tab.linkedBrowser.contentTitle === "")
         await new Promise(done => setTimeout(done, 20));
-}, address, fresh);
+}, address, fresh, until);
 
 const turnTo = group => firefox.run(async group => {
     ChromeUtils.importESModule("resource://miracle/sync.mjs").Sync.here.pages.turnTo(window, group);
@@ -288,6 +293,30 @@ try {
     await firefox.run(() => PlacesUtils.history.clear());
     await meet();
     check("everything at once", phone.book.all("History"), []);
+
+    // --- pages that give themselves another address --------------------------------------------------------------
+    const places = () => phone.book.all("History").map(({ fields }) => `${fields.url.replace(web, "")} ${fields.visitCount}`).sort();
+    await firefox.run(async url => {
+        const { SearchService } = ChromeUtils.importESModule("moz-src:///toolkit/components/search/SearchService.sys.mjs");
+        await SearchService.addUserEngine({ name: "Pretend", url, alias: "" });
+    }, on("find?q={searchTerms}"));
+    await go(on("find?q=tide"), false, on("find?q=tide&more=1"));
+    await meet();
+    check("a search that does it is there once, with its last address", places(), ["/find?q=tide&more=1 1"]);
+    check("also where the address field looks", [await visits(on("find?q=tide")), await visits(on("find?q=tide&more=1"))], [0, 1]);
+    await go(on("old"), false, on("new"));
+    await go(on("slides"), false, on("slides?2"));
+    await go(on("gate"), false, on("garden"));
+    await meet();
+    check("other pages do it too, but where the way back leads to was really there", places(), ["/find?q=tide&more=1 1", "/garden 1", "/new 1", "/slides 1", "/slides?2 1"]);
+    check("a site that somebody typed is still found by its beginning", await visits(on("gate")), 1);
+    phone.book.absorb([r.historyRecord({ url: on("old"), title: "old", visitedAt: new Date(), visitCount: 1 })]);
+    await phone.sync();
+    await meet();
+    await go(on("old"), false, on("new"));
+    await meet();
+    check("and what somebody saw on another device stays", places().filter(place => /old|new/.test(place)), ["/new 2", "/old 2"]);
+    await firefox.run(() => PlacesUtils.history.clear());
 
     // --- settings --------------------------------------------------------------------------------------------------------------
     await go(on("shop"));
