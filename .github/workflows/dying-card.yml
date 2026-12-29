@@ -1,18 +1,19 @@
-# An experiment, not part of the desktop: a camera card with a bad spot. This branch goes away again.
-name: A dying card
+# An experiment, not part of the desktop: names on disks for Macs and Windows. This branch goes away again.
+name: Names on other disks
 on:
   push:
     branches: [try/dying-card]
 permissions:
   contents: read
 jobs:
-  card:
-    name: A camera card with a bad spot
+  names:
+    name: Names on other disks
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - run: |
           sudo apt-get update -q > /dev/null
-          sudo apt-get install -qy dbus dosfstools exfatprogs gjs gvfs gvfs-daemons > /dev/null
-          LOUD=1 WAIT=20 node tests/files-card-tests.mjs || { sudo journalctl -kq -o cat | tail -40; exit 1; }
+          sudo apt-get install -qy dosfstools exfatprogs ntfs-3g > /dev/null
+          uname -r
+          sudo "PATH=$PATH" names/run.sh
