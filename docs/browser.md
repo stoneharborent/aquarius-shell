@@ -320,7 +320,7 @@ passwords. It came by itself after the sign-in, kept a password in the box, fill
 again, also in a private window, and made a passkey. In the finished window all of that was
 tried once more with version 2026.11.2, and signing in with that passkey, too.
 
-**The whole browser was tried by hand on the test Mac,** four times, and the last time with
+**The whole browser was tried by hand on the test Mac,** several times, and lately with
 internet: a search, Wikipedia, Vimeo, Google's sign-in, and pages with many ads. Bitwarden as
 Mozilla has signed it came by itself from Mozilla's website, two seconds after the sign-in.
 YouTube takes that test Mac for a robot, so nothing was played there.
