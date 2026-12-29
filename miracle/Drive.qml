@@ -20,11 +20,14 @@ import "drive-plan.js" as Plan
 Singleton {
     id: root
 
+    // Whether it is there is a question for the disk. "systemctl cat" says yes to any name on
+    // Fedora, which has a few lines for all services.
     property bool there: false
     Process {
         // Files finds that out by itself.
         running: !Desk.app && (Settings.open || First.open)
-        command: ["sh", "-c", 'systemctl --user cat aquarius-sync.service > /dev/null 2>&1 || test -e "${AQUARIUS_SYNC_RUNTIME:-$XDG_RUNTIME_DIR/aquarius-sync}/control.json"']
+        command: ["sh", "-c", 'for units in /usr/lib /etc "${XDG_CONFIG_HOME:-$HOME/.config}"; do test -e "$units/systemd/user/aquarius-sync.service" && exit; done; '
+            + 'test -e "${AQUARIUS_SYNC_RUNTIME:-$XDG_RUNTIME_DIR/aquarius-sync}/control.json"']
         onExited: code => root.there = code === 0
     }
 

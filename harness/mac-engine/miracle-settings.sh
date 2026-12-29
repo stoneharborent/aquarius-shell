@@ -56,6 +56,8 @@ is "it knows which app opens what" '"pictures" in s["settings"]["opens"] or "web
 page battery; shot 18-battery
 page computer; shot 18-computer
 is "it knows this computer" 's["settings"]["computer"] != ""'
+AQ_HOLD=2 hands click 260 143; type_in "miracle drive"
+is "no Miracle Drive on a computer that can't have it" 's["settings"]["page"] != "drive"'
 
 page keys; sleep 3; settle; shot 18-keys
 is "it knows the keyboard" 's["settings"]["keyboard"] != ""'
