@@ -38,8 +38,8 @@ let refusal = null;                     // why there is no code of which one: { 
 let tries = 0;                          // how often the service was started, and isn't there
 let isBusy = false;
 let isDue = false;
-let isEntering = false;
-let asked = 0;
+let isAlone = false;
+let notBefore = 0;                      // when the next code may be asked for
 let timer = 0;
 
 // Also when somebody was signed in, and the Drive doesn't take that any more.
@@ -70,11 +70,11 @@ export async function go() {
         return;
     }
     isDue = true;
-    if (isBusy || isEntering)
+    if (isBusy || isAlone)
         return;
     isBusy = true;
     let next = 0;
-    while (isDue && isShut() && !isEntering) {
+    while (isDue && isShut() && !isAlone) {
         isDue = false;
         try {
             next = await step();
@@ -114,9 +114,9 @@ async function step() {
     changed();
     if (ask?.email || tooOld === drive.server || ask?.server === drive.server && ask.state !== "over")
         return 0;
-    // What the service says about it may still be on its way.
-    if (GLib.get_monotonic_time() - asked < 500 * SOON)
-        return SOON / 2;
+    const wait = notBefore - now();
+    if (wait > 0)
+        return Math.ceil(wait);
     await getCode();
     return 0;
 }
@@ -132,13 +132,16 @@ async function look(isMore = false) {
     drives = isMore ? join(drives ?? [], found) : join(found, drive ? [drive] : []);
     drive ??= drives[0] ?? null;
 }
+const now = () => GLib.get_monotonic_time() / 1000;
 async function getCode() {
     const { server } = drive;
     try {
         await Cloud.ask("POST", "/ask", { server, name: await nameOf(), choose: true });
-        asked = GLib.get_monotonic_time();
         refusal = null;
+        // What the service says about it may still be on its way.
+        notBefore = now() + SOON / 2;
     } catch (error) {
+        notBefore = now() + (error.status === 502 ? SOON : 4 * SOON);
         if (error.status === 501) {
             tooOld = server;
             return;
@@ -146,6 +149,19 @@ async function getCode() {
         if (error.status)
             refusal = { server, state: error.status === 502 ? "away" : "failed", why: error.message };
         throw error;
+    }
+}
+
+// The service has one question at a time, the last one that it was given. So while this asks,
+// go() must not find that there is none, and get a code instead.
+async function alone(work) {
+    isAlone = true;
+    try {
+        await work();
+        notBefore = Math.max(notBefore, now() + SOON / 2);
+    } finally {
+        isAlone = false;
+        go();
     }
 }
 
@@ -173,6 +189,7 @@ export const orders = {
     // Another one of `drives`, or the one at an address that somebody typed.
     pick(server) {
         drive = drives?.find(one => one.server === server) ?? drive;
+        notBefore = 0;
         changed();
         go();
     },
@@ -189,17 +206,10 @@ export const orders = {
         changed();
     },
     async enter({ email, password }) {
-        isEntering = true;
-        try {
-            await Cloud.ask("POST", "/login", { server: drive.server, email, password, name: await nameOf(), choose: true });
-        } finally {
-            isEntering = false;
-            go();
-        }
+        await alone(async () => Cloud.ask("POST", "/login", { server: drive.server, email, password, name: await nameOf(), choose: true }));
     },
     async join({ email, password }) {
-        await Cloud.ask("POST", "/ask", { server: drive.server, name: await nameOf(), account: { email, password }, choose: true });
-        asked = GLib.get_monotonic_time();
+        await alone(async () => Cloud.ask("POST", "/ask", { server: drive.server, name: await nameOf(), account: { email, password }, choose: true }));
     },
     // Nobody wants that account any more.
     async leave() {
@@ -207,7 +217,7 @@ export const orders = {
     },
     // After a no.
     async again() {
-        await getCode();
+        await alone(getCode);
     },
     // On the owner's computer: whether somebody gets an account.
     async answer(id, { yes }) {

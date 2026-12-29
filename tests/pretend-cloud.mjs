@@ -57,8 +57,8 @@ export class PretendCloud {
     token = randomBytes(12).toString("hex");
     lines = new Set();
 
-    static async start({ root, runtime, store }) {
-        const cloud = Object.assign(new PretendCloud(), { root, runtime, store });
+    static async start({ root, runtime, store, ...more }) {
+        const cloud = Object.assign(new PretendCloud(), { root, runtime, store, ...more });
         for (const folder of [root, runtime, store])
             fs.mkdirSync(folder, { recursive: true });
         await cloud.open();
@@ -403,7 +403,7 @@ export class PretendCloud {
                 this.signIn(body.email, body.name, body.choose);
                 return this.status();
             },
-            "POST /ask": () => {
+            "POST /ask": async () => {
                 if (body.server === this.old)
                     throw new Refusal(501, "This Drive can't be asked yet, because its server needs an update. Sign in with your email and password.");
                 if (body.server === this.away)
@@ -412,6 +412,10 @@ export class PretendCloud {
                     throw new Refusal(429, "Too many are asking this Drive already. Try again in a few minutes.");
                 if (body.account && body.account.email in this.people)
                     throw new Refusal(409, `There is an account for ${body.account.email} already. Sign in with its password.`);
+                // The question before that is over first, and everybody hears so.
+                this.ask = null;
+                this.changed();
+                await new Promise(done => setTimeout(done, 200));
                 this.asking = body;
                 this.ask = { server: body.server, link: `${body.server}/in/${randomUUID()}`, email: body.account?.email ?? null, state: "waiting", expiresAt: new Date(Date.now() + 600000).toISOString(), why: null };
                 return this.status();
@@ -457,7 +461,7 @@ export class PretendCloud {
         }[what];
         if (!does)
             throw new Refusal(404, "Nobody knows that.");
-        this.answer(answer, 200, does());
+        this.answer(answer, 200, await does());
         if (request.method === "POST" && what !== "POST /link")
             this.changed();
     }

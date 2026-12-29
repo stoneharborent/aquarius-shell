@@ -31,6 +31,8 @@ FocusScope {
     readonly property bool isWaiting: ["waiting", "away"].includes(root.ask.state)
     // There was a yes, and only the last step went wrong.
     readonly property bool isMade: root.ask.state === "failed"
+    // There is no code yet, and there may be one in a moment.
+    readonly property bool isSoon: root.ask.state === "" && (root.door.drive !== null || root.door.drives === null)
 
     // "in", "new" (an account) or "where" (another Drive). Whoever has asked for an account waits.
     property string page: "in"
@@ -325,7 +327,7 @@ FocusScope {
                     id: paper
                     x: phone.isUnder ? 20 : 0
                     glyph: ({ "no": "cross", "failed": "alert" })[root.ask.state] || "stack"
-                    isSoon: root.door.drive !== null && root.ask.state === ""
+                    isSoon: root.isSoon
                 }
                 Column {
                     id: told
@@ -340,14 +342,15 @@ FocusScope {
                         text: root.ask.state === "no" ? qsTr("The answer was no")
                             : root.ask.state === "failed" ? qsTr("That didn't work")
                             : root.ask.state === "away" ? qsTr("Your Drive doesn't answer")
-                            : root.door.drive ? qsTr("Point your iPhone here") : qsTr("Is your Drive on?")
+                            : root.door.drive || root.isSoon ? qsTr("Point your iPhone here") : qsTr("Is your Drive on?")
                     }
                     Told {
                         lineHeight: 1.25
                         text: root.ask.state === "no" ? qsTr("Somebody didn't want this computer in your Drive.")
                             : root.ask.state === "failed" ? root.sentence(root.ask.why)
                             : root.ask.state === "away" ? qsTr("This goes on by itself as soon as it is back.")
-                            : root.door.drive ? qsTr("Open its camera, tap what it shows, and say yes there. Nothing to type here.") : qsTr("Its computer has to be on, and in the same network as this one.")
+                            : root.door.isStuck ? qsTr("There is a code here as soon as Miracle Drive has started.")
+                            : root.door.drive || root.isSoon ? qsTr("Open its camera, tap what it shows, and say yes there. Nothing to type here.") : qsTr("Its computer has to be on, and in the same network as this one.")
                     }
                     Link {
                         visible: ["no", "failed"].includes(root.ask.state)
