@@ -130,9 +130,14 @@ think in `choices.sh`.
   the rehearsals `front.py` does the same for the windows that a click opens.
 - Up to test version 8, our extension's door on GNOME Shell (`Pictures`) answers nobody after about one of fourteen unlockings,
   until the next one: "No such method". #22 mends that. So the hands ask for the windows before they say that they are ready,
-  while one is still speaking, and the note says what helps. In the bar it has room for its title and a few words, so that is
-  the title.
-- At the lock screen GNOME ends every mouse and keyboard of this kind itself (`inhibit_remote_access`). Read, not tried.
+  while one is still speaking, and the note says what helps.
+- A title has room for about 40 letters in the bar and 28 in the list behind the bell. The text below it is cut after a few
+  words in the bar, and the list shows three lines of it. So what somebody should do is the title.
+- While the screen is locked our extension is off, so its door is shut then too. The hands ask `org.gnome.ScreenSaver` which
+  of the two it is. That one says "locked" only when the lock screen has come all the way down, a third of a second late.
+- At the lock screen GNOME also ends every mouse and keyboard of our kind and gives out no new ones
+  (`inhibit_remote_access`), except on a computer without a screen (`is_headless`). So a rehearsal can't show that. It was
+  tried on a test desktop by hand, with a pretend login manager, because GNOME has no lock screen without one.
 
 ## Freefall
 

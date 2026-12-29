@@ -12,6 +12,7 @@
 use std::collections::HashMap;
 use std::fs;
 use std::path::{Path, PathBuf};
+use std::time::Duration;
 
 use serde::Deserialize;
 use zbus::blocking::Connection;
@@ -24,11 +25,15 @@ const PICTURES_PATH: &str = "/io/github/stoneharborent/Miracle/Pictures";
 const PICTURES: &str = "io.github.stoneharborent.Miracle.Pictures";
 const DISPLAYS: &str = "org.gnome.Mutter.DisplayConfig";
 const DISPLAYS_PATH: &str = "/org/gnome/Mutter/DisplayConfig";
+const SAVER: &str = "org.gnome.ScreenSaver";
+const SAVER_PATH: &str = "/org/gnome/ScreenSaver";
 
+/// Our extension is off while the screen is locked.
+pub const LOCKED: &str = "Stopped by the lock screen";
 /// Up to test version 8 of MiracleOS our extension may answer nobody after the
 /// screen was unlocked, until the next time. What helps, and how that is done.
 const UNLOCK: &str =
-    "Lock the screen once, then try again\nOpen Search at the top, type “lock” and press Return. Then unlock it.";
+    "Lock and unlock the screen\nOpen Search at the top, type “lock” and press Return. Unlock it, then try again.";
 
 /// The longest edge of a picture the model gets. On a 200% screen the picture
 /// is halved, which leaves one pixel for every point.
@@ -72,12 +77,22 @@ fn e<E: std::fmt::Display>(err: E) -> String {
     format!("desktop: {err}")
 }
 
-/// GNOME is there, but nobody answers behind our extension's door.
-fn unheard(err: zbus::Error) -> String {
-    match &err {
-        zbus::Error::MethodError(name, ..) if name.as_str() == "org.freedesktop.DBus.Error.UnknownMethod" => UNLOCK.into(),
-        _ => e(err),
+/// GNOME is there, but nobody answers at our extension's door.
+fn is_shut(err: &zbus::Error) -> bool {
+    matches!(err, zbus::Error::MethodError(name, ..) if name.as_str() == "org.freedesktop.DBus.Error.UnknownMethod")
+}
+
+/// Why that is. GNOME calls the screen locked only when the lock screen has
+/// come all the way down, a third of a second after our extension is off.
+fn why_shut(mut locked: impl FnMut() -> Option<bool>) -> &'static str {
+    for _ in 0..20 {
+        match locked() {
+            Some(true) => return LOCKED,
+            Some(false) => std::thread::sleep(Duration::from_millis(50)),
+            None => break,
+        }
     }
+    UNLOCK
 }
 
 /// The app this window belongs to. A browser's private windows count as an app
@@ -153,11 +168,17 @@ impl Desk {
         let reply = self
             .bus
             .call_method(Some(SHELL), PICTURES_PATH, Some(PICTURES), "Windows", &())
-            .map_err(unheard)?;
+            .map_err(|err| if is_shut(&err) { why_shut(|| self.is_locked()).into() } else { e(err) })?;
         let text: String = reply.body().deserialize().map_err(e)?;
         let mut all: Vec<Win> = serde_json::from_str(&text).map_err(e)?;
         all.iter_mut().for_each(|w| w.app = app_of(&w.app, &w.title));
         Ok(all)
+    }
+
+    /// Nothing on a computer that has no lock screen.
+    fn is_locked(&self) -> Option<bool> {
+        let reply = self.bus.call_method(Some(SAVER), SAVER_PATH, Some(SAVER), "GetActive", &());
+        reply.ok()?.body().deserialize().ok()
     }
 
     pub fn screens(&self) -> Result<Vec<Screen>, String> {
@@ -295,15 +316,23 @@ mod tests {
     }
 
     #[test]
-    fn a_door_that_nobody_answers_says_what_helps() {
+    fn a_door_that_nobody_answers() {
         let asked = zbus::Message::method_call(PICTURES_PATH, "Windows").unwrap().build(&()).unwrap();
-        let said = |name: &str, words: &str| {
+        let shut = |name: &str, words: &str| {
             let error = zbus::Message::error(&asked.header(), name).unwrap().build(&words).unwrap();
-            unheard(zbus::Error::from(error))
+            is_shut(&zbus::Error::from(error))
         };
-        // What gjs answered behind a door that had gone deaf.
-        assert_eq!(said("org.freedesktop.DBus.Error.UnknownMethod", "No such method “Windows”"), UNLOCK);
-        let late = said("org.freedesktop.DBus.Error.NoReply", "too late");
-        assert_eq!(late, "desktop: org.freedesktop.DBus.Error.NoReply: too late");
+        // What gjs answered behind one that had gone deaf, and behind one that wasn't there.
+        assert!(shut("org.freedesktop.DBus.Error.UnknownMethod", "No such method “Windows”"));
+        assert!(shut("org.freedesktop.DBus.Error.UnknownMethod", "Object does not exist at path “/io”"));
+        assert!(!shut("org.freedesktop.DBus.Error.NoReply", "too late"));
+    }
+
+    #[test]
+    fn a_locked_screen_is_told_from_a_deaf_door() {
+        let mut answers = [Some(false), Some(false), Some(true)].into_iter();
+        assert_eq!(why_shut(|| answers.next().unwrap()), LOCKED);
+        assert_eq!(why_shut(|| Some(false)), UNLOCK);
+        assert_eq!(why_shut(|| None), UNLOCK);
     }
 }

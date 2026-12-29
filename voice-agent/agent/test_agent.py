@@ -327,6 +327,12 @@ class TalkKey(unittest.TestCase):
         self.ends(first)
         self.assertEqual(self.notes()[-1][2], "Stopped")
 
+    def test_hands_that_stop_by_themselves(self):
+        why = "Stopped by the lock screen"
+        self.put("events", json.dumps([*DONE[:1], {"event": "end", "state": "stopped", "why": why}]))
+        self.do("--text", "Sort it")
+        self.assertEqual(self.notes()[-1][2:], (why, "What is done so far stays."))
+
     def test_silence(self):
         self.put("speech", "")
         first = self.listen()
@@ -403,10 +409,10 @@ class TalkKey(unittest.TestCase):
     def test_windows_that_can_not_be_seen(self):
         self.put("blind", "no windows here")
         self.assertIn("I can't see your windows\nno windows here\n", self.do("--text", "Sort it", code=1))
-        # The bar has room for a few words only, so what helps comes first.
-        self.put("blind", "Lock the screen once\nThe search finds it.")
+        # There is room for a few words only, so what helps comes first.
+        self.put("blind", "Lock and unlock\nThe search finds it.")
         self.do("--text", "Sort it", code=1)
-        self.assertEqual(self.notes()[-1][2:], ("Lock the screen once", "The search finds it."))
+        self.assertEqual(self.notes()[-1][2:], ("Lock and unlock", "The search finds it."))
 
     def test_hands_that_break_off(self):
         self.put("events", json.dumps(DONE[:1]))

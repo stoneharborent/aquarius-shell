@@ -329,7 +329,7 @@ class Hands:
         try:
             first = await asyncio.wait_for(hands.next(), 15)
             if first["event"] != "ready":
-                # The bar has room for a few words only: what helps comes first, and how to do it after that.
+                # There is room for a few words only: what helps comes first, and how to do it after that.
                 helps, _, how = first["why"].partition("\n")
                 raise Trouble(helps, how) if how else Trouble("I can't see your windows", helps)
         except TimeoutError:

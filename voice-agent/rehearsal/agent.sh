@@ -142,7 +142,7 @@ extension() { me gnome-extensions "$1" aquarius-engine@stoneharborent.github.io;
 tells() { me "${home}/miracle-agent/parts/hands" miracle look > /dev/null 2>&1; }
 extension disable
 me env XDG_SESSION_DESKTOP=miracleos "${pretend}" "${agent}" | tee "${out}/unlock.txt"    # as if the key was pressed
-if grep -q "^Lock the screen once" "${out}/unlock.txt"; then ok "it says what helps"; else bad "it doesn't say what helps"; fi
+if grep -q "^Lock and unlock the screen" "${out}/unlock.txt"; then ok "it says what helps"; else bad "it doesn't say what helps"; fi
 if [ "$(me cat "/run/user/${id}/ears/phase")" = idle ]; then ok "and doesn't wait for the words"; else bad "it still listens"; fi
 for _ in 1 2 3 4 5; do extension enable; tells && break; extension disable; done
 me gsettings reset org.gnome.shell disabled-extensions

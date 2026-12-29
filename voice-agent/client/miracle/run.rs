@@ -21,6 +21,7 @@ use serde_json::{Value, json};
 
 use super::apps::Apps;
 use super::ask::{self, Question};
+use super::desk::LOCKED;
 use super::script::Script;
 use super::stop;
 use super::world::{Moved, Shared, World, backends};
@@ -113,6 +114,7 @@ enum End {
 pub fn main(args: &[String]) -> i32 {
     let end = match run(args) {
         Ok(end) => end,
+        Err(why) if why == LOCKED => End::Stopped(why),
         Err(why) => End::Failed(why),
     };
     let (state, why) = match end {
