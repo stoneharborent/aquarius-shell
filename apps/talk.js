@@ -42,6 +42,8 @@ export const wait = time => new Promise(done => GLib.timeout_add(GLib.PRIORITY_D
     done();
     return GLib.SOURCE_REMOVE;
 }));
+// The answer, or undefined if it takes longer than that. A drive can be asleep.
+export const within = (answer, time) => Promise.race([answer, wait(time)]);
 
 // Runs a program, and gives back what it says. It gets `most` seconds.
 export async function run(words, most = 10) {

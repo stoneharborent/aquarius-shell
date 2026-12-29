@@ -163,7 +163,7 @@ export class Couch {
     // everybody hears that it isn't.
     async attended(work) {
         const isOver = work.then(() => true, () => true);
-        while (!await Disk.within(isOver)) {
+        while (!await Disk.inTime(isOver)) {
             if (await this.isAway()) {
                 this.different([]);
                 break;
@@ -174,7 +174,7 @@ export class Couch {
     // A drive that says nothing for three seconds counts as away, until it does.
     async isAway() {
         if (!this.isSilent) {
-            const asked = Disk.ask(this.root), answer = await Disk.within(asked);
+            const asked = Disk.ask(this.root), answer = await Disk.inTime(asked);
             if (answer?.isFolder)
                 return false;
             if (answer === undefined) {

@@ -15,7 +15,7 @@
 import Gio from "gi://Gio";
 import GLib from "gi://GLib";
 
-import { complain, later, script, wait } from "../talk.js";
+import { complain, later, script, within } from "../talk.js";
 
 const beside = file => import.meta.url.replace(/apps\/notes\/[^/]+$/, file);
 export const note = script(beside("apps/notes/note.js"), ["linksIn", "relink", "show", "about", "plain", "seek", "isNote", "stemOf", "nameFor", "isMade"]);
@@ -56,7 +56,7 @@ export const sizeOf = path => {
 export const ask = path => later(at(path), "query_info_async", "standard::type,standard::size,time::modified", Gio.FileQueryInfoFlags.NONE, NORMAL, null)
     .then(info => ({ isFolder: info.get_file_type() === Type.DIRECTORY, size: info.get_size(), changed: info.get_attribute_uint64("time::modified") }), () => null);
 // Doesn't wait for it any longer than this. Then there is no answer, not even null.
-export const within = (answer, time = 3000) => Promise.race([answer, wait(time)]);
+export const inTime = answer => within(answer, 3000);
 // Do two files hold the same? Large ones are read in parts.
 export async function areSame(a, b) {
     const [mine, theirs] = await Promise.all([a, b].map(ask));

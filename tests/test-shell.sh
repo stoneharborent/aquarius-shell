@@ -1826,6 +1826,16 @@ if command -v node > /dev/null 2>&1; then
         else
             fail "Files would lose or spoil something (listed above)."
         fi
+        if node tests/files-dying-tests.mjs /dev/shm; then
+            pass "a card or a drive that is dying loses nothing without a word"
+        else
+            fail "something of a dying card would be missing, and nobody would know (listed above)."
+        fi
+        if node tests/panel-worker-tests.mjs; then
+            pass "an app gets the file you chose, and saves it where you clicked"
+        else
+            fail "an app would get the wrong file, or none (listed above)."
+        fi
         # The same with a pretended Miracle Drive, of which some files are not on this computer.
         # Its Trash is another one if its folder lies on a disk of its own, so that runs twice.
         for part in "" -jobs -safe -keep -trash "-trash /dev/shm"; do
@@ -1864,7 +1874,7 @@ if command -v node > /dev/null 2>&1; then
             echo "  SKIP GStreamer or ffmpeg is not installed; nobody records a voice note here."
         fi
     else
-        echo "  SKIP gjs or gvfs is not installed; what Files, Settings and Notes do with real files isn't tried."
+        echo "  SKIP gjs or gvfs is not installed; what Files, Settings, Notes and the panel for opening do with real files isn't tried."
     fi
 
     if node tests/first-plan-tests.mjs; then

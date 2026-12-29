@@ -17,7 +17,7 @@
 import Gio from "gi://Gio";
 import GLib from "gi://GLib";
 
-import { complain, later, say, script, wait } from "../talk.js";
+import { complain, later, say, script, wait, within } from "../talk.js";
 import * as Cloud from "./cloud.js";
 
 export const plan = script(import.meta.url.replace(/[^/]+$/, "plan.js"), ["signOf", "smallOnes", "plainKey", "freeName", "nameOnDrive", "opposite", "isInside", "parentOf", "nameOf",
@@ -30,6 +30,13 @@ export const PART = /^\.miracle-[0-9a-f]{8}\.(part$|old\.)/;     // what is stil
 export const fileOf = path => path.startsWith("/") ? Gio.File.new_for_path(path) : Gio.File.new_for_uri(path);
 export const pathOf = file => file.get_uri_scheme() === "trash" ? file.get_uri() : file.get_path() ?? file.get_uri();
 export const isGone = error => error.matches?.(Gio.IOErrorEnum, Gio.IOErrorEnum.NOT_FOUND) ?? false;
+// A drive that has fallen asleep takes up to ten seconds to wake up, and one on the network can
+// take a minute. Some of GLib's jobs would hold up everything else here for as long, for example to
+// watch a folder. So a drive is asked for something first in a way that doesn't, and once it has
+// answered the others are quick.
+export const knock = (file, stop = null) => later(file, "query_info_async", "standard::type", Gio.FileQueryInfoFlags.NONE, GLib.PRIORITY_DEFAULT, stop).catch(() => null);
+// An error of the card or the drive itself. GLib has no kind of its own for that, only the words.
+export const isBroken = error => error.message?.includes(GLib.strerror(5)) ?? false;
 export const isStopped = error => error.matches?.(Gio.IOErrorEnum, Gio.IOErrorEnum.CANCELLED) ?? false;
 
 export const LOOK = "standard::name,standard::display-name,standard::type,standard::is-hidden,standard::is-backup,standard::is-symlink,standard::fast-content-type,standard::size,standard::target-uri,time::modified,trash::orig-path,trash::deletion-date";
@@ -81,11 +88,78 @@ export async function* children(folder, wish, stop, flags = Gio.FileQueryInfoFla
         all.close_async(GLib.PRIORITY_DEFAULT, null, null);
     }
 }
+// The same, and nothing is missing without a word. GLib leaves out what it can't ask about: a file on a card
+// or a drive that is dying, maybe a folder with all the clips in it, or one with a name that can't be opened
+// here, like "Vol. 1." on a drive from a Mac. But their names are known, so those are read once more. Then
+// each of them is asked about by itself, and `odd` hears if that fails: (error, info), and all that
+// `info` has are the NAMES. An error of the folder itself comes at the end, after everything that could be read.
+const NAMES = "standard::name,standard::display-name,standard::type";       // what GLib knows without asking about each file
+function nameOf(info) {
+    try {
+        return info.get_name();
+    } catch {
+        return null;                    // in letters that this century doesn't use, see whoever asks
+    }
+}
+export async function* everything(folder, wish, stop, flags, odd) {
+    const told = new Set(), gone = new Set();
+    let wrong = null;
+    const listed = async function* (what) {
+        try {
+            yield* children(folder, what, stop, flags);
+        } catch (error) {
+            wrong = error;
+        }
+    };
+    const others = async () => {
+        const out = [];
+        for await (const some of listed(NAMES))
+            out.push(...some.filter(info => nameOf(info) !== null && !told.has(nameOf(info))));
+        return out;
+    };
+    for await (const some of listed(wish)) {
+        some.forEach(info => told.add(nameOf(info)));
+        yield some;
+    }
+    // A phone tells everything at once, and takes its time for it.
+    if (folder.is_native() && !(wrong && (isStopped(wrong) || WHY.some(([kind]) => wrong.matches?.(Gio.IOErrorEnum, kind))))) {
+        wrong = null;
+        for (const info of await others()) {
+            try {
+                yield [await later(folder.get_child(info.get_name()), "query_info_async", wish, flags, GLib.PRIORITY_DEFAULT, stop)];
+            } catch (error) {
+                if (isStopped(error))
+                    throw error;
+                if (isGone(error))
+                    gone.add(info.get_name());
+                else
+                    await odd(error, info);
+            }
+        }
+        // Somebody has just deleted it. Or it is still there.
+        for (const info of gone.size > 0 ? await others() : [])
+            if (gone.has(info.get_name()))
+                await odd(new Error("name"), info);
+    }
+    if (wrong)
+        throw wrong;
+}
+// Whether its folder has something with that name, also if that can't be opened.
+export async function isListed(file) {
+    try {
+        for await (const some of children(file.get_parent(), NAMES, null))
+            if (some.some(info => nameOf(info) === file.get_basename()))
+                return true;
+    } catch {
+        // Then the folder is gone, too.
+    }
+    return false;
+}
 
 // --- a folder that somebody looks at -----------------------------------------------------
 // `files` is what lies on the disk, `away` what is only in Miracle Drive, `told` what the
 // window knows. Names that may be different now are in `changed` until somebody looks.
-const seen = new Map();                 // path: { count, stop, files, away, told, changed, writing, cloud, inside, here, wrong }
+const seen = new Map();                 // path: { count, stop, files, away, told, changed, writing, cloud, inside, here, slow, wrong }
 
 export function look(path) {
     const now = seen.get(path);
@@ -93,17 +167,28 @@ export function look(path) {
         now.count++;
         if (now.wrong)
             lost(path, now, now.wrong);
-        else if (now.ready)
+        else if (now.ready || now.slow)
             tell(path, now);
         return;
     }
     const one = { count: 1, stop: new Gio.Cancellable(), files: new Map(), away: new Map(), told: new Map(), marks: "{}", changed: new Set(), writing: new Set(), timer: 0, inside: false, here: true,
-        ready: false, wrong: "" };
+        ready: false, slow: false, wrong: "" };
     seen.set(path, one);
     one.cloud = Cloud.watch(path, found => heard(path, one, found));
-    begin(path, one);
+    begin(path, one).catch(complain);
 }
-function begin(path, one) {
+async function begin(path, one) {
+    const turn = one.turn = {}, counts = () => one.turn === turn && !one.stop.is_cancelled();
+    const work = knock(fileOf(path), one.stop).then(() => counts() && (watch(path, one), read(path, one)));
+    // Nobody has to look at an empty window without a word.
+    if (await within(work.then(() => true), 1500) === undefined && counts() && one.files.size === 0) {
+        one.slow = true;
+        one.wrong = "";
+        tell(path, one);
+    }
+    await work;
+}
+function watch(path, one) {
     one.watch?.cancel();
     one.writing.clear();
     try {
@@ -113,7 +198,7 @@ function begin(path, one) {
                 if ([Gio.FileMonitorEvent.DELETED, Gio.FileMonitorEvent.UNMOUNTED, Gio.FileMonitorEvent.MOVED_OUT].includes(what))
                     vanished(path, one).catch(complain);
                 else if (what === Gio.FileMonitorEvent.CREATED && !one.here)
-                    begin(path, one);
+                    begin(path, one).catch(complain);
                 return;
             }
             for (const each of [file, other])
@@ -127,7 +212,6 @@ function begin(path, one) {
     } catch {
         // Somewhere far away, where nobody tells us what changes.
     }
-    read(path, one).catch(complain);
 }
 // What is only in Miracle Drive, in a folder that somebody looks at.
 export const awayAt = path => seen.get(GLib.path_get_dirname(path))?.away.get(GLib.path_get_basename(path));
@@ -161,9 +245,9 @@ async function isAway(path, one) {
     one.here = !one.inside;
     return one.inside && seen.get(path) === one;
 }
-function tell(path, one, more = false) {
+function tell(path, one, more = one.slow) {
     one.told = new Map([...one.away, ...one.files]);
-    say({ list: path, files: [...one.told.values()], ...!one.here && { away: true }, ...more && { more }, ...one.odd && { odd: one.odd } });
+    say({ list: path, files: [...one.told.values()], ...!one.here && { away: true }, ...more && { more }, ...one.slow && one.told.size === 0 && { wrong: "slow" }, ...one.odd && { odd: one.odd } });
     if (one.marks !== "{}")
         say({ marks: path, of: JSON.parse(one.marks) });
 }
@@ -200,7 +284,7 @@ function heard(path, one, found) {
     one.marks = JSON.stringify(marks);
     if (found && (one.wrong || !one.here && found.isHere)) {
         one.here = true;
-        begin(path, one);
+        begin(path, one).catch(complain);
     } else if (one.ready) {
         // What isn't away any more has come. It is on the disk, and only that isn't told yet.
         for (const name of before.keys())
@@ -218,8 +302,16 @@ async function read(path, one) {
     let told = GLib.get_monotonic_time();
     one.odd = 0;
     one.reading = true;
+    // What can't be read any more is shown all the same. Or a card with all its clips in one folder
+    // like that would look empty.
+    const broken = (_error, info) => {
+        info.set_size(0);
+        info.set_is_hidden(info.get_name().startsWith("."));
+        ["standard::is-symlink", "standard::is-backup"].forEach(one => info.set_attribute_boolean(one, false));
+        found.set(info.get_name(), entry(folder.get_child(info.get_name()), info));
+    };
     try {
-        for await (const some of children(folder, LOOK, one.stop)) {
+        for await (const some of everything(folder, LOOK, one.stop, Gio.FileQueryInfoFlags.NONE, broken)) {
             for (const info of some) {
                 try {
                     if (!PART.test(info.get_name()))
@@ -241,11 +333,12 @@ async function read(path, one) {
     } catch (error) {
         if (isStopped(error))
             return;
-        const wrong = WHY.find(([kind]) => error.matches?.(Gio.IOErrorEnum, kind))?.[1] ?? error.message;
-        if (wrong !== "gone" || !await isAway(path, one))
+        const usual = WHY.find(([kind]) => error.matches?.(Gio.IOErrorEnum, kind))?.[1], wrong = usual ?? (isBroken(error) ? "broken" : error.message);
+        // On a drive that is dying, some of it is worth more than nothing.
+        if ((usual || found.size === 0) && (wrong !== "gone" || !await isAway(path, one)))
             return seen.get(path) === one && lost(path, one, wrong);
     } finally {
-        one.reading = false;
+        one.reading = one.slow = false;
     }
     if (seen.get(path) !== one)
         return;
@@ -286,7 +379,8 @@ async function refresh(path, one) {
         } catch (error) {
             if (isStopped(error))
                 return;
-            isLess = one.files.delete(name) || isLess;
+            if (isGone(error))
+                isLess = one.files.delete(name) || isLess;
         }
     }
     // In Miracle Drive it may only have left this computer.
@@ -419,55 +513,99 @@ async function formatOf(volume) {
         return "";                      // a phone, or a place on the network
     }
 }
-async function plugged() {
+// How much room is on it, and whether a camera wrote on it.
+async function roomOn(folder) {
+    const root = fileOf(folder), room = { size: 0, free: 0, card: "" };
+    try {
+        const info = await later(root, "query_filesystem_info_async", "filesystem::size,filesystem::free,filesystem::readonly", GLib.PRIORITY_DEFAULT, null);
+        room.size = info.get_attribute_uint64("filesystem::size");
+        room.free = info.get_attribute_uint64("filesystem::free");
+        room.locked = info.get_attribute_boolean("filesystem::readonly");
+        const folders = [];
+        for await (const some of children(root, "standard::name,standard::type", null)) {
+            folders.push(...some.filter(each => each.get_file_type() === Gio.FileType.DIRECTORY).map(each => each.get_name()));
+            if (folders.length > 400)
+                break;
+        }
+        room.card = plan.cardIn(folders);
+    } catch {
+        // A phone that is locked doesn't say much.
+    }
+    return room;
+}
+// The program that keeps the Trash looks for one on every drive first, so it can take as long
+// as they do. Once it has said how much is in there, it can also tell what changes.
+// The watch is exported so that it is kept. Something that no function uses is cleared away after
+// a while, and then nobody would hear about the Trash any more.
+export let binWatch = null;
+async function inBin() {
+    const bin = fileOf(BIN), count = () => later(bin, "query_info_async", "trash::item-count", Gio.FileQueryInfoFlags.NONE, GLib.PRIORITY_DEFAULT, null);
+    try {
+        let info = await count();
+        if (!binWatch) {
+            binWatch = bin.monitor_directory(Gio.FileMonitorFlags.NONE, null);
+            binWatch.connect("changed", placesSoon);
+            info = await count();
+        }
+        return info.get_attribute_uint32("trash::item-count");
+    } catch {
+        return -1;                      // this computer has no Trash
+    }
+}
+// What each of them said last, and who hasn't answered yet. If somebody wants to know it
+// again in the meantime, it is asked once more after that.
+const answers = new Map(), waiting = new Map();
+function ask(who, question) {
+    const now = waiting.get(who), one = now ?? {};
+    one.again = true;
+    one.answer ??= (async () => {
+        while (one.again) {
+            one.again = false;
+            answers.set(who, await question());
+        }
+        waiting.delete(who);
+    })();
+    waiting.set(who, one);
+    return one.answer;
+}
+
+function plugged() {
     const out = [];
     for (const mount of drives.get_mounts()) {
-        const root = mount.get_root(), folder = root.get_path(), volume = mount.get_volume();
+        const folder = mount.get_root().get_path(), volume = mount.get_volume();
         // Not the folder through which apps in a sandbox get their files.
-        if (!folder || mount.is_shadowed() || folder === `${GLib.get_user_runtime_dir()}/doc` || out.some(one => one.folder === folder))
-            continue;
-        const one = { id: idOf(volume ?? mount), folder, size: 0, free: 0, card: "", lets: mount.can_eject() || mount.can_unmount() };
-        try {
-            const info = await later(root, "query_filesystem_info_async", "filesystem::size,filesystem::free,filesystem::readonly", GLib.PRIORITY_DEFAULT, null);
-            one.size = info.get_attribute_uint64("filesystem::size");
-            one.free = info.get_attribute_uint64("filesystem::free");
-            one.locked = info.get_attribute_boolean("filesystem::readonly");
-            const folders = [];
-            for await (const some of children(root, "standard::name,standard::type", null)) {
-                folders.push(...some.filter(each => each.get_file_type() === Gio.FileType.DIRECTORY).map(each => each.get_name()));
-                if (folders.length > 400)
-                    break;
-            }
-            one.card = plan.cardIn(folders);
-        } catch {
-            // A phone that is locked doesn't say much.
-        }
-        one.name = plan.driveName(mount.get_name(), one.card);
-        out.push(one);
+        if (folder && !mount.is_shadowed() && folder !== `${GLib.get_user_runtime_dir()}/doc` && !out.some(one => one.folder === folder))
+            out.push({ id: idOf(volume ?? mount), folder, name: mount.get_name(), size: 0, free: 0, card: "", lets: mount.can_eject() || mount.can_unmount() });
     }
-    // The system opens a drive that comes from a Mac by itself, as a folder that can only
-    // be read, and that one is in the list already. What is left here is the bare drive, or
-    // macOS on the disk inside a Mac, and nobody should open those.
+    return out;
+}
+// The system opens a drive that comes from a Mac by itself, as a folder that can only
+// be read, and that one is in the list already. What is left here is the bare drive, or
+// macOS on the disk inside a Mac, and nobody should open those.
+async function closed() {
+    const out = [];
     for (const volume of drives.get_volumes())
         if (!volume.get_mount() && volume.can_mount() && await formatOf(volume) !== "apfs")
-            out.push({ id: idOf(volume), folder: "", name: plan.driveName(volume.get_name(), ""), size: 0, free: 0, card: "", lets: false });
+            out.push({ id: idOf(volume), folder: "", name: volume.get_name(), size: 0, free: 0, card: "", lets: false });
     return out;
 }
 let asked = 0;
 let known = [];                         // the drives, as the window knows them
 export const told = id => known.find(drive => drive.id === id) ?? { id, name: "", card: "" };
 export async function tellPlaces() {
-    const mine = ++asked, all = await plugged();
-    let bin = 0;
-    try {
-        bin = (await later(fileOf(BIN), "query_info_async", "trash::item-count", Gio.FileQueryInfoFlags.NONE, GLib.PRIORITY_DEFAULT, null)).get_attribute_uint32("trash::item-count");
-    } catch {
-        bin = -1;                       // this computer has no Trash
-    }
-    if (mine === asked) {
-        known = all;
-        say({ places: { home: HOME, own: Object.fromEntries(Object.entries(own).filter(([, folder]) => GLib.file_test(folder, GLib.FileTest.IS_DIR))), drives: all, bin } });
-    }
+    const mine = ++asked, all = [...plugged(), ...await closed()];
+    const tellAll = () => {
+        if (mine !== asked)
+            return;
+        known = all.map(one => ({ ...one, ...one.folder && answers.get(one.id) })).map(one => ({ ...one, name: plan.driveName(one.name, one.card) }));
+        const there = Object.entries(own).filter(([, folder]) => GLib.file_test(folder, GLib.FileTest.IS_DIR));
+        say({ places: { home: HOME, own: Object.fromEntries(there), drives: known, bin: answers.get(BIN) ?? 0 } });
+    };
+    // One that is asleep doesn't hold up the others: they are told now, and it once it answers.
+    const each = [[BIN, inBin], ...all.filter(one => one.folder).map(one => [one.id, () => roomOn(one.folder)])];
+    if (await within(Promise.all(each.map(one => ask(...one))), 300) === undefined)
+        each.forEach(([who]) => waiting.get(who)?.answer.then(tellAll));
+    tellAll();
 }
 let telling = 0;
 function placesSoon() {
@@ -485,7 +623,7 @@ for (const what of ["mount-added", "mount-removed", "mount-changed", "volume-add
 drives.connect("mount-added", () => {
     for (const [path, one] of seen)
         if (one.wrong)
-            begin(path, one);
+            begin(path, one).catch(complain);
     for (const [path, one] of insides) {
         for (const watch of one.watches.values())
             watch.cancel();
@@ -497,15 +635,6 @@ drives.connect("mount-added", () => {
 // computer where nobody threw anything away yet.
 for (const part of ["files", "info"])
     GLib.mkdir_with_parents(`${GLib.get_user_data_dir()}/Trash/${part}`, 0o700);
-// Exported so that it is kept. Something that no function uses is cleared away after
-// a while, and then nobody would hear about the Trash any more.
-export let binWatch = null;
-try {
-    binWatch = fileOf(BIN).monitor_directory(Gio.FileMonitorFlags.NONE, null);
-    binWatch.connect("changed", placesSoon);
-} catch {
-    // Then its number is told when something else changes.
-}
 export const volumeOf = id => drives.get_volumes().find(volume => idOf(volume) === id);
 export const mountOf = id => drives.get_mounts().find(mount => idOf(mount.get_volume() ?? mount) === id);
 

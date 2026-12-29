@@ -85,14 +85,16 @@ function fileName(name, end) {
 // this in this project, the folder made for it, and then what is left.
 // `used` is [{ folder, kind }], the last one first. `own` is { videos: path, ... }.
 function likely(asked, used, kind, own, isThere) {
-    var wish = [asked].concat(
+    return wishes(asked, used, kind, own).filter(function (folder) { return isThere(folder); }).slice(0, 3);
+}
+// All of them, also those that may be gone by now.
+function wishes(asked, used, kind, own) {
+    var all = [asked].concat(
         used.filter(function (one) { return one.kind === kind; }).map(function (one) { return one.folder; }),
         [own[HOME_OF[kind]] || ""],
         used.map(function (one) { return one.folder; }),
         [own.documents, own.downloads, own.videos, own.pictures]);
-    return wish.filter(function (folder, at) {
-        return folder && wish.indexOf(folder) === at && isThere(folder);
-    }).slice(0, 3);
+    return all.filter(function (folder, at) { return folder && all.indexOf(folder) === at; });
 }
 // Remembered for each project, and not for ever.
 function remember(all, project, folder, kind) {

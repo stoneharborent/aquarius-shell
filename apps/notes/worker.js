@@ -427,7 +427,7 @@ async function writeDown({ to, text, was, old }) {
 let pictures = null, wanted = null;
 async function about(paths) {
     const mine = wanted = paths, files = [], isSound = ({ path }) => Disk.kindOf(path) === "audio";
-    const answers = await Promise.all(paths.map(path => Disk.within(Disk.ask(path))));
+    const answers = await Promise.all(paths.map(path => Disk.inTime(Disk.ask(path))));
     if (wanted !== mine)
         return;                         // somebody wants to see others now
     answers.forEach((one, n) => {

@@ -447,6 +447,25 @@ try {
     await click(".our-tile", "Mail");
     await sees("and the next one goes to that page", ["docs", "location", "**mail**"], () => one("pages"));
 
+    // Firefox gives the keys to a page once it is there to see. Somebody can be quicker than that.
+    const quick = name => firefox.run(async name => {
+        // A page that was here a moment ago comes back at once.
+        while (gBrowser.tabs.find(one => one.label === name).linkedBrowser.hasLayers)
+            await new Promise(over => setTimeout(over, 30));
+        [...document.querySelectorAll(".our-page")].find(one => one.textContent.includes(name)).click();
+        document.getElementById("Browser:OpenLocation").doCommand();
+        return !gBrowser.selectedTab.hasAttribute("visuallyselected");
+    }, name);
+    const inFront = () => firefox.run(() => [document.querySelector(".tabbrowser-tab[visuallyselected]").label, gURLBar.focused, gURLBar.value.replace(/^http:.*/, "its address")]);
+    for (const [name, what] of [["docs", "whoever is quicker than the page stays in the address, and so does what they type"], ["location", "also if they were in the address before that"]]) {
+        const isQuick = await quick(name);
+        await type("lens");
+        await sees(what, [true, name, true, "lens"], async () => [isQuick, ...await inFront()]);
+        await firefox.run(() => gURLBar.handleRevert());
+    }
+    await press(CMD, "3");
+    await sees("and the next page has the keys again", ["mail", false, "its address"], inFront);
+
     // --- the Tab key -----------------------------------------------------------------------------------------------------------
     await click(".our-page", "docs");
     await sees("Tab goes through the page and comes back to the field", ["docs", "The lens", "The order", "The clips", "Order", FIELD], () => around());

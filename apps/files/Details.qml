@@ -109,7 +109,7 @@ Item {
         const one = root.one, known = root.known, out = [], add = (name, value) => { if (value) out.push([name, value]); };
         if (root.none) {
             add(qsTr("All in it"), root.all.size > 0 ? Plan.sizeText(root.all.size) : "");
-            if (root.drive) {
+            if (root.drive && root.drive.size > 0) {
                 add(qsTr("Drive"), Plan.sizeText(root.drive.size));
                 add(root.drive.locked ? qsTr("You can") : qsTr("Free"), root.drive.locked ? qsTr("only read it") : Plan.sizeText(root.drive.free));
             }

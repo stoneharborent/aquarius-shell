@@ -30,6 +30,8 @@ enable-hot-corners=false
 [org/gnome/desktop/wm/keybindings]
 switch-input-source=['XF86Keyboard']
 switch-input-source-backward=['<Shift>XF86Keyboard']
+# Cmd M puts a window away, as on a Mac. Cmd H already did.
+minimize=['<Super>h', '<Super>m']
 
 [org/gnome/shell/keybindings]
 show-screenshot-ui=@as []

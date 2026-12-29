@@ -9,6 +9,7 @@
 # =============================================================================
 say "Every way to copy, move, throw away and undo"
 if node "${SHELL_DIR}/tests/files-worker-tests.mjs" /dev/shm; then ok "no file gets lost"; else bad "something went wrong with a file"; fi
+if node "${SHELL_DIR}/tests/files-dying-tests.mjs" /dev/shm; then ok "and of a card that is dying it says so"; else bad "something of a dying card would be missing without a word"; fi
 for part in "" -jobs -safe -keep -trash "-trash /dev/shm"; do
     read -r part place <<< "${part}"
     if node "${SHELL_DIR}/tests/files-cloud${part}-tests.mjs" ${place:+"${place}"}; then ok "nor one of Miracle Drive (files-cloud${part}${place:+ ${place}})"; else bad "something went wrong with Miracle Drive"; fi

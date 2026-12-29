@@ -22,13 +22,16 @@ PanelWindow {
     readonly property int wide: Math.min(480, Math.max(372, Math.round(root.screen.width * 0.36)))
     readonly property int most: root.height - 2 * Look.gap
     readonly property int across: root.wide - 2 * 24
+    // Room at the left for the shadow, or it would end in a hard line there. Only the
+    // panel itself takes clicks, so whatever lies below this room stays usable.
+    readonly property int faint: 110
 
     anchors {
         top: true
         bottom: true
         right: true
     }
-    implicitWidth: root.wide + 2 * Look.gap
+    implicitWidth: root.faint + root.wide + Look.gap
     color: "transparent"
     mask: Region { item: FileAsk.open ? pane : null }
 
@@ -115,7 +118,7 @@ PanelWindow {
         property real arrived: 0
         Component.onCompleted: arrived = Qt.binding(() => FileAsk.open ? 1 : 0)
         Behavior on arrived { NumberAnimation { duration: Look.glide; easing { type: Easing.BezierSpline; bezierCurve: Look.glideCurve } } }
-        x: Look.gap + Math.round((1 - pane.arrived) * 60)
+        x: root.faint + Math.round((1 - pane.arrived) * 60)
         y: Look.gap
         width: root.wide
         height: Math.min(root.most, root.browsing ? Math.max(540, Math.min(root.most, 700)) : save.y + save.height)
@@ -330,7 +333,7 @@ PanelWindow {
                 y: grid.y + (grid.height - height) / 2
                 horizontalAlignment: Text.AlignHCenter
                 wrapMode: Text.Wrap
-                text: FileAsk.wrong !== "" ? qsTr("This folder can't be opened")
+                text: FileAsk.slow ? qsTr("No answer yet. A drive may be waking up.") : FileAsk.wrong !== "" ? qsTr("This folder can't be opened")
                     : FileAsk.ask.kind !== "open" ? qsTr("There are no folders in here") : qsTr("Nothing in here that fits")
                 color: Look.quiet
                 font { family: Look.words; pixelSize: 15 }
@@ -476,7 +479,7 @@ PanelWindow {
             Text {
                 x: 2
                 y: 60
-                text: FileAsk.wrong !== "" ? FileAsk.wrong : qsTr("Where")
+                text: FileAsk.wrong !== "" ? FileAsk.wrong : FileAsk.slow ? qsTr("No answer yet. A drive may be waking up.") : qsTr("Where")
                 color: FileAsk.wrong !== "" ? Look.warning : Look.quiet
                 font { family: Look.words; pixelSize: Look.small; weight: Font.Medium }
             }

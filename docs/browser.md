@@ -87,11 +87,12 @@ projects, and it forgets everything when you close the last one.
 | Cmd [, Cmd ], Cmd R | Back, forward, load the page again |
 | Cmd D | Make this page a favorite, or stop that |
 | Cmd F | Find something on this page |
-| Cmd H, Shift Cmd Y, Cmd , | History, Downloads, Settings |
+| Cmd Y, Shift Cmd Y, Cmd , | History, Downloads, Settings |
 | Cmd +, Cmd -, Cmd 0 | Larger, smaller, the usual size |
 | F11 | The page alone, on the whole screen |
 
-On a keyboard without Cmd it is Ctrl.
+On a keyboard without Cmd it is Ctrl, and Ctrl H for the history. Cmd H puts the window away, as
+on a Mac.
 
 **Every button has a name of its own.** Somebody who has the screen read aloud hears "Allow:
 Camera" and "Close: Night permit", not just "Allow" and "Close". Our own voice agent finds its
@@ -256,7 +257,7 @@ after that. The normal one called ten, and didn't stop.
 | `apps/browser/projects.mjs` | Which project is open, and which group belongs to it. It only reads what the desktop writes down, and asks the desktop when somebody wants to go to another one. |
 | `apps/browser/shown.mjs` | What there is to show in a window: its pages, the other projects, the favorites. Not a word in it on how that looks. |
 | `apps/browser/coming.mjs` | Pages that are on their way. It knows from the first moment what a page is for, so the start page doesn't flash up before it, and the keys go to the page. |
-| `apps/browser/typed.mjs` | What is typed at the top. Firefox's field can also belong to one other search engine for a while, or to the history alone, and this turns that off. |
+| `apps/browser/typed.mjs` | What is typed at the top. Firefox's field can also belong to one other search engine for a while, or to the history alone, and this turns that off. Firefox also gives the keys to a page once it is there to see, and this waits for whoever went to the address before that. |
 | `apps/browser/pulled.mjs` | A picture that somebody pulls out of a page. Firefox only tells other apps where it is in the web, and with this the file itself comes along. Other pages don't get it. |
 | `apps/browser/window/window.mjs` | Our window. It puts the parts below into Firefox's window: `head.mjs` is the line at the top, `side.mjs` the column, `start-page.mjs` a new page, `site.mjs` the panel at the lock, `ask.mjs` a question. |
 | `apps/browser/window/history.mjs`, `downloads.mjs`, `settings.mjs` | What lies over the page. `layer.mjs` opens and closes it. |
