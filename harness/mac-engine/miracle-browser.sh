@@ -127,6 +127,22 @@ AQ_HOLD=2 hands chord Super Right; sleep 2; settle
 AQ_HOLD=4 AQ_BEFORE_DROP=2 hands drag 340 420 900 480; sleep 3; shot 21-browser-picture
 if cmp /tmp/site/Still.png "${board}/Still.png"; then ok "a picture lands in a folder, as the site has sent it"; else bad "the folder has: $(ls -A "${board}")"; fi
 
+say "The computer is started anew"
+# The first window is a half, and the last thing somebody does is that the browser fills the screen in the
+# other project. Firefox counted the rim of the half twice then (apps/browser/window/size.mjs).
+sizes() { busctl --user --json=short call org.gnome.Shell /io/github/stoneharborent/Miracle/Pictures io.github.stoneharborent.Miracle.Pictures Windows \
+    | python3 -c 'import json, sys; print(*sorted("{title}: {width}x{height}".format(**w) for w in json.loads(json.load(sys.stdin)["data"][0]) if w["app"] == "miracleos-browser"), sep=", ")'; }
+to_project short-film; AQ_HOLD=2 hands chord Super Left; sleep 2
+to_project novel; AQ_HOLD=2 hands chord Super Up; sleep 18; settle      # it saves every 15 seconds
+before="$(sizes)"
+for _ in 1 2; do
+    kill "${number}"; sleep 3
+    miracleos-browser >> "${OUT}/browser.log" 2>&1 & sleep 12; settle
+    number="$(pgrep -o -f "${MIRACLE_BROWSER}/firefox")"
+done
+same "two starts later both windows are as large as they were" "$(sizes)" "${before}"
+shot 21-browser-anew
+
 kill "${number}" "${site}" "${stays}"; pkill -f files.qml; sleep 3
 # The desktop started the first one, so its words are among those of the desktop.
 if grep -ah "MiracleOS: " "${OUT}/browser.log" "${OUT}/quickshell.log"; then bad "our part of it complained"; else ok "our part of it had nothing to complain about"; fi

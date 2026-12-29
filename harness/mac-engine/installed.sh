@@ -411,22 +411,21 @@ case "$(lives "${browser}")" in
     app-miracleos*browser*.scope) ok "and it has a place of its own";;
     *) bad "opened from the bar it belongs to: $(lives "${browser}")";;
 esac
-# GNOME remembers of a window where it was, and also that it was hidden, and gives that back to
-# every app that asks. So after a restart the browser came back hidden, and one that was a half came
-# with its top row under our bar. It doesn't ask any more (miracle.cfg). Only here is a Firefox that
-# would: it takes the GTK of Fedora.
+# The computer is started anew. The browser came back hidden once, because GNOME remembers that of every
+# window whose app asks for it. And a half grew by 20 points each time (apps/browser/window/size.mjs). Only
+# here is a Firefox that would do both: it takes the GTK of Fedora.
 in_front() { me miracleos-desktop status 2>&1 | tail -n 1 | python3 -c 'import json, sys
 sys.exit(not any(app["id"] == "miracleos-browser" and app["windows"] == 1 and app["front"] for app in json.loads(sys.stdin.read())["apps"]))'; }
-restarted() {       # everything is ended as a computer does it, and somebody clicks its icon
-    me systemctl --user stop 'app-miracleos*browser*.scope'; sleep 3
-    me python3 /harness/hands.py click 307 24; wait_for 40 in_front; sleep 4
-}
-me python3 /harness/hands.py chord Super h; sleep 2; restarted
-if in_front; then ok "put away and restarted, it is back at the first click"; else bad "put away and restarted, it stays hidden"; fi
-me python3 /harness/hands.py chord Super Left; sleep 2; restarted; restarted
-top="$(me busctl --user call --json=short org.gnome.Shell /io/github/stoneharborent/Miracle/Pictures io.github.stoneharborent.Miracle.Pictures Windows |
-    python3 -c 'import json, sys; print(*[w["y"] for w in json.loads(json.load(sys.stdin)["data"][0]) if w["app"] == "miracleos-browser"])')"
-if [ "${top:-0}" -ge 48 ]; then ok "a half is below our bar after two restarts"; else bad "a half is at ${top:-no place} after two restarts, and our bar covers its top row"; shot 4-browser-half; fi
+size() { me busctl --user call --json=short org.gnome.Shell /io/github/stoneharborent/Miracle/Pictures io.github.stoneharborent.Miracle.Pictures Windows |
+    python3 -c 'import json, sys; print(*["{width}x{height}".format(**w) for w in json.loads(json.load(sys.stdin)["data"][0]) if w["app"] == "miracleos-browser"])'; }
+anew() { me systemctl --user stop 'app-miracleos*browser*.scope'; sleep 3; me python3 /harness/hands.py click 307 24; wait_for 40 in_front; sleep 4; }
+me python3 /harness/hands.py chord Super h; sleep 2; anew
+if in_front; then ok "put away and started anew, it is there at the first click"; else bad "put away and started anew, it stays hidden"; fi
+for way in "Left a half" "Up all of the screen"; do
+    # Firefox saves every 15 seconds.
+    me python3 /harness/hands.py chord Super "${way%% *}"; sleep 18; before="$(size)"; anew; anew
+    same "it was ${way#* }, and two starts later it is as large" "$(size)" "${before}"
+done
 same "all that it complained about is a sign-in that can't be read" "$(me journalctl --user -b -t miracleos-browser --no-pager -o cat | grep "MiracleOS: " | sort -u)" "MiracleOS: the sign-in can't be read: SyntaxError"
 me pkill -f "${browser}"; me systemctl --user stop site; me bash -c 'rm ~/.local/state/aquarius-sync/session.json'; sleep 3
 
