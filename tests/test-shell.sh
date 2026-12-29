@@ -5250,6 +5250,54 @@ while IFS= read -r aq_file; do
     fi
 done < <(grep -rl -e '--user --scope' session miracle apps)
 
+# A click on an icon. The bar gives an app its place, with the number of the program in its name, and
+# our own apps ask for one themselves, because they are also opened from elsewhere. systemd refuses
+# a name that is taken, and so the browser didn't open at all from the bar, the search and the list
+# behind the plus (test versions 8 and 9 of the Mac image). The pretend systemd in here refuses, too.
+aq_try="$(mktemp -d /tmp/aq-XXXXXX)"
+mkdir -p "${aq_try}/bin" "${aq_try}/run/systemd"
+python3 -I -c 'import socket, sys; socket.socket(socket.AF_UNIX).bind(sys.argv[1])' "${aq_try}/run/systemd/private"
+cat > "${aq_try}/bin/systemd-run" <<'SH'
+#!/bin/sh
+while case "$1" in -*) true;; *) false;; esac; do
+    case "$1" in --unit=*) name="${1#--unit=}";; esac
+    shift
+done
+[ ! -e "${AQ_TRY}/full" ] && mkdir "${AQ_TRY}/names/${name}" 2> /dev/null && exec "$@"
+echo "${name}" >> "${AQ_TRY}/refused"
+exit 1
+SH
+printf '#!/bin/sh\nshift\nexec "$@"\n' > "${aq_try}/bin/systemd-cat"
+printf '#!/bin/sh\ntouch "${AQ_TRY}/open"\n' > "${aq_try}/bin/firefox"
+printf '#!/bin/sh\ncase "$*" in *" ipc "*) [ -e "${AQ_TRY}/open" ];; *) touch "${AQ_TRY}/open";; esac\n' > "${aq_try}/bin/qs"
+chmod +x "${aq_try}"/bin/*
+touch "${aq_try}/bin/stamp"
+aq_in_try() {
+    rm -rf "${aq_try}/names" "${aq_try}/open" "${aq_try}/refused"
+    mkdir "${aq_try}/names"
+    env AQ_TRY="${aq_try}" PATH="${aq_try}/bin:${PATH}" HOME="${aq_try}" XDG_RUNTIME_DIR="${aq_try}/run" XDG_DATA_HOME= XDG_CACHE_HOME= \
+        MIRACLE_BROWSER="${aq_try}/bin" MIRACLE_QS="${aq_try}/bin/qs" "$@" > /dev/null 2>&1
+}
+aq_bar="$(python3 -I -c 'import re, sys; print(re.search(r"string own: \x27(.*?)\x27\n", open(sys.argv[1]).read(), re.S)[1])' miracle/Start.qml)"
+while IFS= read -r aq_file; do
+    aq_in_try sh -c "${aq_bar}" sh "app-$(basename "${aq_file}" | sed 's/-/\\x2d/g')" "${PWD}/${aq_file}"
+    if [ -e "${aq_try}/open" ] && [ ! -e "${aq_try}/refused" ]; then
+        pass "${aq_file} opens from its icon"
+    else
+        fail "${aq_file} doesn't open from its icon, or not in a place of its own." \
+             "The name of that place may not have \$\$ in it: the bar uses that one already."
+    fi
+    touch "${aq_try}/full"
+    aq_in_try "${PWD}/${aq_file}"
+    if [ -e "${aq_try}/open" ]; then
+        pass "and it opens without a place of its own, too"
+    else
+        fail "${aq_file} doesn't open if systemd has no place for it."
+    fi
+    rm "${aq_try}/full"
+done < <(grep -ls -e '--user --scope' session/gnome/*)
+rm -rf "${aq_try}"
+
 # ------------------------------------------------------------------------------
 echo ""
 if [ "${aq_failures}" -ne 0 ]; then
