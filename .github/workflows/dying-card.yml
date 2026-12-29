@@ -14,7 +14,8 @@ jobs:
       - uses: actions/checkout@v4
       - run: |
           sudo apt-get update -q > /dev/null
-          sudo apt-get install -qy exfatprogs dosfstools dmsetup gjs rsync "linux-modules-extra-$(uname -r)" > /dev/null
-          sudo modprobe exfat; sudo modprobe dm_mod
+          sudo apt-get install -qy exfatprogs dosfstools dmsetup gjs rsync > /dev/null
+          for one in exfat vfat dm_mod; do sudo modprobe $one || find "/lib/modules/$(uname -r)" -name "$one*"; done
+          apt-cache search "linux-modules.*$(uname -r)" | head
           uname -r
           sudo python3 -I dying/card.py

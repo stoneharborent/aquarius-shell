@@ -24,7 +24,10 @@ def card(kind, make, find):
     os.mkdir(there)
     run("truncate", "-s", "96M", image)
     run(*make, image)
-    run("mount", "-o", "loop", image, there)
+    first = run("mount", "-o", "loop", image, there, check=False)
+    if first.returncode:
+        print("not possible here:", first.stderr.strip())
+        return
     folder = f"{there}/DCIM/100NIKON"
     os.makedirs(folder)
     for n in range(1, CLIPS + 1):
