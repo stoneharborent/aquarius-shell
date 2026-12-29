@@ -268,4 +268,21 @@ export class Shelf {
         this.couch?.soon();
         return name;
     }
+    // A recording of ours. It goes to the note's other sounds, and nothing stays where it was.
+    async take(path, name = "") {
+        const home = this.couch?.homeFor(Disk.sizeOf(path));
+        let folder = join(home ?? this.folder, MEDIA), file;
+        try {
+            file = await Disk.bring(path, folder);
+        } catch (error) {
+            if (!home)
+                throw error;
+            // The drive can't have it now. It waits on this computer then, like everything else.
+            folder = join(this.folder, MEDIA);
+            file = await Disk.bring(path, folder);
+        }
+        this.couch?.soon();
+        const target = Disk.wayTo(join(this.folder, MEDIA, file), join(this.folder, folderOf(this.nowOf(name))));
+        return { row: note.show(target), target, path: join(folder, file), kind: Disk.kindOf(file), linked: false };
+    }
 }

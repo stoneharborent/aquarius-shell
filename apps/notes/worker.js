@@ -15,6 +15,8 @@
 //         {"name": NOTE, "words"} {"move": [NOTE], "to": KEY, "tag"}
 //         {"bin": [NOTE], "tag"} {"unbin": the tag of a bin, "tag"}
 //         {"add": [path], "to": NOTE or KEY, "tag"}         files that a note is going to show
+//         {"record": NOTE or KEY, "tag"} {"stop": true} {"drop": true}    a voice note
+//         {"about": [path]}                    pictures, lengths and waves, please
 //         {"find": text}                       in all projects, "" ends it
 //
 //   says  {"notes": KEY, all: [{ note, name, title, first, todo, images, audios, videos, pages,
@@ -26,8 +28,15 @@
 //         {"made": NOTE, print, tag} {"named": [from, to]} {"moved": [[from, to]], tag}
 //         {"binned": [NOTE], tag} {"unbinned": [NOTE], tag} {"fresh": true, tag}
 //         {"added": [{ row, path, kind, linked }], tag}
+//         {"recording": NOTE or KEY, loud, long, tag}       twenty times a second, `loud` is 0 to 1
+//         {"recorded": { row, path, kind, linked }, seconds, why, tag}      `why` it ended by itself:
+//                                              "full", or "gone" if the microphone is
+//         {"dropped": NOTE or KEY, tag}        nobody wanted it, or it ended before there was a sound
+//         {"rescued": NOTE}                    a recording from the last time that nobody has seen yet
+//         {"about": path, changed, picture, seconds, wave}  see about.js of Files, and sound.js
 //         {"found": text, notes: [{ note, title, line, marks, inTitle }], done}
-//         {"wrong": what, why: "full" "locked" or more, on, tag}     what was asked couldn't be done
+//         {"wrong": what, why: "full" "locked" or more, on, tag}     what was asked couldn't be done.
+//                                              "none": there is no microphone, "busy": it records already
 //
 // Where the notes are: in the folder "Notes" of the project's own folder. A project without
 // a folder has one in ~/Documents/Notes with its name, and once it gets a folder, the notes
@@ -40,6 +49,8 @@ import { complain, hear, say } from "../talk.js";
 import { COPIES, Couch, driveOf } from "./couch.js";
 import * as Disk from "./disk.js";
 import { Shelf } from "./shelf.js";
+import * as Sound from "./sound.js";
+import { Recording, leftOver } from "./voice.js";
 
 const { note, turn, join, folderOf, nameOf } = Disk;
 const HOME = GLib.get_home_dir(), SPARE = join(COPIES, ".spare");
@@ -259,12 +270,17 @@ async function read(id) {
 }
 async function keep(id, { text, was, tag }) {
     const [key] = partsOf(id), one = await on(id, (shelf, name) => shelf.keep(name, text, was));
+    arrived(text);
     say({ kept: one ? noteOf(key, one.name) : id, print: one?.print ?? "", ...one?.text !== undefined && { text: one.text }, ...one?.twin && { twin: noteOf(key, one.twin) }, tag });
 }
 const pad = number => String(number).padStart(2, "0");
+function momentNow() {
+    const now = new Date();
+    return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())} ${pad(now.getHours())}.${pad(now.getMinutes())}`;
+}
 async function make(key, { text, tag }) {
-    const now = new Date(), moment = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())} ${pad(now.getHours())}.${pad(now.getMinutes())}`;
-    const { name, print } = await on(noteOf(key, ""), shelf => shelf.make(text, moment));
+    const { name, print } = await on(noteOf(key, ""), shelf => shelf.make(text, momentNow()));
+    arrived(text);
     say({ made: noteOf(key, name), print, tag });
 }
 async function name(id, how) {
@@ -311,6 +327,67 @@ async function add(paths, { to, tag }) {
     const [key, name] = to.includes("/") ? partsOf(to) : [to, ""], shelf = await ready(key);
     const added = await shelf.add(paths, name);
     say({ added: added.map(({ row, path, kind, linked }) => ({ row, path, kind, linked })), tag });
+}
+
+// --- voice notes ----------------------------------------------------------------------------------------
+// The window puts a recording into its note, because somebody may be typing there. Until it
+// has, we remember it. If the window goes away before that, we do it ourselves.
+let talk = null, recorded = Promise.resolve();
+const alone = new Map();                // row: { to, moment }
+const arrived = text => [...alone.keys()].filter(row => text.includes(row)).forEach(row => alone.delete(row));
+const whereTo = to => to.includes("/") ? partsOf(to) : [to, ""];
+
+function record(to, { tag }) {
+    if (talk)
+        return say({ wrong: "record", why: "busy", on: to, tag });
+    talk = new Recording(to, momentNow(), said => say({ recording: to, ...said, tag }));
+    const mine = listen(talk, tag);
+    recorded = Promise.allSettled([recorded, mine]);
+    return mine;
+}
+async function listen(one, tag) {
+    const { saved, why, wrong } = await one.over.finally(() => talk = null);
+    if (saved === undefined) {
+        await one.gone();
+        return say(wrong === "" ? { dropped: one.to, tag } : { wrong: "record", why: wrong, on: one.to, tag });
+    }
+    const { row, path, kind, linked } = await putAway(one);
+    say({ recorded: { row, path, kind, linked }, seconds: saved, why, tag });
+}
+// Out of our hands, and to the other sounds of its project.
+async function putAway(one) {
+    const [key, name] = whereTo(one.to), shelf = await ready(key), sound = await shelf.take(one.path, name);
+    alone.set(sound.row, one);
+    await one.gone();
+    return sound;
+}
+// Into the note where somebody began it. If that has gone, it gets one of its own.
+async function write(row, { to, moment }) {
+    const [key, name] = whereTo(to);
+    const now = await on(noteOf(key, name), async shelf => {
+        const one = name === "" ? null : await shelf.read(name), end = /\r\n/.test(one?.text) ? "\r\n" : "\n";
+        return one ? shelf.keep(name, one.text.trim() === "" ? row + end : one.text.trimEnd() + end + end + row + end, one.print) : shelf.make(row, moment);
+    });
+    alone.delete(row);
+    return noteOf(key, now.name);
+}
+async function rescue() {
+    for (const one of await leftOver()) {
+        if (!projects.has(whereTo(one.to)[0]))
+            one.to = "";
+        const { row } = await putAway(one);
+        say({ rescued: await write(row, one) });
+    }
+}
+
+// --- pictures, lengths and waves --------------------------------------------------------------------------
+// Files knows how to look into a picture or a clip. That part is only fetched when there is one.
+let pictures = null;
+async function about(paths) {
+    const files = paths.filter(Disk.isThere).map(path => ({ path, changed: Disk.changedOf(path) })), isSound = ({ path }) => Disk.kindOf(path) === "audio";
+    Sound.about(files.filter(isSound)).catch(complain);
+    if (pictures || !files.every(isSound))
+        (pictures ??= await import("../files/about.js")).about(files.filter(file => !isSound(file)));
 }
 
 // --- finding ------------------------------------------------------------------------------------------
@@ -375,11 +452,13 @@ desktop.connect("changed", () => {
 });
 
 const known = readProjects();
-known.then(tidy).catch(complain);
+known.then(tidy).catch(complain).then(rescue).catch(complain);
 // Before the projects are known, nobody can say where a note is. And if something can't be
 // done, the window has to hear it: somebody has typed these words.
 const orders = {
-    look, fresh, read, keep, make, move, bin, unbin, add, find,
+    look, fresh, read, keep, make, move, bin, unbin, add, find, record, about,
+    stop: () => talk?.stop(),
+    drop: () => talk?.drop(),
     done: id => name(id, (shelf, one) => shelf.done(one)),
     name: (id, { words }) => name(id, (shelf, one) => shelf.rename(one, words)),
 };
@@ -394,7 +473,11 @@ await hear(Object.fromEntries(Object.entries(orders).map(([what, work]) => [what
         say({ wrong: what, why, on: value, tag: all.tag });
     }
 }])), async () => {
-    // What somebody typed a moment ago still goes to the drive.
+    // What somebody said or typed a moment ago still goes to its note, and to the drive.
+    talk?.stop();
+    await recorded;
     await turn(() => {});
+    for (const [row, one] of alone)
+        await write(row, one).catch(complain);
     await Promise.all([...shelves.values()].map(shelf => shelf.couch?.meet()));
 });

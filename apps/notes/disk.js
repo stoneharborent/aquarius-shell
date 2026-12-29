@@ -51,6 +51,7 @@ export const sizeOf = path => {
         return -1;
     }
 };
+export const changedOf = path => at(path).query_info("time::modified", Gio.FileQueryInfoFlags.NONE, null).get_attribute_uint64("time::modified");
 // Do two files hold the same? Large ones are read in parts.
 export async function areSame(a, b) {
     if (sizeOf(a) !== sizeOf(b))
@@ -252,6 +253,23 @@ export const create = (folder, name, text, like = null, time = 0) => through(fol
 // A copy of a picture, a sound or a clip.
 export const copy = (from, folder, name = nameOf(from)) => through(folder, part =>
     later(at(from), "copy_async", part, How.TARGET_DEFAULT_PERMS, NORMAL, null, null), part => settle(part, folder, name));
+// Right down to the disk. A drive that is pulled out a moment later has it, and a copy that is
+// about to be thrown away was really copied.
+export const down = path => later(Gio.Subprocess.new(["sync", path], Gio.SubprocessFlags.NONE), "wait_check_async", null);
+// Something of ours goes to another folder. On the same drive it only gets another name there.
+export async function bring(from, folder, name = nameOf(from)) {
+    ready(folder);
+    try {
+        return await settle(at(from), folder, name);
+    } catch (error) {
+        if (!is(error, Wrong.NOT_SUPPORTED))
+            throw error;
+    }
+    const now = await copy(from, folder, name);
+    await down(join(folder, now));
+    await erase(from);
+    return now;
+}
 // The same note in another place, byte for byte. If something with that name is there that
 // wasn't there before (`isNew`), nothing is written and it says so.
 export async function carry(from, to, isNew) {

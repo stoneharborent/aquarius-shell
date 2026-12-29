@@ -10,6 +10,7 @@
 say "Every way to copy, move, throw away and undo"
 if node "${SHELL_DIR}/tests/files-worker-tests.mjs" /dev/shm; then ok "no file gets lost"; else bad "something went wrong with a file"; fi
 if node "${SHELL_DIR}/tests/notes-worker-tests.mjs"; then ok "no note gets lost"; else bad "something went wrong with a note"; fi
+if node "${SHELL_DIR}/tests/notes-voice-tests.mjs"; then ok "whatever somebody says gets into a note"; else bad "something went wrong with a voice note"; fi
 
 # Files has clips to look into while it is used, and would miss a press of a mouse that
 # was plugged in a moment ago. A real one is always there.

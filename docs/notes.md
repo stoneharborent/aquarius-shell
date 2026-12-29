@@ -43,6 +43,20 @@ any other text editor, on any computer. Nothing about it is secret, and nothing 
   until there is room.
 - **What you throw away goes to the Trash.**
 
+## Voice notes
+
+You can also say it instead of typing it. The sound is a file of its own in `Notes/Media`, called
+like the moment when you began, for example `Voice 2026-12-28 18.31.m4a`. Every phone and every
+computer can play it. An hour takes about 60 MB. The note has a row that shows it.
+
+- **If the headset is pulled out,** what you said until then is saved. If you plug one in, the
+  recording goes on with that.
+- **If you close the window in the middle of it,** the recording ends, and it is in your note.
+- **If the computer goes off,** all but the last few seconds is still there. Notes puts it into the
+  note where you began it, the next time you open it.
+- **Is the drive full, or not plugged in?** Then the recording waits on this computer, like a note.
+- **The computer doesn't fall asleep** while you talk.
+
 ---
 
 ## How it is made
@@ -55,6 +69,9 @@ any other text editor, on any computer. Nothing about it is secret, and nothing 
 | `apps/notes/shelf.js` | The notes of one project, and what somebody does with them. |
 | `apps/notes/couch.js` | A project on a drive: the copy on this computer, and bringing both sides together. |
 | `apps/notes/disk.js` | Reading and writing, so that a file is always whole. |
+| `apps/notes/ear.js` | The recorder, a program of its own. A microphone that hangs can't take the notes with it. |
+| `apps/notes/voice.js` | Looks after a recording, from the first word until it is in its note. |
+| `apps/notes/sound.js` | How long a sound is, and its wave. |
 
 The copies are in `~/.local/state/miracleos/notes`. Nobody has to look there. If a project is
 removed, its copy stays for a month, and what still waits for the drive goes to it before that.
@@ -75,7 +92,15 @@ gjs -m apps/notes/worker.js
 {"make": "", "text": "Start with the sound of the radio", "tag": 1}
 ```
 
-Press Ctrl+D to end it. The new note is in `Documents/Notes`.
+This records something, and saves it:
+
+```
+{"record": "", "tag": 2}
+{"stop": true}
+```
+
+Press Ctrl+D to end it. The new note is in `Documents/Notes`. So is the recording, in a note of its
+own, because no window has put it into another one.
 
 ### The checks
 
@@ -84,8 +109,9 @@ Press Ctrl+D to end it. The new note is in `Documents/Notes`.
 | `node tests/notes-tests.mjs` | The rules in `note.js`, also with 3,000 notes made of odd signs that have to stay as they are | anywhere with Node |
 | `node tests/notes-both-tests.mjs` | The rules in `both.js`: 600 stories in which two sides change, throw away and rename notes. No word may be lost. | anywhere with Node |
 | `node tests/notes-worker-tests.mjs` | The helper with real files. A drive goes and comes back, somebody else writes on it, the helper is ended in the middle of its work, and one drive is full, can only be read, or is taken out. | Linux with `gjs` |
+| `node tests/notes-voice-tests.mjs` | Recording for real, with a pretend microphone that hums. The window closes in the middle of it, the program dies, the drive is away or full, and the microphone is pulled out. Every sound has to be in a note after that. | Linux with `gjs`, GStreamer and `ffmpeg` |
 
-A number behind the last two makes another story: `node tests/notes-worker-tests.mjs 7`.
+A number behind the second and the third makes another story: `node tests/notes-worker-tests.mjs 7`.
 
 Drives of a Mac, and most memory cards, take "Tower.md" and "tower.md" for the same name. With the
 small program `ciopfs` the drives in the test do that, too:
@@ -99,7 +125,8 @@ MIRACLE_DRIVES="ciopfs -o use_ino" node tests/notes-worker-tests.mjs
 ## What isn't done yet
 
 - The window.
-- Recording a voice note.
+- **A real microphone.** So far only a pretend one was recorded, and with it everything that a
+  headset can do: be pulled out, be plugged in, and not be there at all.
 - **A real drive on a real Mac.** So far the drives were only pretended, or were files with a real
   file system in them (Linux's own, and the one of Windows).
 - A picture stays in `Notes/Media` when the last note that shows it is thrown away.

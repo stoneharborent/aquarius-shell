@@ -324,6 +324,7 @@ export class Couch {
                 continue;
             if (!Disk.isThere(there)) {
                 await Disk.copy(here, folderOf(there), nameOf(there));
+                await Disk.down(there);
             } else if (!await Disk.areSame(here, there)) {
                 // Another picture has the same name over there. Ours gets a new one, and the notes
                 // that show it have to know.

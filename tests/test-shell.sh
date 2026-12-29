@@ -1831,6 +1831,18 @@ if command -v node > /dev/null 2>&1; then
         else
             fail "Notes would lose or spoil something (listed above)."
         fi
+        # A voice note needs GStreamer as well, with something in it that can write AAC.
+        if command -v ffmpeg > /dev/null 2>&1 && gjs -c 'imports.gi.versions.Gst = "1.0"; const { Gst } = imports.gi; Gst.init(null);
+            const has = name => Gst.ElementFactory.find(name) !== null;
+            imports.system.exit(["audiotestsrc", "level", "valve", "aacparse", "mp4mux"].every(has) && ["fdkaacenc", "avenc_aac", "voaacenc"].some(has) ? 0 : 1);' > /dev/null 2>&1; then
+            if node tests/notes-voice-tests.mjs; then
+                pass "whatever somebody says into a voice note gets into a note"
+            else
+                fail "Notes would lose something that somebody said (listed above)."
+            fi
+        else
+            echo "  SKIP GStreamer or ffmpeg is not installed; nobody records a voice note here."
+        fi
     else
         echo "  SKIP gjs or gvfs is not installed; what Files and Notes do with real files isn't tried."
     fi

@@ -14,135 +14,12 @@
 // root MIRACLE_CARD=card.img takes a real one from a file for that. The drives of a Mac don't tell
 // "Tower.md" and "tower.md" apart, and MIRACLE_DRIVES="ciopfs -o use_ino" makes ours like that.
 // =============================================================================
-import { spawn, spawnSync } from "node:child_process";
-import { createHash } from "node:crypto";
+import { spawnSync } from "node:child_process";
 import fs from "node:fs";
-import { basename, dirname, join } from "node:path";
-import { createInterface } from "node:readline";
-import { fileURLToPath } from "node:url";
+import { basename, join } from "node:path";
 
-const root = join(dirname(fileURLToPath(import.meta.url)), "..");
-// First everything gets a home of its own, also the program that keeps the Trash.
-if (!process.env.MIRACLE_TRY) {
-    const base = fs.mkdtempSync(join(process.env.TMPDIR || "/var/tmp", "miracle-notes-")), home = join(base, "home");
-    fs.mkdirSync(home);
-    const room = process.env.MIRACLE_CARD ? [] : [["unshare", "-Urm"], ["unshare", "-m"]].find(way => spawnSync(way[0], [...way.slice(1), "mount", "-t", "tmpfs", "card", base]).status === 0) ?? [];
-    const [program, ...args] = [...room, "dbus-run-session", "--", process.execPath, fileURLToPath(import.meta.url), ...process.argv.slice(2)];
-    const run = spawnSync(program, args, { stdio: ["ignore", "inherit", process.env.LOUD ? "inherit" : "ignore"],
-        env: { ...process.env, MIRACLE_TRY: base, HOME: home, XDG_DATA_HOME: join(home, ".local/share"), XDG_STATE_HOME: join(home, ".local/state"), XDG_CACHE_HOME: join(home, ".cache"), XDG_CONFIG_HOME: join(home, ".config"), MIRACLEOS_DRIVES: join(base, "drives") } });
-    for (let n = 0; n < 20 && fs.existsSync(base); n++) {
-        try {
-            fs.rmSync(base, { recursive: true, force: true });
-        } catch {
-            Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 100);
-        }
-    }
-    if (run.error)
-        console.log(`  FAIL it can't start: ${run.error.message}`);
-    process.exit(run.status ?? 1);
-}
-const base = process.env.MIRACLE_TRY, home = process.env.HOME, state = process.env.XDG_STATE_HOME;
-const drive = join(base, "drives/T7"), away = join(base, "drives/T7 on the desk"), film = join(drive, "Film"), cut = join(home, "Videos/Cut"), loose = join(home, "Documents/Notes");
-process.on("uncaughtException", error => {
-    console.log(`  FAIL ${error.stack}`);
-    process.exit(1);
-});
-let failed = 0, done = 0;
-function check(what, found, wanted) {
-    done++;
-    if (JSON.stringify(found) !== JSON.stringify(wanted)) {
-        failed++;
-        console.log(`  FAIL ${what}: got ${JSON.stringify(found)}, not ${JSON.stringify(wanted)}`);
-    }
-}
-const pause = time => new Promise(next => setTimeout(next, time));
+import { all, ask, at, away, base, binned, check, copies, copy, cut, desk, drive, end, film, finish, fresh, hear, heard, helper, home, isMac, keep, known, loose, make, notesIn, pause, plug, projects, put, read, saveProjects, start, tell, text, unplug } from "./pretend-notes.mjs";
 
-// --- the helper, and what it says ------------------------------------------------------
-let heard = [], waiting = null, helper = null, tags = 0;
-const known = new Map(), at = new Map();    // the notes and the places, as a window would know them
-function start(keys = ["film", "cut", "talk", ""]) {
-    heard = [];
-    known.clear();
-    helper = spawn("gjs", ["-m", join(root, "apps/notes/worker.js")], { stdio: ["pipe", "pipe", "pipe"] });
-    helper.errors = "";
-    helper.stderr.on("data", text => helper.errors += text);
-    createInterface({ input: helper.stdout }).on("line", line => {
-        const one = JSON.parse(line);
-        heard.push(one);
-        (one.all ?? (one.changed !== undefined ? one.notes : [])).forEach(each => known.set(each.note, each));
-        (one.gone ?? []).forEach(each => known.delete(each));
-        if (one.place !== undefined)
-            at.set(one.place, one);
-        waiting?.();
-    });
-    tell({ look: keys });
-}
-const tell = order => helper.stdin.write(JSON.stringify(order) + "\n");
-async function hear(fits, what, time = 10000) {
-    const end = Date.now() + time;
-    for (;;) {
-        const found = heard.findIndex(fits);
-        if (found >= 0)
-            return heard.splice(found, 1)[0];
-        if (Date.now() > end) {
-            console.log(`  FAIL nothing came: ${what}. It said last: ${heard.slice(-4).map(one => JSON.stringify(one).slice(0, 300)).join("\n    ")}\n${helper.errors}`);
-            process.exit(1);
-        }
-        await new Promise(next => {
-            waiting = next;
-            setTimeout(next, 200);
-        });
-    }
-}
-// Asks for something, and gives its answer.
-async function ask(order) {
-    const tag = ++tags;
-    tell({ ...order, tag });
-    return hear(one => one.tag === tag, JSON.stringify(order));
-}
-const fresh = () => ask({ fresh: true });
-const make = async (key, text) => (await ask({ make: key, text })).made;
-async function read(note) {
-    tell({ read: note });
-    return hear(one => one.text === note, `the words of ${note}`);
-}
-const keep = (note, text, was) => ask({ keep: note, text, was });
-async function end() {
-    helper.stdin.end();
-    const [code] = await new Promise(next => helper.on("exit", (...all) => next(all)));
-    return [code, helper.errors.split("\n").filter(line => line !== "" && !/GVFS|dbus-daemon/.test(line))];
-}
-const notesIn = key => [...known.values()].filter(one => one.note.startsWith(`${key}/`)).map(one => one.name).sort();
-
-// --- real files --------------------------------------------------------------------------
-const put = (path, content = "x", day = "") => {
-    fs.mkdirSync(dirname(path), { recursive: true });
-    fs.writeFileSync(path, content);
-    if (day)
-        fs.utimesSync(path, new Date(day), new Date(day));
-    return path;
-};
-const text = path => fs.existsSync(path) ? fs.readFileSync(path, "utf8") : null;
-// All that lies there, also what is hidden: nothing half may be left behind.
-const all = folder => fs.existsSync(folder) ? fs.readdirSync(folder, { recursive: true }).filter(name => !fs.statSync(join(folder, name)).isDirectory()).sort() : [];
-const binned = () => all(join(process.env.XDG_DATA_HOME, "Trash/files")).map(name => basename(name));
-const projects = {
-    film: { name: "Short film", folder: film }, cut: { name: "The cut", folder: cut }, talk: { name: "Talk: ideas?" }
-};
-const saveProjects = () => put(join(process.env.XDG_CONFIG_HOME, "miracleos/desktop.json"), JSON.stringify({ project: "film", projects }));
-const unplug = () => fs.renameSync(drive, away), plug = () => fs.renameSync(away, drive);
-
-fs.mkdirSync(join(base, "drives"));
-if (process.env.MIRACLE_DRIVES) {
-    const [program, ...how] = process.env.MIRACLE_DRIVES.split(" ");
-    fs.mkdirSync(join(base, "store"));
-    check("drives like those of a Mac", spawnSync(program, [...how, join(base, "store"), join(base, "drives")]).status, 0);
-    process.on("exit", () => spawnSync("umount", ["-l", join(base, "drives")]));
-}
-fs.mkdirSync(film, { recursive: true });
-fs.mkdirSync(cut, { recursive: true });
-const isMac = fs.existsSync(join(base, "drives/t7"));
-saveProjects();
 put(join(cut, "Notes/From Obsidian.md"), "---\ntags: [a]\n---\n# Lens test\n\n![[Tower.jpg|300]]\n");
 put(join(cut, "Notes/Attachments/Tower.jpg"), "a picture");
 put(join(cut, "Notes/.obsidian/x.md"), "hidden");
@@ -291,7 +168,6 @@ await hear(each => each.found && each.done, "the end of finding");
 check("in all projects", heard.filter(each => each.found).flatMap(each => each.notes).map(each => [each.note, each.line, each.marks]), [["/Talk/What does Mara want.md", "What does Mara want?", [[10, 14]]]]);
 
 // --- on the couch ----------------------------------------------------------------------------------------------------------------------------
-const desk = join(film, "Notes"), copies = join(state, "miracleos/notes"), copyOf = folder => join(copies, createHash("sha256").update(folder).digest("hex").slice(0, 12)), copy = () => join(copyOf(film), "files");
 put(join(film, "Stills/Tower.jpg"), "tower");
 put(join(film, "Footage/Tower.mov"), "clip");
 const names = ["Lamp", "Lens", "Permit", "Sam", "Sound"];
@@ -521,5 +397,4 @@ check("another folder for the project, and all of its notes are there", [notesIn
 check("the drive is not forgotten: its copy waits", fs.existsSync(copy()), true);
 check("the window goes away, and the helper has nothing to complain about", await end(), [0, []]);
 
-console.log(`  ${done - failed} of ${done} checks on the notes of a project passed`);
-process.exit(failed ? 1 : 0);
+finish("the notes of a project");
