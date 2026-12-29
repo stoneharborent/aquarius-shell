@@ -680,6 +680,12 @@ try {
     await click(".unified-extensions-item-action-button", "Call sheets", 2);
     await sees("and can't be put away into a menu that isn't here", ["About this add-on", "Remove this add-on…"], () => firefox.run(() => [...document.getElementById("toolbar-context-menu").children].filter(one => one.checkVisibility()).map(({ label, localName }) => label || localName)));
     await press(ESCAPE);
+    await firefox.run(() => void window.BrowserAddonUI.openAddonsMgr("addons://detail/sheets%40example.com"));
+    await sees("the page about it has our words, no way into Mozilla's help, and menus that cover what is behind them", ["In private windows", 0, true], () => firefox.run(() => {
+        const { contentDocument: page, contentWindow: inside } = gBrowser.selectedBrowser, menus = [...page.querySelectorAll("panel-list")];
+        return [page.querySelector('[data-l10n-id="detail-private-browsing-label"]')?.textContent, [...page.querySelectorAll("a[support-page]")].filter(one => one.checkVisibility()).length, menus.length > 1 && menus.every(one => InspectorUtils.colorToRGBA(inside.getComputedStyle(one).backgroundColor).a === 1)];
+    }));
+    await press(CMD, "w");
     await click(".unified-extensions-item-action-button", "Call sheets");
     // Its words may be black, and a shadow would become black corners.
     await sees("what hangs from the button of an add-on is white, as it wants, and has our edge", ["rgb(255, 255, 255)", "none", true], () => firefox.run(() => {
