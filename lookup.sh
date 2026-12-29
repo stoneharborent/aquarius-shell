@@ -11,14 +11,18 @@ boot() {
 try() {
     local line start; for line in line-*.txt; do
         root rm -rf /home/tester/miracle-agent; start="$(date +%s.%N)"
-        timeout 150 podman exec -i --user tester -w /home/tester -e HOME=/home/tester mac bash -ic "$(cat "${line}")" < /dev/null 2>&1 | grep -v 'job control\|ioctl for device' | head -n 6 | sed 's/^/      | /'
+        timeout 280 podman exec -i --user tester -w /home/tester -e HOME=/home/tester mac bash -ic "$(cat "${line}")" < /dev/null 2>&1 | grep -v 'job control\|ioctl for device' | head -n 6 | sed 's/^/      | /'
         printf '  %s  %s: %.1f s, there now: %s\n' "$1" "${line}" "$(echo "$(date +%s.%N) - ${start}" | bc)" "$(root bash -c 'ls /home/tester/miracle-agent | tr "\n" " "')"
     done
 }
 boot
-echo "== The usual error, with the first line of the steps"; time podman exec -i --user tester -w /home/tester -e HOME=/home/tester mac bash -c 'mkdir -p ~/miracle-agent && curl -fsSL https://codeload.github.com/ | tar -xz' 2>&1 | head -n 5
-echo "== Nobody answers questions about names"; try "no answer"
-echo "== The address book says no such thing for GitHub's downloads"
-root bash -c "echo 'nameserver ${host}' > /etc/resolv.conf; cp /etc/hosts /tmp/hosts; echo '0.0.0.0 codeload.github.com' >> /etc/hosts"; try "blocked"
-echo "== All is well"; root bash -c 'cat /tmp/hosts > /etc/hosts'; try "well"
-echo "== No network at all"; root bash -c 'for n in $(ls /sys/class/net | grep -v lo); do ip link set "$n" down; done'; try "none"
+root bash -c "echo 'nameserver ${host}' > /etc/resolv.conf"
+drop() { root nft -f - <<'NFT'
+table inet deaf { chain out { type filter hook output priority 0; udp dport 53 drop; tcp dport 53 drop; } }
+NFT
+}
+drop && root nft list ruleset | grep -A4 deaf
+echo "== Questions about names vanish without an answer"
+( time podman exec -i --user tester -w /home/tester mac curl -fsSL https://claude.ai/install.sh ) 2>&1 | grep -v '^$\|user\|sys' | sed 's/^/      claude.ai: /' &
+try "vanish"
+wait
