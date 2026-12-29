@@ -13,6 +13,8 @@
 //     shows its address, as every other page does.
 //   - An @, or a sign like ^ and a space. Here these are letters like any other.
 //   - Cmd or Alt with an arrow. Here nothing happens then.
+//
+// And whoever is in this field stays there until they leave it themselves (`staysThere`).
 // =============================================================================
 import { complain } from "./complain.mjs";
 import { part } from "./parts.mjs";
@@ -46,4 +48,27 @@ export function onlyWhatIsTyped({ gURLBar }) {
     } catch (error) {
         complain("the field at the top does more than it should:", error);
     }
+}
+
+// Firefox turns to a page in two steps. First it is the one in front, and a moment later, once there is something
+// to see, it comes on the screen. Then Firefox takes the keys away from whoever has them and gives them to the
+// page. So whoever pressed Cmd L in that moment typed the address into the page.
+export function staysThere({ gBrowser, gURLBar }) {
+    const { _adjustFocusBeforeTabSwitch: take } = gBrowser;
+    let coming = null, isQuick = false;
+    gBrowser.tabContainer.addEventListener("TabSelect", ({ target: tab }) => {
+        coming = tab.hasAttribute("visuallyselected") ? null : tab;
+        isQuick = false;
+    });
+    // The last two are for whoever was here already, on the page before.
+    for (const what of ["focus", "beforeselect", "mousedown"])
+        gURLBar.inputField.addEventListener(what, () => { isQuick = !!coming; });
+    gBrowser._adjustFocusBeforeTabSwitch = (from, to) => {
+        const stays = isQuick && to === coming && gURLBar.focused;
+        coming = null;
+        if (!stays)
+            take.call(gBrowser, from, to);
+        else // Firefox would mark again what was marked here the last time, and the next letter would take its place.
+            gURLBar.getBrowserState(to.linkedBrowser).urlbarFocused = false;
+    };
 }
