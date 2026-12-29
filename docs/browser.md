@@ -261,6 +261,7 @@ after that. The normal one called ten, and didn't stop.
 | `apps/browser/pulled.mjs` | A picture that somebody pulls out of a page. Firefox only tells other apps where it is in the web, and with this the file itself comes along. Other pages don't get it. |
 | `apps/browser/window/window.mjs` | Our window. It puts the parts below into Firefox's window: `head.mjs` is the line at the top, `side.mjs` the column, `start-page.mjs` a new page, `site.mjs` the panel at the lock, `ask.mjs` a question. |
 | `apps/browser/window/history.mjs`, `downloads.mjs`, `settings.mjs` | What lies over the page. `layer.mjs` opens and closes it. |
+| `apps/browser/window/size.mjs` | A window comes back as large as you left it. Firefox does that by itself, but it counts the rim around a window twice now and then, and this takes it off again. |
 | `apps/browser/window/look.mjs` | Takes the colors from the desktop, and gives them to everything. |
 | `apps/browser/window/window.css`, `firefox.css` | How our parts look, and what becomes of Firefox's own ones: most are put away, and the field for the address stays. |
 | `apps/browser/window/colors.css`, `inside.css`, `reader.css`, `hints.css` | The same colors for what Firefox shows by itself: its pages, its reader for PDFs, and the small hints at the mouse. |

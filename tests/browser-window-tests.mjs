@@ -858,6 +858,19 @@ try {
     await firefox.run(() => window.resizeTo(700, 600));
     await sees("in a small window only the pictures of the pages are left", [56, 1, 1, 1, 1], places);
     await firefox.run(() => window.resizeTo(1120, 700));
+    // Between the two events Firefox gives a window its size back, and a rim of 10 points on every side comes on top
+    // if the window filled the screen until then. Nothing has a rim here, so this is that moment.
+    const size = () => firefox.run(() => [window.innerWidth, window.innerHeight]);
+    await sees("it notes how large it is", "1120 700", () => firefox.run(() => SessionStore.getCustomWindowValue(window, "miracle-size")));
+    await firefox.run(() => {
+        window.dispatchEvent(new Event("SSWindowRestoring"));
+        SessionStore.setCustomWindowValue(window, "miracle-size", "800 640");
+        window.resizeTo(820, 660);
+        window.dispatchEvent(new Event("SSWindowRestored"));
+    });
+    await sees("and comes back like that, not a little larger", [800, 640], size);
+    await firefox.run(() => window.resizeTo(1120, 700));
+    await sees("somebody can still make it another size", [1120, 700], size);
 
     // --- its colors and its words -------------------------------------------------------------------------------------------------------------------------------
     await sees("it has the colors of the desktop", "rgb(237, 243, 245)", paint);
