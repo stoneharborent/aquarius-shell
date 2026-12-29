@@ -71,8 +71,10 @@ ShellRoot {
                 files: !FileAsk.open ? {} : { kind: FileAsk.ask.kind, title: FileAsk.ask.title, folder: FileAsk.folder, more: FileAsk.more, away: FileAsk.away, name: FileAsk.name + (FileAsk.end ? "." + FileAsk.end : ""),
                     places: FileAsk.likely.map(one => one.name), names: FileAsk.files.map(file => file.name), chosen: FileAsk.pictures.map(file => file.name), pictures: Object.values(FileAsk.facts).filter(fact => fact.picture).length },
                 first: !First.open ? {} : { at: First.at, language: First.set.language, keyboard: First.set.keyboard, zone: First.set.zone, name: First.name, wrong: First.wrong },
-                settings: !Settings.open ? {} : { page: Settings.page, values: Settings.values, screen: Settings.screen, opens: Object.keys(Settings.opens), computer: Settings.computer.name || "", keyboard: Settings.chosen.keyboard, name: Settings.you.name, right: Settings.worked, wrong: Settings.wrong,
-                    drive: Drive.looks === 0 ? {} : { state: Drive.now.state, on: Drive.items.filter(one => one.on).map(one => one.name), full: Drive.items.filter(one => Drive.bar?.fits[one.id] === false).map(one => one.name) } },
+                settings: !Settings.open ? {} : { page: Settings.page, values: Settings.values, screen: Settings.screen, opens: Object.keys(Settings.opens), computer: Settings.computer.name || "", keyboard: Settings.chosen.keyboard, name: Settings.you.name, right: Settings.worked, wrong: Settings.wrong },
+                // Without the code itself, which is for the camera of a phone only.
+                drive: Drive.looks === 0 ? {} : { state: Drive.now.state, on: Drive.items.filter(one => one.on).map(one => one.name), full: Drive.items.filter(one => Drive.bar?.fits[one.id] === false).map(one => one.name),
+                    from: Drive.now.door?.drive?.name ?? "", hasCode: !!Drive.now.door?.code, asks: Drive.now.door?.ask?.state ?? "", wrong: Drive.wrong },
                 strong: Look.strong,
                 hush: Desk.hush,
                 asks: Ask.open ? Ask.about.title : "",
