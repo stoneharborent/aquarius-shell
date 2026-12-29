@@ -15,7 +15,7 @@
 import Gio from "gi://Gio";
 import GLib from "gi://GLib";
 
-import { complain, later, script } from "../talk.js";
+import { complain, later, script, wait } from "../talk.js";
 
 const beside = file => import.meta.url.replace(/apps\/notes\/[^/]+$/, file);
 export const note = script(beside("apps/notes/note.js"), ["linksIn", "relink", "show", "about", "plain", "seek", "isNote", "stemOf", "nameFor", "isMade"]);
@@ -51,10 +51,16 @@ export const sizeOf = path => {
         return -1;
     }
 };
-export const changedOf = path => at(path).query_info("time::modified", Gio.FileQueryInfoFlags.NONE, null).get_attribute_uint64("time::modified");
+// A drive can hang, sometimes for minutes, and whoever asks it then hangs as well. So this is for
+// everything on a drive: somebody else asks, and we go on. Gives null if there is nothing.
+export const ask = path => later(at(path), "query_info_async", "standard::type,standard::size,time::modified", Gio.FileQueryInfoFlags.NONE, NORMAL, null)
+    .then(info => ({ isFolder: info.get_file_type() === Type.DIRECTORY, size: info.get_size(), changed: info.get_attribute_uint64("time::modified") }), () => null);
+// Doesn't wait for it any longer than this. Then there is no answer, not even null.
+export const within = (answer, time = 3000) => Promise.race([answer, wait(time)]);
 // Do two files hold the same? Large ones are read in parts.
 export async function areSame(a, b) {
-    if (sizeOf(a) !== sizeOf(b))
+    const [mine, theirs] = await Promise.all([a, b].map(ask));
+    if (mine?.size !== theirs?.size)
         return false;
     const [one, other] = await Promise.all([a, b].map(async path => {
         const sum = new GLib.Checksum(GLib.ChecksumType.SHA256), stream = await later(at(path), "read_async", NORMAL, null);
@@ -234,11 +240,7 @@ async function through(folder, make, place) {
         await make(part);
         return await place(part);
     } catch (error) {
-        try {
-            part.delete(null);
-        } catch {
-            // It never got that far.
-        }
+        await later(part, "delete_async", NORMAL, null).catch(() => {});     // maybe it never got that far
         throw error;
     } finally {
         writing.delete(half);

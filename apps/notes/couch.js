@@ -46,7 +46,7 @@ export class Couch {
     constructor(root, spare, different) {
         Disk.onDrives.add(root);
         const home = join(COPIES, GLib.compute_checksum_for_string(GLib.ChecksumType.SHA256, root, -1).slice(0, 12));
-        Object.assign(this, { root, spare, different, home, files: join(home, "files"), state: Disk.isFolder(root) ? "here" : "away", wrong: "", timer: 0, due: 0, meeting: null, again: false, isLeaving: false, isSwept: false, tries: 0 });
+        Object.assign(this, { root, spare, different, home, files: join(home, "files"), state: "here", wrong: "", timer: 0, due: 0, meeting: null, again: false, isLeaving: false, isSwept: false, isListed: false, isSilent: false, isOver: false, tries: 0 });
         this.here = new Disk.Folder(join(this.files, "Notes"));
         this.there = new Disk.Folder(join(root, "Notes"));
         this.index = { root, drive: "", had: {}, gone: [], files: {} };
@@ -92,7 +92,7 @@ export class Couch {
         if (!this.index.gone.includes(name))
             this.index.gone.push(name);
         this.save();
-        return this.state === "here" && this.index.had[name] === now.print && (await Disk.read(join(this.there.path, name)))?.print === now.print;
+        return this.state === "here" && this.index.had[name] === now.print && !await this.isAway() && (await Disk.read(join(this.there.path, name)))?.print === now.print;
     }
     isBack(name) {
         const at = this.index.gone.indexOf(name);
@@ -103,12 +103,16 @@ export class Couch {
         return join(this.home, "before", name);
     }
     // Large files go to the drive at once, if it is here.
-    homeFor(size) {
-        return size > SMALL && this.state === "here" ? this.there.path : undefined;
+    async homeFor(size) {
+        return size > SMALL && this.state === "here" && !await this.isAway() ? this.there.path : undefined;
+    }
+    // Something that we have just put there ourselves.
+    got(name, size) {
+        this.there.files.set(name, { size, stamp: "" });
     }
     soon(time = 800) {
         const due = Date.now() + time;
-        if (this.timer && this.due <= due)
+        if (this.isOver || this.timer && this.due <= due)
             return;
         if (this.timer)
             GLib.source_remove(this.timer);
@@ -128,6 +132,7 @@ export class Couch {
         });
     }
     stop() {
+        this.isOver = true;
         this.there.unwatch();
         if (this.timer)
             GLib.source_remove(this.timer);
@@ -142,7 +147,7 @@ export class Couch {
             try {
                 for (let n = 0; this.again && n < 8; n++) {
                     this.again = false;
-                    await this.once();
+                    await this.attended(this.once());
                 }
                 // Somebody writes there all the time. Then we come back later, and later.
                 this.tries = this.again ? this.tries + 1 : 0;
@@ -154,9 +159,32 @@ export class Couch {
         })();
         await this.meeting;
     }
-    isAway() {
-        if (Disk.isFolder(this.root))
-            return false;
+    // A slow drive may take its time. But then it has to say now and again that it is still there, or
+    // everybody hears that it isn't.
+    async attended(work) {
+        const isOver = work.then(() => true, () => true);
+        while (!await Disk.within(isOver)) {
+            if (await this.isAway()) {
+                this.different([]);
+                break;
+            }
+        }
+        await work;
+    }
+    // A drive that says nothing for three seconds counts as away, until it does.
+    async isAway() {
+        if (!this.isSilent) {
+            const asked = Disk.ask(this.root), answer = await Disk.within(asked);
+            if (answer?.isFolder)
+                return false;
+            if (answer === undefined) {
+                this.isSilent = true;
+                asked.then(() => {
+                    this.isSilent = false;
+                    this.soon(0);
+                });
+            }
+        }
         this.state = "away";
         this.there.unwatch();
         return true;
@@ -168,19 +196,20 @@ export class Couch {
             this.isSwept = true;
             await turn(() => Disk.sweep(this.home, name => name.startsWith("index.json.")));
         }
-        if (this.isAway())
+        if (await this.isAway())
             return this.different([]);
         try {
             // This may take a while on a slow drive, so nobody waits for it.
             await this.there.look(true);
         } catch (error) {
-            if (!this.isAway())
+            if (!await this.isAway())
                 this.wrong = error.message;
             return this.different([]);
         }
         // Pulled out in the middle of it: then what is missing says nothing.
-        if (this.isAway())
+        if (await this.isAway())
             return this.different([]);
+        this.isListed = true;
         const drive = markOf(this.root);
         // Another drive with the same name, maybe an older copy. What we know about the first one
         // doesn't count for it.
@@ -213,7 +242,7 @@ export class Couch {
                 this.wrong = "full";
             else if (Disk.isLocked(error))
                 this.state = "locked";
-            else if (!this.isAway())
+            else if (!await this.isAway())
                 throw error;
         } finally {
             this.save();
@@ -223,7 +252,7 @@ export class Couch {
     // One that only has another name gets that on the other side as well.
     async sameNames(here, there, moved) {
         const { had, gone } = this.index, move = async (side, [from, to]) => {
-            if (this.isAway() || (await Disk.read(join(side.path, from)))?.print !== had[from] || !Disk.isFree(join(side.path, from), join(side.path, to)))
+            if (await this.isAway() || (await Disk.read(join(side.path, from)))?.print !== had[from] || !Disk.isFree(join(side.path, from), join(side.path, to)))
                 return;
             await Disk.move(join(side.path, from), join(side.path, to));
             side.notes.delete(from);
@@ -264,8 +293,10 @@ export class Couch {
     }
     // One note. `h` and `t` are what both sides had when this was decided.
     async step(name, way, h, t, moved) {
+        if (await this.isAway())
+            return;
         const here = join(this.here.path, name), there = join(this.there.path, name), now = await this.see(name);
-        if (now[0] !== h || now[1] !== t || this.isAway()) {
+        if (now[0] !== h || now[1] !== t || await this.isAway()) {
             this.again = true;          // somebody was faster
             return;
         }
@@ -322,9 +353,10 @@ export class Couch {
             const way = join("Notes", name), here = join(this.here.path, name), there = join(this.there.path, name);
             if (this.index.files[way] !== undefined)
                 continue;
-            if (!Disk.isThere(there)) {
+            if (!await Disk.ask(there)) {
                 await Disk.copy(here, folderOf(there), nameOf(there));
                 await Disk.down(there);
+                this.got(name, size);
             } else if (!await Disk.areSame(here, there)) {
                 // Another picture has the same name over there. Ours gets a new one, and the notes
                 // that show it have to know.
@@ -356,11 +388,13 @@ export class Couch {
         for (const [name, one] of [...this.here.notes].sort(([, a], [, b]) => b.changed - a.changed)) {
             const { images, audios } = note.about(one.text, name, Disk.kindOf);
             for (const target of [...images, ...audios]) {
-                const path = this.find(name, target), size = path === "" ? -1 : Disk.sizeOf(path);
+                const path = this.find(name, target), size = path === "" ? -1 : (await Disk.ask(path))?.size ?? -1;
                 if (size >= 0 && size <= SMALL)
                     wanted.set(inside(path), size);
             }
         }
+        if (this.state === "away")
+            return;                     // then this isn't all of it
         let room = ROOM;
         for (const [way, size] of wanted) {
             room -= size;
@@ -376,18 +410,19 @@ export class Couch {
         }
         // Nobody shows these any more, and the drive has them.
         for (const way of Object.keys(this.index.files)) {
-            if (wanted.has(way) || !Disk.isThere(join(this.root, way)))
+            if (wanted.has(way) || !await Disk.ask(join(this.root, way)))
                 continue;
             await Disk.erase(join(this.files, way));
             delete this.index.files[way];
         }
     }
-    // A file in the project that a note names, over there. "" if there is none.
+    // Where a file is over there that a note names, or "". What lies with the notes is in our
+    // list. For the others this only says where it should be, because we would have to ask the drive.
     find(name, target) {
-        if (/^[a-z][a-z0-9+.-]+:/i.test(target))
+        if (/^[a-z][a-z0-9+.-]+:/i.test(target) || this.state === "away")
             return "";
         const path = GLib.canonicalize_filename(target.replace(/^\/+/, ""), join(this.there.path, folderOf(name)));
-        if (Disk.isIn(path, this.root) && Disk.isThere(path))
+        if (Disk.isIn(path, this.there.path) ? !this.isListed || this.there.files.has(path.slice(this.there.path.length + 1)) : Disk.isIn(path, this.root))
             return path;
         const last = target.includes("/") ? undefined : [...this.there.files.keys()].find(file => nameOf(file).toLowerCase() === target.toLowerCase());
         return last === undefined ? "" : join(this.there.path, last);

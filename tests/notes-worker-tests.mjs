@@ -12,9 +12,11 @@
 // It needs gjs, dbus and gvfs. LOUD=1 shows what they all say. Where a drive can be pretended
 // (mount, in a room of its own), one is full, one can only be read, and one is taken out. As
 // root MIRACLE_CARD=card.img takes a real one from a file for that. The drives of a Mac don't tell
-// "Tower.md" and "tower.md" apart, and MIRACLE_DRIVES="ciopfs -o use_ino" makes ours like that.
+// "Tower.md" and "tower.md" apart, and MIRACLE_DRIVES="ciopfs -o use_ino" makes ours like that. Then
+// one of them hangs, too.
 // =============================================================================
 import { spawnSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import fs from "node:fs";
 import { basename, join } from "node:path";
 
@@ -321,6 +323,26 @@ if (isCard && insert()) {
     console.log("  (no drive can be pretended here, so the part with a full one is left out)");
 }
 
+// --- one that hangs --------------------------------------------------------------------------------------------------------------------------------------------
+// Only a drive that is a program of its own can do that here, because that can be stopped. Until
+// it goes on, whoever asks this drive hangs as well, so nobody in here may do that.
+if (process.env.MIRACLE_DRIVES) {
+    const hold = how => spawnSync("pkill", [`-${how}`, "-f", join(base, "drives")]), slow = await make("film", "Typed while the drive hangs");
+    await fresh();
+    hold("STOP");
+    heard.length = 0;
+    await keep(slow, "Typed while the drive hangs\n\nand on", (await read(slow)).print);
+    await pause(1200);
+    const since = Date.now();
+    await keep(slow, "Typed while the drive hangs\n\nand on and on", (await read(slow)).print);
+    await make("cut", "Somewhere else");
+    check("nobody has to wait for a drive that hangs", Date.now() - since < 1000, true);
+    await hear(each => each.place === "film" && each.state === "away", "that it counts as away");
+    hold("CONT");
+    await hear(each => each.place === "film" && each.state === "here" && each.waiting === 0, "that it is back");
+    check("and once it goes on, it has everything", text(join(desk, basename(slow))), "Typed while the drive hangs\n\nand on and on");
+}
+
 // --- ended in the middle ----------------------------------------------------------------------------------------------------------------------------
 let seed = +(process.argv[2] ?? 1);
 const dice = most => (seed = (seed * 48271) % 2147483647) % most;
@@ -396,5 +418,24 @@ await fresh();
 check("another folder for the project, and all of its notes are there", [notesIn("film"), all(join(home, "Film/Notes")).filter(name => name.endsWith(".md"))], [[...there2, basename(last)].sort(), [...there2, basename(last)].sort()]);
 check("the drive is not forgotten: its copy waits", fs.existsSync(copy()), true);
 check("the window goes away, and the helper has nothing to complain about", await end(), [0, []]);
+
+// --- words that came too late ------------------------------------------------------------------------------------------------------------------------------------
+// If an answer takes too long, the window writes its words into a file. Some of them have arrived all the same.
+const before = "One\ntwo\nthree\n", mine = "One late\ntwo\nthree\n", was = createHash("sha256").update(before).digest("hex"), broken = { to: 7 };
+put(join(cut, "Notes/Late.md"), before);
+put(join(cut, "Notes/Both.md"), "One\ntwo\nthree desk\n");
+put(join(cut, "Notes/Later.md"), "One late\ntwo\nthree even later\n");
+put(join(cut, "Notes/Made.md"), "Made\nin time");
+put(join(copies, ".unsaved/5f0c21ab.json"), JSON.stringify([...["Late", "Both", "Later"].map(name => ({ to: `cut/${name}.md`, text: mine, was, old: before })), { to: "cut", text: "Made\nin time" },
+    { to: "cut", text: "Made\ntoo late" }, { to: "cut/Thrown away.md", text: "typed a moment before", was, old: before }, { to: "gone/Old.md", text: "Of a project that has gone" }, broken]));
+put(join(copies, ".unsaved/77e0a1b2.json"), "[]");
+start(["cut", ""]);
+await fresh();
+const rescued = heard.filter(each => each.rescued).map(each => each.rescued);
+check("words that came too late are in their notes", rescued.map(each => known.get(each).start), [mine, "One late\ntwo\nthree desk\n", "One late\ntwo\nthree even later\n", "Made\nin time", "Made\ntoo late", "typed a moment before", "Of a project that has gone"]);
+check("each in its own", rescued, ["cut/Late.md", "cut/Both.md", "cut/Later.md", "cut/Made.md", "cut/Made 2.md", "cut/Thrown away.md", "/Of a project that has gone.md"]);
+check("nobody makes a second one of a note that has arrived", notesIn("cut").filter(name => /^(Late|Both|Made|Thrown)/.test(name)), ["Both.md", "Late.md", "Later.md", "Made 2.md", "Made.md", "Thrown away.md"]);
+check("only what can't be saved waits for the next time", all(join(copies, ".unsaved")).map(name => text(join(copies, ".unsaved", name))), [JSON.stringify([broken])]);
+await end();
 
 finish("the notes of a project");

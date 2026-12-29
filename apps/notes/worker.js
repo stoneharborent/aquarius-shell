@@ -32,11 +32,19 @@
 //         {"recorded": { row, path, kind, linked }, seconds, why, tag}      `why` it ended by itself:
 //                                              "full", or "gone" if the microphone is
 //         {"dropped": NOTE or KEY, tag}        nobody wanted it, or it ended before there was a sound
-//         {"rescued": NOTE}                    a recording from the last time that nobody has seen yet
+//         {"rescued": NOTE}                    a recording from the last time that nobody has seen yet,
+//                                              or words that the window had to write down itself
 //         {"about": path, changed, picture, seconds, wave}  see about.js of Files, and sound.js
+//         {"about": path, gone: true}          there is no such file
 //         {"found": text, notes: [{ note, title, line, marks, inTitle }], done}
 //         {"wrong": what, why: "full" "locked" or more, on, tag}     what was asked couldn't be done.
 //                                              "none": there is no microphone, "busy": it records already
+//
+// If an answer takes too long, the window doesn't wait for us: a drive may hang, and we with it.
+// It writes its words down itself, into a file of its own in ~/.local/state/miracleos/notes/.unsaved/,
+// for example 5f0c21ab.json, and writes [] into it once everything is answered. It holds
+// [{ to: NOTE or KEY, text, was: print, old }], and `old` are the words that belong to that print.
+// The next time we start, what is still in there goes to its note.
 //
 // Where the notes are: in the folder "Notes" of the project's own folder. A project without
 // a folder has one in ~/Documents/Notes with its name, and once it gets a folder, the notes
@@ -48,7 +56,7 @@ import GLib from "gi://GLib";
 import { complain, hear, say } from "../talk.js";
 import { COPIES, Couch, driveOf } from "./couch.js";
 import * as Disk from "./disk.js";
-import { Shelf } from "./shelf.js";
+import { Shelf, remember } from "./shelf.js";
 import * as Sound from "./sound.js";
 import { Recording, leftOver } from "./voice.js";
 
@@ -99,7 +107,7 @@ function shelfOf(key) {
         if (!couch)
             shelf.here.watch(() => turn(() => shelf.look()).then(renamed => heardFrom(place, renamed)).catch(complain));
         // Everything that asks for it waits until it was read once.
-        shelf.ready = turn(() => shelf.look());
+        shelf.ready = Promise.all([turn(() => shelf.look()), couch?.isAway()]);
         shelf.ready.then(() => couch?.meet()).catch(complain);
     }
     return shelves.get(place);
@@ -115,7 +123,7 @@ async function ready(key) {
 async function settle(key, from, to) {
     const root = folderOf(from), isLeaving = isOurs(from), couch = driveOf(root) === "" ? null : new Couch(root, SPARE, () => {});
     const source = new Shelf(couch?.here.path ?? from, { root: isLeaving ? "" : root, couch, spare: SPARE });
-    await turn(() => source.look());
+    await Promise.all([turn(() => source.look()), couch?.isAway()]);
     const target = await ready(key), carried = new Set();
     await turn(async () => {
         for (const name of source.here.notes.keys()) {
@@ -380,11 +388,54 @@ async function rescue() {
     }
 }
 
+// --- words that came too late ---------------------------------------------------------------------------
+const UNSAVED = join(COPIES, ".unsaved");
+async function catchUp() {
+    GLib.mkdir_with_parents(UNSAVED, 0o700);
+    for (const file of (await Disk.namesIn(UNSAVED)).filter(one => one.endsWith(".json"))) {
+        const path = join(UNSAVED, file), all = fromJson(path), left = [];
+        for (const one of Array.isArray(all) ? all : []) {
+            try {
+                say({ rescued: await writeDown(one) });
+            } catch (error) {
+                complain(error);
+                left.push(one);         // maybe the next time
+            }
+        }
+        if (left.length > 0)
+            GLib.file_set_contents(path, new TextEncoder().encode(JSON.stringify(left)));
+        else
+            await Disk.erase(path);
+    }
+}
+// They may have arrived all the same, and somebody may have gone on writing after that.
+async function writeDown({ to, text, was, old }) {
+    const whole = whereTo(to), [key, name] = whole[0] === "" || projects.has(whole[0]) ? whole : ["", ""];
+    const now = await on(noteOf(key, name), shelf => {
+        if (name !== "") {
+            remember({ print: was, text: old });
+            return shelf.keep(name, text, was);
+        }
+        const [same] = [...shelf.here.notes].find(([, one]) => one.text === text) ?? [];
+        return same === undefined ? shelf.make(text, momentNow()) : { name: same };
+    });
+    return noteOf(key, now.name);
+}
+
 // --- pictures, lengths and waves --------------------------------------------------------------------------
 // Files knows how to look into a picture or a clip. That part is only fetched when there is one.
-let pictures = null;
+let pictures = null, wanted = null;
 async function about(paths) {
-    const files = paths.filter(Disk.isThere).map(path => ({ path, changed: Disk.changedOf(path) })), isSound = ({ path }) => Disk.kindOf(path) === "audio";
+    const mine = wanted = paths, files = [], isSound = ({ path }) => Disk.kindOf(path) === "audio";
+    const answers = await Promise.all(paths.map(path => Disk.within(Disk.ask(path))));
+    if (wanted !== mine)
+        return;                         // somebody wants to see others now
+    answers.forEach((one, n) => {
+        if (one)
+            files.push({ path: paths[n], changed: one.changed });
+        else if (one === null)
+            say({ about: paths[n], gone: true });
+    });
     Sound.about(files.filter(isSound)).catch(complain);
     if (pictures || !files.every(isSound))
         (pictures ??= await import("../files/about.js")).about(files.filter(file => !isSound(file)));
@@ -451,7 +502,7 @@ desktop.connect("changed", () => {
     });
 });
 
-const known = readProjects();
+const known = readProjects().then(catchUp).catch(complain);
 known.then(tidy).catch(complain).then(rescue).catch(complain);
 // Before the projects are known, nobody can say where a note is. And if something can't be
 // done, the window has to hear it: somebody has typed these words.

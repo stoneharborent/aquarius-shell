@@ -41,6 +41,8 @@ any other text editor, on any computer. Nothing about it is secret, and nothing 
   one, never half of one.
 - **A full drive** doesn't cost you the note that is on it. The new words wait on this computer
   until there is room.
+- **A drive that hangs** doesn't hold you up. If it says nothing for three seconds, it counts as not
+  plugged in, until it does. Your words wait on this computer.
 - **What you throw away goes to the Trash.**
 
 ## Voice notes
@@ -82,6 +84,12 @@ For every note the computer remembers how it was when both sides were the same, 
 is made from its words. So it knows which side has changed since then. It never looks at the time
 of a file, because some programs that carry files around change that.
 
+### If the helper itself doesn't answer
+
+Then the window will write your words into a file of its own, in `.unsaved` beside the copies. The
+next time Notes starts, they go to their note, also if somebody has changed it since. The helper
+can do its part of that already. The other part comes with the window.
+
 ### Trying it without a window
 
 The helper listens to lines, and answers in lines. This shows all loose ideas and makes a new one:
@@ -108,13 +116,13 @@ own, because no window has put it into another one.
 |---|---|---|
 | `node tests/notes-tests.mjs` | The rules in `note.js`, also with 3,000 notes made of odd signs that have to stay as they are | anywhere with Node |
 | `node tests/notes-both-tests.mjs` | The rules in `both.js`: 600 stories in which two sides change, throw away and rename notes. No word may be lost. | anywhere with Node |
-| `node tests/notes-worker-tests.mjs` | The helper with real files. A drive goes and comes back, somebody else writes on it, the helper is ended in the middle of its work, and one drive is full, can only be read, or is taken out. | Linux with `gjs` |
+| `node tests/notes-worker-tests.mjs` | The helper with real files. A drive goes and comes back, somebody else writes on it, the helper is ended in the middle of its work, and one drive is full, can only be read, or is taken out. And words that came too late have to be in their notes. | Linux with `gjs` |
 | `node tests/notes-voice-tests.mjs` | Recording for real, with a pretend microphone that hums. The window closes in the middle of it, the program dies, the drive is away or full, and the microphone is pulled out. Every sound has to be in a note after that. | Linux with `gjs`, GStreamer and `ffmpeg` |
 
 A number behind the second and the third makes another story: `node tests/notes-worker-tests.mjs 7`.
 
 Drives of a Mac, and most memory cards, take "Tower.md" and "tower.md" for the same name. With the
-small program `ciopfs` the drives in the test do that, too:
+small program `ciopfs` the drives in the test do that, too, and one of them hangs for some seconds:
 
 ```
 MIRACLE_DRIVES="ciopfs -o use_ino" node tests/notes-worker-tests.mjs

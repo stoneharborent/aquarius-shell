@@ -13,6 +13,7 @@
 import Gio from "gi://Gio";
 import GLib from "gi://GLib";
 
+import { driveOf } from "./couch.js";
 import * as Disk from "./disk.js";
 
 const { both, note, join, folderOf, nameOf } = Disk;
@@ -22,7 +23,7 @@ export const MEDIA = "Media";
 // How a note was when somebody read or wrote it last. Another app may write it in the
 // meantime, and with this both can become one.
 const lately = new Map();
-function remember({ print, text }) {
+export function remember({ print, text }) {
     lately.delete(print);
     lately.set(print, text);
     if (lately.size > 300)
@@ -83,24 +84,18 @@ export class Shelf {
             this.here.notes.delete(name);
         return now;
     }
-    // Where a file really is that a note names, or "" if it can't be reached now.
+    // Where a file is that a note names, or "" if it can't be reached now. Nobody asks a drive here
+    // whether it really has it, so whoever wants to see it may still find nothing.
     fileOf(name, target) {
-        if (/^file:/i.test(target)) {
-            const path = Gio.File.new_for_uri(target).get_path() ?? "";
-            return Disk.isThere(path) ? path : "";
-        }
-        const folders = [this.here, ...this.couch ? [this.couch.there] : []], ways = folders.map(one => GLib.canonicalize_filename(target.replace(/^\/+/, ""), join(one.path, folderOf(name))));
-        if (target.startsWith("/"))
-            ways.push(target);
-        const way = ways.find(path => Disk.isThere(path));
-        if (way || target.includes("/"))
-            return way ?? "";
+        const orNone = path => driveOf(path) !== "" || Disk.isThere(path) ? path : "";
+        if (/^file:/i.test(target))
+            return orNone(Gio.File.new_for_uri(target).get_path() ?? "");
+        const here = GLib.canonicalize_filename(target.replace(/^\/+/, ""), join(this.folder, folderOf(name)));
+        if (Disk.isThere(here))
+            return here;
         // Obsidian only writes the name down, wherever the file is.
-        for (const one of folders)
-            for (const file of one.files.keys())
-                if (nameOf(file).toLowerCase() === target.toLowerCase())
-                    return join(one.path, file);
-        return "";
+        const file = target.includes("/") ? undefined : [...this.here.files.keys()].find(one => nameOf(one).toLowerCase() === target.toLowerCase());
+        return file !== undefined ? join(this.folder, file) : this.couch?.find(name, target) || (target.startsWith("/") ? orNone(target) : "");
     }
     // Other notes that have a link to this one.
     pointers(name) {
@@ -243,7 +238,7 @@ export class Shelf {
     async add(paths, name = "") {
         const out = [], inside = folderOf(this.nowOf(name)), home = this.couch ? this.couch.there.path : this.folder;
         for (const path of paths) {
-            const size = Disk.sizeOf(path), one = { path, kind: Disk.kindOf(path), linked: false };
+            const size = (await Disk.ask(path))?.size ?? -1, one = { path, kind: Disk.kindOf(path), linked: false };
             if (size < 0)
                 continue;
             let target = `file://${path}`;
@@ -261,19 +256,23 @@ export class Shelf {
     }
     // Into the folder for them. The same one isn't kept twice.
     async put(path, size) {
-        const folder = join(this.couch?.homeFor(size) ?? this.folder, MEDIA), twin = join(folder, nameOf(path));
+        const home = await this.couch?.homeFor(size), folder = join(home ?? this.folder, MEDIA), twin = join(folder, nameOf(path));
         if (await Disk.areSame(path, twin))
             return nameOf(path);
         const name = await Disk.copy(path, folder);
+        if (home)
+            this.couch.got(join(MEDIA, name), size);
         this.couch?.soon();
         return name;
     }
     // A recording of ours. It goes to the note's other sounds, and nothing stays where it was.
     async take(path, name = "") {
-        const home = this.couch?.homeFor(Disk.sizeOf(path));
+        const size = Disk.sizeOf(path), home = await this.couch?.homeFor(size);
         let folder = join(home ?? this.folder, MEDIA), file;
         try {
             file = await Disk.bring(path, folder);
+            if (home)
+                this.couch.got(join(MEDIA, file), size);
         } catch (error) {
             if (!home)
                 throw error;
