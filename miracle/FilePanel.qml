@@ -22,13 +22,16 @@ PanelWindow {
     readonly property int wide: Math.min(480, Math.max(372, Math.round(root.screen.width * 0.36)))
     readonly property int most: root.height - 2 * Look.gap
     readonly property int across: root.wide - 2 * 24
+    // Room at the left for the shadow, or it would end in a hard line there. Only the
+    // panel itself takes clicks, so whatever lies below this room stays usable.
+    readonly property int faint: 110
 
     anchors {
         top: true
         bottom: true
         right: true
     }
-    implicitWidth: root.wide + 2 * Look.gap
+    implicitWidth: root.faint + root.wide + Look.gap
     color: "transparent"
     mask: Region { item: FileAsk.open ? pane : null }
 
@@ -115,7 +118,7 @@ PanelWindow {
         property real arrived: 0
         Component.onCompleted: arrived = Qt.binding(() => FileAsk.open ? 1 : 0)
         Behavior on arrived { NumberAnimation { duration: Look.glide; easing { type: Easing.BezierSpline; bezierCurve: Look.glideCurve } } }
-        x: Look.gap + Math.round((1 - pane.arrived) * 60)
+        x: root.faint + Math.round((1 - pane.arrived) * 60)
         y: Look.gap
         width: root.wide
         height: Math.min(root.most, root.browsing ? Math.max(540, Math.min(root.most, 700)) : save.y + save.height)
