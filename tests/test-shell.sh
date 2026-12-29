@@ -5177,6 +5177,18 @@ else
     fail "the new desktop is missing something (listed above)."
 fi
 
+# What gets a place of its own among the running programs must not go on listening for the
+# memory of the place it came from. When that one is gone, a core stays busy with it. Seen on
+# the Mac image on December 29, 2026: the helper of Files, after "Show in folder".
+while IFS= read -r aq_file; do
+    if grep -q 'unset MEMORY_PRESSURE_WATCH MEMORY_PRESSURE_WRITE' "${aq_file}"; then
+        pass "${aq_file} lets an app listen for its own memory"
+    else
+        fail "${aq_file} hands MEMORY_PRESSURE_WATCH on to an app with a place of its own." \
+             "Unset it before systemd-run, as session/gnome/miracleos-files does."
+    fi
+done < <(grep -rl -e '--user --scope' session miracle apps)
+
 # ------------------------------------------------------------------------------
 echo ""
 if [ "${aq_failures}" -ne 0 ]; then
