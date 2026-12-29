@@ -40,6 +40,15 @@ picture /tmp/again.ppm
 if same /tmp/clear.ppm /tmp/again.ppm; then ok "the time scale is back on the empty desktop"
 else bad "the empty desktop does not look as it did"; shot 4-evening-again; fi
 
+say "Impatient clicks"
+hands move 600 500; AQ_HOLD=3 hands doubleclick 339 24; sleep 3; settle
+is "a double click opens one window and not two" 'apps["miracleos-files"]["windows"] == 1'
+pkill -f files.qml; soon 'apps["miracleos-files"]["windows"] == 0'
+AQ_HOLD=1 hands click 339 24; soon 'apps["miracleos-files"]["windows"] == 1'
+pkill -f files.qml; press 339 24; sleep 3; settle
+is "closed at once and clicked again, it opens again" 'apps["miracleos-files"]["windows"] == 1'
+pkill -f files.qml; sleep 3; settle
+
 say "The list behind the plus"
 desk_file="${HOME}/.config/miracleos/desktop.json"; cp "${desk_file}" /tmp/desktop.json
 opens 4-plus press 382 24
