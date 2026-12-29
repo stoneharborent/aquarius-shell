@@ -314,7 +314,7 @@ me journalctl --user -b --no-pager -o cat -u miracleos-desktop.service | tail -n
 
 # From here on there is a project, and Qt paints in the plain way, which is faster.
 type_in bash -c 'mkdir -p ~/.config/miracleos && cat > ~/.config/miracleos/desktop.json' <<'JSON'
-{ "project": "short-film", "projects": { "short-film": { "name": "Short film", "apps": ["org.gnome.Nautilus", "org.gnome.Settings"] } } }
+{ "project": "short-film", "projects": { "short-film": { "name": "Short film", "apps": ["org.gnome.Nautilus", "org.gnome.Settings", "miracleos-browser"] } } }
 JSON
 me systemctl --user set-environment QT_QUICK_BACKEND=software
 me systemctl --user restart miracleos-desktop.service; sleep 15
@@ -397,12 +397,22 @@ me systemd-run --user --quiet --collect --unit=site bash -c 'cd "$(mktemp -d)" &
 sleep 2; ask xdg-open http://127.0.0.1:8123/; sleep 25; shot 4-browser
 is "a link from another app opens there" 'any(app["id"] == "miracleos-browser" and app["windows"] == 1 and app["front"] for app in s["apps"])'
 if [ "$(me bash -c 'cat ~/.local/share/miracleos/browser/miracle.sqlite* | grep -ac "Call sheet"')" -gt 0 ]; then ok "and our part of it knows the page"; else bad "our part of it doesn't know the page"; fi
-case "$(lives /usr/lib/miracleos-browser/firefox)" in
+browser=/usr/lib/miracleos-browser/firefox
+case "$(lives "${browser}")" in
     app-miracleos*browser*.scope) ok "it doesn't end together with the app that asked for it";;
-    *) bad "it ends together with whoever asked for it: $(lives /usr/lib/miracleos-browser/firefox)";;
+    *) bad "it ends together with whoever asked for it: $(lives "${browser}")";;
+esac
+# Its icon is the third in the bar. The bar gives it a place as well, and once that was in the way: nothing
+# opened. Only here is there a systemd that can say no.
+me pkill -f "${browser}"; sleep 5
+me python3 /harness/hands.py click 307 24; sleep 20; shot 4-browser-from-the-bar
+is "its icon in the bar opens it, too" 'any(app["id"] == "miracleos-browser" and app["windows"] == 1 and app["front"] for app in s["apps"])'
+case "$(lives "${browser}")" in
+    app-miracleos*browser*.scope) ok "and it has a place of its own";;
+    *) bad "opened from the bar it belongs to: $(lives "${browser}")";;
 esac
 same "all that it complained about is a sign-in that can't be read" "$(me journalctl --user -b -t miracleos-browser --no-pager -o cat | grep "MiracleOS: " | sort -u)" "MiracleOS: the sign-in can't be read: SyntaxError"
-me pkill -f /usr/lib/miracleos-browser/firefox; me systemctl --user stop site; me bash -c 'rm ~/.local/state/aquarius-sync/session.json'; sleep 3
+me pkill -f "${browser}"; me systemctl --user stop site; me bash -c 'rm ~/.local/state/aquarius-sync/session.json'; sleep 3
 
 say "Settings stay apart"
 same "it knows what was set in GNOME" "$(setting miracleos get org.gnome.desktop.interface cursor-size)" 33
