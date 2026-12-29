@@ -1,0 +1,12 @@
+[W][11:20:12.780829] mod.rt       | [     module-rt.c:  331 translate_error()] RTKit error: org.freedesktop.DBus.Error.NoReply
+[W][11:20:12.780908] mod.rt       | [     module-rt.c:  995 do_rtkit_setup()] RTKit does not give us MaxRealtimePriority, using 1
+[W][11:20:12.785534] mod.rt       | [     module-rt.c:  331 translate_error()] RTKit error: org.freedesktop.DBus.Error.NoReply
+[W][11:20:12.785561] mod.rt       | [     module-rt.c: 1000 do_rtkit_setup()] RTKit does not give us MinNiceLevel, using 0
+[W][11:20:12.790298] mod.rt       | [     module-rt.c:  331 translate_error()] RTKit error: org.freedesktop.DBus.Error.NoReply
+[W][11:20:12.790323] mod.rt       | [     module-rt.c: 1005 do_rtkit_setup()] RTKit does not give us RTTimeUSecMax, using -1
+N 11:20:13.832003 wp-internal-comp-l ../lib/wp/private/internal-comp-loader.c:589:on_component_loaded: <WpCore:0xab6d822a4b60> optional component 'support.logind [module: libwireplumber-module-logind]' failed to load: failed to start systemd logind monitor: -2 (No such file or directory)
+N 11:20:13.859243 wp-internal-comp-l ../lib/wp/private/internal-comp-loader.c:641:wp_component_array_load_task_execute_step: <WpCore:0xab6d822a4b60> skipping component 'monitor.bluez.seat-monitoring [virtual]' because some of its dependencies were not loaded
+W 11:20:13.875642         spa.bluez5 ../spa/plugins/bluez5/bluez5-dbus.c:6545:get_managed_objects_reply: BlueZ system service is not available
+N 11:20:13.879131 wp-internal-comp-l ../lib/wp/private/internal-comp-loader.c:641:wp_component_array_load_task_execute_step: <WpCore:0xab6d822a4b60> skipping component 'monitor.camera.seat-monitoring [virtual]' because some of its dependencies were not loaded
+[0:06:37.974288747] [477]  INFO Camera camera_manager.cpp:340 libcamera v0.7.2
+[0:06:38.075411592] [504] ERROR DmaBufAllocator dma_buf_allocator.cpp:119 Could not open any dma-buf provider

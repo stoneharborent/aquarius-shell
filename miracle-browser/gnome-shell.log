@@ -1,0 +1,116 @@
+libmutter-Message: 11:19:46.043: Running GNOME Shell (using mutter 51.2) as a Wayland display server
+libmutter-Message: 11:19:46.192: Created surfaceless renderer without GPU
+libmutter-Message: 11:19:46.219: Added virtual monitor Meta-0
+libmutter-Message: 11:19:46.223: wlr-screencopy: screen capture by Wayland clients allowed
+libmutter-Message: 11:19:46.224: Using Wayland display name 'aq-0'
+GNOME Shell-Message: 11:19:46.700: Registering session with GDM
+GNOME Shell-Message: 11:19:46.711: Error registering session with GDM: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name org.gnome.DisplayManager was not provided by any .service files
+GNOME Shell-Message: 11:19:46.856: GNOME Shell started at Tue Dec 29 2026 11:19:46 GMT-0800 (Pacific Standard Time)
+GNOME Shell-Message: 11:19:46.857: Registering display with GDM
+GNOME Shell-Message: 11:19:47.004: Error registering display with GDM: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name org.gnome.DisplayManager was not provided by any .service files
+
+(gnome-shell:106): GNOME Shell-CRITICAL **: 11:19:47.009: TypeError: can't access property "join", this._xkbOptions is undefined
+
+Stack trace:
+  _buildOptionsString@resource:///org/gnome/shell/misc/keyboardManager.js:278:25
+  _updateCurrentKeymap@resource:///org/gnome/shell/misc/keyboardManager.js:85:30
+  _doApply@resource:///org/gnome/shell/misc/keyboardManager.js:140:18
+  apply@resource:///org/gnome/shell/misc/keyboardManager.js:162:14
+  activateInputSource@resource:///org/gnome/shell/ui/status/keyboard.js:511:31
+  _callHandlers@resource:///org/gnome/gjs/modules/core/_signals.js:130:42
+  _emit@resource:///org/gnome/gjs/modules/core/_signals.js:119:10
+  activate@resource:///org/gnome/shell/ui/status/keyboard.js:63:14
+  _inputSourcesChanged@resource:///org/gnome/shell/ui/status/keyboard.js:657:33
+  _ibusReadyCallback@resource:///org/gnome/shell/ui/status/keyboard.js:404:14
+  _callHandlers@resource:///org/gnome/gjs/modules/core/_signals.js:130:42
+  _emit@resource:///org/gnome/gjs/modules/core/_signals.js:119:10
+  _updateReadiness@resource:///org/gnome/shell/misc/ibusManager.js:230:14
+  _initPanelService@resource:///org/gnome/shell/misc/ibusManager.js:217:14
+  async*_onConnected@resource:///org/gnome/shell/misc/ibusManager.js:163:14
+  @resource:///org/gnome/shell/ui/init.js:20:20
+  
+GNOME Shell-Message: 11:19:47.013: Failed to register AuthenticationAgent
+
+(gnome-shell:106): GNOME Shell-CRITICAL **: 11:19:47.039: our desktop did not take a notification: Gio.DBusError: GDBus.Error:org.freedesktop.DBus.Error.NameHasNoOwner: Name "org.freedesktop.Notifications" does not exist
+
+Stack trace:
+  _pass/tell/<@file:///shell/session/gnome/gnome-shell/extensions/aquarius-engine@stoneharborent.github.io/extension.js:104:36
+  @resource:///org/gnome/shell/ui/init.js:20:20
+  
+
+(gnome-shell:106): GNOME Shell-WARNING **: 11:19:47.039: Failed to record usage: GDBus.Error:org.freedesktop.DBus.Error.Spawn.ChildExited: Launch helper exited with unknown return code 64
+
+(gnome-shell:106): GNOME Shell-CRITICAL **: 11:19:48.051: Extension aquarius-keys@stoneharborent.github.io: TypeError: can't access property "addExternalIndicator", Main.panel.statusArea.quickSettings is undefined
+
+Stack trace:
+  enable@file:///usr/share/gnome-shell/extensions/aquarius-keys@stoneharborent.github.io/extension.js:316:9
+  _callExtensionEnable@resource:///org/gnome/shell/ui/extensionSystem.js:268:38
+  loadExtension@resource:///org/gnome/shell/ui/extensionSystem.js:435:32
+  async*_loadExtensions@resource:///org/gnome/shell/ui/extensionSystem.js:762:24
+  async*_enableAllExtensions@resource:///org/gnome/shell/ui/extensionSystem.js:768:48
+  _sessionUpdated@resource:///org/gnome/shell/ui/extensionSystem.js:803:20
+  async*init@resource:///org/gnome/shell/ui/extensionSystem.js:77:14
+  _initializeUI@resource:///org/gnome/shell/ui/main.js:321:22
+  start@resource:///org/gnome/shell/ui/main.js:182:11
+  @resource:///org/gnome/shell/ui/init.js:12:47
+  @resource:///org/gnome/shell/ui/init.js:20:20
+  
+
+(gnome-shell:106): libmutter-WARNING **: 11:19:48.056: Overwriting existing binding of keysym 20 with keysym 20 (keycode 41).
+
+(gnome-shell:106): libmutter-WARNING **: 11:19:48.056: Overwriting existing binding of keysym ff61 with keysym ff61 (keycode 6b).
+
+(gnome-shell:106): libmutter-WARNING **: 11:19:48.056: Overwriting existing binding of keysym ff61 with keysym ff61 (keycode 6b).
+libmutter-Message: 11:20:02.521: wlr-screencopy: grim (pid 433) is capturing the screen; turn this off with 'gsettings set org.gnome.mutter.wayland allow-screen-capture false'
+libmutter-Message: 11:23:02.755: wlr-screencopy: grim (pid 5818) is capturing the screen; turn this off with 'gsettings set org.gnome.mutter.wayland allow-screen-capture false'
+libmutter-Message: 11:23:04.257: wlr-screencopy: grim (pid 5825) is capturing the screen; turn this off with 'gsettings set org.gnome.mutter.wayland allow-screen-capture false'
+libmutter-Message: 11:23:04.756: wlr-screencopy: grim (pid 5830) is capturing the screen; turn this off with 'gsettings set org.gnome.mutter.wayland allow-screen-capture false'
+libmutter-Message: 11:23:06.257: wlr-screencopy: grim (pid 5837) is capturing the screen; turn this off with 'gsettings set org.gnome.mutter.wayland allow-screen-capture false'
+libmutter-Message: 11:23:06.756: wlr-screencopy: grim (pid 5842) is capturing the screen; turn this off with 'gsettings set org.gnome.mutter.wayland allow-screen-capture false'
+libmutter-Message: 11:23:17.891: wlr-screencopy: grim (pid 6205) is capturing the screen; turn this off with 'gsettings set org.gnome.mutter.wayland allow-screen-capture false'
+libmutter-Message: 11:23:18.399: wlr-screencopy: grim (pid 6207) is capturing the screen; turn this off with 'gsettings set org.gnome.mutter.wayland allow-screen-capture false'
+libmutter-Message: 11:23:22.976: wlr-screencopy: grim (pid 6220) is capturing the screen; turn this off with 'gsettings set org.gnome.mutter.wayland allow-screen-capture false'
+libmutter-Message: 11:23:24.488: wlr-screencopy: grim (pid 6227) is capturing the screen; turn this off with 'gsettings set org.gnome.mutter.wayland allow-screen-capture false'
+libmutter-Message: 11:23:24.996: wlr-screencopy: grim (pid 6231) is capturing the screen; turn this off with 'gsettings set org.gnome.mutter.wayland allow-screen-capture false'
+libmutter-Message: 11:23:42.172: wlr-screencopy: grim (pid 6337) is capturing the screen; turn this off with 'gsettings set org.gnome.mutter.wayland allow-screen-capture false'
+libmutter-Message: 11:23:44.139: wlr-screencopy: grim (pid 6347) is capturing the screen; turn this off with 'gsettings set org.gnome.mutter.wayland allow-screen-capture false'
+libmutter-Message: 11:23:45.099: wlr-screencopy: grim (pid 6353) is capturing the screen; turn this off with 'gsettings set org.gnome.mutter.wayland allow-screen-capture false'
+libmutter-Message: 11:23:57.079: wlr-screencopy: grim (pid 6396) is capturing the screen; turn this off with 'gsettings set org.gnome.mutter.wayland allow-screen-capture false'
+libmutter-Message: 11:23:58.581: wlr-screencopy: grim (pid 6405) is capturing the screen; turn this off with 'gsettings set org.gnome.mutter.wayland allow-screen-capture false'
+libmutter-Message: 11:24:04.258: wlr-screencopy: grim (pid 6508) is capturing the screen; turn this off with 'gsettings set org.gnome.mutter.wayland allow-screen-capture false'
+libmutter-Message: 11:24:05.770: wlr-screencopy: grim (pid 6517) is capturing the screen; turn this off with 'gsettings set org.gnome.mutter.wayland allow-screen-capture false'
+libmutter-Message: 11:24:06.278: wlr-screencopy: grim (pid 6519) is capturing the screen; turn this off with 'gsettings set org.gnome.mutter.wayland allow-screen-capture false'
+libmutter-Message: 11:24:26.489: wlr-screencopy: grim (pid 6681) is capturing the screen; turn this off with 'gsettings set org.gnome.mutter.wayland allow-screen-capture false'
+libmutter-Message: 11:24:27.999: wlr-screencopy: grim (pid 6690) is capturing the screen; turn this off with 'gsettings set org.gnome.mutter.wayland allow-screen-capture false'
+libmutter-Message: 11:24:28.506: wlr-screencopy: grim (pid 6692) is capturing the screen; turn this off with 'gsettings set org.gnome.mutter.wayland allow-screen-capture false'
+libmutter-Message: 11:24:52.391: wlr-screencopy: grim (pid 6761) is capturing the screen; turn this off with 'gsettings set org.gnome.mutter.wayland allow-screen-capture false'
+libmutter-Message: 11:24:53.902: wlr-screencopy: grim (pid 6770) is capturing the screen; turn this off with 'gsettings set org.gnome.mutter.wayland allow-screen-capture false'
+libmutter-Message: 11:24:54.408: wlr-screencopy: grim (pid 6772) is capturing the screen; turn this off with 'gsettings set org.gnome.mutter.wayland allow-screen-capture false'
+libmutter-Message: 11:25:19.174: wlr-screencopy: grim (pid 6866) is capturing the screen; turn this off with 'gsettings set org.gnome.mutter.wayland allow-screen-capture false'
+libmutter-Message: 11:25:20.685: wlr-screencopy: grim (pid 6875) is capturing the screen; turn this off with 'gsettings set org.gnome.mutter.wayland allow-screen-capture false'
+libmutter-Message: 11:25:26.815: wlr-screencopy: grim (pid 6947) is capturing the screen; turn this off with 'gsettings set org.gnome.mutter.wayland allow-screen-capture false'
+libmutter-Message: 11:25:29.192: wlr-screencopy: grim (pid 6958) is capturing the screen; turn this off with 'gsettings set org.gnome.mutter.wayland allow-screen-capture false'
+libmutter-Message: 11:25:33.819: wlr-screencopy: grim (pid 6983) is capturing the screen; turn this off with 'gsettings set org.gnome.mutter.wayland allow-screen-capture false'
+libmutter-Message: 11:25:35.331: wlr-screencopy: grim (pid 6990) is capturing the screen; turn this off with 'gsettings set org.gnome.mutter.wayland allow-screen-capture false'
+libmutter-Message: 11:25:39.961: wlr-screencopy: grim (pid 7013) is capturing the screen; turn this off with 'gsettings set org.gnome.mutter.wayland allow-screen-capture false'
+libmutter-Message: 11:25:41.471: wlr-screencopy: grim (pid 7020) is capturing the screen; turn this off with 'gsettings set org.gnome.mutter.wayland allow-screen-capture false'
+libmutter-Message: 11:25:42.048: wlr-screencopy: grim (pid 7030) is capturing the screen; turn this off with 'gsettings set org.gnome.mutter.wayland allow-screen-capture false'
+libmutter-Message: 11:25:42.619: wlr-screencopy: grim (pid 7032) is capturing the screen; turn this off with 'gsettings set org.gnome.mutter.wayland allow-screen-capture false'
+libmutter-Message: 11:26:06.492: wlr-screencopy: grim (pid 7144) is capturing the screen; turn this off with 'gsettings set org.gnome.mutter.wayland allow-screen-capture false'
+libmutter-Message: 11:26:08.381: wlr-screencopy: grim (pid 7153) is capturing the screen; turn this off with 'gsettings set org.gnome.mutter.wayland allow-screen-capture false'
+libmutter-Message: 11:26:10.267: wlr-screencopy: grim (pid 7161) is capturing the screen; turn this off with 'gsettings set org.gnome.mutter.wayland allow-screen-capture false'
+libmutter-Message: 11:26:26.826: wlr-screencopy: grim (pid 7245) is capturing the screen; turn this off with 'gsettings set org.gnome.mutter.wayland allow-screen-capture false'
+libmutter-Message: 11:26:31.460: wlr-screencopy: grim (pid 7263) is capturing the screen; turn this off with 'gsettings set org.gnome.mutter.wayland allow-screen-capture false'
+libmutter-Message: 11:26:32.969: wlr-screencopy: grim (pid 7272) is capturing the screen; turn this off with 'gsettings set org.gnome.mutter.wayland allow-screen-capture false'
+libmutter-Message: 11:26:44.794: wlr-screencopy: grim (pid 7308) is capturing the screen; turn this off with 'gsettings set org.gnome.mutter.wayland allow-screen-capture false'
+libmutter-Message: 11:26:46.685: wlr-screencopy: grim (pid 7317) is capturing the screen; turn this off with 'gsettings set org.gnome.mutter.wayland allow-screen-capture false'
+libmutter-Message: 11:27:03.543: wlr-screencopy: grim (pid 7370) is capturing the screen; turn this off with 'gsettings set org.gnome.mutter.wayland allow-screen-capture false'
+libmutter-Message: 11:27:05.055: wlr-screencopy: grim (pid 7379) is capturing the screen; turn this off with 'gsettings set org.gnome.mutter.wayland allow-screen-capture false'
+libmutter-Message: 11:27:50.915: wlr-screencopy: grim (pid 8115) is capturing the screen; turn this off with 'gsettings set org.gnome.mutter.wayland allow-screen-capture false'
+libmutter-Message: 11:27:52.416: wlr-screencopy: grim (pid 8122) is capturing the screen; turn this off with 'gsettings set org.gnome.mutter.wayland allow-screen-capture false'
+libmutter-Message: 11:28:05.563: wlr-screencopy: grim (pid 8783) is capturing the screen; turn this off with 'gsettings set org.gnome.mutter.wayland allow-screen-capture false'
+libmutter-Message: 11:28:07.062: wlr-screencopy: grim (pid 8792) is capturing the screen; turn this off with 'gsettings set org.gnome.mutter.wayland allow-screen-capture false'
+libmutter-Message: 11:28:07.563: wlr-screencopy: grim (pid 8795) is capturing the screen; turn this off with 'gsettings set org.gnome.mutter.wayland allow-screen-capture false'
+
+(gnome-shell:106): libmutter-WARNING **: 11:28:07.763: D-Bus client with active sessions vanished
+** Message: 11:28:10.775: Shutting down GNOME Shell
