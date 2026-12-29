@@ -24,7 +24,7 @@ import { DEFAULT_GROUP, isWeb, sessionOf, weave } from "./records.mjs";
 const { BrowserWindowTracker } = part("resource:///modules/BrowserWindowTracker.sys.mjs");
 const { setTimeout } = part("resource://gre/modules/Timer.sys.mjs");
 
-const ID = "miracle-id", GROUP = "miracle-group", SEEN = "miracle-seen", SHOWN = "miracle-shown";
+const ID = "miracle-id", GROUP = "miracle-group", SEEN = "miracle-seen", SHOWN = "miracle-shown", TITLE = "miracle-title";
 const HOUR = 3600000, SETTLED = 1000;
 const ASLEEP = { createLazyBrowser: true, inBackground: true, skipAnimation: true, skipBackgroundNotify: true };
 
@@ -60,7 +60,7 @@ export function titleOf(tab) {
 export function closedIn(window) {
     const { SessionStore } = window, group = SessionStore.getCustomWindowValue(window, GROUP);
     return SessionStore.getClosedTabDataForWindow(window).filter(({ state }) => (state.extData?.[GROUP] ?? "") === group)
-        .map(({ closedId, title, state }) => ({ id: closedId, title, url: state.entries[(state.index || state.entries.length) - 1]?.url ?? "" }));
+        .map(({ closedId, title, state }) => ({ id: closedId, title: state.extData?.[TITLE] ?? title, url: state.entries[(state.index || state.entries.length) - 1]?.url ?? "" }));
 }
 // Where it was when that was written down the last time. A page that wakes up is blank until its site answers.
 export const wasAt = tab => read(tab, SHOWN);
@@ -97,6 +97,9 @@ export class Pages {
         });
         on("TabOpen", tab => read(tab, GROUP) || write(tab, GROUP, this.groupIn(window)));
         on("TabMove", () => {});
+        // Firefox remembers a closed page by the words on its tab. When a site couldn't be reached, they only
+        // say that.
+        gBrowser.tabContainer.addEventListener("TabClose", ({ target: tab }) => write(tab, TITLE, titleOf(tab)), true);
         on("TabClose", (tab, { adoptedBy }) => {
             const id = read(tab, ID);
             if (id && !adoptedBy)

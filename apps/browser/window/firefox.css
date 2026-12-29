@@ -12,7 +12,9 @@
 #toolbar-menubar, #TabsToolbar, #PersonalToolbar, #sidebar-container, #sidebar-main, #sidebar-launcher-splitter, #sidebar-box, #sidebar-splitter, #ai-window-splitter, #ai-window-box,
 #nav-bar > :not([class^="our-"], #nav-bar-customization-target, #unified-extensions-button),
 #nav-bar-customization-target > :not(#urlbar-container, .unified-extensions-item),
-#trust-icon-container, #tracking-protection-icon-container, #identity-icon-box, #identity-permission-box, #urlbar-zoom-button, #picture-in-picture-button, #star-button-box, #reader-mode-button, #split-view-button, #share-button, #userContext-icons, #urlbar-label-box, .searchmode-switcher, .urlbar-go-button, .urlbarView-type-icon,
+#trust-icon-container, #tracking-protection-icon-container, #identity-icon-box, #identity-permission-box, #urlbar-zoom-button, #urlbar-revert-button-container, #picture-in-picture-button, #star-button-box, #reader-mode-button, #split-view-button, #share-button, #userContext-icons, #urlbar-label-box, .searchmode-switcher, .urlbar-go-button, .urlbarView-type-icon,
+/* Mozilla's help explains another browser. What is wrong with an add-on that it keeps out stands elsewhere. */
+.popup-notification-learnmore-link:not(#addon-install-failed-blocklist-info),
 /* In menus: what this browser doesn't have. menus.mjs does the same for the one on a page. */
 .viewCustomizeToolbar, .toolbarItemsMenuSeparator, #toggle_PersonalToolbar, #context-bookmarkpage {
     display: none !important;
@@ -41,7 +43,7 @@
         --urlbar-height: 34px !important; --urlbar-min-height: 34px !important; --urlbar-border-radius: 11px !important; --urlbarview-border-radius: 15px !important; --urlbar-background-border-radius: 11px !important; --urlbar-input-container-padding: 2px !important; --urlbar-padding-block: 0px !important; --urlbar-margin-inline: 0px !important; --urlbar-background-border-open: 1px solid var(--our-edge) !important;
         margin: 0 !important; font: 500 14px Figtree, sans-serif !important;
         &:is([focused], [open]) { --urlbar-background-border-radius: 11px !important; }
-        &:not([focused], [open], [pageproxystate="invalid"]) #urlbar-input { opacity: 0 !important; }
+        &:not([focused], [open], [pageproxystate="invalid"]:not([persistsearchterms])) #urlbar-input { opacity: 0 !important; }
         &:not([focused], [open]) .urlbar-input-container { padding-inline-end: 36px !important; }
         & #urlbar-input { font-weight: 500 !important; caret-color: var(--our-accent) !important; }
         & #urlbar-input::placeholder { color: var(--our-quiet) !important; opacity: 1 !important; }
@@ -108,6 +110,15 @@
         &::before { width: 18px !important; height: 18px !important; color: var(--our-quiet) !important; }
         & .pointerlockfswarning-domain { font-weight: 600 !important; }
         & #fullscreen-exit-button { appearance: none !important; height: 34px !important; padding: 0 14px !important; border: 0 !important; border-radius: 10px !important; background: var(--our-button) !important; color: inherit !important; font: 600 14px Figtree, sans-serif !important; &:hover { background: var(--our-lit) !important; } }
+    }
+    /* The arrow for two fingers on a trackpad: once it is in color, letting go leads back or forward. It
+       lies over our layers, too. */
+    & #historySwipeAnimationContainer {
+        position: absolute !important; inset: 0 !important; z-index: 3 !important;
+        & svg { --swipe-nav-icon-primary-color: var(--our-ink) !important; --swipe-nav-icon-accent-color: var(--our-pane) !important; }
+        & .will-navigate { --swipe-nav-icon-primary-color: var(--our-chosen) !important; --swipe-nav-icon-accent-color: var(--our-chosen-ink) !important; }
+        & svg * { transition-duration: .15s !important; transition-delay: 0s !important; }
+        & .swipe-nav-icon-circle { stroke: var(--our-edge) !important; }
     }
     /* A question has the size that it needs. */
     & .dialogBox { resize: none !important; }

@@ -46,6 +46,21 @@ export class Layers {
             onLocationChange: (progress, request, { spec }, flags) => progress.isTopLevel && request && !isBlankPageURL(spec) && !(flags & (LOCATION_CHANGE_SAME_DOCUMENT | LOCATION_CHANGE_RELOAD)) && this.hide(this.front?.element.contains(frame.document.activeElement)),
             QueryInterface: ChromeUtils.generateQI(["nsIWebProgressListener", "nsISupportsWeakReference"]),
         });
+        this.leadOut();
+    }
+    // Back leads out of here first, whoever asks for it: the arrow at the top, the keys, the button on the
+    // side of a mouse, or two fingers on a trackpad. For the fingers Firefox draws an arrow over the page, and
+    // that has to be over us, too.
+    leadOut() {
+        const { window: { BrowserCommands: ways, gHistorySwipeAnimation: fingers = {} }, document } = this.frame, { back } = ways, { canGoBack, startAnimation } = fingers;
+        ways.back = event => this.front ? this.hide() : back.call(ways, event);
+        fingers.canGoBack = () => this.front !== null || canGoBack.call(fingers);
+        fingers.startAnimation = () => {
+            startAnimation.call(fingers);
+            const arrow = document.getElementById("historySwipeAnimationContainer");
+            if (arrow)
+                document.getElementById("tabbrowser-tabbox").append(arrow);
+        };
     }
     show(name) {
         try {
@@ -72,15 +87,21 @@ export class Layers {
     }
     // `isBack` says that somebody wants to go on with the page below.
     hide(isBack = true) {
-        const { front, frame: { window: { gBrowser, gURLBar }, shown } } = this;
+        const { front, frame: { window, window: { gBrowser, gURLBar }, shown } } = this;
         if (!front)
             return;
         this.front = null;
+        window.UpdateBackForwardCommands?.(gBrowser.webNavigation);
         front.element.remove();
         front.shut();
         this.frame.draw();
         if (isBack)
             (shown.isStart ? gURLBar : gBrowser.selectedBrowser).focus();
+    }
+    // The window is Firefox's own again.
+    end() {
+        this.skip(null);
+        this.front = null;
     }
     // The Tab key passes this one by.
     skip(browser) {

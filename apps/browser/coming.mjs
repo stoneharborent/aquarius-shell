@@ -15,12 +15,14 @@
 //     the field, where the next one would be written behind it. It also does that when an add-on
 //     looks at every page and the first one needs a process of its own. So as soon as it is clear
 //     what came of an address, the field says again where somebody is.
+//   - A site can't be reached. Firefox has a page that says so, and brings it a moment later.
 // =============================================================================
 import { isAsleep } from "./pages.mjs";
 import { NEWS } from "./sync.mjs";
 
 const { STATE_START, STATE_STOP, STATE_IS_NETWORK } = Ci.nsIWebProgressListener;
 const PATIENCE = 10000;                 // how long it may take until something begins to load, on a busy computer, too
+const SOON = 1000;                      // and until Firefox says that a site can't be reached
 const asked = new WeakMap();            // the addresses, by the browser they are for
 const others = new WeakSet();           // the browsers that a page opened
 
@@ -33,7 +35,7 @@ export const isComing = tab => tab.hasAttribute("busy") || asked.has(tab.linkedB
 // Nothing is in it and nothing will be, unless somebody goes somewhere.
 export const isFree = tab => !isComing(tab) && !others.has(tab.linkedBrowser) && tab.ownerDocument.defaultView.isBlankPageURL(tab.linkedBrowser.currentURI.spec);
 
-export function ask(browser, address) {
+export function ask(browser, address, patience = PATIENCE) {
     const { gBrowser, setTimeout } = browser.ownerDocument.defaultView;
     asked.set(browser, address);
     setTimeout(() => {
@@ -41,7 +43,7 @@ export function ask(browser, address) {
             asked.delete(browser);
             Services.obs.notifyObservers(null, NEWS);
         }
-    }, PATIENCE);
+    }, patience);
 }
 export function openedByPage(browser, address) {
     others.add(browser);
@@ -68,16 +70,16 @@ export function watch(window) {
         fresh.delete(browser);
     });
     // The address has done its work, so it leaves the field. Somebody may have typed something else in
-    // the meantime. That stays.
+    // the meantime. That stays, and so do the words of a search: Firefox has put them back there.
     const clear = browser => {
         const address = asked.get(browser);
         asked.delete(browser);
         if (!address || address !== typedIn(browser))
             return;
-        if (browser === gBrowser.selectedBrowser)
-            gURLBar.handleRevert();
-        else
+        if (browser !== gBrowser.selectedBrowser)
             browser.userTypedValue = browser.urlbarOverrideValue = null;
+        else if (!gURLBar.hasAttribute("persistsearchterms"))
+            gURLBar.handleRevert();
     };
     gBrowser.addTabsProgressListener({
         onStateChange(browser, { isTopLevel }, _request, flags, status) {
@@ -91,6 +93,9 @@ export function watch(window) {
                 asked.set(browser, typedIn(browser));
             else if (flags & STATE_STOP && Components.isSuccessCode(status))
                 clear(browser);
+            // Nobody stopped it, so Firefox's word about it is on its way.
+            else if (flags & STATE_STOP && status !== Cr.NS_BINDING_ABORTED)
+                ask(browser, asked.get(browser) ?? "", SOON);
             else if (flags & STATE_STOP)
                 asked.delete(browser);
         },

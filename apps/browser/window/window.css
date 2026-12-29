@@ -63,10 +63,12 @@
 .our-share { margin-inline-start: 12px; }
 .our-plus { margin-inline-start: 16px; background: var(--our-button); }
 
-/* Over the field for the address, as long as nobody types in it. */
+/* Over the field for the address, as long as nobody types in it. After a search Firefox puts the words back
+   into the field, as if somebody had typed them. They are there for whoever clicks into it. Until then this
+   says where somebody is, as on every page. */
 .our-address {
     position: absolute; inset: 0; z-index: 1; pointer-events: none; color: var(--our-ink);
-    #urlbar-container:has(> #urlbar:is([focused], [open], [pageproxystate="invalid"])) > & { visibility: hidden; }
+    #urlbar-container:has(> #urlbar:is([focused], [open], [pageproxystate="invalid"]:not([persistsearchterms]))) > & { visibility: hidden; }
     :root:is([our-layered], [our-coming]) #urlbar-container:has(> #urlbar:not([focused], [open])) > & { visibility: visible; }
     & button { pointer-events: auto; }
 }
@@ -88,7 +90,7 @@
 .our-again { position: absolute; inset: 0 0 0 auto; width: 34px; border-radius: 10px; color: var(--our-quiet); &:hover { color: var(--our-ink); } }
 
 /* In the field itself, as long as somebody can type there. */
-.our-seek { display: none; margin-inline: 9px 4px; color: var(--our-quiet); #urlbar:is([focused], [open]) &, :root:not([our-layered], [our-coming], [our-early]) #urlbar[pageproxystate="invalid"] & { display: block; } }
+.our-seek { display: none; margin-inline: 9px 4px; color: var(--our-quiet); #urlbar:is([focused], [open]) &, :root:not([our-layered], [our-coming], [our-early]) #urlbar[pageproxystate="invalid"]:not([persistsearchterms]) & { display: block; } }
 
 /* --- the column ------------------------------------------------------------------------------------------- */
 .our-side { display: flex; flex-direction: column; flex: 0 0 var(--our-column); min-width: 0; color: var(--our-ink); user-select: none; }

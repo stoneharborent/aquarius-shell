@@ -33,7 +33,7 @@ export class Head {
 
         // Firefox knows whether there is a way back, and shows the whole way on a click with the right button.
         const way = (what, label, glyph) => {
-            const one = tool(`our-${what}`, label, glyph, event => what === "back" && frame.layers?.front ? frame.hide() : BrowserCommands[what](event));
+            const one = tool(`our-${what}`, label, glyph, event => BrowserCommands[what](event));
             one.addEventListener("contextmenu", event => {
                 event.preventDefault();
                 document.getElementById("backForwardMenu").openPopup(one, { position: "after_start", y: 6 });
@@ -104,10 +104,14 @@ export class Head {
         pieces.write(this.before, front || address.isSafe ? front ? "" : address.before : `Not secure  ${address.before}`);
         pieces.write(this.host, front ? front.title : address.name);
     }
+    // Firefox turns the way back off when the page has none, and the keys for it go along. But it also leads
+    // out of what lies over a page.
     drawWays() {
         const { document, layers } = this.frame;
+        if (layers?.front)
+            document.getElementById("Browser:Back").removeAttribute("disabled");
         for (const [id, button] of Object.entries(this.ways))
-            button.disabled = document.getElementById(id).getAttribute("disabled") === "true" && !(layers?.front && button === this.ways["Browser:Back"]);
+            button.disabled = document.getElementById(id).hasAttribute("disabled");
     }
     // For a moment, where the address is.
     say(text) {
