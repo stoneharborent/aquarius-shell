@@ -154,10 +154,12 @@ AQ_HOLD=2 hands key Escape; sleep 1; cmd 1
 # wide APP: how wide its window is
 wide() { busctl --user --json=short call org.gnome.Shell /io/github/stoneharborent/Miracle/Pictures io.github.stoneharborent.Miracle.Pictures Windows \
     | python3 -c 'import json,sys; print(max([w["width"] for w in json.loads(json.load(sys.stdin)["data"][0]) if sys.argv[1] in w["app"]], default=0))' "$1"; }
-at 73 26; sleep 3; settle; shot 20-files-filled
-if [ "$(wide files)" = 1204 ]; then ok "the square fills the screen with it"; else bad "it is $(wide files) wide, not 1204"; fi
-press 73 74; sleep 2; settle
-if [ "$(wide files)" = 930 ]; then ok "and makes it small again"; else bad "it is $(wide files) wide, not 930"; fi
+is_wide() { local now; now="$(wide files)"; if [ "${now}" = "$1" ]; then ok "$2"; else bad "$2. It is ${now} wide, not $1"; fi; }
+# This comes first. Once a window has filled the screen, the engine knows its size by itself.
+AQ_HOLD=2 hands chord Super Left; sleep 2; settle; is_wide 602 "Super and an arrow key make it a half"
+AQ_HOLD=2 hands chord Super Down; sleep 2; settle; is_wide 930 "and Super Down gives it its own size back"
+at 73 26; sleep 3; settle; shot 20-files-filled; is_wide 1204 "the square fills the screen with it"
+press 73 74; sleep 2; settle; is_wide 930 "and makes it small again"
 
 say "Folders beside each other"
 # The first column begins at 221 and each of them is 221 wide. The first row is at 79, and

@@ -16,10 +16,11 @@
 //     "place": [34.05, -118.24],             only if the time zone isn't enough
 //     "project": "short-film",               the one that is open
 //     "screens": {"eDP-1": "short-film"},    what each showed, once there were two
+//     "browser": "miracleos-browser",        our browser took Firefox's place, see desk.js
 //     "projects": {
 //       "short-film": {
 //         "name": "Short film",
-//         "apps": ["aquarius-editor", "firefox", "miracleos-files"],
+//         "apps": ["aquarius-editor", "miracleos-browser", "miracleos-files"],
 //         "wall": "edge",                    "edge", "clouds" or "silk"
 //         "folder": "/run/media/me/T7/Film"   where its files are, see apps/files
 //       }
@@ -47,7 +48,7 @@ Singleton {
     // it doesn't tell the rest of the computer what to look like.
     readonly property bool app: !!Quickshell.env("MIRACLE_APP")
 
-    property var saved: ({})
+    property var saved: DeskFile.withBrowser({})
     property bool broken: false
     // Whether the file has been looked for, and whether anybody used it yet.
     property bool known: false
@@ -97,8 +98,7 @@ Singleton {
 
     function read(text: string): void {
         try {
-            const found = JSON.parse(text);
-            root.saved = DeskFile.isObject(found) ? found : {};
+            root.saved = DeskFile.withBrowser(JSON.parse(text));
             root.broken = false;
         } catch (error) {
             // Keep what we had: a file being saved is empty for a moment.

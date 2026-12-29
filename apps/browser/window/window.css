@@ -1,0 +1,324 @@
+/* SPDX-FileCopyrightText: 2026 Stone Harbor Entertainment */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* =============================================================================
+ * window.css: our own parts of the window
+ * =============================================================================
+ * The measures are those of the drawing that was picked, and of Files. What changes in
+ * Firefox's own parts is in firefox.css.
+ * ============================================================================= */
+/* MiracleOS has the first three of them, and then the words are there with the window and not a moment later. */
+@font-face { font-family: Figtree; font-weight: 400; src: local("Figtree Regular"), url("resource://miracle-art/fonts/Figtree-Regular.ttf"); }
+@font-face { font-family: Figtree; font-weight: 500; src: local("Figtree Medium"), url("resource://miracle-art/fonts/Figtree-Medium.ttf"); }
+@font-face { font-family: Figtree; font-weight: 600; src: local("Figtree SemiBold"), url("resource://miracle-art/fonts/Figtree-SemiBold.ttf"); }
+@font-face { font-family: Saira; font-weight: 400; src: url("resource://miracle-art/fonts/Saira-Regular.ttf"); }
+
+/* --- measures ------------------------------------------------------------------------------------------- */
+:root {
+    color-scheme: light dark;
+    --our-head: 52px;
+    --our-rise: clamp(22px, 12vh - 40px, 96px);         /* from the head to the field on the start page */
+    --our-room: calc(100vw - var(--our-column, 0px) - 1px);
+    --our-sheet: min(688px, var(--our-room) - 48px);
+    --our-beside: calc((100% - var(--our-sheet)) / 2);  /* what is left on both sides of it */
+    --our-curve: cubic-bezier(.25, .1, .1, 1);
+}
+/* A little darker than the night, so that nobody takes it for another window. */
+:root[our-private] {
+    color-scheme: dark;
+    --our-ground: #0D1216;
+    --our-accent: var(--our-chosen);
+    --our-lit: color-mix(in srgb, var(--our-chosen) 18%, transparent);
+}
+
+/* --- what everything has ---------------------------------------------------------------------------- */
+:where([class^="our-"]) {
+    box-sizing: border-box;
+    font: 500 14px/20px Figtree, sans-serif;
+    color: inherit;
+
+    &:is(button) { appearance: none; margin: 0; padding: 0; border: 0; background: none; text-align: start; -moz-window-dragging: no-drag; }
+    &:focus-visible { outline: 2px solid var(--our-accent); outline-offset: -2px; }
+}
+[class^="our-"][hidden] { display: none; }
+.our-glyph { flex: 0 0 auto; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.our-words { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.our-about { font-size: 13px; line-height: 18px; color: var(--our-quiet); &.our-unsafe { color: var(--our-warning); } }
+/* The picture of a site, or its first letter. Its size is what it stands in. */
+/* Firefox's own pages have pictures that take the color of the words beside them. */
+.our-picture { display: block; width: 100%; height: 100%; object-fit: contain; border-radius: 22%; -moz-context-properties: fill; fill: currentColor; }
+.our-letter { display: grid; place-items: center; width: 100%; height: 100%; border-radius: 28%; background: var(--tone); color: #FFFFFF; font-weight: 600; font-size: calc(var(--size) * .56); line-height: 1; }
+
+/* --- the head ------------------------------------------------------------------------------------------ */
+.our-corner { display: flex; align-items: center; flex: 0 0 calc(var(--our-column) + 7px); min-width: 0; }
+.our-control, .our-tool, .our-again { display: grid; place-items: center; flex: 0 0 auto; }
+.our-control { width: 25px; height: 28px; border-radius: 8px; color: var(--our-quiet); }
+.our-tool { width: 34px; height: 34px; border-radius: 10px; }
+.our-control:hover, .our-tool:not([disabled]):hover, .our-name:hover, .our-tool[aria-expanded="true"] { background: var(--our-lit); color: var(--our-ink); }
+.our-name {
+    display: flex; align-items: center; gap: 8px; min-width: 0; height: 32px; padding: 0 9px 0 12px; border-radius: 10px; border: 1px solid transparent; font-weight: 600;
+    & .our-glyph { color: var(--our-quiet); }
+    &[aria-expanded="true"] { background: var(--our-button); border-color: var(--our-edge); }
+}
+.our-tool:is(.our-back, .our-forward) { width: 32px; &[disabled] { color: var(--our-quiet); opacity: .55; } }
+.our-share { margin-inline-start: 12px; }
+.our-plus { margin-inline-start: 16px; background: var(--our-button); }
+
+/* Over the field for the address, as long as nobody types in it. After a search Firefox puts the words back
+   into the field, as if somebody had typed them. They are there for whoever clicks into it. Until then this
+   says where somebody is, as on every page. */
+.our-address {
+    position: absolute; inset: 0; z-index: 1; pointer-events: none; color: var(--our-ink);
+    #urlbar-container:has(> #urlbar:is([focused], [open], [pageproxystate="invalid"]:not([persistsearchterms]))) > & { visibility: hidden; }
+    :root:is([our-layered], [our-coming]) #urlbar-container:has(> #urlbar:not([focused], [open])) > & { visibility: visible; }
+    & button { pointer-events: auto; }
+}
+/* What somebody typed stands in the field until the page answers. It can be stopped all that time. */
+:root:not([our-start], [our-layered]) #urlbar-container:has(> #urlbar:not([focused], [open])) .our-again { visibility: visible; }
+/* These are for a page. */
+:root[our-layered] :is(.our-again, .our-share) { visibility: hidden; }
+.our-where, .our-said { position: absolute; inset: 0 34px; display: flex; align-items: center; justify-content: center; gap: 2px; min-width: 0; transition: opacity .16s; }
+:root[our-coming] .our-lock { visibility: hidden; }
+.our-lock[aria-expanded="true"] { background: var(--our-lit); color: var(--our-ink); }
+.our-lock { display: grid; place-items: center; flex: 0 0 auto; width: 26px; height: 26px; border-radius: 8px; color: var(--our-quiet); &:hover { background: var(--our-lit); color: var(--our-ink); } }
+/* A name that is too long loses its beginning, because its end says whose it is. The dots have to be
+   there: "lightjournal.com" must never look like "journal.com". */
+.our-line { direction: rtl; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: pre; }
+.our-before { color: var(--our-quiet); }
+.our-unsafe { & .our-lock, & .our-before { color: var(--our-warning); } }
+.our-said, .our-saying .our-where { opacity: 0; }
+.our-saying .our-said { opacity: 1; }
+.our-again { position: absolute; inset: 0 0 0 auto; width: 34px; border-radius: 10px; color: var(--our-quiet); &:hover { color: var(--our-ink); } }
+
+/* In the field itself, as long as somebody can type there. */
+.our-seek { display: none; margin-inline: 9px 4px; color: var(--our-quiet); #urlbar:is([focused], [open]) &, :root:not([our-layered], [our-coming], [our-early]) #urlbar[pageproxystate="invalid"]:not([persistsearchterms]) & { display: block; } }
+
+/* --- the column ------------------------------------------------------------------------------------------- */
+.our-side { display: flex; flex-direction: column; flex: 0 0 var(--our-column); min-width: 0; color: var(--our-ink); user-select: none; }
+.our-pull {
+    position: relative; z-index: 2; flex: 0 0 1px; background: var(--our-line);
+    &::before { content: ""; position: absolute; inset: 0 -4px; cursor: ew-resize; }
+    &:hover { background: var(--our-edge); }
+}
+.our-tiles { display: flex; flex-flow: row wrap; gap: 3px; flex: 0 0 auto; height: 36px; margin: 12px 13px 0; overflow: hidden; border-radius: 11px; &.our-target { box-shadow: 0 0 0 2px var(--our-chosen); } }
+.our-tile { --size: 20px; width: 36px; height: 36px; padding: 8px; border-radius: 11px; background: var(--our-field); &:hover { background: var(--our-lit); } &.our-guest { background: var(--our-chosen); } }
+.our-scroll { flex: 1 1 0; min-height: 0; padding: 0 12px 12px 11px; overflow: hidden auto; scrollbar-width: thin; scrollbar-color: var(--our-edge) transparent; }
+.our-heading { margin: 0; padding: 14px 12px 6px; font-size: 13px; line-height: 26px; color: var(--our-quiet); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.our-second { padding-top: 10px; }
+.our-pages, .our-others { display: flex; flex-direction: column; gap: 2px; }
+.our-pages:not(:empty) { margin-bottom: 2px; }
+.our-row {
+    --size: 20px; position: relative; display: flex; align-items: center; gap: 10px; width: 100%; height: 36px; padding: 0 8px 0 10px; border-radius: 11px;
+    & > .our-words { flex: 1 1 auto; }
+    & > .our-place { flex: 0 0 auto; display: grid; place-items: center; width: var(--size); height: var(--size); }
+    & > .our-glyph { width: 20px; }
+    &:hover, &.our-target { background: var(--our-lit); }
+    &.our-target { box-shadow: inset 0 0 0 1.5px var(--our-chosen); }
+    &.our-chosen { background: var(--our-chosen); color: var(--our-chosen-ink); }
+}
+.our-new:not(.our-chosen, :hover) { color: var(--our-quiet); }
+/* The pages of a new window come a moment after it. What stands below them waits, so that it doesn't jump. */
+:root[our-early] :is(.our-new, .our-second, .our-others) { visibility: hidden; }
+.our-other, .our-hidden { padding-inline-start: 12px; gap: 11px; & .our-glyph { color: var(--our-quiet); } }
+.our-number { font: 400 13px/20px Saira, sans-serif; color: var(--our-quiet); padding-inline-end: 4px; }
+.our-small {
+    display: grid; place-items: center; flex: 0 0 auto; width: 20px; height: 20px; border-radius: 6px;
+    &:hover { background: color-mix(in srgb, currentColor 16%, transparent); }
+    &.our-shut { display: none; margin-inline-start: -8px; }
+    .our-row:is(:hover, .our-chosen) > &.our-shut { display: grid; }
+    &.our-warning { color: var(--our-warning); }
+    .our-chosen > &.our-warning { color: #8A2C05; }
+}
+/* While it loads, a ring turns where its picture will be. Whatever is there at once doesn't flicker. */
+.our-loads > .our-place {
+    position: relative;
+    & > * { animation: our-away .2s .3s both; }
+    &::after { content: ""; position: absolute; inset: 2px; border-radius: 50%; border: 2px solid color-mix(in srgb, currentColor 25%, transparent); border-top-color: currentColor; animation: our-here .2s .3s both, our-turn .9s linear infinite; }
+}
+@keyframes our-away { to { opacity: 0; } }
+@keyframes our-here { from { opacity: 0; } }
+@keyframes our-turn { to { transform: rotate(1turn); } }
+/* A page in the hand, and the others that make room for it. */
+.our-dragging {
+    & .our-page { transition: transform .16s var(--our-curve); }
+    & .our-page:not(.our-chosen, .our-held):hover { background: none; }
+    & .our-held { transition: none; z-index: 1; box-shadow: 0 6px 18px #00000040; &:not(.our-chosen) { background: var(--our-pane); } }
+}
+.our-foot { flex: 0 0 auto; padding: 4px 12px 14px 11px; }
+
+/* What comes in from the web, like a job in Files. */
+.our-jobs { display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; &:empty { display: none; } }
+.our-job {
+    position: relative; min-height: 60px; padding: 11px 14px 10px; border-radius: 14px; background: var(--our-field);
+    &:hover { background: color-mix(in srgb, var(--our-lit) 60%, var(--our-field)); }
+    & > .our-sign { display: none; }
+    & > .our-words { display: block; padding-inline-end: 26px; font-size: 13px; font-weight: 600; line-height: 18px; }
+    & > .our-about { display: block; margin-top: 2px; }
+    & > .our-bar { margin-top: 9px; }
+    & > .our-tools { position: absolute; top: 7px; right: 8px; gap: 0; }
+    & .our-small { display: grid; width: 26px; height: 26px; margin: 0; border-radius: 8px; color: var(--our-quiet); &:hover { color: var(--our-ink); } }
+    & .our-again { position: static; }
+    &:has(> .our-tools > :is(.our-show, .our-again):not([hidden])) > .our-words { padding-inline-end: 48px; }
+    &:is([data-state="failed"], [data-state="asks"]) > .our-about { color: var(--our-warning); }
+}
+.our-bar { display: block; height: 5px; border-radius: 2.5px; background: var(--our-button); overflow: hidden; }
+.our-done { display: block; width: calc(var(--part) * 100%); height: 100%; border-radius: 2.5px; background: var(--our-chosen); [data-state="rests"] & { background: var(--our-quiet); } }
+.our-tools { display: flex; align-items: center; gap: 8px; flex: 0 0 auto; }
+
+/* --- only the pictures ---------------------------------------------------------------------------------------- */
+:root[our-narrow] {
+    & .our-corner { flex: 0 1 auto; margin-inline-end: 8px; }
+    & .our-name .our-words { max-width: 130px; }
+    /* With little room, where somebody is counts more than what the project is called. */
+    @media (width < 620px) {
+        &:not([our-start]) .our-name { padding: 0 8px; & > .our-words { display: none; } }
+        & .our-where { inset-inline-start: 4px; }
+        & .our-forward[disabled] { display: none; }
+    }
+    @media (width < 460px) { & .our-share { display: none; } }
+    & :is(.our-tiles, .our-heading, .our-others, .our-page > :is(.our-words, .our-shut)) { display: none; }
+    & .our-scroll { display: flex; flex-direction: column; padding: 10px 8px 8px; scrollbar-width: none; }
+    & .our-row { --size: 22px; justify-content: center; width: 40px; height: 40px; padding: 0; border-radius: 12px; & > .our-words { display: none; } }
+    & .our-new { order: -1; flex: 0 0 auto; margin-bottom: 2px; }
+    & .our-sound { position: absolute; inset: auto 0 0 auto; width: 18px; height: 18px; background: var(--our-ground); color: var(--our-ink); }
+    & .our-foot { padding: 4px 8px 10px; }
+    /* A ring that closes while the file comes in. */
+    & .our-jobs { gap: 6px; margin-bottom: 4px; }
+    & .our-job {
+        display: grid; place-items: center; width: 40px; min-height: 0; height: 40px; padding: 0; border-radius: 12px;
+        & > * { display: none; }
+        & > .our-sign { display: grid; place-items: center; }
+        &::before { content: ""; position: absolute; inset: 3px; border-radius: 50%; background: conic-gradient(var(--our-chosen) calc(var(--part) * 1turn), var(--our-button) 0); mask: radial-gradient(closest-side, transparent calc(100% - 3px), #000 calc(100% - 2.5px)); }
+        &[data-state="here"] { color: var(--our-accent); &::before { background: var(--our-chosen); } }
+        &:is([data-state="failed"], [data-state="asks"]) { color: var(--our-warning); &::before { background: var(--our-warning); } }
+    }
+}
+
+/* --- the start page ------------------------------------------------------------------------------------------------ */
+.our-start { display: none; position: absolute; inset: 0; z-index: 1; padding-top: calc(var(--our-rise) + 58px); overflow: hidden; background: var(--our-ground); color: var(--our-ink); :root[our-start] & { display: block; } }
+.our-sheet { height: 100%; padding: 12px var(--our-beside) 24px; overflow: hidden auto; scrollbar-width: thin; scrollbar-color: var(--our-edge) transparent; }
+.our-title { margin: 0; font-size: 17px; font-weight: 600; line-height: 24px; }
+.our-hint { display: flex; gap: 11px; margin: 0 0 18px; padding: 0 2px; line-height: 21px; color: var(--our-quiet); }
+.our-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(83px, 1fr)); gap: 12px 14px; margin-top: 14px; }
+.our-favorite {
+    display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 0; font-size: 13px;
+    & > .our-words { max-width: 100%; }
+    &:hover > .our-card { background: var(--our-lit); }
+}
+.our-card { --size: 36px; display: grid; place-items: center; width: 100%; height: 74px; border-radius: 14px; background: var(--our-field); & > * { width: 36px; height: 36px; } }
+
+/* --- buttons, switches and fields, like those of the desktop ---------------------------------------------------------- */
+.our-push {
+    flex: 0 0 auto; height: 38px; padding: 0 16px; border-radius: 11.4px; background: var(--our-button); color: var(--our-ink); font-weight: 600; text-align: center; white-space: nowrap;
+    &:hover { background: var(--our-lit); }
+    &.our-main { background: var(--our-chosen); color: var(--our-chosen-ink); &:hover { background: color-mix(in srgb, var(--our-chosen) 85%, var(--our-ink)); } }
+    &[disabled] { opacity: .5; background: var(--our-button); }
+    &:focus-visible { outline-offset: 2px; }
+}
+.our-switch {
+    position: relative; flex: 0 0 auto; width: 42px; height: 24px; border-radius: 12px; background: color-mix(in srgb, var(--our-ink) 22%, transparent); transition: background .16s;
+    & > .our-knob { position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: #F6F9FA; transition: left .16s var(--our-curve), background .16s; }
+    &[aria-checked="true"] { background: var(--our-chosen); & > .our-knob { left: 21px; background: var(--our-chosen-ink); } }
+    &:focus-visible { outline-offset: 2px; }
+}
+.our-field {
+    display: flex; align-items: center; gap: 11px; height: 42px; padding: 0 14px; border-radius: 12.6px; border: 1px solid var(--our-edge); background: var(--our-field); cursor: text;
+    & > .our-glyph { color: var(--our-quiet); }
+    &:focus-within { border: 1.5px solid var(--our-accent); padding: 0 13.5px; }
+}
+.our-input {
+    appearance: none; flex: 1 1 auto; min-width: 0; margin: 0; padding: 0; border: 0; outline: 0; background: none; font-size: 15px; caret-color: var(--our-accent);
+    &:focus-visible { outline: 0; }
+    &::placeholder { color: var(--our-quiet); opacity: 1; }
+    &::selection { background: var(--our-chosen); color: var(--our-chosen-ink); }
+}
+/* A few answers side by side, and one of them counts. */
+.our-parts { display: flex; flex: 0 0 auto; padding: 3px; border-radius: 13px; background: var(--our-field); }
+.our-part {
+    height: 32px; padding: 0 12px; border-radius: 10px; font-size: 13px; font-weight: 600; color: var(--our-quiet); white-space: nowrap;
+    &:hover { color: var(--our-ink); }
+    &[aria-checked="true"] { background: var(--our-chosen); color: var(--our-chosen-ink); }
+}
+
+/* --- what lies over the page: history, downloads, settings --------------------------------------------------------- */
+.our-layer { position: absolute; inset: 0; z-index: 2; display: flex; flex-direction: column; background: var(--our-ground); color: var(--our-ink); user-select: none; &:focus-visible { outline: 0; } }
+.our-top { display: flex; align-items: center; gap: 10px; flex: 0 0 auto; padding: 20px var(--our-beside) 14px; & > .our-tool { margin-inline-end: -8px; color: var(--our-quiet); } }
+.our-big { flex: 1 1 auto; min-width: 0; margin: 0; font-size: 24px; font-weight: 600; line-height: 34px; }
+.our-body { flex: 1 1 0; min-height: 0; padding: 0 var(--our-beside) 40px; overflow: hidden auto; scrollbar-width: thin; scrollbar-color: var(--our-edge) transparent; & > .our-field { margin: 2px 0 6px; } }
+.our-day { margin: 0; padding: 20px 0 6px; font-size: 16px; font-weight: 600; line-height: 22px; }
+.our-nothing { margin: 0; padding: 18px 0; line-height: 21px; color: var(--our-quiet); &:empty { display: none; } }
+.our-body > .our-push { margin-top: 18px; }
+.our-list { margin: 0 -10px; & > .our-day { padding-inline: 10px; } }
+.our-entry {
+    --size: 20px; display: flex; align-items: center; gap: 12px; height: 38px; margin-bottom: 1px; padding: 0 10px; border-radius: 11px;
+    & > .our-place { flex: 0 0 auto; display: grid; place-items: center; width: var(--size); height: var(--size); }
+    & > .our-words { flex: 0 1 auto; &.our-about { flex: 1 1 0; } }
+    & > .our-number { flex: 0 0 auto; padding: 0; }
+    & > .our-shut { visibility: hidden; margin-inline-start: -4px; color: var(--our-quiet); }
+    &:is(:hover, :focus-visible, :focus-within) { background: var(--our-lit); & > .our-shut { visibility: visible; } }
+}
+.our-file {
+    gap: 14px; height: 64px;
+    & > .our-sign { flex: 0 0 auto; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; background: var(--our-field); color: var(--our-quiet); }
+    & .our-bar { margin-top: 6px; }
+    & .our-push { height: 32px; padding: 0 13px; border-radius: 10px; font-size: 13px; }
+    &[data-state="here"] { & > .our-sign { color: var(--our-ink); } }
+    &:is([data-state="gone"], [data-state="stopped"]) .our-words:first-child { color: var(--our-quiet); }
+    &:is([data-state="failed"], [data-state="asks"]) .our-about { color: var(--our-warning); }
+    /* Why somebody should be careful has to be there from the first word to the last. */
+    &[data-state="asks"] { height: auto; min-height: 64px; padding-block: 11px; & .our-about { white-space: normal; } }
+    &:is([data-state="here"], [data-state="gone"], [data-state="stopped"]):not(:hover, :focus-within) > .our-tools { display: none; }
+}
+.our-two { flex: 1 1 0; display: flex; flex-direction: column; gap: 2px; min-width: 0; & > .our-bar { flex: 0 0 5px; } }
+
+/* --- the settings ------------------------------------------------------------------------------------------------------- */
+.our-settings { & > .our-title { padding: 26px 0 14px; font-size: 16px; line-height: 22px; &:first-child { padding-top: 6px; } } }
+.our-setting {
+    display: flex; align-items: center; gap: 18px; width: 100%; min-height: 66px; padding: 10px 0; border-top: 1px solid var(--our-line);
+    .our-title + &, .our-title + .our-group > & { border-top: 0; }
+    & > .our-two { gap: 2px; }
+}
+.our-what { font-size: 15px; font-weight: 600; line-height: 21px; }
+.our-opens {
+    & > .our-glyph { color: var(--our-quiet); transition: rotate .16s var(--our-curve); margin-inline-start: -8px; }
+    & > .our-value { font-size: 15px; color: var(--our-quiet); }
+    &[aria-expanded="true"] > .our-glyph { rotate: 90deg; }
+    &:not([disabled]):hover > :is(.our-value, .our-glyph) { color: var(--our-ink); }
+    &[disabled] > .our-glyph { visibility: hidden; }
+}
+.our-options { margin: 2px 0 14px; padding: 6px; border-radius: 14px; background: var(--our-field); }
+.our-option {
+    display: flex; align-items: center; gap: 12px; width: 100%; height: 42px; padding: 0 12px; border-radius: 10px;
+    & > .our-words { flex: 0 1 auto; &.our-about { flex: 1 1 0; } &:nth-last-child(2):not(.our-about) { flex: 1 1 0; } }
+    & > .our-glyph { visibility: hidden; color: var(--our-accent); }
+    &[aria-checked="true"] > .our-glyph { visibility: visible; }
+    &:hover { background: var(--our-lit); }
+    & > .our-small { width: 26px; height: 26px; color: var(--our-quiet); }
+}
+
+/* --- what opens at the lock -------------------------------------------------------------------------------------------------- */
+.our-panel {
+    & .our-sheet { width: 100%; height: auto; padding: 0; overflow: visible; }
+    & .our-whose { --size: 38px; display: flex; align-items: center; gap: 13px; padding: 2px 0 14px; & > .our-place { flex: 0 0 auto; width: 38px; height: 38px; } & .our-what { font-size: 17px; overflow-wrap: anywhere; } }
+    & .our-rule { display: flex; align-items: center; justify-content: space-between; gap: 18px; height: 46px; & > .our-words { flex: 1 1 auto; } }
+    & .our-rest { height: 1px; margin: 9px 0; border: 0; background: var(--our-line); }
+    & p.our-about { margin: 12px 0 0; }
+    & .our-sizes { display: flex; align-items: center; & > .our-tool { width: 32px; height: 32px; color: var(--our-quiet); } & > .our-tool:last-child { margin-inline-end: -8px; } }
+    & .our-size { min-width: 52px; font: 400 14px/20px Saira, sans-serif; text-align: center; }
+    & .our-answers { margin-top: 14px; & > .our-push { height: 38px; padding: 0 10px; border-radius: 11.4px; font-size: 13px; } }
+}
+
+/* --- a question ------------------------------------------------------------------------------------------------------------ */
+.our-dim { position: fixed; inset: 0; z-index: 2147483000; display: grid; place-items: center; padding: 24px; border-radius: 13px; background: rgb(8 13 17 / .52); color: var(--our-ink); animation: our-here .16s; }
+.our-question {
+    width: min(460px, 100%); max-height: 100%; padding: 30px 40px; border-radius: 26px; border: 1px solid var(--our-edge); background: var(--our-pane); text-align: center; overflow: hidden auto;
+    & > .our-sign { display: grid; place-items: center; width: 60px; height: 60px; margin: 0 auto 18px; border-radius: 16px; background: var(--our-field); }
+    & > .our-big { font-size: 21px; line-height: 28px; }
+    & > .our-about { margin: 10px 0 24px; font-size: 15px; line-height: 22px; }
+}
+.our-answers { display: flex; gap: 12px; & > .our-push { flex: 1 1 0; height: 46px; border-radius: 13px; font-size: 15px; } }
+
+/* --- when there is no room for us ---------------------------------------------------------------------------------- */
+:root:is([inDOMFullscreen], [popup-window]) :is(.our-side, .our-pull, .our-start, .our-layer) { display: none; }
+/* With F11 the page has the screen, until the mouse goes to the top. */
+:root[fullscreenNavToolboxHidden] :is(.our-side, .our-pull) { display: none; }
+@media (prefers-reduced-motion: reduce) { [class^="our-"] { transition: none !important; } }

@@ -17,39 +17,71 @@
 //
 // It is only pictures: no video and nothing the graphics chip has to work out
 // again and again, so between two minutes it costs nothing at all.
+//
+// They are large and take a moment to load. When somebody goes to another project, its
+// wallpaper is seen once all of it is there, and until then the one before stays.
 // =============================================================================
 import QtQuick
+
+import Quickshell
 
 Item {
     id: root
 
     property string wall: "edge"
     property bool clear: false
+    property string seen: ""        // the one that is there already
+
+    // In the meantime somebody can be in the next project already.
+    function settle(wall: string): void {
+        if (wall === root.wall)
+            root.seen = wall;
+    }
 
     clip: true
 
-    Loader {
-        anchors.fill: parent
-        sourceComponent: root.wall === "edge" ? edge : sheets
+    component Picture: Image {
+        readonly property bool isHere: opacity === 0 || status === Image.Ready || status === Image.Error
+
+        asynchronous: true
     }
 
-    Component {
-        id: sheets
+    Repeater {
+        model: ScriptModel { values: ["", root.wall].includes(root.seen) ? [root.wall] : [root.seen, root.wall] }
 
-        Item {
-            Repeater {
-                // How much of each is seen, from the night to the day.
-                model: root.wall === "clouds" ? ["night", "evening", "day"] : ["night", "day"]
+        Loader {
+            id: one
 
-                Image {
-                    required property string modelData
-                    anchors.fill: parent
-                    source: "art/wallpaper/" + root.wall + "-" + modelData + ".jpg"
-                    fillMode: Image.PreserveAspectCrop
-                    asynchronous: true
-                    opacity: modelData === "night" ? 1 : modelData === "evening" ? Math.min(1, Sun.daylight * 2)
-                        : root.wall === "clouds" ? Math.max(0, Sun.daylight * 2 - 1) : Sun.daylight
-                    visible: opacity > 0
+            required property string modelData
+            readonly property bool isHere: item?.isHere ?? false
+
+            anchors.fill: parent
+            visible: false
+            sourceComponent: one.modelData === "edge" ? edge : sheets
+            onIsHereChanged: {
+                if (!one.isHere)
+                    return;
+                one.visible = true;
+                Qt.callLater(root.settle, one.modelData);
+            }
+
+            Component {
+                id: sheets
+
+                Item {
+                    readonly property bool isHere: night.isHere && evening.isHere && day.isHere
+                    readonly property bool isClouds: one.modelData === "clouds"
+
+                    component Sheet: Picture {
+                        anchors.fill: parent
+                        fillMode: Image.PreserveAspectCrop
+                        visible: opacity > 0
+                    }
+
+                    // How much of each is seen, from the night to the day.
+                    Sheet { id: night; source: "art/wallpaper/" + one.modelData + "-night.jpg" }
+                    Sheet { id: evening; source: parent.isClouds ? "art/wallpaper/clouds-evening.jpg" : ""; opacity: parent.isClouds ? Math.min(1, Sun.daylight * 2) : 0 }
+                    Sheet { id: day; source: "art/wallpaper/" + one.modelData + "-day.jpg"; opacity: parent.isClouds ? Math.max(0, Sun.daylight * 2 - 1) : Sun.daylight }
                 }
             }
         }
@@ -59,6 +91,8 @@ Item {
         id: edge
 
         Item {
+            readonly property bool isHere: night.isHere && (!day.active || (day.item?.isHere ?? false)) && sun.isHere
+
             // Two pictures of the same world an hour apart, the later one see-through.
             // Even hours are always the lower picture and odd hours always the upper,
             // so a picture is only ever swapped while it can't be seen.
@@ -67,6 +101,7 @@ Item {
 
                 property string kind
 
+                readonly property bool isHere: lower.isHere && upper.isHere
                 readonly property int hour: Math.floor(Sun.hours)
                 readonly property real part: Sun.hours - world.hour
                 readonly property bool even: world.hour % 2 === 0
@@ -75,16 +110,16 @@ Item {
                     return "art/wallpaper/" + world.kind + "-" + String(hour % 24).padStart(2, "0") + ".jpg";
                 }
 
-                Image {
+                Picture {
+                    id: lower
                     anchors.fill: parent
                     source: world.file(world.even ? world.hour : world.hour + 1)
-                    asynchronous: true
                     retainWhileLoading: true
                 }
-                Image {
+                Picture {
+                    id: upper
                     anchors.fill: parent
                     source: world.file(world.even ? world.hour + 1 : world.hour)
-                    asynchronous: true
                     retainWhileLoading: true
                     opacity: world.even ? world.part : 1 - world.part
                 }
@@ -101,11 +136,13 @@ Item {
                 anchors.centerIn: parent
 
                 World {
+                    id: night
                     anchors.fill: parent
                     kind: "night"
                 }
 
                 Loader {
+                    id: day
                     anchors.fill: parent
                     active: Sun.daylight > 0
                     opacity: Sun.daylight
@@ -128,13 +165,13 @@ Item {
                         // left, so there it fades.
                         opacity: Math.min(1, (23.4 - Math.abs(centre.degrees)) / 2)
 
-                        Image {
+                        Picture {
+                            id: sun
                             source: "art/wallpaper/sun.png"
                             width: scene.unit * 1400 / 1500
                             height: width
                             x: -width / 2
                             y: -scene.unit * 2 - height / 2
-                            asynchronous: true
                             smooth: true
                         }
                     }

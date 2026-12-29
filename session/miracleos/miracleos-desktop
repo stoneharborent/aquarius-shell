@@ -4,5 +4,6 @@
 # Asks the desktop that is running for something:
 #   miracleos-desktop toggle search      search, plus, wall, quick, shot
 #   miracleos-desktop settings screen
+#   miracleos-desktop project KEY APP    goes to a project, with the window of this app in front there
 #   miracleos-desktop status
 exec "${MIRACLE_QS:-qs}" -p "${MIRACLE_SHELL:-/usr/share/aquarius-shell}/miracle.qml" ipc call miracle "$@"

@@ -1,0 +1,17 @@
+# Our own browser (apps/browser). It is Firefox inside, with a name and a start of its own.
+[Desktop Entry]
+Type=Application
+Name=Browse
+Comment=The web, with the same pages, favorites and history as on your phone
+Keywords=web;internet;www;browser;page;search;
+Exec=miracleos-browser %U
+Icon=web-browser
+Categories=Network;WebBrowser;
+MimeType=x-scheme-handler/http;x-scheme-handler/https;text/html;application/xhtml+xml;
+StartupWMClass=miracleos-browser
+StartupNotify=true
+Actions=private;
+
+[Desktop Action private]
+Name=New private window
+Exec=miracleos-browser --private-window

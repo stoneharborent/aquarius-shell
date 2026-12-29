@@ -1,0 +1,100 @@
+/* SPDX-FileCopyrightText: 2026 Stone Harbor Entertainment */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* =============================================================================
+ * colors.css: our colors, and what Firefox calls them
+ * =============================================================================
+ * They are the desktop's (--desk-..., from look.mjs). The ones beside them are the same, for
+ * when there is no desktop of ours. Our window has them, and so do Firefox's own pages.
+ * ============================================================================= */
+:root {
+    --our-ink: var(--desk-ink, light-dark(#14212A, #EAF1F4));
+    --our-quiet: var(--desk-quiet, light-dark(#4C616D, #A9BAC4));
+    --our-ground: var(--desk-ground, light-dark(#EDF3F5, #181F25));
+    --our-pane: rgb(from var(--desk-pane, light-dark(#F3F7F9, #1C262E)) r g b / 1);        /* nothing is blurred behind it, so nothing shines through */
+    --our-edge: var(--desk-edge, light-dark(#16303E35, #EAF4F838));
+    --our-line: var(--desk-line, light-dark(#16303E1D, #EAF4F81F));
+    --our-field: var(--desk-field, light-dark(#16303E13, #EAF4F814));
+    --our-button: var(--desk-button, light-dark(#16303E18, #EAF4F81A));
+    --our-accent: var(--desk-accent, light-dark(#087C70, #4ED7C6));
+    --our-lit: var(--desk-lit, light-dark(#087C702E, #4ED7C62E));
+    --our-chosen: var(--desk-chosen, #4ED7C6);
+    --our-chosen-ink: var(--desk-chosen-ink, #14212A);
+    --our-warning: var(--desk-warning, light-dark(#B8420F, #FF8650));
+
+    --toolbox-background-color: var(--our-ground) !important;
+    --toolbox-background-color-inactive: var(--our-ground) !important;
+    --toolbox-text-color: var(--our-ink) !important;
+    --toolbox-text-color-inactive: var(--our-ink) !important;
+    --toolbar-background-color: transparent !important;
+    --toolbar-text-color: var(--our-ink) !important;
+    --toolbarbutton-icon-fill: var(--our-ink) !important;
+    --toolbarbutton-background-color-hover: var(--our-lit) !important;
+    --toolbarbutton-background-color-active: var(--our-lit) !important;
+    --toolbarbutton-border-radius: 10px !important;
+    --toolbar-field-background-color: var(--our-field) !important;
+    --toolbar-field-background-color-focus: var(--our-pane) !important;
+    --toolbar-field-text-color: var(--our-ink) !important;
+    --toolbar-field-text-color-focus: var(--our-ink) !important;
+    --toolbar-field-border-color: transparent !important;
+    --toolbar-field-border-color-focus: var(--our-accent) !important;
+    --urlbar-background-color: var(--our-field) !important;
+    --urlbar-background-color-focus: var(--our-pane) !important;
+    --tabpanel-background-color: var(--our-ground) !important;
+    --chrome-content-separator-color: transparent !important;
+    --color-accent-primary: var(--our-accent) !important;
+    --color-accent-primary-hover: var(--our-accent) !important;
+    --color-accent-primary-active: var(--our-accent) !important;
+    --color-accent-primary-selected: var(--our-chosen) !important;
+    --text-color-accent-primary-selected: var(--our-chosen-ink) !important;
+    --button-background-color-primary: var(--our-chosen) !important;
+    --button-background-color-primary-hover: color-mix(in srgb, var(--our-chosen) 85%, var(--our-ink)) !important;
+    --button-background-color-primary-active: color-mix(in srgb, var(--our-chosen) 75%, var(--our-ink)) !important;
+    --button-background-color-primary-disabled: var(--our-chosen) !important;
+    --button-text-color-primary: var(--our-chosen-ink) !important;
+    --button-text-color-primary-hover: var(--our-chosen-ink) !important;
+    --button-text-color-primary-active: var(--our-chosen-ink) !important;
+    --button-background-color: var(--our-button) !important;
+    --button-background-color-hover: var(--our-lit) !important;
+    --button-background-color-active: var(--our-lit) !important;
+    --button-text-color: var(--our-ink) !important;
+    --button-text-color-hover: var(--our-ink) !important;
+    --button-text-color-active: var(--our-ink) !important;
+    --button-border-color: transparent !important;
+    --button-border-color-hover: transparent !important;
+    --button-border-color-active: transparent !important;
+    --button-border-radius: 10px !important;
+    --text-color: var(--our-ink) !important;
+    --text-color-deemphasized: var(--our-quiet) !important;
+    --text-color-error: var(--our-warning) !important;
+    --link-color: var(--our-accent) !important;
+    --link-color-hover: var(--our-accent) !important;
+    --link-color-active: var(--our-accent) !important;
+    --link-color-visited: var(--our-accent) !important;
+    --icon-color: var(--our-ink) !important;
+    --icon-color-information: var(--our-accent) !important;
+    --icon-color-critical: var(--our-warning) !important;
+    --icon-color-accent-primary-desaturated: var(--our-quiet) !important;
+    --border-color: var(--our-edge) !important;
+    --border-color-interactive: var(--our-edge) !important;
+    --border-color-deemphasized: var(--our-line) !important;
+    --border-color-error: var(--our-warning) !important;
+    --info-bar-border-color: var(--our-edge) !important;
+    --background-color-canvas: var(--our-ground) !important;
+    --background-color-box: var(--our-field) !important;
+    --background-color-box-info: var(--our-field) !important;
+    --background-color-information: var(--our-lit) !important;
+    --card-border-color: transparent !important;
+    --card-border-radius: 15px !important;
+    --card-box-shadow: none !important;
+    --card-box-shadow-hover: none !important;
+    --input-background-color: var(--our-field) !important;
+    --input-border-radius: 11px !important;
+    --input-text-color: var(--our-ink) !important;
+    --popup-background-color: var(--our-pane) !important;
+    --popup-border-color: var(--our-edge) !important;
+    --popup-border-radius: 18px !important;
+    --panel-background-color: var(--our-pane) !important;
+    --panel-text-color: var(--our-ink) !important;
+    --panel-border-color: var(--our-edge) !important;
+    --panel-separator-color: var(--our-line) !important;
+}
