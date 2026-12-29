@@ -20,6 +20,7 @@ Item {
 
     Accessible.role: Accessible.ListItem
     Accessible.name: name.text
+    Accessible.description: Words.stands(picture.mark, root.file.folder)
     Accessible.selected: root.on
     Accessible.onPressAction: root.view.pick(root.file.path, "only")
 
@@ -27,6 +28,7 @@ Item {
     opacity: root.file.hidden || Memory.cut && Memory.copied.includes(root.file.path) ? 0.5 : 1
 
     FilePicture {
+        id: picture
         width: parent.width
         height: root.high
         file: root.file
@@ -49,7 +51,7 @@ Item {
         elide: Text.ElideMiddle
         textFormat: Text.PlainText
         text: Plan.shortName(root.file)
-        color: Look.ink
+        color: root.file.away && !root.on ? Look.faint : Look.ink
         font { family: Look.words; pixelSize: Look.text; weight: root.on ? Font.DemiBold : Font.Normal }
     }
     Hands { id: hands; view: root.view; file: root.file; anchors.bottomMargin: 20 }

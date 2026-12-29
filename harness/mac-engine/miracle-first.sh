@@ -5,6 +5,7 @@
 # =============================================================================
 # Read in by miracle.sh, which has the helpers. A person answers all six
 # questions with the keyboard and the mouse, and the computer has to do as told.
+# On a computer that can have Miracle Drive there are seven.
 # =============================================================================
 say "The first start"
 rm -f "${HOME}/.config/miracleos/desktop.json"
@@ -54,6 +55,24 @@ for _ in $(seq 40); do [ -s /tmp/account.made ] && break; sleep 1; done; sleep 1
 case "$(cat /tmp/account.made)" in *wheel*\$y\$*|*wheel*\$6\$*) ok "without any account it makes one, with a password";; *) bad "no account was made: $(cat /tmp/account.made /tmp/account.txt)";; esac
 if grep -q "correct horse" "${OUT}"/*.log /tmp/first.log /tmp/account.txt; then bad "the password is in a log"; else ok "the password is in no log"; fi
 cp /tmp/first.log "${OUT}/first.log"
+
+say "The first start, on a computer that can have Miracle Drive"
+echo '{ "calm": true }' > "${HOME}/.config/miracleos/desktop.json"
+node "${SHELL_DIR}/harness/mac-engine/pretend-drive.mjs" "${HOME}/Miracle Drive" new > "${OUT}/pretend-drive.log" 2>&1 & drive=$!
+start_at 2026-12-26T18:40; settle
+for _ in language wifi you color; do AQ_HOLD=2 hands key Return; sleep 3; done; settle; shot 16-drive
+is "it has found the Drive at home, and has a code for a phone" 's["first"]["at"] == "drive" and s["drive"]["from"] == "aquarius" and s["drive"]["hasCode"]'
+kill -USR1 "${drive}"; sleep 4; settle; shot 16-drive-stays
+is "after a yes on the phone it asks what stays here" 's["first"]["at"] == "drive" and s["drive"]["state"] == "" and s["drive"]["on"] == []'
+press 559 474; sleep 2
+is "Story worlds does" 's["drive"]["on"] == ["Story worlds"]'
+AQ_HOLD=2 hands key Return; sleep 3; settle
+is "then comes the first project" 's["first"]["at"] == "project"'
+if grep -q '^POST /choice {"keep":\["[^"]*"\]}' "${OUT}/pretend-drive.log"; then ok "and Drive has heard it"; else bad "Drive wasn't told: $(cat "${OUT}/pretend-drive.log")"; fi
+AQ_HOLD=2 hands type "Second film" + key Return; sleep 3; AQ_HOLD=2 hands key Return; sleep 4; settle
+is "and then the desktop is there" 's["first"] == {} and s["project"] == "Second film"'
+if pgrep -f miracle/drive.js > /dev/null; then bad "Drive's helper is still running"; else ok "and Drive's helper is gone"; fi
+kill "${drive}"
 
 say "The notch"
 # There is none on the MacBook Neo, so this pretends that the screen has one.

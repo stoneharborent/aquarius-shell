@@ -9,6 +9,10 @@
 # =============================================================================
 say "Every way to copy, move, throw away and undo"
 if node "${SHELL_DIR}/tests/files-worker-tests.mjs" /dev/shm; then ok "no file gets lost"; else bad "something went wrong with a file"; fi
+for part in "" -jobs -safe -keep -trash "-trash /dev/shm"; do
+    read -r part place <<< "${part}"
+    if node "${SHELL_DIR}/tests/files-cloud${part}-tests.mjs" ${place:+"${place}"}; then ok "nor one of Miracle Drive (files-cloud${part}${place:+ ${place}})"; else bad "something went wrong with Miracle Drive"; fi
+done
 if node "${SHELL_DIR}/tests/notes-worker-tests.mjs"; then ok "no note gets lost"; else bad "something went wrong with a note"; fi
 if node "${SHELL_DIR}/tests/notes-voice-tests.mjs"; then ok "whatever somebody says gets into a note"; else bad "something went wrong with a voice note"; fi
 
@@ -224,6 +228,21 @@ start_at 2026-12-26T10:20; settle
 press 339 24; until_it 20 'f["pictures"] == 7'; at 461 125; until_it 10 '"ZR" in str(f["details"])'; settle; shot 20-files-day
 "${QS}" log --no-color -p "${SHELL_DIR}/files.qml" >> "${OUT}/files.log" 2>&1
 pkill -f files.qml; sleep 2
+
+say "Files, and signing in to Miracle Drive"
+node "${SHELL_DIR}/harness/mac-engine/pretend-drive.mjs" "${HOME}/Miracle Drive" new > "${OUT}/pretend-drive.log" 2>&1 & drive=$!
+sleep 2; press 339 24; until_it 20 'f["pictures"] == 7 and f["cloud"]'
+shows "where its folders will be it says that nobody is signed in" 'f["cloud"] == ["out"]'
+at 99 306; sleep 4; settle; shot 20-files-door
+shows "a click, and there is the page" 'f["title"] == "Miracle Drive" and f["folder"] == "cloud:///"'
+AQ_HOLD=2 hands type "you@example.com" + key Tab + type "a-good-password" + key Return; until_it 20 'f["cloud"][0] == ""'; sleep 2; settle; shot 20-files-choose
+shows "its folders are in the list, and none of them is here" '[row[1] for row in f["cloud"][1:]] == ["away"] * 5'
+at 875 435; at 842 260; until_it 20 'f["folder"].endswith("/Miracle Drive")'; sleep 2; settle; shot 20-files-drive
+shows "after that it is the Drive's own folder, and Films is here" 'f["folder"].endswith("/Miracle Drive") and [row[0] for row in f["cloud"][1:] if row[1] == "here"] == ["Films"]'
+there "and it really is" "../../Miracle Drive/Films/Moon rise.mov"
+"${QS}" log --no-color -p "${SHELL_DIR}/files.qml" >> "${OUT}/files.log" 2>&1
+if grep -q "a-good-password" "${OUT}"/*.log; then bad "a password is in a log"; else ok "no password is in a log"; fi
+pkill -f files.qml; sleep 2; kill "${drive}"
 
 say "What Files complained about"
 grep -E 'WARN|ERROR|TypeError|ReferenceError' "${OUT}/files.log" | sed 's/^[^A-Z]*//' | sort | uniq -c | sort -rn | head -n 30

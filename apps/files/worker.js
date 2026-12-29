@@ -10,12 +10,12 @@
 //         {"inside": folder} {"outside": folder}    the same for the folders in it
 //         {"about": [file]}                         pictures and lengths, please
 //         {"large": path, "real", "changed"}        a sharp picture of the one that is looked at
-//         {"facts": path, "real"} {"sum": [path], "tag"} {"used": path, "in": folder}
+//         {"facts": path, "real"} {"sum": [path], "away": [file], "tag"} {"used": path, "in": folder}
 //         {"apps": path, "real"} {"open": [path], "app"} {"always": type, "app"}
 //         {"peek": path, "stays", "tag"} {"unpeek": true}    a quick look, and the end of it
 //         {"copy": [path], "to", "twin": "%1 copy"} {"move": [path], "to"} {"drop": [path], "to", "twin"}
 //         {"pulled": true}                          files hang from the mouse, false: no longer
-//         {"trash": [path]} {"delete": [path]} {"empty": true} {"bring": [path]}
+//         {"trash": [path], "sure"} {"delete": [path]} {"empty": true} {"bring": [path]}
 //         {"make": name, "in", "tag"} {"makeAll": folder, "names", "tag"}
 //         {"rename": path, "name", "tag"} {"zip": [path], "in", "name"}
 //         {"stop": job} {"answer": job, "how": "skip" "both" "replace" "stop", "all"}
@@ -23,19 +23,28 @@
 //         {"find": text, "in", "hidden"}            "" ends it
 //         {"mount": drive} {"eject": drive}
 //         {"tool": "ready" or "card", "files": [path]}
+//         {"keep": [file], "here", "opens"}         of Miracle Drive: bring them here, or let them go
+//         {"added": path, "id"}                     on which device something came into it
+//         {"stop": "fetch"}                         nothing more has to come
 //
 //   says  {"list": folder, files, more, odd, wrong} {"changed": folder, files, gone}
 //         {"inside": folder, rows: [{ name, path, count }], wrong}
 //         {"places": { home, own: { documents, ... }, drives, bin }} {"can": { zip, ready }}
-//         {"about": path, changed, picture, seconds} {"large": path, changed, picture}
-//         {"facts": path, ...} {"sum": tag, size, files, folders}
+//         {"about": path, changed, picture, seconds, more, again} {"large": path, changed, picture}
+//         {"facts": path, ...} {"sum": tag, size, files, folders, far: { files, bytes }}
 //         {"used": path, in: [name]} {"apps": path, type, first, usual, all, more} {"closed": path}
 //         {"step": "left" "right" "up" "down" "open" "rename" "trash", tag}   what the quick look wants
-//         {"job": {...}} {"ask": {...}} {"cannot": [path], number, word, first} {"past": { undo, redo }}
+//         {"unseen": path, why: "large" "far" "app"}   why there is no quick look
+//         {"job": {...}} {"ask": {...}} {"cannot": [path], number, word, first, away, main} {"past": { undo, redo }}
 //         {"made": path, tag} {"renamed": [from, to], tag} {"taken": name, tag}
 //         {"found": text, in, files, done}
 //         {"mounted": drive, folder} {"unplug": drive} {"wrong": what, why, drive}
 //         {"start": [word], app}                    a program, please, in a place of its own
+//         {"cloud": {...}} {"marks": folder, of: { name: mark }}   Miracle Drive, see cloud.js
+//         {"added": path, device, at} {"ready": path} {"leaves": [path], ...}    and keep.js
+//
+// A file that is only in Miracle Drive is one like all others, with `away` and `id`: what the
+// service there knows it by.
 //
 // When the window goes away, a job that is running stops at once. The window
 // stays alive in the background until all of them are done.
@@ -44,17 +53,25 @@ import Gio from "gi://Gio";
 import GLib from "gi://GLib";
 import GObject from "gi://GObject";
 
+import { keepLengths } from "../pictures.js";
 import { complain, hear, later, say, wait } from "../talk.js";
 import * as About from "./about.js";
+import * as Cloud from "./cloud.js";
 import * as Edits from "./edits.js";
 import * as Folders from "./folders.js";
 import * as Jobs from "./jobs.js";
+import * as Keep from "./keep.js";
 
-// How much is in all of these. Only the last question counts.
+// How much is in all of these, and `far` is what of that is only in Miracle Drive. Only the
+// last question counts.
 let summing = null;
-async function sum(paths, tag) {
+async function sum(paths, away, tag) {
     summing?.cancel();
     const stop = summing = new Gio.Cancellable(), LINKS = Gio.FileQueryInfoFlags.NOFOLLOW_SYMLINKS;
+    const far = { files: 0, bytes: 0 }, addFar = some => {
+        far.files += some?.files ?? 0;
+        far.bytes += some?.bytes ?? 0;
+    };
     let size = 0, files = 0, folders = 0;
     const add = async (file, info) => {
         if (info.get_file_type() !== Gio.FileType.DIRECTORY) {
@@ -73,9 +90,16 @@ async function sum(paths, tag) {
         }
     };
     try {
-        for (const file of paths.map(Folders.fileOf))
-            await add(file, await later(file, "query_info_async", "standard::name,standard::type,standard::size", LINKS, GLib.PRIORITY_LOW, stop));
-        say({ sum: tag, size, files, folders });
+        for (const file of paths.map(Folders.fileOf)) {
+            const info = await later(file, "query_info_async", "standard::name,standard::type,standard::size", LINKS, GLib.PRIORITY_LOW, stop);
+            await add(file, info);
+            if (info.get_file_type() === Gio.FileType.DIRECTORY)
+                addFar((await Cloud.folder(Folders.pathOf(file)))?.notHere);
+        }
+        for (const one of away)
+            addFar(one.folder ? one.holds ?? (await Cloud.folder(one.path))?.notHere : { files: 1, bytes: one.size });
+        if (!stop.is_cancelled())
+            say({ sum: tag, size: size + far.bytes, files: files + far.files, folders, far });
     } catch {
         // Somebody chose something else, or it is gone.
     }
@@ -188,28 +212,31 @@ function tool(which, files) {
 
 say({ can: { zip: Jobs.packs, ready: INGEST !== null } });
 Jobs.tidy();
+About.tidy().catch(complain);
 Folders.drives.connect("mount-added", () => Jobs.tidy());
 Folders.tellPlaces();
+Cloud.begin();
 await hear({
     look: folder => Folders.look(folder),
     leave: folder => Folders.leave(folder),
     inside: folder => Folders.inside(folder),
     outside: folder => Folders.outside(folder),
     about: files => About.about(files),
-    large: (path, all) => About.large(path, all.real, all.changed),
-    facts: (path, all) => About.facts(path, all.real),
-    sum: (paths, all) => sum(paths, all.tag),
+    large: (path, all) => About.large({ path, ...all }),
+    facts: (path, all) => About.facts({ path, ...all }),
+    added: (path, all) => About.added(path, all.id),
+    sum: (paths, all) => sum(paths, all.away ?? [], all.tag),
     used: (path, all) => Edits.used(path, all.in),
     apps: (path, all) => About.apps(path, all.real),
     open: (paths, all) => About.open(paths, all.app),
     always: (type, all) => About.always(type, all.app),
-    peek: (path, all) => About.peek(path, all.stays, all.tag),
+    peek: (path, all) => About.peek({ path, ...all }),
     unpeek: () => About.unpeek(),
     copy: (paths, all) => Jobs.transfer("copy", paths, all.to, all.twin),
     move: (paths, all) => Jobs.transfer("move", paths, all.to),
     pulled: along => pulled(along),
     drop: (paths, all) => drop(paths, all.to, all.twin),
-    trash: paths => Jobs.trash(paths),
+    trash: (paths, all) => Jobs.trash(paths, all.sure === true),
     delete: paths => Jobs.remove(paths),
     empty: () => Jobs.empty(),
     bring: paths => Jobs.bring(paths),
@@ -217,7 +244,8 @@ await hear({
     makeAll: (folder, all) => Jobs.makeAll(folder, all.names, all.tag),
     rename: (path, all) => Jobs.rename(path, all.name, all.tag),
     zip: (paths, all) => Jobs.pack(paths, all.in, all.name),
-    stop: job => Jobs.stop(job),
+    keep: (files, all) => all.here ? Keep.bring(files, all.opens) : Keep.letGo(files),
+    stop: job => typeof job === "number" ? Jobs.stop(job) : Keep.stop(job),
     answer: (job, all) => Jobs.answer(job, all.how, all.all),
     back: way => Jobs.goBack(way),
     find: (text, all) => Folders.find(text, all.in, all.hidden),
@@ -226,5 +254,5 @@ await hear({
     tool: (which, all) => tool(which, all.files),
 }, async () => {
     Jobs.stopAll();
-    About.keepLengths();
+    keepLengths();
 });

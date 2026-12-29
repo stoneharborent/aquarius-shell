@@ -4,7 +4,8 @@
 // FilePicture: what is in a file: a clip, a photo, the first page, or a drawing
 // =============================================================================
 // `file` is what folders.js makes of it. It asks for its picture and its length
-// only while it can be seen.
+// only while it can be seen. What is only in Miracle Drive is less clear than what is on
+// this computer, and a badge in its corner says so.
 // =============================================================================
 import QtQuick
 
@@ -22,6 +23,10 @@ Item {
     property color ink: root.file.folder ? Look.accent : Look.quiet
     // The length in its corner. Not in a list, that has a column for it.
     property bool badge: true
+    // 1 for a place where somebody wants to see all of it.
+    property real clear: Plan.seenOf(root.file, root.mark)
+    readonly property var mark: Worker.markOf(root.file)
+    readonly property var sign: root.badge ? Plan.signFor(root.mark) : null
     // The address of a sharp one, for a place that is wider than the small ones are.
     property string large: ""
     property string broken: ""
@@ -41,7 +46,7 @@ Item {
     readonly property real points: root.room * Screen.devicePixelRatio
 
     // Once for every version of the file.
-    readonly property string which: [root.file.path, root.file.changed, root.file.writing].join("\n")
+    readonly property string which: [root.file.path, root.file.changed, root.file.writing, root.file.away].join("\n")
     property var asked: null
     onWhichChanged: root.ask()
     Component.onCompleted: root.ask()
@@ -56,7 +61,7 @@ Item {
     Rounded {
         anchors.fill: parent
         radius: root.radius
-        Rectangle { anchors.fill: parent; color: root.lit ? Look.lit : Look.field }
+        Rectangle { anchors.fill: parent; color: root.lit ? Look.lit : Look.field; opacity: picture.visible ? root.clear : 1 }
         // While the picture is only being read there is nothing to see yet, and not the
         // sign: else every row that comes into view blinks.
         Timer { id: reads; interval: 200; running: picture.status === Image.Loading }
@@ -67,9 +72,11 @@ Item {
             line: 1.4
             name: Plan.glyphOf(root.file)
             color: root.ink
+            opacity: root.clear
         }
         Image {
             id: picture
+            opacity: root.clear
             anchors.fill: parent
             // The one before stays for a moment, when this place gets another file.
             retainWhileLoading: true
@@ -102,6 +109,26 @@ Item {
             text: Plan.lengthText(root.fact.seconds)
             color: Look.wallInk
             font { family: Look.numbers; pixelSize: 12; weight: Font.Medium }
+        }
+    }
+    Loader {
+        active: root.sign !== null
+        anchors { right: parent.right; top: parent.top; margins: 6 }
+        sourceComponent: Rectangle {
+            readonly property var sign: root.sign || { glyph: "", part: -1, warns: false }
+            width: 26
+            height: 26
+            radius: 13
+            color: Qt.alpha(Look.space, 0.76)
+            Ring {
+                visible: parent.sign.part >= 0
+                size: 26
+                line: 2.6
+                radius: 10.8
+                part: parent.sign.part
+                track: Qt.alpha(Look.wallInk, 0.24)
+            }
+            Glyph { anchors.centerIn: parent; size: 16; line: 2.1; name: parent.sign.glyph; color: parent.sign.warns ? Look.recording : Look.wallInk }
         }
     }
 }

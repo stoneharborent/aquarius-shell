@@ -9,7 +9,8 @@
 //     "views": { "/run/media/me/T7/Footage": { "list": true, "by": "new", "turned": false, "wide": 260 } },
 //     "pins": ["/run/media/me/T7/Fonts"],     folders put in the column on the left
 //     "hidden": false, "details": true,
-//     "columns": true, "wide": 220            the last window had columns, and how wide they are
+//     "columns": true, "wide": 220,           the last window had columns, and how wide they are
+//     "cloud": false                          nobody wants to sign in to Miracle Drive here
 //   }
 //
 // A folder has a "wide" of its own once somebody has pulled its column.

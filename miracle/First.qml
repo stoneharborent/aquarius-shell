@@ -41,11 +41,17 @@ Singleton {
         onTriggered: root.shown = false
     }
 
-    property int step: 0
-    readonly property string at: Plan.STEPS[root.step]
-    readonly property var names: [qsTr("Language"), qsTr("Wi-Fi"), qsTr("You"), qsTr("Color"), qsTr("First project"), qsTr("Ready")]
-    function next(): void { root.step = Math.min(Plan.STEPS.length - 1, root.step + 1); }
-    function back(): void { root.step = Math.max(0, root.step - 1); }
+    // Where somebody is stays the same, also if there turns out to be one question more.
+    property string at: "language"
+    readonly property var steps: Plan.steps(Drive.there && !root.makes)
+    readonly property int step: root.steps.indexOf(root.at)
+    readonly property var names: root.steps.map(one => ({ language: qsTr("Language"), wifi: qsTr("Wi-Fi"), you: qsTr("You"), color: qsTr("Color"), drive: qsTr("Drive"), project: qsTr("First project"), ready: qsTr("Ready") })[one])
+    function next(): void { root.at = root.steps[Math.min(root.steps.length - 1, root.step + 1)]; }
+    function back(): void { root.at = root.steps[Math.max(0, root.step - 1)]; }
+
+    // The Drive at home is looked for in time, so that it has been found when it is asked for.
+    readonly property bool looksForDrive: root.open && root.step > 0 && root.steps.includes("drive")
+    onLooksForDriveChanged: Drive.looks += root.looksForDrive ? 1 : -1
 
     // --- the answers -------------------------------------------------------------
     // Lists of { id, name, about, find }, and which one is set.

@@ -4,7 +4,8 @@
 // AskField: one line to type in, for a password or a name
 // =============================================================================
 // A password shows as dots. The eye at the end shows what it says, until the
-// field goes away.
+// field goes away. A new one is easier to type if it can be read meanwhile (`readable`),
+// and becomes dots as soon as somebody goes on to something else.
 // =============================================================================
 import QtQuick
 
@@ -12,11 +13,15 @@ FocusScope {
     id: root
 
     property bool secret: false
+    property bool readable: false
     property string hint: ""
     // A drawing in front of it, and a word at the end that can be pressed.
     property string glyph: ""
     property string tail: ""
+    property color tailInk: Look.quiet
     property alias text: field.text
+    // Whether the Tab key finds it by itself, among whatever else it finds.
+    property alias tabs: field.activeFocusOnTab
 
     signal accepted()
     signal useTail()
@@ -53,12 +58,12 @@ FocusScope {
         id: field
         anchors.fill: parent
         anchors.leftMargin: lock.visible ? 42 : 14
-        anchors.rightMargin: root.secret ? 44 : end.visible ? end.width + 26 : 14
+        anchors.rightMargin: end.visible ? end.width + 26 : root.secret ? 44 : 14
         verticalAlignment: TextInput.AlignVCenter
         focus: true
         clip: true
         maximumLength: 255
-        echoMode: root.secret && !eye.open ? TextInput.Password : TextInput.Normal
+        echoMode: root.secret && !eye.open && !(root.readable && field.activeFocus) ? TextInput.Password : TextInput.Normal
         passwordCharacter: "\u2022"
         inputMethodHints: root.secret ? Qt.ImhSensitiveData | Qt.ImhNoPredictiveText | Qt.ImhNoAutoUppercase : Qt.ImhNone
         color: Look.ink
@@ -93,7 +98,7 @@ FocusScope {
     Glyph {
         id: eye
         property bool open: false
-        visible: root.secret && field.text !== ""
+        visible: root.secret && !root.readable && field.text !== ""
         anchors.right: parent.right
         anchors.rightMargin: 14
         anchors.verticalCenter: parent.verticalCenter
@@ -111,7 +116,7 @@ FocusScope {
         visible: root.tail !== ""
         anchors { right: parent.right; rightMargin: 14; verticalCenter: parent.verticalCenter }
         text: root.tail
-        color: Look.quiet
+        color: root.tailInk
         font { family: Look.words; pixelSize: Look.text; weight: Font.Medium }
         MouseArea { anchors.fill: parent; anchors.margins: -8; onClicked: root.useTail() }
     }

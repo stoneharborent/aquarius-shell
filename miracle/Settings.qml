@@ -27,10 +27,10 @@ Singleton {
     readonly property var names: ({
         color: qsTr("Color and look"), screen: qsTr("Screen"), sound: qsTr("Sound"), networks: qsTr("Networks"), bluetooth: qsTr("Bluetooth"),
         notices: qsTr("Notifications"), projects: qsTr("Projects and apps"), keys: qsTr("Keyboard and trackpad"), easier: qsTr("Easier to use"),
-        you: qsTr("You"), battery: qsTr("Battery"), computer: qsTr("This computer")
+        you: qsTr("You"), drive: qsTr("Miracle Drive"), battery: qsTr("Battery"), computer: qsTr("This computer")
     })
     function find(typed: string): var {
-        return Plan.find(typed, root.names);
+        return Plan.find(typed, root.names).filter(one => one === null || one.id !== "drive" || Drive.there);
     }
 
     readonly property string appId: "miracleos-settings"

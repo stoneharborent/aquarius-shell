@@ -24,7 +24,7 @@ function same(what, got, wanted) {
 
 // --- finding ---------------------------------------------------------------------
 const names = { color: "Color and look", screen: "Screen", sound: "Sound", networks: "Networks", bluetooth: "Bluetooth", notices: "Notifications",
-    projects: "Projects and apps", keys: "Keyboard and trackpad", easier: "Easier to use", you: "You", battery: "Battery", computer: "This computer" };
+    projects: "Projects and apps", keys: "Keyboard and trackpad", easier: "Easier to use", you: "You", drive: "Miracle Drive", battery: "Battery", computer: "This computer" };
 const find = typed => plan.find(typed, names).map(page => page && page.id);
 same("nothing typed shows everything", find("  "), plan.PAGES.map(page => page && page.id));
 same("every page has a name", plan.PAGES.filter(page => page && !names[page.id]), []);

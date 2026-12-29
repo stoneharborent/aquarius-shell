@@ -3,8 +3,10 @@
 // =============================================================================
 // PlaceRow: one place in the column on the left
 // =============================================================================
-// `place` is { glyph, name, path, tail, drive, faint, does, menu }: `tail` is a number
-// or a size at its end, `drive` can be ejected, and `faint` isn't open yet.
+// `place` is { glyph, name, path, tail, mark, drive, faint, on, does, menu }: `tail` is a number
+// or a size at its end, `mark` says instead where a folder of Miracle Drive stands, `drive`
+// can be ejected, and `faint` isn't open yet, or not here. One without a path isn't a folder,
+// and says itself whether somebody is there (`on`).
 // =============================================================================
 import QtQuick
 
@@ -16,7 +18,7 @@ Rectangle {
     required property var view
     required property var place
 
-    readonly property bool on: !!root.place.path && root.view.place === root.place.path
+    readonly property bool on: root.place.path ? root.view.place === root.place.path : root.place.on === true
     readonly property color ink: root.on ? Look.chosenInk : Look.ink
     readonly property bool ejects: !!root.place.drive && root.place.drive.lets && hover.hovered
 
@@ -25,10 +27,11 @@ Rectangle {
     radius: 11
     color: root.on ? Look.chosen : hover.hovered || landing.over ? Look.lit : "transparent"
     border { width: landing.over ? 2 : 0; color: Look.accent }
-    opacity: root.place.faint ? 0.6 : 1
+    opacity: root.place.faint && !root.on ? 0.6 : 1
 
     Accessible.role: Accessible.PageTab
     Accessible.name: name.text
+    Accessible.description: Words.stands(root.place.mark || null, true)
     Accessible.selected: root.on
     Accessible.onPressAction: root.use()
 
@@ -43,7 +46,7 @@ Rectangle {
     Text {
         id: name
         x: 41
-        width: parent.width - x - 12 - (tail.text !== "" || root.ejects ? tail.width + 8 : 0)
+        width: parent.width - x - 12 - (sign.visible ? sign.width + 8 : tail.text !== "" || root.ejects ? tail.width + 8 : 0)
         anchors.verticalCenter: parent.verticalCenter
         elide: Text.ElideMiddle
         textFormat: Text.PlainText
@@ -53,12 +56,13 @@ Rectangle {
     }
     Text {
         id: tail
-        visible: !root.ejects
+        visible: !root.ejects && !sign.visible
         anchors { right: parent.right; rightMargin: 12; verticalCenter: parent.verticalCenter }
         text: root.place.tail || ""
         color: root.on ? root.ink : Look.quiet
         font { family: Look.numbers; pixelSize: Look.small }
     }
+    CloudSign { id: sign; anchors { right: parent.right; rightMargin: 12; verticalCenter: parent.verticalCenter } mark: root.place.mark || null; on: root.on }
     HoverHandler { id: hover }
     Tap { onTapped: root.use() }
     Tap {
