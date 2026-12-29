@@ -202,7 +202,8 @@ export class Shown {
     // Firefox's own pages have a name. Anybody else's without an address could call itself "bank.com". So whoever
     // made it stands there: an add-on, or the site that filled an empty page.
     makerOf({ label, linkedBrowser: { currentURI: uri, contentPrincipal: who } }) {
-        const isBlank = this.window.isBlankPageURL(uri.spec);
+        // Something can stand behind the address of an empty page: "about:blank#bank.com".
+        const isBlank = this.window.isBlankPageURL(uri.spec.split(/[?#]/)[0]);
         if (!isBlank && !MADE.includes(uri.scheme))
             return { name: label };
         if (isBlank && this.loads)

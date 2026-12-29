@@ -36,7 +36,7 @@ const PDF = (() => {
     return `${text}xref\n0 4\n0000000000 65535 f \n${places.map(place => `${String(place).padStart(10, "0")} 00000 n \n`).join("")}trailer<</Size 4/Root 1 0 R>>\nstartxref\n${text.length}\n%%EOF`;
 })();
 const PAGES = {
-    docs: '<p><a id="on" href="/lens?size=40&gclid=me">The lens</a></p><p><a id="own" href="/order" target="_blank">The order</a> <a id="written" onclick="const { document: one } = window.open(\'\'); one.title = \'bank.example\'; one.body.append(\'Invoice\')">Invoice</a></p><p><a id="file" href="/clips.zip" download>The clips</a></p><p><button onclick="open(\'/order\', \'\', \'width=520,height=430\')">Order</button></p>',
+    docs: '<p><a id="on" href="/lens?size=40&gclid=me">The lens</a></p><p><a id="own" href="/order" target="_blank">The order</a> <a id="written" onclick="fill(\'\')">Invoice</a> <a id="named" onclick="fill(\'about:blank#bank.example\')">Receipt</a></p><script>const fill = address => { const { document: one } = window.open(address); one.title = "bank.example"; one.body.append("Invoice"); };</script><p><a id="file" href="/clips.zip" download>The clips</a></p><p><button onclick="open(\'/order\', \'\', \'width=520,height=430\')">Order</button></p>',
     pushy: "<script>addEventListener('load', () => open('/offer'))</script>",
     news: `<link rel=icon href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"><circle cx="8" cy="8" r="8"/></svg>'>`,
 };
@@ -537,6 +537,10 @@ try {
     await clickOnPage("#written");
     await sees("what a page writes into a new one can be read there", [["docs", "**bank.example**", "location", "mail", "news", "tide"], 0, true, "Invoice"], async () => [await one("pages"), ...await arrives(), await onFront(() => document.body.textContent)]);
     await sees("and the line at the top says who wrote it, whatever it calls itself", ["", "", "127.0.0.1"], () => one("address"));
+    await press(CMD, "w");
+    await click(".our-page", "docs");
+    await clickOnPage("#named");
+    await sees("also with a name behind the address of the empty page", ["about:blank#bank.example", ["", "", "127.0.0.1"]], async () => [await firefox.run(() => gBrowser.currentURI.spec), await one("address")]);
     await go("data:text/html,<title>bank.example</title>");
     await sees("one that nobody made says that", ["", "", "A page without a site"], () => one("address"));
     await press(CMD, "w");
