@@ -2,7 +2,8 @@
 # link.py NAME: presses what is called that INSIDE the page that shows in our browser. NAME* is the beginning of it, A|B is
 # one of the two, and "field" is the first field somebody can type in.
 # link.py at NAME: writes down where it is, in points of the screen, after it has been scrolled into view. Then the pretend
-# mouse can press it, and for the page that is a real person.
+# mouse can press it, and for the page that is a real person. "picture" is the first one that is larger than a button.
+# In a window that is only a half, say AQ_SCALE=2.
 # link.py ?: writes down what can be pressed in the page, and what its headings are.
 import os
 import sys
@@ -52,6 +53,8 @@ def parts(one, deep=0):
 def is_it(name, role, wish):
     if wish == "field":
         return role in FIELDS
+    if wish == "picture":
+        return role in ("image", "graphic", "icon")
     return name.startswith(wish[:-1]) if wish.endswith("*") else name == wish
 
 
@@ -75,7 +78,9 @@ for tries in range(8):
                     if wish == "?":
                         if name and (one.get_n_actions() > 0 or role == "heading") and role not in ("panel", "section", "static"):
                             say("   ", role, repr(name[:90]))
-                    elif any(is_it(name, role, part) for part in wish.split("|")) and one.get_n_actions() > 0:
+                    elif wish == "picture" and is_it(name, role, wish) and min(box(one)[2:]) < 200:
+                        continue
+                    elif any(is_it(name, role, part) for part in wish.split("|")) and (wish == "picture" or one.get_n_actions() > 0):
                         if where:
                             try:
                                 one.scroll_to(Atspi.ScrollType.ANYWHERE)
@@ -85,7 +90,7 @@ for tries in range(8):
                             x, y, width, height = box(one)
                             px, py, pwidth, pheight = box(page)
                             # The window fills the screen below the bar: 1204 points, 221 of them for the column.
-                            scale = 2 if pwidth > 1300 else 1
+                            scale = int(os.environ.get("AQ_SCALE", "2" if pwidth > 1300 else "1"))
                             say("  found in the page:", role, repr(name[:90]), (x, y, width, height), "the page:", (px, py, pwidth, pheight))
                             print(round((x + width / 2) / scale), round((y + height / 2) / scale) + int(os.environ.get("AQ_TOP", "48")))
                         else:

@@ -246,21 +246,44 @@ done
 IN
         wc -l "${OUT}/$1.txt"
     }
-    say "An address typed on Google's results"
-    go "www.google.com/search?q=nikon+zr" 9; shot g01-google; doing "Google's results are there"
-    go nofilmschool.com 8; shot g02-typed; doing "an address was typed"; stacks g02-stacks
-    sleep 12; shot g03-later; doing "later"; stacks g03-stacks
-    say "Does the window itself still answer?"
-    press "Call sheet, day 3"; sleep 2; shot g04-another-page
-    hand chord Control l; write type frame.io + key Return; sleep 9; shot g05-frame
+    # The threads of the browser's first process that draw, by their names.
+    drawing() {
+        root -i mac bash -s -- "$2" <<'IN' > "${OUT}/$1.txt" 2>&1
+pid="$(pgrep -o -f "$1")"; echo "the first process: ${pid}"
+timeout 90 eu-stack -p "${pid}" -n 40 2>&1 | cut -c1-170 > /tmp/all-stacks
+for task in /proc/"${pid}"/task/*; do echo "${task##*/} $(cat "${task}/comm")"; done > /tmp/names
+awk 'NR == FNR {id = $1; $1 = ""; name[id] = $0; next} /^TID/ {split($2, a, ":"); print "TID " a[1] name[a[1]]; next} {print}' /tmp/names /tmp/all-stacks
+IN
+        wc -l "${OUT}/$1.txt"
+    }
+    OURS='^/usr/lib(64)?/miracleos-browser/firefox' ITSELF='^/usr/lib(64)?/firefox/firefox'
+    say "Which words are wrong"
+    ask xdg-open ${at}/write.html; sleep 5; shot h01-write
+    hand click 640 330; write type "We recieve the footge tommorow in the color of the sea."; sleep 3; shot h02-words
+    hand rightclick 470 330; sleep 2; shot h03-menu; hand key Escape; hand chord Control w; sleep 1
+    say "A picture out of a real page"
+    me mkdir -p "${home}/Pictures/Mood board"
+    hand chord Control t; sleep 1; go commons.wikimedia.org 10; shot h04-wikimedia
+    hand chord Super Left; sleep 2
+    ask miracleos-files "${home}/Pictures/Mood board"; sleep 5; hand chord Super Right; sleep 3; shot h05-halves
+    from="$(me env AQ_SCALE=2 timeout 90 python3 /harness/more/link.py at picture)"; echo "  the picture is at ${from}"
+    # shellcheck disable=SC2086
+    [ -n "${from}" ] && me env AQ_HOLD=1 AQ_BEFORE_DROP=1.5 timeout 40 python3 /harness/more/hands.py drag ${from} 900 520; sleep 4; shot h06-in-files
+    root mac sh -c "ls -la '${home}/Pictures/Mood board' /run/user/*/pulled-pictures/*; file '${home}/Pictures/Mood board/'*"
+    if [ -n "$(root mac ls "${home}/Pictures/Mood board")" ]; then ok "the picture is in the folder"; else bad "the folder is empty"; fi
+    hand click 28 690; hand chord Super Up; sleep 2; shot h07-whole
+    # One page after the other, all of them in the same tab, and just as fast as in the eighth walk.
+    in_one_tab() {      # in_one_tab LETTER 'which program'
+        go "www.bing.com/search?q=nikon+zr" 9; shot "$1"1-bing
+        hand chord Control l; sleep 1; write type frame.io; sleep 2; shot "$1"2-rows; write key Return; sleep 9; shot "$1"3-frame
+        go "www.google.com/search?q=nikon+zr" 9; shot "$1"4-google
+        go nofilmschool.com 9; shot "$1"5-typed; doing "another address"; stacks "$1"5-pages; drawing "$1"5-drawing "$2"
+        sleep 5; shot "$1"6-later; doing "later"
+        hand chord Control l; write type "24*60"; sleep 2; shot "$1"7-field; hand key Escape
+    }
+    say "Bing, Frame.io, Google, and then another address"
+    in_one_tab i "${OURS}"
     weigh "Then"
-    say "The same site from an empty page"
-    hand chord Control t; sleep 1; go nofilmschool.com 10; shot g06-from-an-empty-page
-    say "Google's results, and then another site"
-    hand chord Control t; sleep 1; go "www.google.com/search?q=lens+rental" 9; shot g07-google; go frame.io 9; shot g08-frame; stacks g08-stacks
-    say "Google's results, and then a link in them"
-    hand chord Control t; sleep 1; go "www.google.com/search?q=no+film+school" 9; shot g09-google
-    link "?" | head -n 60
     say "The same with Firefox itself"
     type_in bash -c 'mkdir -p /tmp/plain && cat > /tmp/plain/user.js' <<'JS'
 user_pref("browser.aboutwelcome.enabled", false);
@@ -269,15 +292,10 @@ user_pref("browser.startup.homepage_override.mstone", "ignore");
 user_pref("browser.shell.checkDefaultBrowser", false);
 user_pref("datareporting.policy.dataSubmissionPolicyBypassNotification", true);
 JS
-    me systemd-run --user --quiet --collect --setenv=MOZ_ENABLE_WAYLAND=1 /usr/lib64/firefox/firefox --no-remote --profile /tmp/plain "https://www.google.com/search?q=nikon+zr"
-    sleep 25; shot g10-firefox; doing "Firefox itself"
-    go nofilmschool.com 8; shot g11-typed; doing "an address was typed in Firefox itself"; stacks g11-stacks
-    sleep 12; shot g12-later
-    say "Which words are wrong"
-    ask xdg-open ${at}/write.html; sleep 5; shot g13-write
-    hand click 640 330; write type "We recieve the footge tommorow in the color of the sea."; sleep 3; shot g14-words
-    hand rightclick 470 330; sleep 2; shot g15-menu; hand key Escape
-    root mac sh -c 'rpm -qa | grep -i "hunspell\|hyphen\|enchant" | sort; ls /usr/share/hunspell /usr/share/myspell 2> /dev/null | head -n 20'
+    hand chord Control Shift w; sleep 3
+    me systemd-run --user --quiet --collect --setenv=MOZ_ENABLE_WAYLAND=1 /usr/lib64/firefox/firefox --no-remote --profile /tmp/plain "${at}/index.html"
+    sleep 20; shot j0-firefox
+    in_one_tab j "${ITSELF}"
     weigh "After all of it"
     say "What it said"
     root mac journalctl -b --no-pager > "${OUT}/journal.txt"
