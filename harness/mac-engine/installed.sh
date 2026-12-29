@@ -223,27 +223,51 @@ if [ "${ONLY}" = browser ]; then
     me python3 /harness/more/hands.py stay & sleep 3
     root mac sh -c 'date +%s.%N > /tmp/began'
     ask xdg-open ${at}/index.html; sleep 24; shot a00-first
-    link() { me timeout 60 python3 /harness/more/link.py "$@"; sleep 1; }
+    link() { me timeout 90 python3 /harness/more/link.py "$@" 2>&1; sleep 1; }
+    # With the pretend mouse, because a page only lets a person add something.
+    tap() {
+        local at; at="$(me timeout 90 python3 /harness/more/link.py at "$1")" || { bad "not in the page: $1"; return; }
+        echo "  the mouse goes to ${at}"; # shellcheck disable=SC2086
+        hand click ${at}
+    }
+    write() { me env AQ_HOLD=0.05 timeout 120 python3 /harness/more/hands.py "$@"; }
+    go() { write chord Control l + type "$1" + key Return; sleep "${2:-3}"; }
     say "Where the settings send somebody who wants a password app"
-    hand chord Control ,; sleep 2; shot w01-settings; press "Open: Add-ons"; sleep 3; shot w02-page-for-add-ons
-    link "Look for one"; sleep 9; shot w03-mozilla
+    hand chord Control ,; sleep 2; shot w01-settings
+    hand wheel 760 560 30; sleep 2; shot w02-further-down
+    press "Open: Add-ons"; sleep 4; shot w03-page-for-add-ons
+    tap "Look for one"; sleep 12; shot w04-mozilla; link "?" | head -n 40
     say "Looking for Bitwarden there"
-    hand chord Control w; sleep 1; link "Search addons.mozilla.org"; hand type bitwarden + key Return; sleep 9; shot w04-found
-    link "?" | head -n 60
-    link "Bitwarden Password Manager*"; sleep 6; shot w05-clicked
-    go addons.mozilla.org/en-US/firefox/addon/bitwarden-password-manager/ 9; shot w05-bitwarden
-    link "Add to Firefox"; sleep 9; shot w06-asked; press "?" | tail -n 25
-    press "Add"; sleep 5; shot w07-added; press "?" | tail -n 25
-    press "OK*"; press "Okay"; sleep 1; shot w08-done
+    tap "field"; write type bitwarden; sleep 3; shot w05-typed; write key Return; sleep 10; shot w06-found
+    link "?" | grep -i warden | head -n 12
+    tap "Bitwarden Password Manager*|Bitwarden*"; sleep 9; shot w07-bitwarden
+    if ! link "?" | grep -q "Add to Firefox"; then go addons.mozilla.org/en-US/firefox/addon/bitwarden-password-manager/ 12; shot w07-typed; fi
+    say "Adding it"
+    tap "Add to Firefox"; sleep 10; shot w08-asked; press "?" | tail -n 30
+    press "Add"; sleep 6; shot w09-added; press "?" | tail -n 30
+    press "OK*" > /dev/null; sleep 1; shot w10-done
     say "And one that our rules don't name"
-    go addons.mozilla.org/en-US/firefox/addon/1password-x-password-manager/ 9; shot w09-onepassword
-    link "Add to Firefox"; sleep 9; shot w10-asked
-    press "Add"; sleep 5; shot w11-added; press "OK*"; press "Okay"; sleep 3; shot w12-done
+    go addons.mozilla.org/en-US/firefox/addon/1password-x-password-manager/ 12; shot w11-onepassword
+    tap "Add to Firefox"; sleep 10; shot w12-asked
+    press "Add"; sleep 7; shot w13-added
     say "The buttons beside the address"
-    press "?" | grep -i "warden\|password" ; press "Bitwarden*"; sleep 4; shot w13-window-of-bitwarden; hand key Escape
-    hand chord Control ,; sleep 2; shot w14-settings; hand key Escape
-    say "A sign-in page, with both of them there"
-    go github.com/login 8; shot w16-github
+    press "?" | grep -i "warden\|password"; press "Bitwarden*"; sleep 6; shot w14-window-of-bitwarden; hand key Escape; sleep 1
+    hand chord Control ,; sleep 2; hand wheel 760 560 30; sleep 2; shot w15-settings
+    press "Open: Add-ons"; sleep 4; shot w16-page-for-add-ons; link "?" | head -n 40
+    say "By day"
+    me sed -i 's/"project": "short-film",/"project": "short-film", "look": "light",/' "${home}/.config/miracleos/desktop.json"; sleep 5; shot w17-day
+    say "Taking one away again"
+    tap "More Options*|More options*"; sleep 2; shot w18-menu; link "?" | tail -n 25
+    tap "Remove"; sleep 3; shot w19-sure; press "?" | tail -n 25
+    press "Remove"; sleep 3; shot w20-gone
+    say "A sign-in page, with a password app there"
+    go github.com/login 8; shot w21-github
+    say "An address on a page with the results of another engine"
+    go "www.bing.com/search?q=nikon+zr" 9; shot w22-bing
+    hand chord Control l; sleep 1; shot w23-field; write type frame.io; sleep 2; shot w24-rows; write key Return; sleep 9; shot w25-there
+    go "www.google.com/search?q=nikon+zr" 9; shot w26-google
+    go "nofilmschool.com" 9; shot w27-there
+    hand chord Control l; write type "24*60"; sleep 2; shot w28-sum; hand key Escape
     weigh "After all of it"
     say "What it said"
     root mac journalctl -b --no-pager > "${OUT}/journal.txt"

@@ -1,6 +1,10 @@
 #!/usr/bin/env python3
-# link.py NAME: presses what is called that INSIDE the page that shows in our browser. NAME* is the beginning of it.
+# link.py NAME: presses what is called that INSIDE the page that shows in our browser. NAME* is the beginning of it, A|B is
+# one of the two, and "field" is the first field somebody can type in.
+# link.py at NAME: writes down where it is, in points of the screen, after it has been scrolled into view. Then the pretend
+# mouse can press it, and for the page that is a real person.
 # link.py ?: writes down what can be pressed in the page, and what its headings are.
+import os
 import sys
 import time
 
@@ -11,7 +15,12 @@ from gi.repository import Atspi
 
 SHOWS = Atspi.StateType.SHOWING
 WEB = (Atspi.Role.DOCUMENT_WEB, Atspi.Role.DOCUMENT_FRAME)
+FIELDS = ("entry", "autocomplete", "search box", "combo box", "editable combo box", "password text")
 count = 0
+
+
+def say(*words):
+    print(*words, file=sys.stderr)
 
 
 def children(one):
@@ -40,8 +49,20 @@ def parts(one, deep=0):
         yield from parts(child, deep + 1)
 
 
-wish = sys.argv[1]
-for tries in range(6):
+def is_it(name, role, wish):
+    if wish == "field":
+        return role in FIELDS
+    return name.startswith(wish[:-1]) if wish.endswith("*") else name == wish
+
+
+def box(one):
+    r = one.get_extents(Atspi.CoordType.WINDOW)
+    return r.x, r.y, r.width, r.height
+
+
+where = sys.argv[1] == "at"
+wish = sys.argv[2 if where else 1]
+for tries in range(8):
     desk = Atspi.get_desktop(0)
     for app in children(desk):
         if app.get_name() not in ("Browse", "Firefox", "Mozilla Firefox"):
@@ -53,14 +74,27 @@ for tries in range(6):
                     name, role = one.get_name() or "", one.get_role_name()
                     if wish == "?":
                         if name and (one.get_n_actions() > 0 or role == "heading") and role not in ("panel", "section", "static"):
-                            print("   ", role, repr(name[:90]))
-                    elif (name.startswith(wish[:-1]) if wish.endswith("*") else name == wish) and one.get_n_actions() > 0:
-                        print("  pressed in the page:", role, repr(name[:90]), one.do_action(0))
+                            say("   ", role, repr(name[:90]))
+                    elif any(is_it(name, role, part) for part in wish.split("|")) and one.get_n_actions() > 0:
+                        if where:
+                            try:
+                                one.scroll_to(Atspi.ScrollType.ANYWHERE)
+                            except gi.repository.GLib.Error as problem:
+                                say("  (can't scroll:", problem.message[:80], ")")
+                            time.sleep(1.2)
+                            x, y, width, height = box(one)
+                            px, py, pwidth, pheight = box(page)
+                            # The window fills the screen below the bar: 1204 points, 221 of them for the column.
+                            scale = 2 if pwidth > 1300 else 1
+                            say("  found in the page:", role, repr(name[:90]), (x, y, width, height), "the page:", (px, py, pwidth, pheight))
+                            print(round((x + width / 2) / scale), round((y + height / 2) / scale) + int(os.environ.get("AQ_TOP", "48")))
+                        else:
+                            say("  pressed in the page:", role, repr(name[:90]), one.do_action(0))
                         sys.exit(0)
                 except gi.repository.GLib.Error as problem:
-                    print("  (one part answered with", problem.message[:80], ")")
+                    say("  (one part answered with", problem.message[:80], ")")
             if wish == "?":
-                print("  page:", repr(page.get_name()), count, "parts")
+                say("  page:", repr(page.get_name()), count, "parts")
     if wish == "?":
         sys.exit(0)
     time.sleep(1.5)
