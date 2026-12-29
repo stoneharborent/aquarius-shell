@@ -97,16 +97,38 @@ function shown(words) {
 // The words after somebody has typed in a field that showed them, and it says `now`. Whatever
 // they didn't touch stays as it was, also what the field can't show.
 function typed(words, now) {
-    var was = shown(words), rim = rimOf(was, now);
+    var was = shown(words), from = 0, out = "", end = words.indexOf("\r\n"), many = 0;
     // Where a place in the field is in the words: only "\r\n" is longer in there.
     var placeOf = function (at) {
-        for (var end = words.indexOf("\r\n"); end >= 0 && end < at; end = words.indexOf("\r\n", end + 2))
-            at++;
-        return at;
+        for (; end >= 0 && end < at + many; end = words.indexOf("\r\n", end + 2))
+            many++;
+        return at + many;
     };
-    // "\r" and "\n" side by side would be the end of one line, not of two.
-    var left = words.slice(0, placeOf(rim.from)), right = now.slice(rim.from, now.length - rim.until) + words.slice(placeOf(was.length - rim.until));
-    return (right[0] === "\n" ? left.replace(/\r+$/, shown) : left) + right;
+    // At this place the field said `old`, and it says `put` now.
+    var change = function (at, old, put) {
+        var rim = rimOf(old, put), left = words.slice(from, placeOf(at + rim.from)), fresh = put.slice(rim.from, put.length - rim.until);
+        from = placeOf(at + old.length - rim.until);
+        // "\r" and "\n" side by side would be the end of one line, not of two.
+        out += ((fresh || words.charAt(from))[0] === "\n" ? left.replace(/\r+$/, shown) : left) + fresh;
+    };
+    // As many lines as before, as when somebody ticks three to-dos at once? Then each is looked at by
+    // itself, or the ones in between would be written anew.
+    var isEven = function (at, old, put) {
+        var a = old.split("\n"), b = put.split("\n");
+        return a.length === b.length && a.every(function (line, n) {
+            if (line !== b[n])
+                change(at, line, b[n]);
+            at += line.length + 1;
+            return true;
+        });
+    };
+    if (!isEven(0, was, now))
+        steps(was, now).reverse().forEach(function (one) {
+            var at = one.lines.at, old = was.slice(at, at + one.lines.cut);
+            if (!isEven(at, old, one.lines.put))
+                change(at, old, one.lines.put);
+        });
+    return out + words.slice(from);
 }
 // How to make `to` out of `from` in a field: [{ at, cut, put, lines }], and `cut` is a number of signs.
 // The last one comes first, so none moves the place of another. Whoever is typing in a line that

@@ -123,7 +123,8 @@ in the note.
 Qt's text fields don't hold every sign. A space that doesn't break ("Tower Bridge" stays on one line
 with it) becomes an ordinary one, and so do the ends of lines that Windows writes. If the window just
 took what the field says, opening a note and typing one letter would change all of them. So only what
-is different in the field is changed in the note.
+is different in the field is changed in the note, line by line. If you tick three to-dos at once, what is
+between them stays as it was.
 
 It works the other way round as well. If somebody else's words arrive while you are typing, only those
 lines are put into the field, and your cursor stays where it is.
