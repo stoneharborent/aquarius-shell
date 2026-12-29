@@ -41,7 +41,7 @@ brings it back. (On a Mac keyboard, Cmd does what Ctrl does here.)
 | Make a new folder | Ctrl+Shift+N |
 | Open another window | Ctrl+N |
 | Change to the grid, the list or the columns | Ctrl+1, Ctrl+2, Ctrl+3 |
-| See hidden files | Ctrl+H |
+| See hidden files | Ctrl+H. On a Mac keyboard it is Shift Cmd . as in the Finder, because Cmd H puts the window away. |
 | Read the folder again | Ctrl+R. Only a drive on the network needs that. |
 
 Everything else is in the menu: click the name of the folder at the top of the window, or
