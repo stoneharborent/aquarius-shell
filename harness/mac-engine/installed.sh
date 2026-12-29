@@ -223,60 +223,28 @@ if [ "${ONLY}" = browser ]; then
     me python3 /harness/more/hands.py stay & sleep 3
     root mac sh -c 'date +%s.%N > /tmp/began'
     ask xdg-open ${at}/index.html; sleep 24; shot a00-first
+    say "Which letters this computer knows"
+    for language in ja zh-cn zh-tw ko th hi ar he el ru vi ta bn ka am; do
+        printf '  %-6s %s\n' "${language}" "$(me fc-list ":lang=${language}" family | sort -u | head -n 4 | tr '\n' ';')"; done
+    me fc-match sans-serif | sed 's/^/  sans-serif is /'; me fc-match emoji | sed 's/^/  emoji is /'
+    root mac rpm -qa --queryformat '%{SIZE} %{NAME}\n' | grep -i font | sort -rn | awk '{printf "  %5.1f MB  %s\n", $1 / 1048576, $2}'
     say "Two fingers"
     go ${at}/permit.html
-    me timeout 20 python3 /harness/more/fingers.py 700 420 300 400 2500 & sleep 2.6; shot a01-fingers; wait $!; sleep 1.5; shot a02-went-back
-    me timeout 20 python3 /harness/more/fingers.py 700 420 -300 400 200; sleep 1.5; shot a03-forward-again
-    hand chord Control h; me timeout 20 python3 /harness/more/fingers.py 700 420 300 400 200; sleep 1.5; shot a04-out-of-the-history
-    say "Somebody signs in at the box, and Bitwarden comes"
-    type_in bash -c 'mkdir -p ~/.local/state/aquarius-sync && cat > ~/.local/state/aquarius-sync/session.json' <<'JSON'
-{ "server": "https://neo.tail1234.ts.net", "token": "good" }
-JSON
-    warden='{446900e4-71c2-419f-a6a7-df9c091e268b}.xpi'
-    if wait_for 150 me test -s "${home}/.local/share/miracleos/browser/extensions/${warden}"; then ok "it is there"; else bad "it didn't come"; fi
-    me ls -l "${home}/.local/share/miracleos/browser/extensions" | sed 's/^/  /'
-    root mac cat /tmp/box.log | sort | uniq -c | sed 's/^/  /'
-    sleep 8; shot b00-bitwarden; press "?" > "${OUT}/names-b00.txt"; grep -i "bitwarden" "${OUT}/names-b00.txt"
-    press "Bitwarden*"; sleep 6; shot b01-its-window; hand key Escape
-    hand chord Control ,; shot b02-settings; me timeout 20 python3 /harness/more/hands.py wheel 700 500 12; sleep 1; shot b03-passwords; hand key Escape
-    weigh "One page of our own, and Bitwarden"
-    say "Real websites"
-    go "tide table monterey" 9; shot e01-search
-    hand chord Control l; shot e02-its-words; hand key End + type " today" + key Return; sleep 8; shot e03-other-words
-    hand chord Alt Left; sleep 5; shot e04-back
-    press "About this site"; shot e05-lock; hand key Escape
-    hand chord Control t; go en.wikipedia.org/wiki/Cinematography 8; shot e06-wikipedia
-    hand chord Control t; go "https://www.youtube.com/watch?v=aqz-KE-bpKQ" 18; shot e07-youtube; sleep 6; shot e08-youtube-later
-    hand type f; sleep 5; shot e09-whole-screen; hand key Escape; sleep 2; shot e10-back
-    press "About this site"; shot e11-lock; hand key Escape
-    hand chord Control t; go https://vimeo.com/1084537 14; shot e12-vimeo
-    hand chord Control t; go nofilmschool.com 14; shot e13-many-ads; press "About this site"; shot e14-lock; hand key Escape
-    hand chord Control t; go https://studio.youtube.com 10; shot e15-studio
-    hand chord Control t; go https://www.blackmagicdesign.com/products/davinciresolve 10; shot e16-resolve
-    hand chord Control t; go https://www.nikon-image.com 10; shot e17-japanese
-    weigh "Eight pages, seven of them real"
-    hand chord Control t; go nowhere.invalid 3; shot e18-nowhere
-    go ${at}/place.html; hand key Return; sleep 1; shot e19-asks; hand key Escape
-    hand chord Control l + type tide; sleep 1; shot e20-suggestions; hand key Escape + key Escape
-    hand chord Control h; shot e21-history; hand key Escape
-    desk
-    me free -m | sed 's/^/  /'
-    say "Which names were asked for, and when (seconds after the browser was opened)"
-    root mac cat /tmp/names.txt > "${OUT}/names.txt"; root mac cat /tmp/began > "${OUT}/began.txt"
-    python3 - "${OUT}/names.txt" "${OUT}/began.txt" <<'PY'
-import json, sys
-began, seen = float(open(sys.argv[2]).read()), {}
-for line in open(sys.argv[1]):
-    when, _, rest = line.partition(" ")
-    try:
-        asked = json.loads(rest)
-    except ValueError:
-        continue
-    for question in asked.get("question") or []:
-        seen.setdefault((question.get("name") or question.get("key", {}).get("name") or "?"), float(when) - began)
-for name, when in sorted(seen.items(), key=lambda one: one[1]):
-    print(f"  {when:7.1f}  {name}")
-PY
+    me timeout 20 python3 /harness/more/fingers.py 700 420 300 400 3500 & for i in 1 2 3 4 5 6 7; do sleep 0.25; shot "a01-fingers-${i}"; done; wait $!; sleep 1.5; shot a02-went-back
+    say "Searching, and the history"
+    go "tide table monterey" 9; go "night permit los angeles" 8; hand chord Alt Left; sleep 4
+    hand chord Control t; go en.wikipedia.org/wiki/Cinematography 8; hand chord Control w; sleep 1
+    hand chord Control t; go vimeo.com 9; hand chord Control w; sleep 1
+    hand chord Control h; sleep 2; shot c01-history; hand key Escape
+    hand chord Control l + type tide; sleep 1; shot c02-suggestions; hand key Escape + key Escape
+    say "Japanese, before and after"
+    hand chord Control t; go https://www.nikon-image.com 10; shot d01-japanese
+    root mac bash -c 'command -v dnf5 dnf rpm-ostree; (time dnf install -y --setopt=install_weak_deps=False google-noto-sans-cjk-vf-fonts) 2>&1 | tail -n 14' | sed 's/^/  /'
+    root mac rpm -q --queryformat '  %{NAME} %{VERSION}: %{SIZE} bytes\n' google-noto-sans-cjk-vf-fonts
+    me fc-list :lang=ja family | sort -u | head -n 6 | sed 's/^/  /'
+    hand chord Control q; sleep 4; ask xdg-open https://www.nikon-image.com; sleep 16; shot d02-japanese
+    hand chord Control h; sleep 2; shot d03-history; hand key Escape
+    weigh "After all of it"
     say "What it said"
     root mac journalctl -b --no-pager > "${OUT}/journal.txt"
     me journalctl --user -b -t miracleos-browser --no-pager -o cat | sort | uniq -c | sort -rn | head -n 40 | cut -c1-300
