@@ -11,11 +11,15 @@
 // =============================================================================
 .pragma library
 
-var FIRST_APPS = ["miracleos-files", "org.mozilla.firefox"];
+var FIRST_APPS = ["miracleos-files", "miracleos-browser"];
 
 // Where we have an app of our own now. A project that was saved with GNOME's gets
 // ours, and GNOME's stays out of the lists of apps.
 var OURS = { "org.gnome.nautilus": "miracleos-files" };
+
+// Our browser is different: Firefox stays an app like any other, for whoever wants it.
+// Ours only takes its place in the projects that were there first, and only once.
+var BROWSER = "miracleos-browser", FIREFOX = ["org.mozilla.firefox", "firefox"];
 
 function isObject(thing) {
     return !!thing && typeof thing === "object" && !Array.isArray(thing);
@@ -46,6 +50,21 @@ function appsOf(project) {
     }).filter(function (id, at, all) {
         return all.findIndex(function (one) { return same(one, id); }) === at;
     });
+}
+
+// What is in the file, with our browser in Firefox's place. `browser` remembers that this
+// was done, so that a Firefox which somebody adds later stays.
+function withBrowser(saved) {
+    var out = copyOf(saved);
+    if (out.browser === BROWSER)
+        return out;
+    out.browser = BROWSER;
+    Object.keys(isObject(out.projects) ? out.projects : {}).forEach(function (key) {
+        var project = out.projects[key];
+        if (isObject(project) && Array.isArray(project.apps))
+            project.apps = project.apps.map(function (id) { return FIREFOX.indexOf(plain(id)) < 0 ? id : BROWSER; });
+    });
+    return out;
 }
 
 // Puts an app in a project, in front of the app `before`, or at the end. An app

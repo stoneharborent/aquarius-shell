@@ -30,8 +30,7 @@ Singleton {
     readonly property var pictures: ({
         "aquarius-editor": "editor",
         "aquarius-writer": "writer",
-        "firefox": "web",
-        "org.mozilla.firefox": "web",
+        "miracleos-browser": "web",
         "miracleos-files": "files",
         "org.gnome.nautilus": "files",
         "miracleos-settings": "settings",

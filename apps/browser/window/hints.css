@@ -1,0 +1,16 @@
+/* SPDX-FileCopyrightText: 2026 Stone Harbor Entertainment */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* =============================================================================
+ * hints.css: the few words that come up when the mouse rests on something
+ * =============================================================================
+ * Firefox makes them deep inside of itself, where neither the rules nor the colors of a window get to.
+ * So look.mjs gives it these as if they were Firefox's own, and the colors stand here once more.
+ * ============================================================================= */
+@namespace url("http://www.mozilla.org/keymaster/gatekeeper/there.is.only.xul");
+
+tooltip {
+    appearance: none !important; -moz-default-appearance: none !important; color-scheme: light dark !important;
+    max-width: 420px !important; margin: 0 !important; padding: 5px 10px !important; border: 1px solid light-dark(#C6D0D5, #3A454D) !important; border-radius: 9px !important;
+    background: light-dark(#F3F7F9, #1C262E) !important; color: light-dark(#14212A, #EAF1F4) !important; font: 500 13px/18px Figtree, sans-serif !important; box-shadow: none !important;
+}
+[our-private] > tooltip { color-scheme: dark !important; }

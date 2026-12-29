@@ -1,0 +1,152 @@
+/* SPDX-FileCopyrightText: 2026 Stone Harbor Entertainment */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* =============================================================================
+ * firefox.css: what goes, and what looks different, in Firefox's own parts
+ * =============================================================================
+ * Everything has to be stronger here than what Firefox says itself.
+ * ============================================================================= */
+
+/* --- what goes ------------------------------------------------------------------------------------------ */
+/* Of its lines only the one with the address stays. In that one are our parts, the address, and the
+   buttons of add-ons. */
+#toolbar-menubar, #TabsToolbar, #PersonalToolbar, #sidebar-container, #sidebar-main, #sidebar-launcher-splitter, #sidebar-box, #sidebar-splitter, #ai-window-splitter, #ai-window-box,
+#nav-bar > :not([class^="our-"], #nav-bar-customization-target),
+#nav-bar-customization-target > :not(#urlbar-container, .unified-extensions-item, #unified-extensions-button),
+#trust-icon-container, #tracking-protection-icon-container, #identity-icon-box, #identity-permission-box, #urlbar-zoom-button, #urlbar-revert-button-container, #picture-in-picture-button, #star-button-box, #reader-mode-button, #split-view-button, #share-button, #userContext-icons, #urlbar-label-box, .searchmode-switcher, .urlbar-go-button, .urlbarView-type-icon,
+/* Mozilla's help explains another browser. What is wrong with an add-on that it keeps out stands elsewhere. */
+.popup-notification-learnmore-link:not(#addon-install-failed-blocklist-info),
+/* In menus: what this browser doesn't have. menus.mjs does the same for the one on a page. On the button
+   of an add-on it is everything after removing it, and with that the room for ticks. */
+#toolbar-context-remove-extension ~ *, :is(#toolbar-context-manage-extension, #toolbar-context-remove-extension) > .menu-icon,
+.viewCustomizeToolbar, #context-bookmarkpage {
+    display: none !important;
+}
+
+/* --- the window ------------------------------------------------------------------------------------------------ */
+:root[our-window] {
+    --window-min-width: 380px !important;
+    --font-size-root: 14px !important;
+    font: 500 14px Figtree, sans-serif !important;
+    & body { box-sizing: border-box !important; background: var(--our-ground) !important; color: var(--our-ink) !important; border: 1px solid var(--our-edge) !important; border-radius: 14px !important; overflow: clip !important; opacity: 1 !important; transition: none !important; }
+    &:is([sizemode="maximized"], [sizemode="fullscreen"], [inFullscreen], [inDOMFullscreen]) body { border: 0 !important; border-radius: 0 !important; }
+    & #navigator-toolbox { flex: 0 0 auto !important; background: none !important; border: 0 !important; }
+    & #browser { background: none !important; }
+    & #tabbrowser-tabbox { position: relative !important; margin: 0 !important; border: 0 !important; border-radius: 0 !important; outline: 0 !important; box-shadow: none !important; }
+    & :is(#tabbrowser-tabpanels, .browserContainer, .browserStack) { margin: 0 !important; border-radius: 0 !important; outline: 0 !important; box-shadow: none !important; }
+
+    /* --- the line at the top ---------------------------------------------------------------------- */
+    & #nav-bar { display: flex !important; align-items: center !important; height: calc(var(--our-head) - 1px) !important; min-height: 0 !important; margin: 0 !important; padding: 0 15px 1px 9px !important; border: 0 !important; background: none !important; color: inherit !important; -moz-window-dragging: drag; }
+    & #nav-bar-customization-target { flex: 1 1 0 !important; align-items: center !important; min-width: 0 !important; height: 100% !important; margin: 0 !important; padding: 0 !important; gap: 4px !important; }
+    & #urlbar-container { position: relative !important; flex: 1 1 0 !important; width: auto !important; min-width: 0 !important; max-width: none !important; height: 34px !important; margin: 0 0 0 11px !important; padding: 0 !important; -moz-window-dragging: no-drag; }
+    & .unified-extensions-item, & #unified-extensions-button { -moz-window-dragging: no-drag; }
+
+    /* --- the field for the address ------------------------------------------------------------------ */
+    & #urlbar {
+        --urlbar-height: 34px !important; --urlbar-min-height: 34px !important; --urlbar-border-radius: 11px !important; --urlbarview-border-radius: 15px !important; --urlbar-background-border-radius: 11px !important; --urlbar-input-container-padding: 2px !important; --urlbar-padding-block: 0px !important; --urlbar-margin-inline: 0px !important; --urlbar-background-border-open: 1px solid var(--our-edge) !important;
+        margin: 0 !important; font: 500 14px Figtree, sans-serif !important;
+        &:is([focused], [open]) { --urlbar-background-border-radius: 11px !important; }
+        &:not([focused], [open], [pageproxystate="invalid"]:not([persistsearchterms])) #urlbar-input { opacity: 0 !important; }
+        &:not([focused], [open]) .urlbar-input-container { padding-inline-end: 36px !important; }
+        & #urlbar-input { font-weight: 500 !important; caret-color: var(--our-accent) !important; }
+        & #urlbar-input::placeholder { color: var(--our-quiet) !important; opacity: 1 !important; }
+        & #urlbar-input::selection { background: var(--our-chosen) !important; color: var(--our-chosen-ink) !important; }
+    }
+    /* The Tab key goes from the address straight to the page. */
+    & #identity-box { -moz-user-focus: ignore !important; }
+    /* What it suggests, with rows like those of a menu. */
+    & .urlbarView {
+        --urlbarview-row-min-height: 36px !important; --urlbarview-row-padding-block: 6px !important; --urlbarview-row-border-radius: 10px !important; --urlbarview-favicon-size: 18px !important; --urlbarview-small-font-size: 13px !important; --urlbarview-row-gutter: 1px !important; --urlbarview-padding: 8px !important;
+        --urlbarview-background-color-selected: var(--our-chosen) !important; --urlbarview-text-color-selected: var(--our-chosen-ink) !important; --urlbarview-background-color-hover: var(--our-lit) !important; --urlbarview-text-color-hover: var(--our-ink) !important;
+        --urlbarview-text-color-secondary: var(--our-quiet) !important; --urlbarview-text-color-action: var(--our-quiet) !important; --link-color: var(--our-quiet) !important;
+        & .urlbarView-favicon { mask-image: none !important; border-radius: 22% !important; }
+        & .urlbarView-results[wrap] .urlbarView-row-body-top { display: flex !important; }
+        & .urlbarView-title-separator::before { content: "" !important; margin: 0 5px !important; }
+        /* A sum, or what time it is somewhere else. */
+        & .urlbarView-no-wrap { display: flex !important; align-items: center; }
+        & .urlbarView-row:not([selected]) .urlbarView-action { color: var(--our-quiet) !important; }
+        & .urlbarView-row[selected] :is(.urlbarView-url, .urlbarView-action, .urlbarView-row-body-bottom) { color: inherit !important; opacity: .78; }
+        & .urlbarView-row[type="switchtab"] .urlbarView-action { margin: 0 !important; padding: 0 !important; border: 0 !important; background: none !important; font-size: 0 !important; &.urlbarView-switchToTab::after { content: "Already open"; font-size: 13px; } }
+    }
+    /* Something lies over the page, and its name stands here as long as nobody types. */
+    &[our-layered] {
+        & #navigator-toolbox { z-index: 100 !important; }
+        & #urlbar:not([focused], [open]) #urlbar-input { opacity: 0 !important; }
+    }
+    /* Neither does a page on its way need what Firefox would write there, or a window whose pages aren't there yet. */
+    &:is([our-coming], [our-early]) #urlbar:not([focused], [open]) #urlbar-input { opacity: 0 !important; }
+    /* On the start page it stands in the page. */
+    &[our-start] {
+        & #navigator-toolbox { z-index: 100 !important; }
+        & #urlbar {
+            --urlbar-height: 46px !important; --urlbar-min-height: 46px !important; --urlbar-border-radius: 15px !important; --urlbar-background-border-radius: 15px !important;
+            position: fixed !important; top: calc(var(--our-head) + var(--our-rise)) !important; left: calc(100vw - var(--our-room) + (var(--our-room) - var(--our-sheet)) / 2) !important; width: var(--our-sheet) !important; height: 46px !important; font-size: 15px !important;
+            &:not([open]) > .urlbar-background { border: 1.5px solid var(--our-accent) !important; }
+            & .our-seek { width: 18px !important; height: 18px !important; margin-inline: 14px 10px !important; }
+        }
+        & :is(.our-back, .our-forward)[disabled], & .our-share { display: none !important; }
+    }
+
+    /* --- menus, and the small windows that hang from a button --------------------------------------------- */
+    /* Firefox gives each of them its color, so the ones in colors.css don't get here, and the menu
+       on a page would be light or dark like that page. The round sign for scrolling has a picture there. */
+    & :is(menupopup, panel):not(.autoscroller) {
+        --panel-border-color: var(--our-edge) !important; --panel-text-color: var(--our-ink) !important;
+        color-scheme: inherit !important; font: 500 14px Figtree, sans-serif !important;
+    }
+    & panel { --panel-border-radius: 18px !important; & * { font-family: Figtree, sans-serif !important; } }
+    & :is(menupopup, panel):not(.autoscroller, .cui-widget-panel) { --panel-background-color: var(--our-pane) !important; }
+    /* The window of an add-on has its own color, or white, because its words may be black. Firefox draws the
+       page in it again and again over the shadow of the round corners, and never cleans up in between, so
+       they would turn black. */
+    & .cui-widget-panel { --panel-box-shadow: none !important; }
+    & .our-panel { --panel-padding: 18px 20px 20px !important; --panel-padding-block: 0 !important; width: 372px !important; }
+    & menupopup {
+        --panel-border-radius: 18px !important; --panel-padding: 8px !important; --panel-padding-block: 8px !important;
+        --menuitem-border-radius: 10px !important; --menuitem-padding-block: 7px !important; --menuitem-padding-inline: 12px !important;
+        & :is(menuitem, menu):is([_moz-menuactive]):not([disabled="true"]) { background: var(--our-chosen) !important; color: var(--our-chosen-ink) !important; & * { color: inherit !important; } }
+        & :is(menuitem, menu)[disabled="true"] { color: var(--our-quiet) !important; opacity: .6; }
+        & .menu-accel { margin-inline-start: 28px !important; font: 400 13px Saira, sans-serif !important; color: var(--our-quiet) !important; }
+        & menuseparator { padding: 6px 12px !important; }
+    }
+    /* "This page is now full screen", and how to leave. */
+    & .pointerlockfswarning {
+        padding: 13px 18px !important; border: 1px solid var(--our-edge) !important; border-radius: 18px !important; background: var(--our-pane) !important; color: var(--our-ink) !important; color-scheme: inherit !important; box-shadow: none !important; font: 500 15px/20px Figtree, sans-serif !important;
+        &::before { width: 18px !important; height: 18px !important; color: var(--our-quiet) !important; }
+        & .pointerlockfswarning-domain { font-weight: 600 !important; }
+        & #fullscreen-exit-button { appearance: none !important; height: 34px !important; padding: 0 14px !important; border: 0 !important; border-radius: 10px !important; background: var(--our-button) !important; color: inherit !important; font: 600 14px Figtree, sans-serif !important; &:hover { background: var(--our-lit) !important; } }
+    }
+    /* The arrow for two fingers on a trackpad: once it is in color, letting go leads back or forward. All
+       of it gets its color at once, or the arrow would be as dark as its circle in between. It lies over
+       our layers, too. */
+    & #historySwipeAnimationContainer {
+        position: absolute !important; inset: 0 !important; z-index: 3 !important;
+        & svg { --swipe-nav-icon-primary-color: var(--our-ink) !important; --swipe-nav-icon-accent-color: var(--our-pane) !important; }
+        & .will-navigate { --swipe-nav-icon-primary-color: var(--our-chosen) !important; --swipe-nav-icon-accent-color: var(--our-chosen-ink) !important; }
+        & svg * { transition: opacity .15s !important; }
+        & .swipe-nav-icon-circle { stroke: var(--our-edge) !important; }
+        & .swipe-nav-icon-arrow { stroke: var(--our-ink) !important; }
+        & .will-navigate .swipe-nav-icon-arrow { stroke: var(--our-chosen-ink) !important; }
+    }
+    /* A question has the size that it needs. */
+    & .dialogBox { resize: none !important; }
+    /* Where a link leads to. "Looking up example.com…" is left out: the ring in the list turns meanwhile. */
+    & #statuspanel { margin: 0 !important; padding: 0 !important; &:not([type="overLink"]) { display: none !important; } & #statuspanel-inner { height: auto !important; } }
+    & #statuspanel-label { margin: 0 0 6px 6px !important; padding: 4px 10px !important; border: 1px solid var(--our-edge) !important; border-radius: 9px !important; background: var(--our-pane) !important; color: var(--our-ink) !important; font: 500 13px/18px Figtree, sans-serif !important; }
+    /* Searching in a page: the words, how often they are there, and the way from one to the next. */
+    & findbar {
+        --findbar-border-top-width: 1px !important; --findbar-container-height: 36px !important; --findbar-padding-block: 8px !important;
+        border-top: 1px solid var(--our-line) !important; background: var(--our-ground) !important; color: var(--our-ink) !important;
+        & .findbar-container { margin-inline-start: 10px !important; padding: 0 !important; & > checkbox { display: none !important; } }
+        & .findbar-textbox {
+            width: 280px !important; height: 36px !important; min-height: 36px !important; padding: 0 13px !important; border: 1px solid var(--our-edge) !important; border-radius: 11px !important; background: var(--our-field) !important; color: inherit !important; font: 500 14px Figtree, sans-serif !important; caret-color: var(--our-accent) !important;
+            &:focus { border: 1.5px solid var(--our-accent) !important; padding: 0 12.5px !important; outline: 0 !important; }
+            &[status="notfound"] { border-color: var(--our-warning) !important; }
+            &::selection { background: var(--our-chosen) !important; color: var(--our-chosen-ink) !important; }
+        }
+        & :is(.findbar-find-previous, .findbar-find-next, .findbar-closebutton) { width: 34px !important; height: 34px !important; margin: 0 !important; padding: 0 !important; border: 0 !important; border-radius: 10px !important; &:not([disabled]):hover { background: var(--our-lit) !important; } }
+        & .findbar-find-previous { margin-inline-start: 6px !important; }
+        & .findbar-closebutton { margin-inline-end: 10px !important; }
+        & .findbar-label { margin: 0 12px !important; font-weight: 500 !important; color: var(--our-quiet) !important; &[status="notfound"] { color: var(--our-warning) !important; } }
+    }
+    & .our-menu { min-width: 200px !important; & :is(menuitem, menu) { max-width: 340px !important; } }
+}

@@ -43,7 +43,7 @@ changed.projects.film.apps.pop();
 check("all the rest survives", JSON.stringify(changed), before);
 check("and the original is untouched", JSON.stringify(saved), before);
 
-const start = { project: "my-project", projects: { "my-project": { apps: ["miracleos-files", "org.mozilla.firefox", "clock"] } } };
+const start = { project: "my-project", projects: { "my-project": { apps: ["miracleos-files", "miracleos-browser", "clock"] } } };
 for (const nothing of [{}, null, undefined, [], "text"])
     check(`from ${JSON.stringify(nothing)}`, desk.keepApp(nothing, "clock", "").projects, start.projects);
 check("a project that is gone: the next one", desk.keepApp({ project: "gone", projects: { film: {} } }, "clock", "").project, "film");
@@ -54,6 +54,18 @@ check("ours in the place of GNOME's", desk.appsOf({ apps: ["a", "org.gnome.Nauti
 check("and never twice", desk.appsOf({ apps: ["miracleos-files", "a", "org.gnome.Nautilus"] }), ["miracleos-files", "a"]);
 check("every other app stays what it is", ["org.gnome.Loupe", "constructor", ""].map(desk.ours), ["", "", ""]);
 check("a project without apps on purpose", desk.appsOf({ apps: [] }), []);
+
+// --- our browser takes Firefox's place, once
+const older = { accent: "#B48CFF", project: "film", projects: { film: { apps: ["editor", "org.mozilla.firefox", "miracleos-files"] }, novel: { apps: ["Firefox.desktop"] }, taxes: {} } };
+const newer = desk.withBrowser(older);
+check("in every project that has it", desk.projectList(newer).map(p => p.apps), [["editor", "miracleos-browser", "miracleos-files"], ["miracleos-browser"], ["miracleos-files", "miracleos-browser"]]);
+check("nothing else changes", [newer.accent, newer.project, older.projects.film.apps[1]], ["#B48CFF", "film", "org.mozilla.firefox"]);
+const beside = desk.keepApp(newer, "org.mozilla.firefox", "", "film");
+check("a Firefox that comes later stays, beside ours", desk.withBrowser(JSON.parse(JSON.stringify(beside))).projects.film.apps, ["editor", "miracleos-browser", "miracleos-files", "org.mozilla.firefox"]);
+check("also in a project from the first start on", desk.withBrowser(desk.firstProject(desk.withBrowser({}), "Film", ["firefox"], "edge", 5)).projects.film.apps, ["firefox"]);
+check("Firefox is no app that we hide", desk.ours("org.mozilla.firefox"), "");
+for (const odd of [null, [], "text", { projects: [] }, { projects: { a: null, b: { apps: "x" }, c: { apps: [1, null] } } }])
+    check(`from ${JSON.stringify(odd)}`, desk.withBrowser(odd).browser, "miracleos-browser");
 
 check("used now comes first", desk.usedNow(["a", "b", "c"], "c"), ["c", "a", "b"]);
 check("used for the first time", desk.usedNow(undefined, "a"), ["a"]);
