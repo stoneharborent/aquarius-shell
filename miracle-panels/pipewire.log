@@ -1,0 +1,13 @@
+[W][02:44:39.400566] mod.rt       | [     module-rt.c:  331 translate_error()] RTKit error: org.freedesktop.DBus.Error.NoReply
+[W][02:44:39.400648] mod.rt       | [     module-rt.c:  995 do_rtkit_setup()] RTKit does not give us MaxRealtimePriority, using 1
+[W][02:44:39.405298] mod.rt       | [     module-rt.c:  331 translate_error()] RTKit error: org.freedesktop.DBus.Error.NoReply
+[W][02:44:39.405319] mod.rt       | [     module-rt.c: 1000 do_rtkit_setup()] RTKit does not give us MinNiceLevel, using 0
+[W][02:44:39.409799] mod.rt       | [     module-rt.c:  331 translate_error()] RTKit error: org.freedesktop.DBus.Error.NoReply
+[W][02:44:39.409852] mod.rt       | [     module-rt.c: 1005 do_rtkit_setup()] RTKit does not give us RTTimeUSecMax, using -1
+N 02:44:40.449454 wp-internal-comp-l ../lib/wp/private/internal-comp-loader.c:589:on_component_loaded: <WpCore:0xaaf760402b60> optional component 'support.logind [module: libwireplumber-module-logind]' failed to load: failed to start systemd logind monitor: -2 (No such file or directory)
+N 02:44:40.482598 wp-internal-comp-l ../lib/wp/private/internal-comp-loader.c:641:wp_component_array_load_task_execute_step: <WpCore:0xaaf760402b60> skipping component 'monitor.bluez.seat-monitoring [virtual]' because some of its dependencies were not loaded
+W 02:44:40.507807         spa.bluez5 ../spa/plugins/bluez5/bluez5-dbus.c:6545:get_managed_objects_reply: BlueZ system service is not available
+N 02:44:40.511005 wp-internal-comp-l ../lib/wp/private/internal-comp-loader.c:641:wp_component_array_load_task_execute_step: <WpCore:0xaaf760402b60> skipping component 'monitor.camera.seat-monitoring [virtual]' because some of its dependencies were not loaded
+[0:08:06.225015409] [476]  INFO Camera camera_manager.cpp:340 libcamera v0.7.2
+[0:08:06.242254665] [504] ERROR DmaBufAllocator dma_buf_allocator.cpp:119 Could not open any dma-buf provider
+N 02:59:44.951715  m-dbus-connection ../modules/module-dbus-connection.c:141:on_connection_closed: <WpDBusConnection:0xaaf7604f0500> DBus connection closed: Underlying GIOStream returned 0 bytes on an async read
