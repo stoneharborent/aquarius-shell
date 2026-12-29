@@ -130,15 +130,24 @@ for number, now in seen[:60]:
 # The very first ones are empty: the engine hasn't drawn anything yet.
 while seen and max(map(max, seen[0][1])) == 0:
     seen.pop(0)
-plain = [i for i, (_, now) in enumerate(seen) if max(abs(a - b) for one in now for a, b in zip(one, now[0])) <= 2]
-black = [i for i in plain if max(seen[i][1][0]) <= 2]
-if not black:
-    sys.exit("it never was black")
-if black[0] < 2:
+# Then plain gray that gets darker. The first picture that is anything else has to be the desktop, and
+# by then it must be as good as black. A quick machine has the desktop ready the moment the fading
+# ends, and then no picture may fall into the black itself: 3 of 255 was the last one seen once.
+def is_gray(now):
+    return max(max(one) for one in now) - min(min(one) for one in now) <= 2
+fading = []
+for name, now in seen:
+    if not is_gray(now):
+        break
+    fading.append((name, now[0][0]))
+if len(fading) == len(seen):
+    sys.exit("the desktop never came")
+if len(fading) < 3:
     sys.exit("nothing of the fading was seen")
-odd = [seen[i][0] for i in range(black[0]) if i not in plain]
-if odd:
-    sys.exit(f"not one plain color: {odd}")
+if any(later > earlier for (_, earlier), (_, later) in zip(fading, fading[1:])):
+    sys.exit(f"it got lighter again: {fading}")
+if fading[-1][1] > 5:
+    sys.exit(f"something came at {seen[len(fading)][0]}, before it was black")
 PY
     then ok "it fades to black from edge to edge, and then the desktop is there"; else bad "something else shows before the desktop"; fi
     if command -v ffmpeg > /dev/null; then ffmpeg -v error -y -i "${OUT}/first/%03d.ppm" -vf tile=10x15 -frames:v 1 "${OUT}/first.png" || true; fi
