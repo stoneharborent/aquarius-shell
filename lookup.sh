@@ -28,7 +28,7 @@ table inet deaf {
 NFT
 }
 drop || exit 1
-root nft list table inet deaf; root systemctl restart systemd-resolved; sleep 1; root resolvectl dns | head -n 3
+root nft list table inet deaf; root systemctl restart systemd-resolved; sleep 1; root resolvectl dns eth0 "${host}" 168.63.129.16; root resolvectl dns | head -n 3
 echo "== Questions about names vanish without an answer"
 ( time podman exec -i --user tester -w /home/tester mac curl -fsSL https://claude.ai/install.sh ) 2>&1 | grep -v '^$\|user\|sys' | sed 's/^/      claude.ai: /' &
 try "vanish"
