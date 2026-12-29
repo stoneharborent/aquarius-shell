@@ -10,7 +10,7 @@
 // says in plain words where somebody is.
 // =============================================================================
 import { stop } from "../coming.mjs";
-import { onlyWhatIsTyped } from "../typed.mjs";
+import { onlyWhatIsTyped, staysThere } from "../typed.mjs";
 import { closedRows, nameRows, shareRows } from "./menus.mjs";
 import { openSite } from "./site.mjs";
 
@@ -66,6 +66,7 @@ export class Head {
         new window.MutationObserver(ask).observe(field, { attributes: true, attributeFilter: ["placeholder"] });
         ask();
         onlyWhatIsTyped(window);
+        staysThere(window);
 
         this.share = tool("our-share", "Share", "share", () => frame.pop(shareRows(frame), this.share));
         this.plus = tool("our-plus", "New page", "plus", () => frame.fresh(), 17);
