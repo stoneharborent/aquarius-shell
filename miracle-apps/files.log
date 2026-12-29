@@ -1,0 +1,15 @@
+  INFO: Launching config: "/shell/files.qml"
+  INFO: Shell ID: "3c2dc2a314082af9887d6f318560534b" Path ID "3c2dc2a314082af9887d6f318560534b"
+  INFO: Saving logs to "/tmp/aq-run.zRBFV5/quickshell/by-id/7pm0asqt/log.qslog"
+  INFO: Configuration Loaded
+  WARN qt.qpa.services: Failed to register with host portal QDBusError("org.freedesktop.portal.Error.Failed", "Could not register app ID: Connection already associated with an application ID")
+  WARN: Ignoring sourceSize request for image url that came from grabToImage. Use the targetSize parameter of the grabToImage() function instead.
+  WARN: Ignoring sourceSize request for image url that came from grabToImage. Use the targetSize parameter of the grabToImage() function instead.
+  WARN: Ignoring sourceSize request for image url that came from grabToImage. Use the targetSize parameter of the grabToImage() function instead.
+  WARN: Ignoring sourceSize request for image url that came from grabToImage. Use the targetSize parameter of the grabToImage() function instead.
+  WARN: Ignoring sourceSize request for image url that came from grabToImage. Use the targetSize parameter of the grabToImage() function instead.
+  INFO: Launching config: "/shell/files.qml"
+  INFO: Shell ID: "3c2dc2a314082af9887d6f318560534b" Path ID "3c2dc2a314082af9887d6f318560534b"
+  INFO: Saving logs to "/tmp/aq-run.zRBFV5/quickshell/by-id/f13chasqt/log.qslog"
+  INFO: Configuration Loaded
+  WARN qt.qpa.services: Failed to register with host portal QDBusError("org.freedesktop.portal.Error.Failed", "Could not register app ID: Connection already associated with an application ID")

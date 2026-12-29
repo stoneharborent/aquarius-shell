@@ -1,0 +1,13 @@
+2026-12-28 17:40:14.928  INFO: Launching config: "/shell/miracle.qml"
+2026-12-28 17:40:14.928  INFO: Shell ID: "942c29fad6edcf58cd000aa6a043e051" Path ID "942c29fad6edcf58cd000aa6a043e051"
+2026-12-28 17:40:14.968  INFO: Saving logs to "/tmp/aq-run.OmvC3D/quickshell/by-id/hh2z9sqt/log.qslog"
+2026-12-28 17:40:15.113  INFO: Configuration Loaded
+2026-12-28 17:40:15.118  WARN scene: QML FileView at @services/FocusState.qml[195:5]: Read of /var/home/tester/.local/state/quickshell/by-shell/942c29fad6edcf58cd000aa6a043e051/focus.json failed: File does not exist.
+2026-12-28 17:40:15.134 ERROR quickshell.wayland.buffer.dmabuf: Failed to query render formats: No GL context.
+2026-12-28 17:40:15.134  WARN quickshell.wayland.buffer: Render format initialization failed. All buffers will fall back to SHM.
+2026-12-28 17:40:15.143  WARN qt.qpa.services: Failed to register with host portal QDBusError("org.freedesktop.portal.Error.Failed", "Could not register app ID: Connection already associated with an application ID")
+2026-12-28 17:41:29.838  WARN: Process failed to start, likely because the binary could not be found. Command: QList("brightnessctl", "-m", "-c", "backlight", "info")
+2026-12-28 17:42:31.604  WARN: Process failed to start, likely because the binary could not be found. Command: QList("brightnessctl", "-m", "-c", "backlight", "info")
+2026-12-28 17:42:56.941  WARN quickshell.dbus: Could not launch service org.freedesktop.UPower.PowerProfiles: QDBusError(org.freedesktop.DBus.Error.Spawn.ChildExited, Launch helper exited with unknown return code 1)
+2026-12-28 17:42:56.941  WARN quickshell.service.powerprofiles: Could not start PowerProfilesDaemon. The PowerProfiles service will not work.
+2026-12-28 17:44:55.998  WARN qml: settings, password-old: passwd said no
