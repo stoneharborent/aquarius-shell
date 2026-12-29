@@ -131,11 +131,34 @@ Singleton {
     function look(): void {
         const open = ToplevelManager.toplevels.values;
         const known = root.owners.filter(pair => open.includes(pair[0]));
-        for (const window of open)
-            if (!known.some(pair => pair[0] === window))
-                known.push([window, root.ownerOf(window)]);
+        const fresh = open.filter(window => !known.some(pair => pair[0] === window));
+        for (const window of fresh)
+            known.push([window, root.ownerOf(window)]);
         root.owners = known;
         root.hidden = root.hidden.filter(window => open.includes(window));
+        if (fresh.length > 0 && !early.running) {
+            born.fresh = born.fresh.concat(fresh);
+            born.restart();
+        }
+    }
+    // An app can ask the engine to put its windows back as they were, and the engine still knows
+    // that we had hidden one with its project. Then it would open, and nobody would see it. The
+    // windows that are there when the desktop itself starts keep what they have.
+    Timer { id: early; interval: 5000; running: true }
+    Timer {
+        id: born
+        property var fresh: []
+        interval: 300
+        onTriggered: {
+            born.fresh.filter(window => ToplevelManager.toplevels.values.includes(window)).forEach(window => root.unfold(window));
+            born.fresh = [];
+        }
+    }
+    // Not one that is out of the way because its project is. This also works before anybody has
+    // clicked anything. activate() does nothing then.
+    function unfold(window: var): void {
+        if (window.minimized && !root.hidden.includes(window) && Object.values(root.places).includes(root.ownerOf(window)))
+            window.minimized = false;
     }
     Component.onCompleted: root.look()
     Connections {
@@ -310,6 +333,7 @@ Singleton {
             root.owners = root.owners.filter(pair => pair[0] !== window).concat([[window, root.current.key]]);
             root.arrange();
         }
+        root.unfold(window);
         window.activate();
     }
     // A window of a project that is gone comes along to the one that is open.
@@ -342,6 +366,8 @@ Singleton {
         if (window)
             root.lately = Object.assign({}, root.lately, { [key]: window });
         root.open(key);
+        if (window)
+            root.unfold(window);
         // With a second screen it may still be on its way there, and then stay() does this.
         if (window && !root.changing)
             window.activate();

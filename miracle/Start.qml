@@ -6,12 +6,19 @@
 // Every app gets a place of its own among the running programs, as GNOME does it too.
 // Without that they all belong to the desktop, and when there is no memory left,
 // systemd would end the desktop together with everything that is open.
+//
+// Many apps never open a second window when they are started again. They only wake the
+// one they have. If that is in another project, a click here would seem to do nothing. So the
+// app is asked for a new window, and if none comes, the one it has is fetched.
 // =============================================================================
 pragma Singleton
 
 import QtQuick
 
 import Quickshell
+import Quickshell.Wayland
+
+import "../services"
 
 Singleton {
     id: root
@@ -24,7 +31,46 @@ Singleton {
 exec systemd-run --user --scope --quiet --collect --expand-environment=no --slice=app.slice --unit="$place" -- "$@"'
 
     function app(entry: var): void {
-        root.command(entry.command, root.placeOf(entry.id), entry.workingDirectory);
+        const key = AppIdentity.normaliseId(entry.id), open = root.windowsOf(key);
+        const isAway = open.length > 0 && !open.some(window => Projects.ownerOf(window) === Projects.current.key);
+        // Our own apps know the projects, and open what belongs to this one.
+        const more = isAway && !key.startsWith("miracleos-") ? Array.from(entry.actions).find(action => action.id === "new-window") : null;
+        root.command((more || entry).command, root.placeOf(entry.id), entry.workingDirectory);
+        if (isAway)
+            late.expect(key, open);
+        else
+            late.stop();
+    }
+    function windowsOf(key: string): var {
+        return key === "" ? [] : ToplevelManager.toplevels.values.filter(window => AppIdentity.keyFor(window.appId || "", AppIdentity.lookup(window.appId)) === key);
+    }
+    Timer {
+        id: late
+
+        property string key: ""
+        property string project: ""
+        property var before: []
+        property int turns: 0
+
+        function expect(key: string, open: var): void {
+            late.key = key;
+            late.project = Projects.current.key;
+            late.before = open;
+            late.turns = 0;
+            late.restart();
+        }
+        interval: 250
+        repeat: true
+        onTriggered: {
+            const open = root.windowsOf(late.key);
+            // It came, or somebody went on to something else.
+            if (open.length === 0 || open.some(window => !late.before.includes(window)) || Projects.current.key !== late.project) {
+                late.stop();
+            } else if (++late.turns === 12) {
+                late.stop();
+                Projects.bring(open.find(window => window === Projects.lately[Projects.ownerOf(window)]) || open[0]);
+            }
+        }
     }
     // The permissions window finds the app's name in here, so it has to be exact.
     function placeOf(id: string): string {
