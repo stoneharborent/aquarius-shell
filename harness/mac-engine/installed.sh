@@ -223,27 +223,21 @@ if [ "${ONLY}" = browser ]; then
     me python3 /harness/more/hands.py stay & sleep 3
     root mac sh -c 'date +%s.%N > /tmp/began'
     ask xdg-open ${at}/index.html; sleep 24; shot a00-first
-    say "Which letters this computer knows"
-    for language in ja zh-cn zh-tw ko th hi ar he el ru vi ta bn ka am; do
-        printf '  %-6s %s\n' "${language}" "$(me fc-list ":lang=${language}" family | sort -u | head -n 4 | tr '\n' ';')"; done
-    me fc-match sans-serif | sed 's/^/  sans-serif is /'; me fc-match emoji | sed 's/^/  emoji is /'
-    root mac rpm -qa --queryformat '%{SIZE} %{NAME}\n' | grep -i font | sort -rn | awk '{printf "  %5.1f MB  %s\n", $1 / 1048576, $2}'
-    say "Two fingers"
-    go ${at}/permit.html
-    me timeout 20 python3 /harness/more/fingers.py 700 420 300 400 3500 & for i in 1 2 3 4 5 6 7; do sleep 0.25; shot "a01-fingers-${i}"; done; wait $!; sleep 1.5; shot a02-went-back
-    say "Searching, and the history"
-    go "tide table monterey" 9; go "night permit los angeles" 8; hand chord Alt Left; sleep 4
-    hand chord Control t; go en.wikipedia.org/wiki/Cinematography 8; hand chord Control w; sleep 1
-    hand chord Control t; go vimeo.com 9; hand chord Control w; sleep 1
-    hand chord Control h; sleep 2; shot c01-history; hand key Escape
-    hand chord Control l + type tide; sleep 1; shot c02-suggestions; hand key Escape + key Escape
-    say "Japanese, before and after"
-    hand chord Control t; go https://www.nikon-image.com 10; shot d01-japanese
-    root mac bash -c 'command -v dnf5 dnf rpm-ostree; (time dnf install -y --setopt=install_weak_deps=False google-noto-sans-cjk-vf-fonts) 2>&1 | tail -n 14' | sed 's/^/  /'
-    root mac rpm -q --queryformat '  %{NAME} %{VERSION}: %{SIZE} bytes\n' google-noto-sans-cjk-vf-fonts
-    me fc-list :lang=ja family | sort -u | head -n 6 | sed 's/^/  /'
-    hand chord Control q; sleep 4; ask xdg-open https://www.nikon-image.com; sleep 16; shot d02-japanese
-    hand chord Control h; sleep 2; shot d03-history; hand key Escape
+    named() { me busctl --user call --json=short org.gnome.Shell /io/github/stoneharborent/Miracle/Pictures io.github.stoneharborent.Miracle.Pictures Windows | cut -c1-400 | sed "s/^/  $1: /"; }
+    say "Vimeo's front page"
+    hand chord Control t; go vimeo.com 2
+    for i in 1 2 3 4 5 6; do shot "v01-vimeo-${i}"; named "after $((i * 3)) s"; sleep 1.5; done
+    me python3 /harness/more/books.py vimeo
+    hand chord Control w; sleep 1.5; me python3 /harness/more/books.py vimeo
+    say "And other sites"
+    for site in vimeo.com/watch frame.io nofilmschool.com www.bhphotovideo.com artlist.io www.reddit.com/r/Filmmakers; do
+        hand chord Control t; go "${site}" 9; shot "v02-$(echo "${site}" | tr -c 'a-z\n' '-')"; done
+    hand chord Control h; sleep 2; shot v03-history; hand key Escape
+    me python3 /harness/more/books.py
+    say "A search, suggested from another page"
+    hand chord Control t; go "tide table monterey" 9; hand chord Control t; sleep 1; hand type tide; sleep 1.5; shot v04-suggestions; hand key Escape + key Escape
+    say "The settings on a computer without the Drive"
+    hand chord Control ,; sleep 2; shot v05-settings; hand key Escape
     weigh "After all of it"
     say "What it said"
     root mac journalctl -b --no-pager > "${OUT}/journal.txt"
