@@ -1,0 +1,7 @@
+ready
+POST /ask {"server":"http://192.168.1.20:8787","name":"3f2a046b27e4","choose":true}
+POST /link {"id":"0272643d-2691-479f-987e-11923fbf658b","prefer":"proxy"}
+POST /link {"id":"802c89ee-79a5-4955-b22f-fd51e82b6994","prefer":"proxy"}
+POST /link {"id":"f336f6c7-19d0-42b0-afaa-af5e7d5ad2de","prefer":"proxy"}
+POST /link {"id":"d6a46243-9b48-4671-8c65-322e3dbb9b5c","prefer":"proxy"}
+POST /choice {"keep":["fcbb7a32-5d47-4350-b3cd-3caa30021e10"]}

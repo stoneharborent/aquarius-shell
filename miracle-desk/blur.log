@@ -1,0 +1,10 @@
+  INFO: Launching config: "/shell/harness/mac-engine/blur.qml"
+  INFO: Shell ID: "30ddf4979eaa860a328162145d130bbe" Path ID "30ddf4979eaa860a328162145d130bbe"
+  INFO: Saving logs to "/tmp/aq-run.kp33vm/quickshell/by-id/ret6ssqt/log.qslog"
+  INFO: Configuration Loaded
+  WARN qt.qpa.services: Failed to register with host portal QDBusError("org.freedesktop.portal.Error.Failed", "Could not register app ID: Connection already associated with an application ID")
+  INFO: Launching config: "/shell/harness/mac-engine/blur.qml"
+  INFO: Shell ID: "30ddf4979eaa860a328162145d130bbe" Path ID "30ddf4979eaa860a328162145d130bbe"
+  INFO: Saving logs to "/tmp/aq-run.kp33vm/quickshell/by-id/7a29pssqt/log.qslog"
+  INFO: Configuration Loaded
+  WARN qt.qpa.services: Failed to register with host portal QDBusError("org.freedesktop.portal.Error.Failed", "Could not register app ID: Connection already associated with an application ID")
