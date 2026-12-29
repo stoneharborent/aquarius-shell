@@ -257,46 +257,73 @@ IN
         wc -l "${OUT}/$1.txt"
     }
     OURS='^/usr/lib(64)?/miracleos-browser/firefox' ITSELF='^/usr/lib(64)?/firefox/firefox'
-    say "Which words are wrong"
-    ask xdg-open ${at}/write.html; sleep 5; shot h01-write
-    hand click 640 330; write type "We recieve the footge tommorow in the color of the sea."; sleep 3; shot h02-words
-    hand rightclick 470 330; sleep 2; shot h03-menu; hand key Escape; hand chord Control w; sleep 1
-    say "A picture out of a real page"
+    say "Files alone, and who is busy then"
+    root mac dnf install -y -q strace 2>&1 | tail -n 3
+    busy() {
+        echo "  who is busy ($1):"
+        root mac top -H -b -d 3 -n 2 -w 160 | awk '/^top/ {n++} n == 2' | sed -n '7,13p' | cut -c1-130 | sed 's/^/    /'
+    }
     me mkdir -p "${home}/Pictures/Mood board"
-    hand chord Control t; sleep 1; go commons.wikimedia.org 10; shot h04-wikimedia
+    root mac sh -c 'ls -la /run/mount; wc -l /proc/self/mountinfo; rpm -q glib2 libmount gjs gvfs'
+    busy "without Files"
+    ask miracleos-files "${home}/Pictures/Mood board"; sleep 6
+    busy "Files is open"; shot k1-files
+    root -i mac bash -s <<'IN' > "${OUT}/k-helper.txt" 2>&1
+pid="$(pgrep -f 'files/worker.js' | head -n 1)"; echo "the helper: ${pid}"
+for task in /proc/"${pid}"/task/*; do echo "${task##*/} $(cat "${task}/comm") $(awk '{print $14 "+" $15}' "${task}/stat") $(cat "${task}/wchan" 2> /dev/null)"; done
+busiest="$(for task in /proc/"${pid}"/task/*; do echo "$(awk '{print $14 + $15}' "${task}/stat") ${task##*/}"; done | sort -rn | head -n 1 | cut -d' ' -f2)"
+echo "--- what it has open"; ls -l "/proc/${pid}/fd" | cut -d' ' -f9-
+for one in /proc/"${pid}"/fd/*; do case "$(readlink "${one}")" in *eventpoll*|*inotify*|*fanotify*) echo "--- ${one}"; cat "/proc/${pid}/fdinfo/${one##*/}";; esac; done
+echo "--- what thread ${busiest} asks the kernel for"; timeout 2 strace -y -tt -p "${busiest}" 2>&1 | head -n 90 | cut -c1-400
+echo "--- how often"; timeout 3 strace -c -p "${busiest}" 2>&1 | head -n 20
+echo "--- where it is, three times"
+for turn in 1 2 3; do timeout 40 eu-stack -p "${pid}" -n 30 2>&1 | awk -v tid="${busiest}" '/^TID/ {on = index($0, "TID " tid ":") == 1} on' | cut -c1-170; done
+IN
+    sed -n '1,400p' "${OUT}/k-helper.txt" | cut -c1-240 | head -n 150 | sed 's/^/    /'
+    say "Which part of it"
+    root -i mac sh -c 'cat > /tmp/one.js' <<'JS'
+import Gio from "gi://Gio";
+import GLib from "gi://GLib";
+const [what, path] = ARGV, keep = [], text = file => new TextDecoder().decode(GLib.file_get_contents(file)[1]);
+const watch = uri => keep.push(Gio.File.new_for_commandline_arg(uri).monitor_directory(Gio.FileMonitorFlags.WATCH_MOVES, null));
+({
+    nothing() { Gio.File.new_for_path(path).query_exists(null); },
+    drives() { keep.push(Gio.VolumeMonitor.get()); },
+    listed() { const all = Gio.VolumeMonitor.get(); keep.push(all, all.get_mounts(), all.get_volumes()); },
+    mounts() { keep.push(Gio.UnixMountMonitor ? Gio.UnixMountMonitor.get() : 0); },
+    folder() { watch(path); },
+    bin() { watch("trash:///"); },
+    child() { keep.push(Gio.Subprocess.new(["sleep", "20"], Gio.SubprocessFlags.NONE)); },
+    apps() { keep.push(Gio.AppInfoMonitor.get(), Gio.AppInfo.get_all().length); },
+})[what]();
+const loop = new GLib.MainLoop(null, false);
+GLib.timeout_add_seconds(GLib.PRIORITY_DEFAULT, 4, () => {
+    const dir = Gio.File.new_for_path("/proc/self/task").enumerate_children("standard::name", 0, null), out = [];
+    for (let one; (one = dir.next_file(null));) {
+        const stat = text(`/proc/self/task/${one.get_name()}/stat`), rest = stat.slice(stat.lastIndexOf(")") + 2).split(" ");
+        const ticks = Number(rest[11]) + Number(rest[12]);
+        if (ticks > 20)
+            out.push(`${text(`/proc/self/task/${one.get_name()}/comm`).trim()} ${ticks * 10} ms`);
+    }
+    print(`    ${what}: ${out.join(", ") || "nobody was busy"}`);
+    loop.quit();
+    return false;
+});
+loop.run();
+JS
+    for part in nothing drives listed mounts folder bin child apps; do ask gjs -m /tmp/one.js "${part}" "${home}/Pictures/Mood board" 2>&1 | tail -n 3; done
+    busy "after the parts"
+    say "A picture out of a real page"
+    hand chord Control w; sleep 2
+    ask xdg-open "https://commons.wikimedia.org/wiki/Main_Page"; sleep 14; shot h04-wikimedia
     hand chord Super Left; sleep 2
     ask miracleos-files "${home}/Pictures/Mood board"; sleep 5; hand chord Super Right; sleep 3; shot h05-halves
-    from="$(me env AQ_SCALE=2 timeout 90 python3 /harness/more/link.py at picture)"; echo "  the picture is at ${from}"
+    from="$(me env AQ_SCALE=1 AQ_TOP=37 AQ_LEFT=-10 timeout 90 python3 /harness/more/link.py at picture)"; echo "  the picture is at ${from}"
     # shellcheck disable=SC2086
-    [ -n "${from}" ] && me env AQ_HOLD=1 AQ_BEFORE_DROP=1.5 timeout 40 python3 /harness/more/hands.py drag ${from} 900 520; sleep 4; shot h06-in-files
+    [ -n "${from}" ] && me env AQ_HOLD=1 AQ_BEFORE_DROP=1.5 timeout 40 python3 /harness/more/hands.py drag ${from} 900 520; sleep 5; shot h06-in-files
     root mac sh -c "ls -la '${home}/Pictures/Mood board' /run/user/*/pulled-pictures/*; file '${home}/Pictures/Mood board/'*"
     if [ -n "$(root mac ls "${home}/Pictures/Mood board")" ]; then ok "the picture is in the folder"; else bad "the folder is empty"; fi
-    hand click 28 690; hand chord Super Up; sleep 2; shot h07-whole
-    # One page after the other, all of them in the same tab, and just as fast as in the eighth walk.
-    in_one_tab() {      # in_one_tab LETTER 'which program'
-        go "www.bing.com/search?q=nikon+zr" 9; shot "$1"1-bing
-        hand chord Control l; sleep 1; write type frame.io; sleep 2; shot "$1"2-rows; write key Return; sleep 9; shot "$1"3-frame
-        go "www.google.com/search?q=nikon+zr" 9; shot "$1"4-google
-        go nofilmschool.com 9; shot "$1"5-typed; doing "another address"; stacks "$1"5-pages; drawing "$1"5-drawing "$2"
-        sleep 5; shot "$1"6-later; doing "later"
-        hand chord Control l; write type "24*60"; sleep 2; shot "$1"7-field; hand key Escape
-    }
-    say "Bing, Frame.io, Google, and then another address"
-    in_one_tab i "${OURS}"
-    weigh "Then"
-    say "The same with Firefox itself"
-    type_in bash -c 'mkdir -p /tmp/plain && cat > /tmp/plain/user.js' <<'JS'
-user_pref("browser.aboutwelcome.enabled", false);
-user_pref("browser.preonboarding.enabled", false);
-user_pref("browser.startup.homepage_override.mstone", "ignore");
-user_pref("browser.shell.checkDefaultBrowser", false);
-user_pref("datareporting.policy.dataSubmissionPolicyBypassNotification", true);
-JS
-    hand chord Control Shift w; sleep 3
-    me systemd-run --user --quiet --collect --setenv=MOZ_ENABLE_WAYLAND=1 /usr/lib64/firefox/firefox --no-remote --profile /tmp/plain "${at}/index.html"
-    sleep 20; shot j0-firefox
-    in_one_tab j "${ITSELF}"
-    weigh "After all of it"
+    busy "at the end"
     say "What it said"
     root mac journalctl -b --no-pager > "${OUT}/journal.txt"
     me journalctl --user -b -t miracleos-browser --no-pager -o cat | sort | uniq -c | sort -rn | head -n 40 | cut -c1-300

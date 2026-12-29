@@ -3,7 +3,7 @@
 # one of the two, and "field" is the first field somebody can type in.
 # link.py at NAME: writes down where it is, in points of the screen, after it has been scrolled into view. Then the pretend
 # mouse can press it, and for the page that is a real person. "picture" is the first one that is larger than a button.
-# In a window that is only a half, say AQ_SCALE=2.
+# In a window that is only a half, say AQ_SCALE=1 AQ_TOP=37 AQ_LEFT=-10: it counts from the window's shadow then.
 # link.py ?: writes down what can be pressed in the page, and what its headings are.
 import os
 import sys
@@ -92,7 +92,7 @@ for tries in range(8):
                             # The window fills the screen below the bar: 1204 points, 221 of them for the column.
                             scale = int(os.environ.get("AQ_SCALE", "2" if pwidth > 1300 else "1"))
                             say("  found in the page:", role, repr(name[:90]), (x, y, width, height), "the page:", (px, py, pwidth, pheight))
-                            print(round((x + width / 2) / scale), round((y + height / 2) / scale) + int(os.environ.get("AQ_TOP", "48")))
+                            print(round((x + width / 2) / scale) + int(os.environ.get("AQ_LEFT", "0")), round((y + height / 2) / scale) + int(os.environ.get("AQ_TOP", "48")))
                         else:
                             say("  pressed in the page:", role, repr(name[:90]), one.do_action(0))
                         sys.exit(0)
