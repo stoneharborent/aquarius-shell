@@ -46,6 +46,9 @@ microphone or your location, or load trackers. The size of its letters is there 
 without an address of its own can call itself whatever it likes, so there you see who made it:
 the site that opened it, or an add-on.
 
+**After a search your words are still there.** The line shows the search engine, as it shows every
+other site. Click it, and the words are in the field again, so that you can change them.
+
 **History, Downloads and Settings lie over the page.** The way back, Escape or Cmd W brings
 the page back.
 

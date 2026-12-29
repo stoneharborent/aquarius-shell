@@ -268,8 +268,10 @@ try {
         return [side.width, page.left - side.right, page.top - box("#navigator-toolbox").bottom, innerWidth - page.right, innerHeight - page.bottom].map(Math.round);
     });
     await sees("the column on the left, a line, and the page takes all that is left", [220, 1, 1, 1, 1], places);
-    await sees("and in the head there is no button of Firefox's own", [], () => firefox.run(() => [...document.querySelectorAll("#navigator-toolbox :is(button, toolbarbutton, moz-button, [role=button], .urlbar-icon)")]
-        .filter(one => one.checkVisibility({ visibilityProperty: true, opacityProperty: true }) && !one.closest("#urlbar") && !one.className.startsWith("our-")).map(({ id, className }) => id || className)));
+    // The robot stands there only in a test.
+    const foreign = () => firefox.run(() => [...document.querySelectorAll("#navigator-toolbox :is(button, toolbarbutton, moz-button, [role=button], .urlbar-icon)")]
+        .filter(one => one.checkVisibility({ visibilityProperty: true, opacityProperty: true }) && !one.className.startsWith("our-") && one.id !== "remote-control-icon").map(({ id, className }) => id || className));
+    await sees("and in the head there is no button of Firefox's own", [], foreign);
 
     // --- the address ---------------------------------------------------------------------------------------------------
     await go(site("docs"));
@@ -293,6 +295,20 @@ try {
     await sees("one that doesn't come can be stopped", ["Load it again", ["open", "Not secure  ", "lightjournal.example"]], async () => [await firefox.run(() => document.querySelector(".our-again").title), await one("address")]);
     await press(CMD, "[");
     await sees("back to where it began, with the keys", "lock", async () => (await one("address"))[0]);
+    // Nobody answers here, but Firefox knows a search by its address. It puts the words back into its field.
+    await begin();
+    await type("tide table monterey");
+    await firefox.run(() => {
+        window.again = 0;
+        new MutationObserver(() => document.documentElement.hasAttribute("our-start") && window.again++).observe(document.documentElement, { attributes: true, attributeFilter: ["our-start"] });
+    });
+    await press(ENTER);
+    await sees("after a search it says where somebody is, as on every page", ["lock", "duckduckgo.com", "Load it again", "0", []], async () => [...await one("onItsWay"), await firefox.run(() => getComputedStyle(gURLBar.inputField).opacity), await foreign()]);
+    await sees("and when nobody answers, the start page doesn't come back on the way to the one that says so", 0, () => firefox.run(() => window.again));
+    await press(CMD, "l");
+    await sees("and the words are in the field for whoever clicks into it", ["1", "tide table monterey"], () => firefox.run(() => [getComputedStyle(gURLBar.inputField).opacity, gURLBar.value.slice(gURLBar.selectionStart, gURLBar.selectionEnd)]));
+    await press(CMD, "w");
+    await click(".our-page", "docs");
     await begin();
     await write(site("slow"));
     await sees("a new one has a name before it comes, and its place is at the end", [["location", "casting", "docs", "**127.0.0.1**"], "New page", ["", "127.0.0.1", "Stop"]], () => see("pages", "fresh", "onItsWay"));
@@ -319,7 +335,7 @@ try {
     await click(".our-page", "docs", 1);
     await sees("the middle button closes one", ["**location**", "casting"], () => one("pages"));
     await click(".our-plus", "", 2);
-    await sees("and the plus has it in its menu", ["New page", "", "docs"], async () => (await one("menu"))[0]);
+    await sees("and the plus has it in its menu, with the site that couldn't be reached", ["New page", "", "docs", "duckduckgo.com"], async () => (await one("menu"))[0]);
     await click(".our-menu menuitem", "docs");
     await sees("from where it comes back", ["location", "casting", "**docs**"], () => one("pages"));
     await pull([".our-page", "docs"], [".our-page", "location"]);
@@ -610,8 +626,15 @@ try {
     await sees("whoever allowed it can take it back at the lock", ["false", 0], () => firefox.run(opens => [document.querySelector(opens).getAttribute("aria-checked"), Services.perms.testPermissionFromPrincipal(gBrowser.contentPrincipal, "popup")], opens));
     await press(ESCAPE);
 
-    // --- other windows ------------------------------------------------------------------------------------------------------------------------------
     await go(site("docs"));
+    await onFront(() => navigator.geolocation.getCurrentPosition(() => {}));
+    await sees("one that wants to know where somebody is has to ask, and there is no way to Mozilla's help", [["Block", "Allow"], false], () => firefox.run(() => {
+        const question = document.querySelector("#notification-popup popupnotification"), all = selector => [...question?.querySelectorAll(selector) ?? []];
+        return [all("moz-button").filter(one => one.checkVisibility()).map(({ label }) => label), all(".popup-notification-learnmore-link").some(one => one.checkVisibility())];
+    }));
+    await press(ESCAPE);
+
+    // --- other windows ------------------------------------------------------------------------------------------------------------------------------
     await clickOnPage("button");
     await into("small");
     await sees("a small window has our line at the top, and no column", [3, "127.0.0.1", 0], () => firefox.run(() => [document.querySelectorAll(".our-corner .our-control").length, document.querySelector(".our-host").textContent, document.querySelectorAll(".our-side, .our-name, .our-plus, .our-share").length]));
