@@ -187,6 +187,10 @@ try {
     desktop.show("novel");
     firefox = await start(site("mail"));
     await sees("somebody starts it with a link, and sees that page and the project", ["mail*", "words"], async () => (await screen()).flatMap(([group, pages]) => group === "Novel" ? pages : [group]).map(name => name.replace(/^words\*$/, "words")).sort());
+    await sees("and that page is in the history", ["mail"], () => firefox.run(async () => {
+        const { here } = ChromeUtils.importESModule("resource://miracle/sync.mjs").Sync;
+        return (await here.visits.read("", null, 1)).map(({ title }) => title);
+    }));
     await sees("all others are there, asleep", ["Casting", "Location", "letter", "receipt"], async () => (await screen()).flatMap(([, , behind]) => behind).sort());
 
     // --- what somebody does on the phone ---------------------------------------------------------------------------------------

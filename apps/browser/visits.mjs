@@ -34,6 +34,18 @@ export class Visits {
                     await this.hear(event);
             });
         });
+        queue(() => this.before());
+    }
+    // Firefox tells of a visit only once, and the page that opens the browser is there before we are.
+    async before() {
+        const file = await PlacesUtils.promiseDBConnection(), start = Services.startup.getStartupInfo().process * 1000;
+        const found = await file.execute("SELECT url, title, hidden, visit_date / 1000 AS time, visit_type AS type FROM moz_historyvisits JOIN moz_places ON moz_places.id = place_id WHERE visit_date >= :start ORDER BY visit_date", { start });
+        for (const row of found) {
+            const [url, lastKnownTitle, hidden, visitTime, transitionType] = ["url", "title", "hidden", "time", "type"].map(name => row.getResultByName(name));
+            if (isWeb(url))
+                await this.visited({ url, lastKnownTitle, hidden, visitTime, transitionType });
+        }
+        tell();
     }
     // Firefox also tells of what we throw away ourselves. But it only names the page, and by then the
     // records already say which days are gone.
