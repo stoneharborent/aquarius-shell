@@ -1,0 +1,20 @@
+# An experiment, not part of the desktop: what do programs hear when one sector of a card's folder
+# can't be read any more? This branch goes away again.
+name: A dying card
+on:
+  push:
+    branches: [try/dying-card]
+permissions:
+  contents: read
+jobs:
+  look:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          sudo apt-get update -q > /dev/null
+          sudo apt-get install -qy exfatprogs dosfstools dmsetup gjs rsync "linux-modules-extra-$(uname -r)" > /dev/null
+          sudo modprobe exfat; sudo modprobe dm_mod
+          uname -r
+          sudo python3 -I dying/card.py
