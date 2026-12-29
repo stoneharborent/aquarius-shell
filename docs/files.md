@@ -175,6 +175,13 @@ There are two parts, and they talk to each other.
 
 That is why the window never stands still while something big is copied.
 
+**A drive that is asleep** needs up to ten seconds until it answers. Big ones stop turning when
+nobody has used them for a while, and one on the network can take even longer. Only the folder on
+that drive waits for it, and everything else goes on. Some parts of the system that the helper uses
+would make all of it wait, for example the one that tells what changes in a folder. So the helper
+knocks first (`knock()` in `folders.js`): it asks the drive for something small in a way that
+nobody has to wait for, and does the rest once it has answered.
+
 | File | What is in it |
 |---|---|
 | `files.qml` | Where the app starts, and its windows. Must be in the top folder, because Quickshell only finds files below the one it starts with. |
@@ -230,6 +237,7 @@ If something goes wrong, `qs log -p files.qml` shows what it said last.
 |---|---|---|
 | `node tests/files-tests.mjs` | The rules in `plan.js` | anywhere with Node |
 | `node tests/files-worker-tests.mjs /dev/shm` | The helper, with real files: copies that are stopped, cards that are pulled out, names that are taken | Linux with `gjs` |
+| `MIRACLE_DRIVES="ciopfs -o use_ino" node tests/files-worker-tests.mjs /dev/shm` | The same, and also a drive that falls asleep. `ciopfs` is a small program that pretends to be a drive, and it can be stopped. | the same, as root |
 | `node tests/files-cloud-tests.mjs`, and the same with `-jobs`, `-safe`, `-keep` and `-trash` before `-tests` | The helper with a Miracle Drive that is pretended (`tests/pretend-cloud.mjs`): what is shown, copying and moving what isn't here, what happens when it breaks off, bringing files here or letting them go, and throwing away and Undo. That last one runs a second time with `/dev/shm` behind it, on a disk where GNOME has no Trash | Linux with `gjs` |
 | `node tests/drive-plan-tests.mjs` | What the bar in Settings shows, and what fits | anywhere with Node |
 | `node tests/drive-helper-tests.mjs` | The switches in Settings, with the same pretended Miracle Drive | Linux with `gjs` |
@@ -247,6 +255,9 @@ If something goes wrong, `qs log -p files.qml` shows what it said last.
   clips open in Editor and scripts in Writer.
 - **A clip shows a small camera instead of a picture.** It is still being exported or
   copied there. The picture comes when that is done.
+- **A folder says "No answer yet. A drive may be waking up."** Give it ten seconds, and the files come
+  by themselves. If they still aren't there after a minute, and nothing is being copied to that drive,
+  unplug it and plug it in again.
 - **A clip in Miracle Drive has a small orange "!".** Then it can't be in your Drive, for example
   because of its name. Click it, and the right side says why. An orange arrow down means that
   there is no room for it on this computer.
@@ -265,6 +276,7 @@ If something goes wrong, `qs log -p files.qml` shows what it said last.
   clip was tried with clips made for the test, never with a real clip from the Nikon ZR or
   a RED.
 - **A real memory card.** Ejecting was tried with files that pretend to be drives.
+- **A real drive that is asleep.** That was tried with a program that pretends to be one.
 - **A real Mac.** So far it only ran without a graphics chip, on a screen that isn't there.
 
 ## Ideas for later

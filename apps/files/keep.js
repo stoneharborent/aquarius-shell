@@ -25,7 +25,7 @@ const wish = (files, keep) => Cloud.ask("POST", "/keep", { ids: files.filter(fil
 
 // --- a card ----------------------------------------------------------------------------------
 // `left` is what there still is to do. It can become more on the way, and that is added.
-const card = kind => ({ kind, left: 0, done: 0, began: now(), last: now(), told: "" });
+const card = kind => ({ kind, number: 0, word: "files", first: "", left: 0, done: 0, began: now(), last: now(), told: "" });
 function count(one, left) {
     one.done += Math.max(0, one.left - left);
     one.left = left;
@@ -49,7 +49,7 @@ export async function bring(files, opens = false) {
     try {
         await wish(files, true);
     } catch (error) {
-        refuse(files, error);
+        await refuse(files, error);
         return;
     }
     coming ??= Object.assign(card("fetch"), { files: new Map(), folders: new Map(), opens: new Map() });
@@ -76,7 +76,11 @@ export async function bring(files, opens = false) {
             look();
         });
     }
-    Object.assign(one, called([...one.files.keys()]));
+    // The answers can come before it is known what these are.
+    one.number = one.files.size;
+    Object.assign(one, await called([...one.files.keys()]));
+    if (one === coming)
+        look();
 }
 const markOf = (found, path) => found?.away.find(far => far.path === path)?.mark ?? found?.marks[GLib.path_get_basename(path)];
 function look() {
@@ -140,20 +144,20 @@ export async function stop(kind) {
 export async function letGo(files) {
     const paths = files.map(file => file.path);
     try {
-        say({ leaves: paths, ...called(paths), stays: (await wish(files, false)).stays });
+        say({ leaves: paths, ...await called(paths), stays: (await wish(files, false)).stays });
     } catch (error) {
-        refuse(files, error);
+        await refuse(files, error);
     }
 }
-function refuse(files, error) {
+async function refuse(files, error) {
     const paths = files.map(file => file.path);
-    say({ job: { id: "keep", kind: "keep", state: "done", to: "", all: 0, done: 0, ...called(paths), at: 0, name: "", wrong: [{ path: paths[0], why: error.status === 404 ? "gone" : "far" }], made: [], seconds: 0 } });
+    say({ job: { id: "keep", kind: "keep", state: "done", to: "", all: 0, done: 0, ...await called(paths), at: 0, name: "", wrong: [{ path: paths[0], why: error.status === 404 ? "gone" : "far" }], made: [], seconds: 0 } });
 }
 
 // --- from this computer -----------------------------------------------------------------------------
 // What is copied into Miracle Drive is safe when it is here, but only there it is on all devices.
 let going = null;
-function send(status) {
+async function send(status) {
     const { toSend, uploading } = status ?? {};
     if (!toSend || !Cloud.isConnected()) {
         if (going?.told)
@@ -161,16 +165,16 @@ function send(status) {
         going = null;
         return;
     }
-    going ??= card("send");
-    count(going, toSend.bytes);
-    Object.assign(going, uploading.length === toSend.files ? called(uploading.map(one => one.path)) : { number: toSend.files, word: "files", first: "" });
+    const one = going ??= card("send");
+    count(one, toSend.bytes);
+    Object.assign(one, uploading.length === toSend.files ? await called(uploading.map(file => file.path)) : { number: toSend.files, word: "files", first: "" });
     // Saving a script takes no time, and nobody has to hear of that.
-    if (now() - going.began > 2)
-        tell(going);
+    if (one === going && now() - one.began > 2)
+        tell(one);
 }
 Cloud.listen({
     status: status => {
         look();
-        send(status);
+        send(status).catch(complain);
     },
 });

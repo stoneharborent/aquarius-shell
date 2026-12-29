@@ -92,7 +92,7 @@ Item {
         }
     }
     Text {
-        visible: root.files.length === 0 && root.listing.ready
+        visible: root.files.length === 0 && (root.listing.ready || root.listing.wrong !== "")
         anchors { left: parent.left; right: parent.right; margins: 16; verticalCenter: parent.verticalCenter }
         horizontalAlignment: Text.AlignHCenter
         wrapMode: Text.Wrap

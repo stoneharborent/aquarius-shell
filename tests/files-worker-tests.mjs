@@ -9,7 +9,8 @@
 //   node tests/files-worker-tests.mjs /dev/shm
 //
 // The folder at the end is on another drive, for moving between two. It needs
-// gjs, dbus and gvfs (for the Trash). LOUD=1 shows what they all say, see files-try.mjs.
+// gjs, dbus and gvfs (for the Trash). LOUD=1 shows what they all say, see files-try.mjs. With
+// MIRACLE_DRIVES="ciopfs -o use_ino" (as root) there is also a drive that falls asleep.
 // =============================================================================
 import { spawn, spawnSync } from "node:child_process";
 import { randomBytes } from "node:crypto";
@@ -17,7 +18,7 @@ import fs from "node:fs";
 import { join } from "node:path";
 import { createInterface } from "node:readline";
 
-import { all, check, film, finish, hear, heard, helper, home, job, over, put, start, sum, tell, text } from "./files-try.mjs";
+import { all, check, film, finish, hear, heard, helper, home, job, over, put, root, start, sum, tell, text } from "./files-try.mjs";
 
 const other = process.argv[2] ? fs.mkdtempSync(join(process.argv[2], "miracle-files-")) : "";
 // What is thrown away on the other drive stays in a Trash there. If it is from here, it goes too.
@@ -238,8 +239,8 @@ await clash({ move: [card], to: home }, { how: "replace" }, { how: "both" });
 check("two folders become one, and the folders in them too", [all(day), text(join(day, "1.mov")), fs.existsSync(card)],
     [["1 2.mov", "1.mov", "2.mov", "more", "more/3.mov", "sound", "sound/1.wav", "sound/2.wav"], "old", false]);
 tell({ back: "undo" });
-await hear(over, "undo a move");
-check("and two again", [all(day), all(card)], [["1.mov", "sound", "sound/1.wav"], ["1.mov", "2.mov", "more", "more/3.mov", "sound", "sound/2.wav"]]);
+one = (await hear(over, "undo a move")).job;
+check("and two again, and that counts as one", [one.number, all(day), all(card)], [1, ["1.mov", "sound", "sound/1.wav"], ["1.mov", "2.mov", "more", "more/3.mov", "sound", "sound/2.wav"]]);
 
 // --- moving, names, the Trash ----------------------------------------------------------------------------
 one = await job({ move: [join(film, "Footage/Long 2.mov")], to: join(film, "Scripts") });
@@ -450,6 +451,52 @@ engine.kill();
 
 check("a quick look may take its time", await closing, "closing");
 check("but one that is stuck is ended", await Promise.race([stuck.gone, new Promise(late => setTimeout(late, 15000, "still there"))]), "SIGKILL");
+
+// --- a drive that is asleep ----------------------------------------------------------------------------------------------
+// A big one needs up to ten seconds to wake up. Only one that is a program of its own can do that
+// here, because that can be stopped. Until it goes on, whoever asks this drive hangs as well, so
+// nobody in here may do that.
+if (process.env.MIRACLE_DRIVES) {
+    const [program, ...how] = process.env.MIRACLE_DRIVES.split(" "), drive = join(home, "drives/t7"), store = join(home, "store");
+    const hold = how => spawnSync("pkill", [`-${how}`, "-f", `${program}.*${drive}`]), footage = join(drive, "film/footage"), named = list => list.files.map(file => file.name);
+    fs.mkdirSync(drive, { recursive: true });
+    put(join(store, "film/footage/tower.mov"));
+    spawnSync(program, [...how, store, drive]);
+    hold("STOP");
+    process.on("exit", () => spawnSync("umount", ["-l", drive]));
+
+    // Files is opened at that moment. The program that keeps the Trash looks for one on every drive.
+    const second = [], other = spawn("gjs", ["-m", join(root, "apps/files/worker.js")], { stdio: ["pipe", "pipe", "ignore"] });
+    createInterface({ input: other.stdout }).on("line", line => second.push(JSON.parse(line)));
+    const says = async fits => {
+        for (let n = 0; n < 50; n++, await still(100))
+            if (second.some(fits))
+                return second.find(fits);
+        return null;
+    };
+    other.stdin.write(`${JSON.stringify({ look: film })}\n`);
+    check("Files starts while a drive is asleep", [(await says(one => one.list === film))?.wrong, (await says(one => one.places))?.places.drives.map(one => [one.folder, one.size])], [undefined, [[drive, 0]]]);
+
+    const since = Date.now();
+    tell({ look: footage });
+    check("and the other folders don't wait for it", [(await job({ make: "Meanwhile", in: film, tag: 7 })).state, Date.now() - since < 1000], ["done", true]);
+    const slow = await hear(one => one.list === footage, "a word about it");
+    check("the window hears why there is nothing to see yet", [slow.files, slow.more, slow.wrong], [[], true, "slow"]);
+    hold("CONT");
+    check("once it is awake, everything is there", [named(await hear(one => one.list === footage && !one.more, "its files")), (await says(one => one.places?.drives[0]?.size > 0)) !== null], [["tower.mov"], true]);
+    other.stdin.end();
+
+    // It falls asleep again, and gets a file meanwhile. This one forgets after a second what it was told.
+    await still(1200);
+    hold("STOP");
+    heard.length = 0;
+    tell({ copy: [put(join(film, "hands.mov"), "hands")], to: footage });
+    tell({ make: "Meanwhile 2", in: film, tag: 8 });
+    check("nor does a new folder", (await hear(one => one.job?.kind === "make" && over(one), "the new folder")).job.state, "done");
+    hold("CONT");
+    check("and the copy arrives", [(await hear(one => one.job?.kind === "copy" && over(one), "the copy")).job.state, text(join(footage, "hands.mov"))], ["done", "hands"]);
+    tell({ leave: footage });
+}
 
 // --- the end ---------------------------------------------------------------------------------------------------------
 const left = join(home, ".local/state/miracleos/files-unfinished.json");

@@ -14,7 +14,7 @@ import GLib from "gi://GLib";
 import { changedOf, lengthOf, MOST, pictureOf, PLAIN, typeOf, wide } from "../pictures.js";
 import { complain, later, run, say, wait } from "../talk.js";
 import * as Cloud from "./cloud.js";
-import { awayAt, kindOf, places, plan } from "./folders.js";
+import { awayAt, fileOf, kindOf, knock, places, plan } from "./folders.js";
 
 let Exif = null;
 try {
@@ -56,6 +56,8 @@ async function next(line) {
     line.busy++;
     let picture = "", seconds = 0, again = false;
     try {
+        if (!file.id)
+            await knock(fileOf(file.real ?? path));
         const by = shownBy(file), kind = kindOf(by.from, by.type);
         try {
             picture = await pictureOf(by);
@@ -89,6 +91,8 @@ export async function large(file) {
         const one = looked;
         looked = null;
         try {
+            if (!one.id)
+                await knock(fileOf(one.real ?? one.path));
             const by = shownBy(one);
             say({ large: one.path, changed: one.changed, picture: PLAIN.test(by.type) && !by.id ? by.from : await pictureOf(by, wide) });
         } catch {
