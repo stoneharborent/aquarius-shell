@@ -154,6 +154,10 @@ What it promises:
   way, the newer one stays where it is, and Files tells you.
 - **"You can unplug it now" means it.** Files only says so when everything is written. If a
   copy is still running, or another app still uses the card, it tells you that instead.
+- **A card or a drive that is breaking** gives you everything that can still be read, and Files
+  names what can't. On some cards, clips can even vanish from a folder without any app hearing
+  of it. So after each copy, Files asks the system whether the drive had errors. If it had, Files
+  says so and takes nothing off it, also when you wanted to move things.
 - **A drive that was formatted on a Mac can only be read.** The system opens it that way,
   so you can copy from it, but nothing can be written on it. The right side says so when
   you click the drive. macOS itself, on the disk inside a Mac, isn't in the list at all.
@@ -181,6 +185,20 @@ that drive waits for it, and everything else goes on. Some parts of the system t
 would make all of it wait, for example the one that tells what changes in a folder. So the helper
 knocks first (`knock()` in `folders.js`): it asks the drive for something small in a way that
 nobody has to wait for, and does the rest once it has answered.
+
+**A card with a bad spot** has three ways to lose something without a word, and all of them were
+tried with a card that Linux pretends to have:
+
+1. What can't be asked about, GNOME's part for files (GLib) simply leaves out of the list. That can
+   be a whole folder with clips. So the helper reads the names a second time, and asks about each
+   one that is missing by itself (`everything()` in `folders.js`).
+2. On a card in the older format (FAT), Linux jumps over a part of a folder that can't be read. Of
+   300 clips, 16 weren't there any more, and `ls`, `cp` and `rsync` all said that everything was
+   fine. No app can see that. But the system writes down every error of a drive (`journalctl -k`), so
+   the helper looks there after each copy (`doubt()` in `jobs.js`). Only an account that may change
+   the system can read those notes. For anybody else, Files can't know.
+3. When a folder like that is moved, it looks empty in the end, and deleting it would delete the clips
+   that nobody saw. So nothing is taken off a drive that had errors.
 
 | File | What is in it |
 |---|---|
@@ -237,6 +255,8 @@ If something goes wrong, `qs log -p files.qml` shows what it said last.
 |---|---|---|
 | `node tests/files-tests.mjs` | The rules in `plan.js` | anywhere with Node |
 | `node tests/files-worker-tests.mjs /dev/shm` | The helper, with real files: copies that are stopped, cards that are pulled out, names that are taken | Linux with `gjs` |
+| `node tests/files-dying-tests.mjs /dev/shm` | A card or a drive that is dying, with pretended errors, and names that can't be opened | Linux with `gjs` |
+| `node tests/files-card-tests.mjs` | The same with a card reader that Linux itself pretends to have, and a card with a bad spot | on GitHub, "Mac engine". It needs `sudo` and the module `scsi_debug` |
 | `MIRACLE_DRIVES="ciopfs -o use_ino" node tests/files-worker-tests.mjs /dev/shm` | The same, and also a drive that falls asleep. `ciopfs` is a small program that pretends to be a drive, and it can be stopped. | the same, as root |
 | `node tests/files-cloud-tests.mjs`, and the same with `-jobs`, `-safe`, `-keep` and `-trash` before `-tests` | The helper with a Miracle Drive that is pretended (`tests/pretend-cloud.mjs`): what is shown, copying and moving what isn't here, what happens when it breaks off, bringing files here or letting them go, and throwing away and Undo. That last one runs a second time with `/dev/shm` behind it, on a disk where GNOME has no Trash | Linux with `gjs` |
 | `node tests/drive-plan-tests.mjs` | What the bar in Settings shows, and what fits | anywhere with Node |
@@ -258,6 +278,13 @@ If something goes wrong, `qs log -p files.qml` shows what it said last.
 - **A folder says "No answer yet. A drive may be waking up."** Give it ten seconds, and the files come
   by themselves. If they still aren't there after a minute, and nothing is being copied to that drive,
   unplug it and plug it in again.
+- **"… may be breaking."** The card or the drive had errors since you plugged it in, so the copy may lack
+  something without anybody knowing what. Don't erase it. Unplug it, plug it in again with another cable
+  or card reader, and copy it once more: skip what is there already. If it says so again, copy what
+  matters, and don't use that card or drive any more.
+- **"A name like that can't be opened on this computer."** Its name ends with a dot, like "Vol. 1.", and
+  it is on a drive from a Mac or from Windows. Linux leaves out that dot and then finds nothing. Plug
+  the drive into the Mac once, and give it a name without the dot at the end.
 - **A clip in Miracle Drive has a small orange "!".** Then it can't be in your Drive, for example
   because of its name. Click it, and the right side says why. An orange arrow down means that
   there is no room for it on this computer.
@@ -275,7 +302,8 @@ If something goes wrong, `qs log -p files.qml` shows what it said last.
 - **A real camera.** What Files says about the camera, the frame rate and the pieces of a
   clip was tried with clips made for the test, never with a real clip from the Nikon ZR or
   a RED.
-- **A real memory card.** Ejecting was tried with files that pretend to be drives.
+- **A real memory card.** Ejecting was tried with files that pretend to be drives, and a bad spot
+  with a card reader that Linux pretends to have.
 - **A real drive that is asleep.** That was tried with a program that pretends to be one.
 - **A real Mac.** So far it only ran without a graphics chip, on a screen that isn't there.
 

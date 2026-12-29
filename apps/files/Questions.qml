@@ -161,24 +161,37 @@ Scope {
     }
 
     function sayWrong(job: var): void {
-        const whole = job.wrong.find(one => ["full", "unplugged"].includes(one.why)), to = job.to ? Plan.nameOf(job.to) : "";
+        const whole = job.wrong.find(one => ["full", "unplugged", "spoiled"].includes(one.why)), to = job.to ? Plan.nameOf(job.to) : "";
+        const breaking = job.wrong.find(one => one.why === "errors");
         if (job.kind === "fetch" && job.wrong[0].why === "noRoom")
             root.tell(qsTr("There isn't enough room for %1").arg(Words.many(job.wrong.length, job.wrong.length === job.number ? job.word : "things")),
                 qsTr("This computer needs %1 more. As soon as there is room, the rest comes by itself.").arg(Plan.sizeText(job.need)));
         else if (whole && whole.why === "full")
             root.tell(qsTr("There isn't enough room on %1").arg(to), job.need ? qsTr("It needs %1 more. Nothing was copied.").arg(Plan.sizeText(job.need)) : qsTr("What fitted is there. Nothing half was left behind."));
+        else if (whole && whole.why === "spoiled")
+            root.tell(qsTr("The drive with “%1” may be breaking").arg(Plan.nameOf(whole.path)), qsTr("Not everything could be saved on it, so don't rely on what is new there. Everything is still where it was."));
         else if (whole)
             root.tell(qsTr("%1 was unplugged").arg(job.pulled ? job.pulled.name : to), job.pulled && !job.pulled.to ? qsTr("What had arrived is safe in %1. The rest is still on it.").arg(to)
                 : qsTr("What had arrived is safe there. Everything else is still where it was."));
+        else if (breaking)
+            root.sayBreaking(job, breaking.name || "");
         else if (job.kind === "undo" || job.kind === "redo")
             root.tell(qsTr("Not all of it could be undone"), root.reasons(job.wrong));
         else
             root.tell(job.wrong.length === 1 ? qsTr("“%1” stayed where it is").arg(Plan.nameOf(job.wrong[0].path)) : qsTr("%1 stayed where they are").arg(Words.many(job.wrong.length, "things")), root.reasons(job.wrong));
     }
+    // A drive had errors while something was copied from it. The one in the computer has no name.
+    function sayBreaking(job: var, name: string): void {
+        const others = job.wrong.filter(one => one.why !== "errors"), text = [qsTr("There were errors while it was being read, so files may be missing in the copy without anybody knowing which."),
+            job.kind === "copy" ? "" : qsTr("Nothing was taken off it."),
+            name === "" ? qsTr("Best keep a second copy of everything that matters to you on another drive.")
+                : qsTr("Don't erase it yet. Plug it in once more, best with another cable or card reader, and copy it again. You can skip what is there already.")].filter(part => part !== "").join(" ");
+        root.tell(name === "" ? qsTr("The disk of this computer may be breaking") : qsTr("“%1” may be breaking").arg(name), others.length > 0 ? `${root.lines(others)}\n\n${text}` : text);
+    }
     function reasons(wrong: var): string {
-        if (wrong.length === 1)
-            return qsTr("Because %1.").arg(Words.why(wrong[0].why));
-        const lines = wrong.slice(0, 4).map(one => qsTr("“%1”: %2").arg(Plan.nameOf(one.path)).arg(Words.why(one.why)));
-        return lines.concat(wrong.length > 4 ? [qsTr("and %1 more").arg(wrong.length - 4)] : []).join("\n");
+        return wrong.length === 1 ? qsTr("Because %1.").arg(Words.why(wrong[0].why)) : root.lines(wrong);
+    }
+    function lines(wrong: var): string {
+        return wrong.slice(0, 4).map(one => qsTr("“%1”: %2").arg(Plan.nameOf(one.path)).arg(Words.why(one.why))).concat(wrong.length > 4 ? [qsTr("and %1 more").arg(wrong.length - 4)] : []).join("\n");
     }
 }

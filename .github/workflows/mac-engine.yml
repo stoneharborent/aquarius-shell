@@ -57,6 +57,28 @@ jobs:
           print("passes=" + json.dumps([one for one in every if one["key"] in wanted]))
           PY
 
+  # Files and a camera card with a bad spot. Linux itself pretends the card reader, and for that
+  # it has to be a whole computer. So this one is not in the Mac image, and takes a minute.
+  card:
+    needs: pick
+    if: contains(needs.pick.outputs.passes, 'miracle-apps')
+    name: Files and a camera card with a bad spot
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Get the code
+        uses: actions/checkout@v4
+
+      - name: Copy from it, and move
+        run: |
+          if ! modinfo scsi_debug vfat exfat > /dev/null; then
+            echo "::warning::GitHub's computers can't pretend a card reader any more, so this wasn't tried."
+            exit 0
+          fi
+          sudo apt-get update -q > /dev/null
+          sudo apt-get install -qy dbus dosfstools exfatprogs gjs gvfs gvfs-daemons > /dev/null
+          LOUD=1 node tests/files-card-tests.mjs
+
   trial:
     needs: pick
     name: ${{ matrix.name }}
