@@ -15,7 +15,7 @@ import { spawn, spawnSync } from "node:child_process";
 import fs from "node:fs";
 import { dirname, join } from "node:path";
 import { createInterface } from "node:readline";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 // First everything gets a home and a D-Bus of its own.
@@ -62,8 +62,18 @@ fs.writeFileSync(join(home, ".config/user-dirs.dirs"), 'XDG_VIDEOS_DIR="$HOME/Vi
 // --- the helper, and what it says ------------------------------------------------------
 const heard = [];
 let waiting = null, errors = "";
+// It says each time it reads the description of a door on D-Bus. That is for the check at the end.
+const counting = join(process.env.MIRACLE_TRY, "counting.js");
+fs.writeFileSync(counting, `import Gio from "gi://Gio";
+const read = Gio.DBusNodeInfo.new_for_xml;
+Gio.DBusNodeInfo.new_for_xml = text => {
+    printerr("a description");
+    return read(text);
+};
+await import("${pathToFileURL(join(root, "miracle/files.js"))}");
+`);
 // It opens /dev/stdin and /dev/stdout, and that only works with real pipes.
-const helper = spawn("bash", ["-c", 'set -o pipefail; cat | gjs -m "$0" | cat', join(root, "miracle/files.js")], { stdio: ["pipe", "pipe", "pipe"] });
+const helper = spawn("bash", ["-c", 'set -o pipefail; cat | gjs -m "$0" | cat', counting], { stdio: ["pipe", "pipe", "pipe"] });
 helper.stderr.on("data", text => errors += text);
 createInterface({ input: helper.stdout }).on("line", line => {
     heard.push(JSON.parse(line));
@@ -223,6 +233,10 @@ if (process.env.MIRACLE_DRIVES) {
 // --- the end ------------------------------------------------------------------------------------------
 helper.stdin.end();
 check("it ends by itself", await new Promise(end => helper.on("exit", end)), 0);
+// GLib never forgets a description that it was told about. If one is read for every question,
+// a new one lands sooner or later where an old one was, and nobody finds its "Close" any more.
+// Then a question stays on the screen although its app is gone: 13 times in 5,000.
+check("however many apps ask, it reads its two descriptions once", errors.split("a description\n").length - 1, 2);
 if (failed)
     console.log(errors);
 console.log(`  ${done - failed} of ${done} checks on miracle/files.js passed`);

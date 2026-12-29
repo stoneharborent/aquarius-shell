@@ -40,7 +40,9 @@ const ASKS = ["OpenFile", "SaveFile", "SaveFiles"].map(name => `<method name="${
     <arg type="o" direction="in"/><arg type="s" direction="in"/><arg type="s" direction="in"/><arg type="s" direction="in"/>
     <arg type="a{sv}" direction="in"/><arg type="u" direction="out"/><arg type="a{sv}" direction="out"/></method>`).join("");
 const DOOR = `<node><interface name="org.freedesktop.impl.portal.FileChooser">${ASKS}</interface></node>`;
-const REQUEST = '<node><interface name="org.freedesktop.impl.portal.Request"><method name="Close"/></interface></node>';
+// Read once and kept. GLib remembers a description by its place in memory and never forgets
+// it, so a new one in the place of an old one that is gone can lose its "Close".
+const REQUEST = Gio.DBusInterfaceInfo.new_for_xml('<node><interface name="org.freedesktop.impl.portal.Request"><method name="Close"/></interface></node>');
 const MOST = 600;                       // files shown of one folder
 
 const here = Gio.File.new_for_uri(import.meta.url).get_parent();

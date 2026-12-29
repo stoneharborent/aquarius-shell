@@ -18,7 +18,8 @@ import Meta from 'gi://Meta';
 import Shell from 'gi://Shell';
 
 const PATH = '/io/github/stoneharborent/Miracle/Pictures';
-const PLACE = `
+// Read once and kept, although this door is made anew after every unlocking. Why: miracle/files.js.
+const PLACE = Gio.DBusInterfaceInfo.new_for_xml(`
 <node>
   <interface name="io.github.stoneharborent.Miracle.Pictures">
     <method name="Windows"><arg type="s" direction="out" name="windows"/></method>
@@ -30,7 +31,7 @@ const PLACE = `
       <arg type="ai" direction="in" name="area"/>
     </method>
   </interface>
-</node>`;
+</node>`);
 
 const later = (object, method, ...args) => new Promise((done, failed) =>
     object[method](...args, (_source, result) => {
