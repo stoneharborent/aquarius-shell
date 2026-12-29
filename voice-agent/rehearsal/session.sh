@@ -20,8 +20,12 @@ say() { echo ""; echo "== $*"; }
 ok()  { echo "  OK    $*"; }
 bad() { echo "  FAIL  $*"; failures=$((failures + 1)); }
 root() { podman exec -i mac "$@"; }
+# What every app needs on a computer without a graphics chip, whoever starts it. Qt takes a window for hidden when the
+# engine needs longer than a tenth of a second for its picture, and paints all of it again as soon as it is seen. There each
+# picture takes that long. So an app without the last one never stops painting, and the engine has no quiet moment any more.
+slow=(LIBGL_ALWAYS_SOFTWARE=1 GSK_RENDERER=cairo QT_WAYLAND_FRAME_CALLBACK_TIMEOUT=0)
 me() {
-    podman exec -i --user tester -w "${home}" -e HOME="${home}" -e LANG=en_US.UTF-8 -e WAYLAND_DISPLAY=wayland-0 \
+    podman exec -i --user tester -w "${home}" "${slow[@]/#/--env=}" -e HOME="${home}" -e LANG=en_US.UTF-8 -e WAYLAND_DISPLAY=wayland-0 \
         -e XDG_RUNTIME_DIR="/run/user/${id}" -e DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/${id}/bus" \
         -e DCONF_PROFILE=miracleos -e XDG_SESSION_TYPE=wayland -e XDG_CURRENT_DESKTOP="${names:-}" mac "$@"
 }
@@ -64,10 +68,11 @@ start() {
             /usr/share/dbus-1/services/org.gnome.Shell.Notifications.service
         root bash /desktop/session/miracleos/install.sh /desktop || return 1
     fi
+    printf '%s\n' "${slow[@]}" | root sh -c 'mkdir -p /etc/environment.d && cat > /etc/environment.d/90-pretend.conf'
     # shellcheck disable=SC2154  # whoever sources this may set it
     root env screen="${screen:-1204x753}" bash -s <<'IN'
 id tester > /dev/null 2>&1 || useradd --create-home tester
-mkdir -p /etc/systemd/user/org.gnome.Shell@.service.d /etc/environment.d
+mkdir -p /etc/systemd/user/org.gnome.Shell@.service.d
 cat > /etc/systemd/user/org.gnome.Shell@.service.d/pretend.conf <<'UNIT'
 [Service]
 ExecStart=
@@ -75,11 +80,6 @@ ExecStart=/usr/bin/gnome-shell --mode=%i --headless --virtual-monitor SCREEN
 TimeoutStartSec=120
 UNIT
 sed -i "s/SCREEN/${screen}/" /etc/systemd/user/org.gnome.Shell@.service.d/pretend.conf
-cat > /etc/environment.d/90-pretend.conf <<'ENV'
-LIBGL_ALWAYS_SOFTWARE=1
-GSK_RENDERER=cairo
-QT_WAYLAND_FRAME_CALLBACK_TIMEOUT=0
-ENV
 cat > /etc/systemd/system/pretend-login@.service <<'UNIT'
 [Service]
 User=tester
