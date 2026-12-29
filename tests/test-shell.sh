@@ -1433,6 +1433,12 @@ else
     fail "GTK button placement stopped following the one desktop switch"
 fi
 
+if PYTHONDONTWRITEBYTECODE=1 python3 tests/test-browser-words.py; then
+    pass "a new Firefox loses none of its words under the browser's own"
+else
+    fail "the browser would lose words after an update of Firefox"
+fi
+
 # ------------------------------------------------------------------------------
 echo ""
 echo "=== 16. no machine-specific paths in the session files ==="
@@ -1797,6 +1803,12 @@ if command -v node > /dev/null 2>&1; then
         pass "Files knows its way: order, choosing, names, and what a clip says"
     else
         fail "Files would show or do something wrong (listed above)."
+    fi
+
+    if node tests/browser-tests.mjs; then
+        pass "the browser and the phone end up with the same, and it speaks and draws like our other apps"
+    else
+        fail "the browser would mix up what it shares with the phone or the desktop (listed above)."
     fi
 
     # The part of Files that copies and throws away, with real files. It needs what GNOME
@@ -5196,6 +5208,18 @@ then
 else
     fail "the new desktop is missing something (listed above)."
 fi
+
+# What gets a place of its own among the running programs must not go on listening for the
+# memory of the place it came from. When that one is gone, a core stays busy with it. Seen on
+# the Mac image on December 29, 2026: the helper of Files, after "Show in folder".
+while IFS= read -r aq_file; do
+    if grep -q 'unset MEMORY_PRESSURE_WATCH MEMORY_PRESSURE_WRITE' "${aq_file}"; then
+        pass "${aq_file} lets an app listen for its own memory"
+    else
+        fail "${aq_file} hands MEMORY_PRESSURE_WATCH on to an app with a place of its own." \
+             "Unset it before systemd-run, as session/gnome/miracleos-files does."
+    fi
+done < <(grep -rl -e '--user --scope' session miracle apps)
 
 # ------------------------------------------------------------------------------
 echo ""

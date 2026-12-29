@@ -42,7 +42,8 @@ jobs:
               {"name": "The new MiracleOS desktop, the first start and the notch (Mac image)", "key": "miracle-first", "passes": "miracle-first"},
               {"name": "The new MiracleOS desktop, Settings (Mac image)", "key": "miracle-settings", "passes": "miracle-settings"},
               {"name": "The new MiracleOS desktop, a project on each of two screens (Mac image)", "key": "miracle-screens", "passes": "miracle-screens"},
-              {"name": "The new MiracleOS desktop, our own apps (Mac image)", "key": "miracle-apps", "passes": "miracle-apps"}
+              {"name": "The new MiracleOS desktop, our own apps (Mac image)", "key": "miracle-apps", "passes": "miracle-apps"},
+              {"name": "The new MiracleOS desktop, our own browser (Mac image)", "key": "miracle-browser", "passes": "miracle-browser"}
             ]
         run: |
           python3 - >> "${GITHUB_OUTPUT}" <<'PY'

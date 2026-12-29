@@ -115,8 +115,13 @@ check("the same with an older one", await look("", { peek: wide, stays: true, ta
 // It asks for a program and doesn't start one itself: they would all go down together.
 async function opening(id, line) {
     const entry = put(join(process.env.XDG_DATA_HOME, "applications", `${id}.desktop`), `[Desktop Entry]\nType=Application\nName=Player\nExec=${line}\n`);
-    tell({ open: [wide, join(film, "Exports/Trailer.mp4")], app: `${id}.desktop` });
-    const said = await hear(one => one.start || one.closed, `what opens it with ${id}`);
+    let said = {};
+    // A busy computer hears of a new app a moment later.
+    for (let tries = 0; tries < 20 && !said.start; tries++) {
+        await new Promise(next => setTimeout(next, tries === 0 ? 0 : 200));
+        tell({ open: [wide, join(film, "Exports/Trailer.mp4")], app: `${id}.desktop` });
+        said = await hear(one => one.start || one.closed, `what opens it with ${id}`);
+    }
     return [said.app, said.start.map(word => word === entry ? "its icon" : word.replace(film, ""))];
 }
 check("two clips and one app", await opening("some-player", "true %F"), ["some-player", ["gio", "launch", "its icon", "/Footage/Tower, wide.mov", "/Exports/Trailer.mp4"]]);
