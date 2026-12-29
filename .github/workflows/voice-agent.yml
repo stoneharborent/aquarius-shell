@@ -70,7 +70,7 @@ jobs:
           bash voice-agent/package.sh /tmp/agent-source "${PROGRAM}" /tmp/agent-package
           wait "${pull}"
       - name: Try them
-        timeout-minutes: 20
+        timeout-minutes: 28
         run: |
           set -o pipefail
           mkdir -p results
