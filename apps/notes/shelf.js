@@ -49,8 +49,10 @@ export class Shelf {
     // Gives [[from, to]] for those that only got another name.
     async look() {
         const before = new Map([...this.here.notes].map(([name, one]) => [name, one.print])), { changed, gone } = await this.here.look(), moved = [];
-        for (const name of changed)
+        for (const name of changed) {
             this.known.delete(name);
+            this.isHere(name);
+        }
         for (const old of gone) {
             const now = changed.filter(name => !before.has(name) && this.here.notes.get(name)?.print === before.get(old));
             if (now.length === 1) {
@@ -60,6 +62,11 @@ export class Shelf {
             this.known.delete(old);
         }
         return moved;
+    }
+    // Whatever happened to one of this name before.
+    isHere(name) {
+        this.thrown.delete(name);
+        this.renamed.delete(name);
     }
     // What we know about one: see about() in note.js. `ours` says that its file is called like
     // its first words, so it gets another name when they change.
@@ -121,7 +128,10 @@ export class Shelf {
     // Writes what somebody typed. `was` is the print of the note they had before them. Gives
     // { name, print, text, twin }: `text` if it is another one now, because somebody else
     // changed it as well, and `twin` is the note with their words, if one can't hold both.
-    async keep(name, words, was) {
+    keep(name, words, was) {
+        return Disk.inPeace(() => this.keepNow(name, words, was));
+    }
+    async keepNow(name, words, was) {
         let to = this.nowOf(name);
         const now = await Disk.read(this.path(to));
         if (!now && this.thrown.has(to))
@@ -143,13 +153,16 @@ export class Shelf {
             else
                 to = join(folderOf(to), await Disk.create(join(this.folder, folderOf(to)), nameOf(to), text));
         }
-        const { print } = await this.wrote(to);
-        return { name: to, print, twin, ...text !== words && { text } };
+        // What is in the file now counts, so its words belong to its print.
+        const one = await this.wrote(to);
+        return { name: to, print: one.print, twin, ...one.text !== words && { text: one.text } };
     }
     async wrote(name) {
         const one = await this.again(name);
+        if (!one)
+            throw new Disk.Late(`somebody else has just taken ${name} away`);
         remember(one);
-        this.thrown.delete(name);
+        this.isHere(name);
         this.couch?.isBack(name);
         this.couch?.soon();
         return one;
@@ -159,9 +172,16 @@ export class Shelf {
         const facts = note.about(words, "", Disk.kindOf), first = facts.title || facts.first, stem = first === "" ? moment : note.nameFor(first);
         const name = await Disk.create(this.folder, `${stem}.md`, words), { print } = await this.wrote(name);
         this.known.delete(name);
-        this.renamed.delete(name);
         this.about(name);
         return { name, print };
+    }
+    // A note that has exactly these words, if they are any: { name, print }.
+    same(words) {
+        const [name, one] = words?.trim() ? [...this.here.notes].find(([, one]) => one.text === words) ?? [] : [];
+        if (!one)
+            return undefined;
+        remember(one);
+        return { name, print: one.print };
     }
     // Somebody has left a note. If its file was called like its first words, and they are others
     // now, it gets a new name. Not if another note has a link to it.
@@ -181,24 +201,25 @@ export class Shelf {
         this.here.notes.delete(from);
         this.known.delete(from);
         this.renamed.set(from, to);
-        this.renamed.delete(to);
         await this.wrote(to);
-        for (const { from: other, isIt } of others) {
-            const old = await Disk.read(this.path(other)), stem = note.stemOf(to);
-            const text = note.relink(old.text, (target, wiki) => !isIt(target, wiki) ? undefined : wiki ? join(folderOf(target), stem) : join(folderOf(target), `${stem}.md`));
-            if (text === old.text)
-                continue;
-            await this.couch?.before(other, old);
-            await Disk.write(this.path(other), text, old, old.changed);
-            await this.wrote(other);
-        }
+        const stem = note.stemOf(to);
+        for (const { from: other, isIt } of others)
+            await Disk.inPeace(() => this.relink(other, (target, wiki) => !isIt(target, wiki) ? undefined : wiki ? join(folderOf(target), stem) : join(folderOf(target), `${stem}.md`)));
         return [from, to];
     }
-    // Gives what is needed to bring them back.
+    async relink(name, change) {
+        const old = await Disk.read(this.path(name)), text = old ? note.relink(old.text, change) : "";
+        if (!old || text === old.text)
+            return;
+        await this.couch?.before(name, old);
+        await Disk.write(this.path(name), text, old, old.changed);
+        await this.wrote(name);
+    }
+    // Gives what is needed to bring them back, and `asked` is what each was called just now.
     async bin(names) {
         const out = [];
-        for (const name of names.map(one => this.nowOf(one))) {
-            const one = await Disk.read(this.path(name));
+        for (const asked of names) {
+            const name = this.nowOf(asked), one = await Disk.read(this.path(name));
             if (!one)
                 continue;
             const isSafe = await this.couch?.goes(name, one);
@@ -207,7 +228,7 @@ export class Shelf {
             this.here.notes.delete(name);
             this.known.delete(name);
             this.thrown.add(name);
-            out.push({ name, ...one });
+            out.push({ name, asked, ...one });
             this.couch?.soon();
         }
         return out;

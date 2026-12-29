@@ -55,6 +55,38 @@ check("nobody knows how it was before, but one of them has all of the other", [b
 check("and if not, both stay", [b.together(undefined, "a\nb", "a\nc"), b.together(before, before.replace("Lens", "x"), before.replace("Lens", "y"))], [null, null]);
 check("a note that was emptied doesn't win", b.together("a\n", "", "a\nb\n"), "a\nb\n");
 
+// --- a note, and the field that somebody types it in ------------------------------------------------
+check("what a field shows", b.shown("a\u00a0b\r\nc\rd\u2028e"), "a b\nc\nd\ne");
+check("a word is typed, and the rest stays as it was", b.typed("Tower\u00a0Bridge\r\nat\u00a0night\r\n", "Tower Bridge\nlate at night\n"), "Tower\u00a0Bridge\r\nlate at\u00a0night\r\n");
+check("two lines become one", b.typed("a\r\nb\u00a0c", "ab c"), "ab\u00a0c");
+check("only looking changes nothing", b.typed("\ufeffa\u00a0\u2029\r", b.shown("\ufeffa\u00a0\u2029\r")), "\ufeffa\u00a0\u2029\r");
+const signs = ["a", "b", " ", "\u00a0", "\n", "\r\n", "\r", "\u2028", "\u{1f600}", "\u{1f601}", "e\u0301", "\t"], some = most => Array.from({ length: dice(most) }, () => signs[dice(signs.length)]).join("");
+const doneTo = (text, all) => all.reduce((now, { at, cut, put }) => now.slice(0, at) + put + now.slice(at + cut), text);
+const isHalf = text => /^[\udc00-\udfff]|[\ud800-\udbff]$/.test(text);
+let good = 0, shows = 0, whole = 0, stays = 0;
+for (let turn = 0; turn < 3000; turn++) {
+    // Something is typed in the middle of it. What comes before and after that stays letter for letter.
+    const first = `${some(9)}x`, last = `y${some(9)}`, now = b.shown(`${first}${some(4)}${last}`), words = b.typed(`${first}${some(4)}${last}`, now);
+    good += b.shown(words) === now && words.startsWith(first) && words.endsWith(last);
+    // Anywhere in it, also between two signs that end a line.
+    const old = some(20), field = b.shown(old), place = dice(field.length + 1), other = field.slice(0, place) + b.shown(some(4)) + field.slice(place + dice(3));
+    shows += b.shown(b.typed(old, other)) === other;
+    // And somebody else's words arrive in the field.
+    const from = b.shown(some(30)), to = b.shown(some(30)), all = b.steps(from, to);
+    whole += doneTo(from, all) === to && all.every(({ at, cut, put }) => ![put, from.slice(at, at + cut), from.slice(at + cut)].some(isHalf));
+    // The cursor is in a line that both have, and something new comes above and below it.
+    const above = b.shown(some(9)), below = b.shown(some(9)), new1 = b.shown(some(9)), new2 = b.shown(some(9)), line = `the line with the cursor ${turn}`;
+    let cursor = above.length + 1 + dice(line.length + 1);
+    const wanted = cursor - above.length + new1.length;
+    for (const { at, cut, put } of b.steps(`${above}\n${line}\n${below}`, `${new1}\n${line}\n${new2}`))
+        cursor = cursor >= at + cut ? cursor - cut + put.length : Math.min(cursor, at);
+    stays += cursor === wanted;
+}
+check("3,000 times the signs that nobody touched are the same", good, 3000);
+check("3,000 times the note says what the field shows", shows, 3000);
+check("3,000 times the field gets all of the new words, and no sign in two halves", whole, 3000);
+check("3,000 times the cursor stays where somebody is typing", stays, 3000);
+
 // --- two folders ----------------------------------------------------------------------------------
 const ways = (had, mine, theirs, gone = []) => b.between(had, mine, theirs, gone).map(one => `${one.way} ${one.name}`).join(", ");
 check("nothing has changed", ways({ a: 1 }, { a: 1 }, { a: 1 }), "same a");

@@ -46,7 +46,7 @@ const silent = new Promise(next => {
 });
 
 // --- the usual way ---------------------------------------------------------------------------------
-start(undefined, hum);
+start(undefined, { env: hum });
 await fresh();
 let talk = await record("film", 1.2);
 check("it says how loud it is", isAbout(talk.said.loud, 0.78, 0.02), true);
@@ -110,12 +110,12 @@ check("the window goes away in the middle of it", await end(), [0, []]);
 const shown = path => /!\[\]\((Media\/.*?)\)/.exec(text(path) ?? "")?.[1] ?? "";
 const inCut = decodeURIComponent(shown(join(cut, "Notes/One lamp.md")));
 check("then it is in its note", [text(join(cut, "Notes/One lamp.md")).replace(shown(join(cut, "Notes/One lamp.md")), "X"), secondsOf(join(cut, "Notes", inCut)) > 0.5], ["One lamp\r\n\r\nand a chair\r\n\r\n![](X)\r\n", true]);
-start(undefined, hum);
+start(undefined, { env: hum });
 await fresh();
 let before = notesIn("talk");
 await record("talk", 0.6);
 await end();
-start(undefined, hum);
+start(undefined, { env: hum });
 await fresh();
 check("or in one of its own", [notesIn("talk").length - before.length, /^\d{4}-\d\d-\d\d \d\d\.\d\d\.md$/.test(notesIn("talk")[0]), secondsOf(known.get(`talk/${notesIn("talk")[0]}`).audios[0].path) > 0.5], [1, true, true]);
 
@@ -127,7 +127,7 @@ const childrenOf = number => fs.readdirSync("/proc").filter(one => /^\d+$/.test(
 await record("film", 0.6);
 helper.kill("SIGKILL");
 await died();
-start(["cut"], hum);
+start(["cut"], { env: hum });
 await record(lamp, 2.4);
 for (const child of childrenOf(helper.pid))
     process.kill(Number(child), "SIGKILL");
@@ -140,7 +140,7 @@ put(join(talks, "00000002/to.json"), JSON.stringify({ to: "cut", moment: "2026-1
 fs.truncateSync(put(join(talks, "00000002/Voice 2026-12-01 11.00.m4a")), 210 * 1000 * 1000);
 fs.mkdirSync(join(talks, "00000003"));
 before = [notesIn("film"), notesIn("cut")];
-start(undefined, hum);
+start(undefined, { env: hum });
 const saved = [];
 for (let n = 0; n < 4; n++)
     saved.push((await hear(one => one.rescued, "a recording from the last time", 20000)).rescued);
@@ -154,12 +154,12 @@ check("nothing is left behind", fs.readdirSync(talks), []);
 await end();
 
 // --- a microphone that isn't there, or goes away ------------------------------------------------------------------
-start([""], { MIRACLE_MICROPHONE: "audiotestsrc is-live=true num-buffers=0" });
+start([""], { env: { MIRACLE_MICROPHONE: "audiotestsrc is-live=true num-buffers=0" } });
 tell({ record: "", tag: "none" });
 check("no microphone", await hear(one => one.tag === "none", "what is wrong"), { wrong: "record", why: "none", on: "", tag: "none" });
 check("leaves nothing behind", fs.readdirSync(talks), []);
 await end();
-start([""], { MIRACLE_MICROPHONE: "audiotestsrc is-live=true num-buffers=40 volume=0.3" });
+start([""], { env: { MIRACLE_MICROPHONE: "audiotestsrc is-live=true num-buffers=40 volume=0.3" } });
 tell({ record: "", tag: "gone" });
 sound = await hear(one => one.recorded, "the end of what it heard");
 check("one that is pulled out: what it heard is saved", [sound.why, isAbout(secondsOf(sound.recorded.path), 40 * 1024 / 44100, 0.15)], ["gone", true]);
@@ -176,7 +176,7 @@ if (program("mount", "-t", "tmpfs", "-o", "size=3m", "card", card).status === 0)
     saveProjects();
     put(join(talks, "00000004/to.json"), JSON.stringify({ to: "shoot", moment: "2026-12-01 12.00" }));
     fs.truncateSync(put(join(talks, "00000004/Voice 2026-12-01 12.00.m4a")), 21 * 1000 * 1000);
-    start(["shoot"], hum);
+    start(["shoot"], { env: hum });
     const note = (await hear(one => one.rescued, "a recording for a full drive", 20000)).rescued;
     await fresh();
     check("on a full drive it waits here, and its note knows where it is", [note, known.get(note).audios[0].path.startsWith(copies), fs.statSync(known.get(note).audios[0].path).size, all(card).filter(one => !one.endsWith(".md"))], ["shoot/2026-12-01 12.00.md", true, 21 * 1000 * 1000, []]);

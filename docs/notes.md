@@ -27,16 +27,19 @@ any other text editor, on any computer. Nothing about it is secret, and nothing 
 
 ## What it promises about your words
 
+- **You never have to save.** What you type goes into the note as soon as you rest for a moment, and
+  at the latest after three seconds. If the computer goes off, at most the last six seconds are gone.
 - **You can write on the couch.** If the project is on a drive, this computer keeps a copy of its
   notes. Without the drive you can read, change, add and throw away. As soon as you plug it in,
   both sides are the same again.
 - **Two people, or two computers, can write in the same note.** If they changed different lines, both
   changes are in it. If they changed the same line, you keep yours, and the other one is beside it
-  as a second note that ends with `.conflict`.
+  as a second note that ends with `.conflict`. That also holds while you type, and even if both
+  write in the same moment.
 - **Changed here and thrown away there:** it stays.
 - **It leaves everything alone that it doesn't know.** What other apps write at the top of a note,
-  and signs that we have never heard of, stay as they were, letter for letter. A note that you
-  only read isn't written at all.
+  and signs that we have never heard of, stay as they were, letter for letter. That also holds for
+  the paragraph you are typing in. A note that you only read isn't written at all.
 - **If the computer or the program stops in the middle of it,** you have the old note or the new
   one, never half of one.
 - **A full drive** doesn't cost you the note that is on it. The new words wait on this computer
@@ -66,7 +69,8 @@ computer can play it. An hour takes about 60 MB. The note has a row that shows i
 | File | What is in it |
 |---|---|
 | `apps/notes/note.js` | What a note is: its pieces, links, to-dos, its name, and finding words in it. Plain rules, the window will use them too. |
-| `apps/notes/both.js` | One note in two places: which one goes where, and how two versions become one. |
+| `apps/notes/both.js` | One note in two places: which one goes where, and how two versions become one. The window will use it, too, for the field that you type in. |
+| `apps/notes/pen.js` | What somebody is typing, until it is in its note. The window will use this, whatever it looks like. |
 | `apps/notes/worker.js` | The helper, a small program of its own that does everything with files. At its top is a list of all it understands and says. |
 | `apps/notes/shelf.js` | The notes of one project, and what somebody does with them. |
 | `apps/notes/couch.js` | A project on a drive: the copy on this computer, and bringing both sides together. |
@@ -84,11 +88,28 @@ For every note the computer remembers how it was when both sides were the same, 
 is made from its words. So it knows which side has changed since then. It never looks at the time
 of a file, because some programs that carry files around change that.
 
-### If the helper itself doesn't answer
+### From the keys to the file
 
-Then the window will write your words into a file of its own, in `.unsaved` beside the copies. The
-next time Notes starts, they go to their note, also if somebody has changed it since. The helper
-can do its part of that already. The other part comes with the window.
+The window can't write files itself, it asks the helper. That usually takes some thousandths of a
+second, but nobody can count on it, so `pen.js` keeps every word until the helper has said that it is
+in the note.
+
+- **No answer for two seconds:** then the words also go into a file of their own, in `.unsaved` beside
+  the copies. The next time Notes starts, they go from there to their note, also if somebody has
+  changed it since.
+- **The helper falls over:** the window starts a new one and tells it again what the old one didn't
+  answer. Some of that may have been done. The new one notices, so nothing is there twice.
+- **You move a note or throw it away** while you are still typing in it: the last words go first.
+
+### What a text field can't show
+
+Qt's text fields don't hold every sign. A space that doesn't break ("Tower Bridge" stays on one line
+with it) becomes an ordinary one, and so do the ends of lines that Windows writes. If the window just
+took what the field says, opening a note and typing one letter would change all of them. So only what
+is different in the field is changed in the note.
+
+It works the other way round as well. If somebody else's words arrive while you are typing, only those
+lines are put into the field, and your cursor stays where it is.
 
 ### Trying it without a window
 
@@ -115,11 +136,14 @@ own, because no window has put it into another one.
 | Check | What it tries | Where it runs |
 |---|---|---|
 | `node tests/notes-tests.mjs` | The rules in `note.js`, also with 3,000 notes made of odd signs that have to stay as they are | anywhere with Node |
-| `node tests/notes-both-tests.mjs` | The rules in `both.js`: 600 stories in which two sides change, throw away and rename notes. No word may be lost. | anywhere with Node |
+| `node tests/notes-both-tests.mjs` | The rules in `both.js`: 600 stories in which two sides change, throw away and rename notes. No word may be lost. And 3,000 times somebody types in a field that can't show all of the note. | anywhere with Node |
+| `node tests/notes-pen-tests.mjs` | The rules in `pen.js`: 2,400 stories in which somebody types, goes from note to note, moves them and throws them away. The helper, a pretended one, is slow or falls over, the computer goes off, and somebody else writes in the same notes. Every word has to be there in the end, and only once. | anywhere with Node |
 | `node tests/notes-worker-tests.mjs` | The helper with real files. A drive goes and comes back, somebody else writes on it, the helper is ended in the middle of its work, and one drive is full, can only be read, or is taken out. And words that came too late have to be in their notes. | Linux with `gjs` |
+| `node tests/notes-typing-tests.mjs` | Both together, from the keys to the real file: the same stories, and a drive that comes and goes as well. Here everything takes its real time, so it is only a few stories, eight seconds each. | Linux with `gjs` |
 | `node tests/notes-voice-tests.mjs` | Recording for real, with a pretend microphone that hums. The window closes in the middle of it, the program dies, the drive is away or full, and the microphone is pulled out. Every sound has to be in a note after that. | Linux with `gjs`, GStreamer and `ffmpeg` |
 
-A number behind the second and the third makes another story: `node tests/notes-worker-tests.mjs 7`.
+A number behind one that tells stories makes others: `node tests/notes-worker-tests.mjs 7`. Behind the
+two about typing a second number says how many stories, or how many seconds each takes.
 
 Drives of a Mac, and most memory cards, take "Tower.md" and "tower.md" for the same name. With the
 small program `ciopfs` the drives in the test do that, too, and one of them hangs for some seconds:

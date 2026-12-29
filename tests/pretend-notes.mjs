@@ -3,10 +3,10 @@
 // =============================================================================
 // pretend-notes.mjs: a home of its own for the helper of Notes, and what it says
 // =============================================================================
-// For notes-worker-tests.mjs and notes-voice-tests.mjs. Reading this in starts the test once
-// more in a home of its own, and in a room of its own where drives can be pretended. There
-// are three projects: "film" is on a drive, "cut" has a folder on this computer, and "talk"
-// has none.
+// For notes-worker-tests.mjs, notes-voice-tests.mjs and notes-typing-tests.mjs. Reading this in
+// starts the test once more in a home of its own, and in a room of its own where drives can be
+// pretended. There are three projects: "film" is on a drive, "cut" has a folder on this computer,
+// and "talk" has none.
 // =============================================================================
 import { spawn, spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
@@ -61,12 +61,14 @@ export function finish(what) {
 export let heard = [], helper = null;
 let waiting = null, tags = 0;
 export const known = new Map(), at = new Map();    // the notes and the places, as a window would know them
-// `more` is what stands in its surroundings, like a pretend microphone.
-export function start(keys = ["film", "cut", "talk", ""], more = {}) {
+// `env` is what stands in its surroundings, like a pretend microphone, `open` is the name of the
+// window's file in .unsaved, and `told` hears every line.
+export function start(keys = ["film", "cut", "talk", ""], { env = {}, open = "", told = () => {} } = {}) {
     heard = [];
     known.clear();
-    helper = spawn("gjs", ["-m", join(root, "apps/notes/worker.js")], { stdio: ["pipe", "pipe", "pipe"], env: { ...process.env, ...more } });
+    helper = spawn("gjs", ["-m", join(root, "apps/notes/worker.js"), open], { stdio: ["pipe", "pipe", "pipe"], env: { ...process.env, ...env } });
     helper.errors = "";
+    helper.stdin.on("error", () => {});         // it was ended in the middle of it
     helper.stderr.on("data", text => helper.errors += text);
     createInterface({ input: helper.stdout }).on("line", line => {
         const one = JSON.parse(line);
@@ -75,6 +77,7 @@ export function start(keys = ["film", "cut", "talk", ""], more = {}) {
         (one.gone ?? []).forEach(each => known.delete(each));
         if (one.place !== undefined)
             at.set(one.place, one);
+        told(one);
         waiting?.();
     });
     tell({ look: keys });

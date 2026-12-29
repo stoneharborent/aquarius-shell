@@ -54,6 +54,26 @@ check("two apps, two lines: one note", [kept.text, text(plan), kept.twin], ["# D
 put(plan, kept.text.replace("Coffee", "Tea"));
 kept = await keep(dawn, kept.text.replace("Coffee", "Water"), kept.print);
 check("two apps, one line: both stay", [text(plan).includes("Water"), kept.twin, text(join(cut, "Notes/Dawn, the plan.conflict.md")).includes("Tea")], [true, "cut/Dawn, the plan.conflict.md", true]);
+// They write while the helper does. A long note takes it a while, and it is held there until they are done.
+const novel = join(cut, "Notes/Novel.md"), rest = "\nand on".repeat(100000), begins = content => content?.slice(0, 40);
+const isWriting = () => fs.readdirSync(join(cut, "Notes")).some(name => name.startsWith(".miracle-"));
+for (const [does, theirs] of Object.entries({ "writes": `one\n\ntwo by phone${rest}`, "takes it away": null })) {
+    for (let isHeld = false; !isHeld;) {
+        put(novel, `one\n\ntwo${rest}`);
+        const { print } = await read("cut/Novel.md");
+        let isOver = false;
+        const mine = keep("cut/Novel.md", `one, typed\n\ntwo${rest}`, print).finally(() => isOver = true);
+        while (!isOver && !isWriting())
+            await new Promise(setImmediate);
+        helper.kill("SIGSTOP");
+        if (isHeld = isWriting())
+            theirs ? fs.renameSync(put(join(cut, "Notes/.theirs"), theirs), novel) : fs.rmSync(novel);
+        helper.kill("SIGCONT");
+        kept = await mine;
+    }
+    check(`somebody else ${does} in the same moment, and no word goes`, [begins(kept.text), begins(text(novel))], theirs ? Array(2).fill(begins(`one, typed\n\ntwo by phone${rest}`)) : [undefined, begins(`one, typed\n\ntwo${rest}`)]);
+}
+fs.rmSync(novel);
 fs.renameSync(plan, join(cut, "Notes/Friday.md"));
 check("another app gives it another name", (await hear(each => each.named, "the new name")).named, [dawn, "cut/Friday.md"]);
 kept = await keep(dawn, "# Friday\n", kept.print);
@@ -436,6 +456,23 @@ check("words that came too late are in their notes", rescued.map(each => known.g
 check("each in its own", rescued, ["cut/Late.md", "cut/Both.md", "cut/Later.md", "cut/Made.md", "cut/Made 2.md", "cut/Thrown away.md", "/Of a project that has gone.md"]);
 check("nobody makes a second one of a note that has arrived", notesIn("cut").filter(name => /^(Late|Both|Made|Thrown)/.test(name)), ["Both.md", "Late.md", "Later.md", "Made 2.md", "Made.md", "Thrown away.md"]);
 check("only what can't be saved waits for the next time", all(join(copies, ".unsaved")).map(name => text(join(copies, ".unsaved", name))), [JSON.stringify([broken])]);
+
+// --- it falls over, and the window stays --------------------------------------------------------------------------------------------------------------------------
+// A new helper hears once more what the old one didn't answer, and some of that was done. It
+// can't know where a note is that the old one has moved a moment before.
+const wandered = await make("cut", "It wandered"), print = (await read(wandered)).print, waits = JSON.stringify([{ to: "cut", text: "Still typing" }]);
+moved = (await ask({ move: [wandered], to: "" })).moved[0][1];
+put(join(copies, ".unsaved/5f0c21ab.json"), waits);
+helper.kill("SIGKILL");
+await new Promise(next => helper.on("exit", next));
+start(["cut", ""], { open: "5f0c21ab" });
+kept = await ask({ keep: wandered, text: "It wandered\nand went on", was: print, old: "It wandered" });
+check("a note that has moved is found by its words", [moved, kept.kept, notesIn("cut").includes("It wandered.md"), text(join(loose, "It wandered.md"))], ["/It wandered.md", moved, false, "It wandered\nand went on"]);
+check("and once more, when the first time has arrived", (await ask({ keep: wandered, text: "It wandered\nand went on", was: print, old: "It wandered" })).kept, moved);
+check("a new one isn't made twice", [(await ask({ make: "cut", text: "Made\nin time", again: true })).made, (await ask({ make: "cut", text: "Not made yet", again: true })).made], ["cut/Made.md", "cut/Not made yet.md"]);
+check("what the open window has written down is its own matter", [heard.filter(each => each.rescued), text(join(copies, ".unsaved/5f0c21ab.json"))], [[], waits]);
+tell({ name: "cut/Not made yet.md", words: "Made now" });
+check("whoever asks for the old name gets an answer for that", [(await ask({ bin: ["cut/Not made yet.md"] })).binned, fs.existsSync(join(cut, "Notes/Made now.md"))], [["cut/Not made yet.md"], false]);
 await end();
 
 finish("the notes of a project");

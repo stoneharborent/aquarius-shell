@@ -238,7 +238,9 @@ export class Couch {
             // Nothing waits any more, so nobody needs to know how a note was before.
             await turn(() => this.waiting() === 0 ? Disk.eraseAll(join(this.home, "before")) : undefined);
         } catch (error) {
-            if (Disk.isFull(error))
+            if (Disk.isLate(error))
+                this.again = true;
+            else if (Disk.isFull(error))
                 this.wrong = "full";
             else if (Disk.isLocked(error))
                 this.state = "locked";
@@ -305,7 +307,7 @@ export class Couch {
             this.here.notes.delete(name);
             this.forget(name);
         } else if (way === "take") {
-            await Disk.carry(there, here, h === undefined);
+            await Disk.carry(there, here, h === undefined, this.here.notes.get(name)?.stamp);
             this.has(name, t);
         } else if (way === "both") {
             // First everything from there comes here. After that only this side has something new.
@@ -328,7 +330,7 @@ export class Couch {
             this.forget(name);
         } else {
             try {
-                await Disk.carry(here, there, t === undefined);
+                await Disk.carry(here, there, t === undefined, this.there.notes.get(name)?.stamp);
                 this.has(name, h);
             } catch (error) {
                 if (!Disk.isTaken(error))

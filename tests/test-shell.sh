@@ -1811,8 +1811,8 @@ if command -v node > /dev/null 2>&1; then
         fail "the browser would mix up what it shares with the phone or the desktop (listed above)."
     fi
 
-    if node tests/notes-tests.mjs && node tests/notes-both-tests.mjs; then
-        pass "a note stays as it was written, and two versions of one become one"
+    if node tests/notes-tests.mjs && node tests/notes-both-tests.mjs && node tests/notes-pen-tests.mjs; then
+        pass "a note stays as it was written, two versions of one become one, and what is typed gets there"
     else
         fail "Notes would spoil a note, or lose words (listed above)."
     fi
@@ -1860,6 +1860,11 @@ if command -v node > /dev/null 2>&1; then
             pass "no note gets lost, wherever its project's drive is"
         else
             fail "Notes would lose or spoil something (listed above)."
+        fi
+        if node tests/notes-typing-tests.mjs 1 4; then
+            pass "what somebody types gets into its note, whatever falls over on the way"
+        else
+            fail "Notes would lose what somebody typed (listed above)."
         fi
         # A voice note needs GStreamer as well, with something in it that can write AAC.
         if command -v ffmpeg > /dev/null 2>&1 && gjs -c 'imports.gi.versions.Gst = "1.0"; const { Gst } = imports.gi; Gst.init(null);
@@ -1945,7 +1950,7 @@ for aq_js in components/search/fuzzy.js components/search/calc.js \
              components/notifications/progress.js \
              components/switcher/switcher-keys.js \
              miracle/sun.js miracle/accent.js miracle/desk.js miracle/notices.js \
-             miracle/first-plan.js miracle/notch.js apps/files/plan.js apps/notes/note.js apps/notes/both.js; do
+             miracle/first-plan.js miracle/notch.js apps/files/plan.js apps/notes/note.js apps/notes/both.js apps/notes/pen.js; do
     if ! grep -q '^\.pragma library' "${aq_js}"; then
         fail "${aq_js} is missing its '.pragma library' line." \
              "Without it QML gives every importer its own copy, and the" \

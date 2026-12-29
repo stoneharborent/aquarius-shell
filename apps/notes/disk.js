@@ -134,6 +134,20 @@ export async function read(path) {
 }
 
 // --- writing --------------------------------------------------------------------------------------
+// Somebody else has written in a note while we did. What we have doesn't fit to it any more.
+export class Late extends Error {}
+export const isLate = error => error instanceof Late;
+// Does it again then, with what is there now.
+export async function inPeace(work) {
+    for (let n = 1; ; n++) {
+        try {
+            return await work();
+        } catch (error) {
+            if (!isLate(error) || n === 5)
+                throw error;
+        }
+    }
+}
 // Words into a new file, and right down to the disk. GLib only does that with a file that is
 // there already, so first there is an empty one.
 async function fill(file, bytes) {
@@ -165,8 +179,8 @@ function setTime(file, time) {
 }
 // Something new for a file that is there. It is whole before it takes the place of the old one,
 // so whatever happens, one of both is there. GLib can do that as well, but if there is no room for
-// a second file, it empties the first one and writes into that.
-async function renew(path, bytes, time) {
+// a second file, it empties the first one and writes into that. `stamp` is from when we read it.
+async function renew(path, bytes, time, stamp = "") {
     let real = path;
     for (let n = 0; n < 20 && GLib.file_test(real, GLib.FileTest.IS_SYMLINK); n++)
         real = GLib.canonicalize_filename(GLib.file_read_link(real), folderOf(real));
@@ -180,10 +194,15 @@ async function renew(path, bytes, time) {
             // This drive has no such things.
         }
         setTime(part, time || Date.now());
-    }, part => later(part, "move_async", at(real), How.OVERWRITE | How.NOFOLLOW_SYMLINKS | How.NO_FALLBACK_FOR_MOVE, NORMAL, null, null));
+    }, async part => {
+        const now = stamp === "" ? "" : await later(at(real), "query_info_async", WISH, Gio.FileQueryInfoFlags.NONE, NORMAL, null).then(stampOf, () => "gone");
+        if (now !== stamp)
+            throw new Late(`somebody else has just written ${real}`);
+        await later(part, "move_async", at(real), How.OVERWRITE | How.NOFOLLOW_SYMLINKS | How.NO_FALLBACK_FOR_MOVE, NORMAL, null, null);
+    });
 }
 // New words for a note that is there. `like` is how it was read.
-export const write = (path, text, like, time) => renew(path, bytesOf(text, like?.marked), time);
+export const write = (path, text, like, time) => renew(path, bytesOf(text, like?.marked), time, like?.stamp);
 export const namesIn = async folder => {
     const names = [];
     try {
@@ -273,11 +292,11 @@ export async function bring(from, folder, name = nameOf(from)) {
     return now;
 }
 // The same note in another place, byte for byte. If something with that name is there that
-// wasn't there before (`isNew`), nothing is written and it says so.
-export async function carry(from, to, isNew) {
+// wasn't there before (`isNew`), nothing is written and it says so. `stamp` is from the old one.
+export async function carry(from, to, isNew, stamp) {
     const info = await later(at(from), "query_info_async", WISH, Gio.FileQueryInfoFlags.NONE, NORMAL, null), [, bytes] = await later(at(from), "load_contents_async", null);
     if (!isNew && isThere(to))
-        await renew(to, bytes, timeOf(info));
+        await renew(to, bytes, timeOf(info), stamp);
     else
         await through(folderOf(to), async part => {
             await fill(part, bytes);

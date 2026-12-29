@@ -10,8 +10,10 @@
 //
 //   hears {"look": [KEY]}                      tell about these from now on
 //         {"fresh": true, "tag"}               look at everything once more, and say so when it's done
-//         {"read": NOTE} {"keep": NOTE, "text", "was": print, "tag"}
-//         {"make": KEY, "text", "tag"} {"done": NOTE}       a new one; somebody has left one
+//         {"read": NOTE, "tag"} {"keep": NOTE, "text", "was": print, "old", "tag"}
+//                                              `old` are the words of that print, if we can't know them
+//         {"make": KEY, "text", "again", "tag"}             a new one. `again`: it may be there already
+//         {"done": NOTE}                       somebody has left it
 //         {"name": NOTE, "words"} {"move": [NOTE], "to": KEY, "tag"}
 //         {"bin": [NOTE], "tag"} {"unbin": the tag of a bin, "tag"}
 //         {"add": [path], "to": NOTE or KEY, "tag"}         files that a note is going to show
@@ -23,9 +25,11 @@
 //                                made, changed, print, start, more }]}
 //         {"changed": KEY, notes: [...], gone: [NOTE]}
 //         {"place": KEY, folder, drive, state: "here" "away" "locked", waiting, wrong}
-//         {"text": NOTE, words, print}         `words` is null if it is gone
-//         {"kept": NOTE, print, text, twin, tag}            `text` if it is another one now
-//         {"made": NOTE, print, tag} {"named": [from, to]} {"moved": [[from, to]], tag}
+//         {"text": NOTE, words, print, tag}    `words` is null if it is gone
+//         {"kept": NOTE, print, text, twin, tag}            `text` if it is another one now, and
+//                                              no print if it was thrown away before that
+//         {"made": NOTE, print, tag} {"named": [from, to]}
+//         {"moved": [[from, to]], tag}         `from` and what is binned are called as they were asked for
 //         {"binned": [NOTE], tag} {"unbinned": [NOTE], tag} {"fresh": true, tag}
 //         {"added": [{ row, path, kind, linked }], tag}
 //         {"recording": NOTE or KEY, loud, long, tag}       twenty times a second, `loud` is 0 to 1
@@ -43,8 +47,10 @@
 // If an answer takes too long, the window doesn't wait for us: a drive may hang, and we with it.
 // It writes its words down itself, into a file of its own in ~/.local/state/miracleos/notes/.unsaved/,
 // for example 5f0c21ab.json, and writes [] into it once everything is answered. It holds
-// [{ to: NOTE or KEY, text, was: print, old }], and `old` are the words that belong to that print.
-// The next time we start, what is still in there goes to its note.
+// [{ to: NOTE or KEY, text, was: print, old, sent }], and `sent` is what was on its way to us then.
+// The next time we start, what is still in there goes to its note. The window that is open now
+// tells us the name of its file (gjs -m worker.js 5f0c21ab), and we leave that one alone: if we
+// fall over and are started again, it says everything once more. All of that is in pen.js.
 //
 // Where the notes are: in the folder "Notes" of the project's own folder. A project without
 // a folder has one in ~/Documents/Notes with its name, and once it gets a folder, the notes
@@ -272,11 +278,31 @@ async function on(id, work) {
     heardFrom(placeOf(key));
     return out;
 }
-async function read(id) {
-    const one = await on(id, (shelf, name) => shelf.read(name));
-    say({ text: id, words: one?.text ?? null, print: one?.print ?? "" });
+// Where a note is, if whoever asks couldn't hear that it moved: what has exactly these words,
+// first in its own project and then in all the others.
+async function track(id, ...words) {
+    const [key, name] = partsOf(id), shelf = await ready(key);
+    if (shelf.here.notes.has(shelf.nowOf(name)))
+        return id;
+    for (const text of words) {
+        for (const other of new Set([key, "", ...projects.keys()])) {
+            const one = (await ready(other)).same(text);
+            if (one)
+                return noteOf(other, one.name);
+        }
+    }
+    return id;
 }
-async function keep(id, { text, was, tag }) {
+async function read(id, { tag }) {
+    const one = await on(id, (shelf, name) => shelf.read(name));
+    say({ text: id, words: one?.text ?? null, print: one?.print ?? "", tag });
+}
+async function keep(asked, { text, was, old, tag }) {
+    let id = asked;
+    if (old !== undefined) {
+        remember({ print: was, text: old });
+        id = await track(asked, text, old);
+    }
     const [key] = partsOf(id), one = await on(id, (shelf, name) => shelf.keep(name, text, was));
     arrived(text);
     say({ kept: one ? noteOf(key, one.name) : id, print: one?.print ?? "", ...one?.text !== undefined && { text: one.text }, ...one?.twin && { twin: noteOf(key, one.twin) }, tag });
@@ -286,8 +312,8 @@ function momentNow() {
     const now = new Date();
     return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())} ${pad(now.getHours())}.${pad(now.getMinutes())}`;
 }
-async function make(key, { text, tag }) {
-    const { name, print } = await on(noteOf(key, ""), shelf => shelf.make(text, momentNow()));
+async function make(key, { text, again, tag }) {
+    const { name, print } = await on(noteOf(key, ""), shelf => again && shelf.same(text) || shelf.make(text, momentNow()));
     arrived(text);
     say({ made: noteOf(key, name), print, tag });
 }
@@ -321,7 +347,7 @@ async function bin(ids, { tag }) {
         out.push({ key, all: await on(noteOf(key, ""), shelf => shelf.bin(names)) });
     }
     bins.set(tag, out);
-    say({ binned: out.flatMap(({ key, all }) => all.map(one => noteOf(key, one.name))), tag });
+    say({ binned: out.flatMap(({ key, all }) => all.map(one => noteOf(key, one.asked))), tag });
 }
 async function unbin(which, { tag }) {
     const back = [];
@@ -389,10 +415,10 @@ async function rescue() {
 }
 
 // --- words that came too late ---------------------------------------------------------------------------
-const UNSAVED = join(COPIES, ".unsaved");
+const UNSAVED = join(COPIES, ".unsaved"), [open = ""] = ARGV;
 async function catchUp() {
     GLib.mkdir_with_parents(UNSAVED, 0o700);
-    for (const file of (await Disk.namesIn(UNSAVED)).filter(one => one.endsWith(".json"))) {
+    for (const file of (await Disk.namesIn(UNSAVED)).filter(one => one.endsWith(".json") && one !== `${open}.json`)) {
         const path = join(UNSAVED, file), all = fromJson(path), left = [];
         for (const one of Array.isArray(all) ? all : []) {
             try {
@@ -408,16 +434,19 @@ async function catchUp() {
             await Disk.erase(path);
     }
 }
-// They may have arrived all the same, and somebody may have gone on writing after that.
-async function writeDown({ to, text, was, old }) {
-    const whole = whereTo(to), [key, name] = whole[0] === "" || projects.has(whole[0]) ? whole : ["", ""];
-    const now = await on(noteOf(key, name), shelf => {
-        if (name !== "") {
-            remember({ print: was, text: old });
-            return shelf.keep(name, text, was);
+// They may have arrived all the same, or what was typed just before them. And somebody may
+// have gone on writing after that.
+async function writeDown({ to, text, was, old, sent }) {
+    const whole = whereTo(to), known = whole[0] === "" || projects.has(whole[0]) ? whole : ["", ""];
+    const [key, name] = known[1] === "" ? known : partsOf(await track(to, text, sent, old));
+    const now = await on(noteOf(key, name), async shelf => {
+        if (name === "") {
+            const one = shelf.same(text) ?? shelf.same(sent);
+            return one ? shelf.keep(one.name, text, one.print) : shelf.make(text, momentNow());
         }
-        const [same] = [...shelf.here.notes].find(([, one]) => one.text === text) ?? [];
-        return same === undefined ? shelf.make(text, momentNow()) : { name: same };
+        remember({ print: was, text: old });
+        const one = await shelf.read(name);
+        return shelf.keep(name, text, one && one.text === sent ? one.print : was);
     });
     return noteOf(key, now.name);
 }
