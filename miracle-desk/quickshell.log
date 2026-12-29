@@ -1,0 +1,19 @@
+2026-12-28 23:41:33.098  INFO: Launching config: "/shell/miracle.qml"
+2026-12-28 23:41:33.099  INFO: Shell ID: "942c29fad6edcf58cd000aa6a043e051" Path ID "942c29fad6edcf58cd000aa6a043e051"
+2026-12-28 23:41:33.159  INFO: Saving logs to "/tmp/aq-run.gtchQx/quickshell/by-id/li9pqsqt/log.qslog"
+2026-12-28 23:41:33.416 ERROR quickshell.network: Network will not work. Could not find an available backend.
+2026-12-28 23:41:33.446  INFO: Configuration Loaded
+2026-12-28 23:41:33.453  WARN scene: QML FileView at @services/FocusState.qml[195:5]: Read of /var/home/tester/.local/state/quickshell/by-shell/942c29fad6edcf58cd000aa6a043e051/focus.json failed: File does not exist.
+2026-12-28 23:41:33.487 ERROR quickshell.wayland.buffer.dmabuf: Failed to query render formats: No GL context.
+2026-12-28 23:41:33.487  WARN quickshell.wayland.buffer: Render format initialization failed. All buffers will fall back to SHM.
+2026-12-28 23:41:33.504  WARN qt.qpa.services: Failed to register with host portal QDBusError("org.freedesktop.portal.Error.Failed", "Could not register app ID: Connection already associated with an application ID")
+2026-12-28 23:41:46.451  WARN quickshell.dbus.objectmanager: Failed to create DBusObjectManagerInterface for "org.bluez" "/" : QDBusError("", "")
+2026-12-28 23:50:38.198  INFO: Launching config: "/shell/miracle.qml"
+2026-12-28 23:50:38.198  INFO: Shell ID: "942c29fad6edcf58cd000aa6a043e051" Path ID "942c29fad6edcf58cd000aa6a043e051"
+2026-12-28 23:50:38.258  INFO: Saving logs to "/tmp/aq-run.gtchQx/quickshell/by-id/a42e4rsqt/log.qslog"
+2026-12-28 23:50:38.449 ERROR quickshell.network: Network will not work. Could not find an available backend.
+2026-12-28 23:50:38.479  INFO: Configuration Loaded
+2026-12-28 23:50:38.486  WARN scene: QML FileView at @services/FocusState.qml[195:5]: Read of /var/home/tester/.local/state/quickshell/by-shell/942c29fad6edcf58cd000aa6a043e051/focus.json failed: File does not exist.
+2026-12-28 23:50:38.516 ERROR quickshell.wayland.buffer.dmabuf: Failed to query render formats: No GL context.
+2026-12-28 23:50:38.517  WARN quickshell.wayland.buffer: Render format initialization failed. All buffers will fall back to SHM.
+2026-12-28 23:50:38.531  WARN qt.qpa.services: Failed to register with host portal QDBusError("org.freedesktop.portal.Error.Failed", "Could not register app ID: Connection already associated with an application ID")

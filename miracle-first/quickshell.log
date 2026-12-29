@@ -1,0 +1,24 @@
+2026-12-29 00:16:53.292  INFO: Launching config: "/shell/miracle.qml"
+2026-12-29 00:16:53.292  INFO: Shell ID: "942c29fad6edcf58cd000aa6a043e051" Path ID "942c29fad6edcf58cd000aa6a043e051"
+2026-12-29 00:16:53.348  INFO: Saving logs to "/tmp/aq-run.67tFKY/quickshell/by-id/eh5cssqt/log.qslog"
+2026-12-29 00:16:53.559  INFO: Configuration Loaded
+2026-12-29 00:16:53.618  WARN scene: QML FileView at @services/FocusState.qml[195:5]: Read of /var/home/tester/.local/state/quickshell/by-shell/942c29fad6edcf58cd000aa6a043e051/focus.json failed: File does not exist.
+2026-12-29 00:16:53.639 ERROR quickshell.wayland.buffer.dmabuf: Failed to query render formats: No GL context.
+2026-12-29 00:16:53.639  WARN quickshell.wayland.buffer: Render format initialization failed. All buffers will fall back to SHM.
+2026-12-29 00:16:53.654  WARN qt.qpa.services: Failed to register with host portal QDBusError("org.freedesktop.portal.Error.Failed", "Could not register app ID: Connection already associated with an application ID")
+2026-12-29 03:19:47.975  INFO: Launching config: "/shell/miracle.qml"
+2026-12-29 03:19:47.976  INFO: Shell ID: "942c29fad6edcf58cd000aa6a043e051" Path ID "942c29fad6edcf58cd000aa6a043e051"
+2026-12-29 03:19:48.027  INFO: Saving logs to "/tmp/aq-run.67tFKY/quickshell/by-id/hyzgssqt/log.qslog"
+2026-12-29 03:19:48.253  INFO: Configuration Loaded
+2026-12-29 03:19:48.260  WARN scene: QML FileView at @services/FocusState.qml[195:5]: Read of /var/home/tester/.local/state/quickshell/by-shell/942c29fad6edcf58cd000aa6a043e051/focus.json failed: File does not exist.
+2026-12-29 03:19:48.283 ERROR quickshell.wayland.buffer.dmabuf: Failed to query render formats: No GL context.
+2026-12-29 03:19:48.283  WARN quickshell.wayland.buffer: Render format initialization failed. All buffers will fall back to SHM.
+2026-12-29 03:19:48.301  WARN qt.qpa.services: Failed to register with host portal QDBusError("org.freedesktop.portal.Error.Failed", "Could not register app ID: Connection already associated with an application ID")
+2026-12-29 03:20:17.101  INFO: Launching config: "/shell/miracle.qml"
+2026-12-29 03:20:17.101  INFO: Shell ID: "942c29fad6edcf58cd000aa6a043e051" Path ID "942c29fad6edcf58cd000aa6a043e051"
+2026-12-29 03:20:17.152  INFO: Saving logs to "/tmp/aq-run.67tFKY/quickshell/by-id/821thssqt/log.qslog"
+2026-12-29 03:20:17.355  INFO: Configuration Loaded
+2026-12-29 03:20:17.359  WARN scene: QML FileView at @services/FocusState.qml[195:5]: Read of /var/home/tester/.local/state/quickshell/by-shell/942c29fad6edcf58cd000aa6a043e051/focus.json failed: File does not exist.
+2026-12-29 03:20:17.381 ERROR quickshell.wayland.buffer.dmabuf: Failed to query render formats: No GL context.
+2026-12-29 03:20:17.381  WARN quickshell.wayland.buffer: Render format initialization failed. All buffers will fall back to SHM.
+2026-12-29 03:20:17.392  WARN qt.qpa.services: Failed to register with host portal QDBusError("org.freedesktop.portal.Error.Failed", "Could not register app ID: Connection already associated with an application ID")
