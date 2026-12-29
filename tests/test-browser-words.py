@@ -13,6 +13,7 @@ import zipfile
 
 SCRIPT = Path(__file__).resolve().parents[1] / "apps/browser/app/words.py"
 sys.path.insert(0, str(SCRIPT.parent))
+sys.dont_write_bytecode = True      # nothing is left behind in the browser's folder
 import words  # noqa: E402
 
 THEIRS = """# A comment of theirs
