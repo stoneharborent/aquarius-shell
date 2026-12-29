@@ -134,8 +134,14 @@ if [ -z "$(me miracleos-desktop project short-film none 2>&1)" ]; then
     second="$(windows novel)"
     if [ "$(windows short-film)" = "${first}" ] && [ "${second}" = 4 ]; then ok "each window is in its own project"
     else bad "windows in the first project: ${first}, then $(windows short-film). In the second: ${second} of 4"; fi
-    # Some apps only have one window, and then it has to come over.
+    # Some apps only have one window, and then it has to come over. From test version 10 on the desktop
+    # fetches it, and then it belongs to this project.
     try projects-one 'open "Characters"' 'in Characters'
+    if [[ "$(me miracleos-desktop open no.such.App)" = "There is no app"* ]]; then
+        if [ "$(windows short-film) $(windows novel)" = "$((first - 1)) 5" ]; then ok "the only window belongs here now"
+        else bad "after fetching it $(windows short-film) and $(windows novel), before ${first} and ${second}"; fi
+    fi
+    first="$(windows short-film)" second="$(windows novel)"
     project short-film
     try projects-back 'open "Calculator"' 'has field: 7' 'open "Text Editor"' 'has the short film' 'open "Files"' "${in_files}"
     # Now both projects have some that are put away, and only the desktop knows whose they are. Before its
@@ -152,6 +158,7 @@ if [ -z "$(me miracleos-desktop project short-film none 2>&1)" ]; then
 fi
 
 # The person goes to another app in the middle of it.
+try before-away 'open "Calculator"' 'in Calculator'
 (sleep 6; me /tools/agent miracle try --apps /tmp/apps.json --ask /tools/ask.js 'open "Text Editor"') > /dev/null 2>&1 &
 try away 'in Calculator' 'fails the session is over: wait 9000' > "${out}/away.txt"
 cat "${out}/away.txt"

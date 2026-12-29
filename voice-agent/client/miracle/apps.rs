@@ -57,6 +57,8 @@ pub struct Apps {
 pub struct Wanted {
     /// app, folder or url: the brain's words.
     pub kind: &'static str,
+    /// The name of its desktop entry. A folder or an address has none.
+    pub id: String,
     pub classes: Vec<String>,
     pub run: Vec<String>,
     /// The same for one more window.
@@ -149,6 +151,7 @@ impl Apps {
     pub fn find(&self, said: &str, home: &Path) -> Result<Wanted, String> {
         let through = |way: &Way, kind, place: String, title| Wanted {
             kind,
+            id: String::new(),
             classes: way.classes.clone(),
             run: way.run.iter().cloned().chain([place]).collect(),
             more: Vec::new(),
@@ -167,6 +170,7 @@ impl Apps {
         if let Some(a) = self.app(said).or_else(near) {
             return Ok(Wanted {
                 kind: "app",
+                id: a.id.clone(),
                 classes: a.classes.iter().chain([&a.id]).cloned().collect(),
                 run: a.run.clone(),
                 more: if a.more.is_empty() { a.run.clone() } else { a.more.clone() },
@@ -227,6 +231,8 @@ mod tests {
         assert!(apps.find("Steam", home).unwrap().is("com.Steam.steam"));
         let more = |said: &str| apps.find(said, home).unwrap().more.join(" ");
         assert_eq!((more("text").as_str(), more("steam").as_str()), ("text --new-window", "start steam"));
+        let id = |said: &str| apps.find(said, home).unwrap().id;
+        assert_eq!((id("text").as_str(), id("https://nikonusa.com").as_str()), ("org.gnome.TextEditor", ""));
     }
 
     #[test]

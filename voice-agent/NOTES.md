@@ -105,19 +105,24 @@ Tried in test version 9, with five apps that are open in two projects at once.
   from version 8 on). Up to version 9 it can't do that before somebody has clicked or pressed a key in the desktop itself:
   Quickshell's `activate()` needs to know a mouse or keyboard, and without one it says nothing.
 - `miracleos-desktop` ends with 0 whatever happens. It says "Function not found." for a word that it doesn't know, in the place
-  where the answer would be.
+  where the answer would be. Qt's complaint about a locale without UTF-8 comes in the same place, so we ask with `C.UTF-8`.
 - Two windows can have the same name, "Calculator" here and "Calculator" there. Only one that shows may be picked by its name.
 - An app that is only open elsewhere is started once more, and Calculator, Files and Browse then open a second window. Text
   Editor only brings up its old one, and without a click not even that. So `apps.py` looks for the line `new-window` in the
   desktop entry, as GNOME does it. An app that never has more than one window comes over after four seconds after all. Of 14
   apps that come with GNOME, eight are like that.
+- From test version 10 on the desktop does all of this by itself: `miracleos-desktop open APP` is a click on the app's icon.
+  So if none of its windows shows, the agent asks for that first. A window that the desktop fetches belongs to this project
+  from then on, and an app that it starts has a scope with its name, where the permissions window looks for it. When that word
+  is in every version in use, `more` in `apps.py` and most of `way` can go.
 - An address goes to the browser's window of this project. If that one is put away it stays so, because nobody has clicked. It
   has another title then (`Which::New`), and if it doesn't, any is brought after four seconds. Both times the desktop picks the
   one of this project: the browser of another project can get a new title at that moment, too.
 - The desktop counts a browser's private windows as well, and it could pick one. So with those around it is only asked at the
   very end. The table for all of this is `way` in `world.rs`.
 - GNOME 51's engine remembers of a window that it was put away when it ended, and Firefox asks for that when it starts again
-  (`widget.wayland.session-management.enabled`). So Browse can come back without being seen. The agent brings it.
+  (`widget.wayland.session-management.enabled`). So Browse can come back without being seen. The agent brings it, and from
+  version 10 on the desktop does.
 
 ## The line in the Terminal
 

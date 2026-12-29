@@ -538,13 +538,22 @@ impl World {
         }
         let before: Vec<(u64, String)> = self.desk.windows()?.into_iter().map(|w| (w.id, w.title)).collect();
         let tops = self.all()?;
-        let there = if wanted.any_window { self.bring(|app| wanted.is(app), Which::Ours)? } else { There::No };
+        let own = |app: &str| wanted.is(app);
+        let there = if !wanted.any_window {
+            There::No
+        } else if is_for_desktop(&tops, own) && projects::click(&wanted.id) {
+            There::Clicked
+        } else {
+            self.bring(own, Which::Ours)?
+        };
         match there {
-            There::Comes => {}
+            There::Comes | There::Clicked => {}
             There::Elsewhere => start(&wanted.more)?,
             There::No => start(&wanted.run)?,
         }
         let win = self.arrival(&wanted, &before, &tops, there)?;
+        // The brain knows what is in an app that has just been started.
+        let old = self.all()?.iter().any(|t| t.activated && tops.iter().any(|b| b.id == t.id));
         let mut target = self.aim(Some(&win))?;
         // An app tells about its window a moment after it shows it.
         let until = Instant::now() + Duration::from_millis(1800);
@@ -554,7 +563,7 @@ impl World {
         self.acted = Some(Instant::now());
         Ok(Opened {
             kind: wanted.kind,
-            via: if there == There::Comes { "activate" } else { "launch" },
+            via: if old { "activate" } else { "launch" },
             display: target.display,
             binding: target.binding,
             name: target.name,
@@ -620,6 +629,7 @@ impl World {
                     // The desktop may have said yes and done nothing: it can't
                     // before somebody has clicked in it. Then any will do.
                     Some(at) => at.elapsed() > ONE_MORE && self.raise(own, None)?,
+                    None if there == There::Clicked => false,
                     None if start.elapsed() > ONE_MORE => self.bring(own, Which::Any)? == There::Comes,
                     // A page can come into a window that is put away, and an app
                     // can start with one. Those of other projects get new names
@@ -1125,11 +1135,19 @@ fn stirred(all: &[Top], own: impl Fn(&str) -> bool, before: &[Top]) -> Option<us
     all.iter().rposition(|t| t.minimized && own(&t.app) && !same(t))
 }
 
+/// Whether the desktop can choose what comes: none of the app's windows shows,
+/// and none is a browser's private one. It doesn't tell those apart.
+fn is_for_desktop(all: &[Top], own: impl Fn(&str) -> bool) -> bool {
+    all.iter().filter(|t| own(bare(&t.app))).all(|t| t.minimized && own(&t.app))
+}
+
 /// What came of bringing an app to the front that may be open already.
 #[derive(Debug, Clone, Copy, PartialEq)]
 enum There {
     /// One of its windows comes.
     Comes,
+    /// The desktop sees to it that one comes, an old one or a new one.
+    Clicked,
     /// It has windows, but only in other projects.
     Elsewhere,
     No,
@@ -1421,6 +1439,18 @@ mod tests {
         assert_eq!(stirred(&[top(1, "Mail", true), top(2, "Forum", true), top(3, "Nikon", true)], web, &before), Some(2));
         assert_eq!(stirred(&[top(1, "Nikon", false), top(2, "Forum", true)], web, &before), None, "it can be seen");
         assert_eq!(stirred(&[top(1, "Nikon", true)], |app| app == "mail", &before), None);
+    }
+
+    #[test]
+    fn when_the_desktop_can_choose() {
+        let top = |app: &str, minimized| Top { app: app.into(), minimized, ..Default::default() };
+        let web = |app: &str| app == "web";
+        assert!(is_for_desktop(&[top("text", false)], web), "it isn't open");
+        assert!(is_for_desktop(&[top("web", true), top("text", false), top("web", true)], web));
+        assert!(!is_for_desktop(&[top("web", true), top("web", false)], web), "that one is quicker");
+        let private = crate::miracle::desk::app_of("web", "Browse, private window");
+        assert!(!is_for_desktop(&[top("web", true), top(&private, true)], web), "it could pick the private one");
+        assert!(!is_for_desktop(&[top(&private, false)], web));
     }
 
     #[test]

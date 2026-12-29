@@ -54,12 +54,23 @@ impl Project {
     }
 
     /// Have the window of this app in front that is in this project. `app` is
-    /// what the window says itself. Test versions before 8 can't do that, and
-    /// say so. That is the only time there is an answer.
+    /// what the window says itself. Test versions before 8 can't do that.
     pub fn show(&self, app: &str) -> bool {
-        let here = self.screens.iter().find(|s| s.here);
-        here.and_then(|s| ask(&["project", &s.project, app])).is_some_and(|said| said.trim().is_empty())
+        self.screens.iter().find(|s| s.here).is_some_and(|s| did(ask(&["project", &s.project, app])))
     }
+}
+
+/// Have the desktop do what a click on an app's icon does: bring up a window of
+/// this project, or else start the app, ask it for one more window, or fetch its
+/// only one from another project. `id` is the name of its desktop entry. Test
+/// versions before 10 don't know the word.
+pub fn click(id: &str) -> bool {
+    did(ask(&["open", id]))
+}
+
+/// The desktop only has something to say when it couldn't do it.
+fn did(answer: Option<String>) -> bool {
+    answer.is_some_and(|said| said.trim().is_empty())
 }
 
 /// What the desktop answers. Nothing if it doesn't, or doesn't know the words.
@@ -67,6 +78,8 @@ fn ask(words: &[&str]) -> Option<String> {
     let mut child = Command::new(DESKTOP)
         .args(words)
         .env_remove(freefall_client_core::owner::TOKEN_ENV)
+        // With another alphabet Qt complains, right where the answer is.
+        .env("LC_ALL", "C.UTF-8")
         .stdin(Stdio::null())
         .stdout(Stdio::piped())
         .stderr(Stdio::null())
@@ -105,5 +118,14 @@ mod tests {
         for other in ["", "Function not found.", r#"{"project":"Novel"}"#] {
             assert_eq!(read(other), None, "{other}");
         }
+    }
+
+    #[test]
+    fn it_only_answers_when_it_could_not() {
+        assert!(did(Some("\n".into())));
+        for said in ["Function not found.\n", "There is no app \"no.such.App\".\n"] {
+            assert!(!did(Some(said.into())), "{said}");
+        }
+        assert!(!did(None), "it doesn't run");
     }
 }
