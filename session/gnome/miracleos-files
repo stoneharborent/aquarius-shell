@@ -12,7 +12,8 @@ qs="${MIRACLE_QS:-qs}"
 ask() { "${qs}" -p "${files}" ipc call files "$@" > /dev/null 2>&1; }
 
 # systemd ends whatever an app has started together with the app. Files may be in the
-# middle of a copy then, so it gets a place of its own. "$@" is what puts it there.
+# middle of a copy then, so it gets a place of its own. "$@" is what puts it there. The time
+# is in its name, because the bar has given this program one with its number already.
 begin() { "$@" "${qs}" --daemonize --no-color -p "${files}" 9>&-; }
 
 # A service hears from systemd where to listen for memory that gets short, and whatever it starts
@@ -27,7 +28,7 @@ window() {
     if ! ask "$1" "$2"; then
         [ "$1" = reveal ] && export MIRACLE_CHOOSE=yes
         export MIRACLE_OPEN="$2"
-        begin systemd-run --user --scope --quiet --collect --slice=app.slice --unit="app-miracleos\\x2dfiles-$$.scope" 2> /dev/null || begin env
+        begin systemd-run --user --scope --quiet --collect --slice=app.slice --unit="app-miracleos\\x2dfiles-$(date +%s%N).scope" 2> /dev/null || begin env
         unset MIRACLE_CHOOSE MIRACLE_OPEN
         turn=0
         until ask status || [ "$((turn += 1))" -gt 100 ]; do sleep 0.1; done
