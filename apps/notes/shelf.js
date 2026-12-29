@@ -1,0 +1,271 @@
+// SPDX-FileCopyrightText: 2026 Stone Harbor Entertainment
+// SPDX-License-Identifier: Apache-2.0
+// =============================================================================
+// shelf.js: the notes of one project, and what somebody does with them
+// =============================================================================
+// A part of worker.js. A shelf is a folder with notes. If the project lives on a drive
+// that can be unplugged, it has a couch as well (couch.js), and then the folder is the
+// copy on this computer. Nobody in here has to know more about that.
+//
+// Everything that changes something is called through turn() in disk.js, one after the
+// other.
+// =============================================================================
+import Gio from "gi://Gio";
+import GLib from "gi://GLib";
+
+import * as Disk from "./disk.js";
+
+const { both, note, join, folderOf, nameOf } = Disk;
+const LARGE = 200 * 1000 * 1000;        // a clip that isn't copied to a note any more
+export const MEDIA = "Media";
+
+// How a note was when somebody read or wrote it last. Another app may write it in the
+// meantime, and with this both can become one.
+const lately = new Map();
+function remember({ print, text }) {
+    lately.delete(print);
+    lately.set(print, text);
+    if (lately.size > 300)
+        lately.delete(lately.keys().next().value);
+}
+
+export class Shelf {
+    // `root` is the project's folder, "" if it has none.
+    constructor(folder, { root = "", couch = null, spare, skip } = {}) {
+        Object.assign(this, { folder, root, couch, spare, here: couch?.here ?? new Disk.Folder(folder, skip), known: new Map(), thrown: new Set(), renamed: new Map() });
+    }
+    path(name) {
+        return join(this.folder, name);
+    }
+    // The name it has now, if it got another one a moment ago.
+    nowOf(name) {
+        for (let n = 0; n < 20 && !this.here.notes.has(name) && this.renamed.has(name); n++)
+            name = this.renamed.get(name);
+        return name;
+    }
+
+    // --- what is there -----------------------------------------------------------------------
+    // Gives [[from, to]] for those that only got another name.
+    async look() {
+        const before = new Map([...this.here.notes].map(([name, one]) => [name, one.print])), { changed, gone } = await this.here.look(), moved = [];
+        for (const name of changed)
+            this.known.delete(name);
+        for (const old of gone) {
+            const now = changed.filter(name => !before.has(name) && this.here.notes.get(name)?.print === before.get(old));
+            if (now.length === 1) {
+                this.renamed.set(old, now[0]);
+                moved.push([old, now[0]]);
+            }
+            this.known.delete(old);
+        }
+        return moved;
+    }
+    // What we know about one: see about() in note.js. `ours` says that its file is called like
+    // its first words, so it gets another name when they change.
+    about(name) {
+        const one = this.here.notes.get(name), known = this.known.get(name);
+        if (known?.print === one.print)
+            return known;
+        const facts = { print: one.print, ...note.about(one.text, "", Disk.kindOf) }, stem = note.stemOf(name);
+        facts.ours = known?.ours ?? note.isMade(stem, facts.title || facts.first);
+        // A name that somebody gave to the file is a title.
+        if (!facts.ours && facts.title === "")
+            facts.title = stem;
+        this.known.set(name, facts);
+        return facts;
+    }
+    // After we have changed one ourselves.
+    async again(name) {
+        const now = await Disk.read(this.path(name));
+        if (now)
+            this.here.notes.set(name, now);
+        else
+            this.here.notes.delete(name);
+        return now;
+    }
+    // Where a file really is that a note names, or "" if it can't be reached now.
+    fileOf(name, target) {
+        if (/^file:/i.test(target)) {
+            const path = Gio.File.new_for_uri(target).get_path() ?? "";
+            return Disk.isThere(path) ? path : "";
+        }
+        const folders = [this.here, ...this.couch ? [this.couch.there] : []], ways = folders.map(one => GLib.canonicalize_filename(target.replace(/^\/+/, ""), join(one.path, folderOf(name))));
+        if (target.startsWith("/"))
+            ways.push(target);
+        const way = ways.find(path => Disk.isThere(path));
+        if (way || target.includes("/"))
+            return way ?? "";
+        // Obsidian only writes the name down, wherever the file is.
+        for (const one of folders)
+            for (const file of one.files.keys())
+                if (nameOf(file).toLowerCase() === target.toLowerCase())
+                    return join(one.path, file);
+        return "";
+    }
+    // Other notes that have a link to this one.
+    pointers(name) {
+        const isIt = (from, link) => {
+            if (link.far || link.target === "")
+                return false;
+            const target = link.target.replace(/\.md$/i, "").toLowerCase(), wanted = name.replace(/\.md$/i, "").toLowerCase();
+            if (link.wiki && !target.includes("/"))
+                return target === nameOf(wanted);
+            return target === wanted || GLib.canonicalize_filename(target, `/${folderOf(from).toLowerCase()}`) === `/${wanted}`;
+        };
+        return [...this.here.notes].filter(([from, one]) => from !== name && note.linksIn(one.text).some(link => isIt(from, link))).map(([from]) => from)
+            .map(from => ({ from, isIt: (target, wiki) => isIt(from, { target, wiki, far: false }) }));
+    }
+
+    // --- changing one -----------------------------------------------------------------------------
+    async read(name) {
+        const one = await this.again(this.nowOf(name));
+        if (one)
+            remember(one);
+        return one;
+    }
+    // Writes what somebody typed. `was` is the print of the note they had before them. Gives
+    // { name, print, text, twin }: `text` if it is another one now, because somebody else
+    // changed it as well, and `twin` is the note with their words, if one can't hold both.
+    async keep(name, words, was) {
+        let to = this.nowOf(name);
+        const now = await Disk.read(this.path(to));
+        if (!now && this.thrown.has(to))
+            return null;                // it was thrown away, and this is from a moment before
+        let text = words, twin = "";
+        if (now && now.text !== words && now.print !== was) {
+            const one = both.together(lately.get(was), words, now.text);
+            if (one === null) {
+                twin = join(folderOf(to), `${note.stemOf(to)}.conflict.md`);
+                twin = join(folderOf(to), await Disk.create(join(this.folder, folderOf(to)), nameOf(twin), now.text, now, now.changed));
+                await this.again(twin);
+            }
+            text = one ?? words;
+        }
+        if (text !== now?.text) {
+            await this.couch?.before(to, now);
+            if (now)
+                await Disk.write(this.path(to), text, now);
+            else
+                to = join(folderOf(to), await Disk.create(join(this.folder, folderOf(to)), nameOf(to), text));
+        }
+        const { print } = await this.wrote(to);
+        return { name: to, print, twin, ...text !== words && { text } };
+    }
+    async wrote(name) {
+        const one = await this.again(name);
+        remember(one);
+        this.thrown.delete(name);
+        this.couch?.isBack(name);
+        this.couch?.soon();
+        return one;
+    }
+    // A new one, called like its first words. `moment` is for one that has none, only a picture.
+    async make(words, moment) {
+        const facts = note.about(words, "", Disk.kindOf), first = facts.title || facts.first, stem = first === "" ? moment : note.nameFor(first);
+        const name = await Disk.create(this.folder, `${stem}.md`, words), { print } = await this.wrote(name);
+        this.known.delete(name);
+        this.renamed.delete(name);
+        this.about(name);
+        return { name, print };
+    }
+    // Somebody has left a note. If its file was called like its first words, and they are others
+    // now, it gets a new name. Not if another note has a link to it.
+    async done(name) {
+        const now = this.nowOf(name), one = this.here.notes.get(now), facts = one && this.about(now), first = facts?.title || facts?.first || "";
+        if (!facts?.ours || first === "" || note.isMade(note.stemOf(now), first) || this.pointers(now).length > 0)
+            return [now, now];
+        return this.rename(now, first);
+    }
+    // Another name, by hand. The links to it go along.
+    async rename(name, words) {
+        const from = this.nowOf(name), others = this.pointers(from), one = await Disk.read(this.path(from)), wish = `${note.nameFor(words)}.md`;
+        if (!one || wish === nameOf(from))
+            return [from, from];
+        await this.couch?.goes(from, one);
+        const to = join(folderOf(from), await Disk.move(this.path(from), join(this.folder, folderOf(from), wish)));
+        this.here.notes.delete(from);
+        this.known.delete(from);
+        this.renamed.set(from, to);
+        this.renamed.delete(to);
+        await this.wrote(to);
+        for (const { from: other, isIt } of others) {
+            const old = await Disk.read(this.path(other)), stem = note.stemOf(to);
+            const text = note.relink(old.text, (target, wiki) => !isIt(target, wiki) ? undefined : wiki ? join(folderOf(target), stem) : join(folderOf(target), `${stem}.md`));
+            if (text === old.text)
+                continue;
+            await this.couch?.before(other, old);
+            await Disk.write(this.path(other), text, old, old.changed);
+            await this.wrote(other);
+        }
+        return [from, to];
+    }
+    // Gives what is needed to bring them back.
+    async bin(names) {
+        const out = [];
+        for (const name of names.map(one => this.nowOf(one))) {
+            const one = await Disk.read(this.path(name));
+            if (!one)
+                continue;
+            const isSafe = await this.couch?.goes(name, one);
+            // If the drive is here and has all of it, it goes to the Trash from there.
+            await (isSafe ? Disk.erase(this.path(name)) : Disk.bin(this.path(name), this.spare));
+            this.here.notes.delete(name);
+            this.known.delete(name);
+            this.thrown.add(name);
+            out.push({ name, ...one });
+            this.couch?.soon();
+        }
+        return out;
+    }
+    // It lives in another project now.
+    async leaves(name, one) {
+        await this.couch?.goes(name, one);
+        await Disk.erase(this.path(name));
+        this.here.notes.delete(name);
+        this.known.delete(name);
+        this.thrown.add(name);
+        this.couch?.soon();
+    }
+    async unbin(all) {
+        const names = [];
+        for (const one of all) {
+            const name = join(folderOf(one.name), await Disk.create(join(this.folder, folderOf(one.name)), nameOf(one.name), one.text, one, one.changed));
+            await this.wrote(name);
+            names.push(name);
+        }
+        return names;
+    }
+
+    // --- pictures, sounds and clips ----------------------------------------------------------------------
+    // Gives how each of them is written in this note: [{ row, target, path, kind, linked }]. What lies in
+    // the project's folder stays where it is, everything else is copied to the note. Only what is
+    // very large is just linked.
+    async add(paths, name = "") {
+        const out = [], inside = folderOf(this.nowOf(name)), home = this.couch ? this.couch.there.path : this.folder;
+        for (const path of paths) {
+            const size = Disk.sizeOf(path), one = { path, kind: Disk.kindOf(path), linked: false };
+            if (size < 0)
+                continue;
+            let target = `file://${path}`;
+            if (this.root !== "" && Disk.isIn(path, this.root))
+                target = Disk.wayTo(path, join(home, inside));
+            else if (Disk.isIn(path, this.folder))
+                target = Disk.wayTo(path, join(this.folder, inside));
+            else if (size > LARGE)
+                one.linked = true;
+            else
+                target = Disk.wayTo(join(this.folder, MEDIA, await this.put(path, size)), join(this.folder, inside));
+            out.push({ row: note.show(target), target, ...one });
+        }
+        return out;
+    }
+    // Into the folder for them. The same one isn't kept twice.
+    async put(path, size) {
+        const folder = join(this.couch?.homeFor(size) ?? this.folder, MEDIA), twin = join(folder, nameOf(path));
+        if (await Disk.areSame(path, twin))
+            return nameOf(path);
+        const name = await Disk.copy(path, folder);
+        this.couch?.soon();
+        return name;
+    }
+}

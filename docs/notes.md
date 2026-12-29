@@ -1,0 +1,105 @@
+# Notes, our own app for thoughts
+
+*The third app that belongs to MiracleOS itself, after Files and the browser.*
+
+**There is no window yet.** How Notes looks is Royce's choice, from three drawings. What is here
+so far is the part nobody sees: where notes are kept, and that none of them ever gets lost. It is
+the same for all three drawings.
+
+---
+
+## Where a note is
+
+A note is a plain text file, with the ending `.md`. You can open it in Writer, in Obsidian or in
+any other text editor, on any computer. Nothing about it is secret, and nothing has to be exported.
+
+| Which note | Where it is |
+|---|---|
+| One in a project | In the project's own folder, in `Notes` |
+| One in a project that has no folder yet | In `Documents/Notes`, in a folder with the project's name. Once the project gets a folder, its notes move there. |
+| A loose idea that belongs to no project | In `Documents/Notes` |
+
+- **The file is called like the first words** of the note. Change them, and the file gets the new
+  name once you go to another note. A name that you gave to it yourself stays.
+- **Pictures, clips and sounds** that you add stay where they are if they are in the project's
+  folder already. Everything else is copied to `Notes/Media`. Only a clip of more than 200 MB from
+  somewhere else isn't copied. The note then just knows where it is.
+
+## What it promises about your words
+
+- **You can write on the couch.** If the project is on a drive, this computer keeps a copy of its
+  notes. Without the drive you can read, change, add and throw away. As soon as you plug it in,
+  both sides are the same again.
+- **Two people, or two computers, can write in the same note.** If they changed different lines, both
+  changes are in it. If they changed the same line, you keep yours, and the other one is beside it
+  as a second note that ends with `.conflict`.
+- **Changed here and thrown away there:** it stays.
+- **It leaves everything alone that it doesn't know.** What other apps write at the top of a note,
+  and signs that we have never heard of, stay as they were, letter for letter. A note that you
+  only read isn't written at all.
+- **If the computer or the program stops in the middle of it,** you have the old note or the new
+  one, never half of one.
+- **A full drive** doesn't cost you the note that is on it. The new words wait on this computer
+  until there is room.
+- **What you throw away goes to the Trash.**
+
+---
+
+## How it is made
+
+| File | What is in it |
+|---|---|
+| `apps/notes/note.js` | What a note is: its pieces, links, to-dos, its name, and finding words in it. Plain rules, the window will use them too. |
+| `apps/notes/both.js` | One note in two places: which one goes where, and how two versions become one. |
+| `apps/notes/worker.js` | The helper, a small program of its own that does everything with files. At its top is a list of all it understands and says. |
+| `apps/notes/shelf.js` | The notes of one project, and what somebody does with them. |
+| `apps/notes/couch.js` | A project on a drive: the copy on this computer, and bringing both sides together. |
+| `apps/notes/disk.js` | Reading and writing, so that a file is always whole. |
+
+The copies are in `~/.local/state/miracleos/notes`. Nobody has to look there. If a project is
+removed, its copy stays for a month, and what still waits for the drive goes to it before that.
+
+### How it decides
+
+For every note the computer remembers how it was when both sides were the same, as a number that
+is made from its words. So it knows which side has changed since then. It never looks at the time
+of a file, because some programs that carry files around change that.
+
+### Trying it without a window
+
+The helper listens to lines, and answers in lines. This shows all loose ideas and makes a new one:
+
+```
+gjs -m apps/notes/worker.js
+{"look": [""]}
+{"make": "", "text": "Start with the sound of the radio", "tag": 1}
+```
+
+Press Ctrl+D to end it. The new note is in `Documents/Notes`.
+
+### The checks
+
+| Check | What it tries | Where it runs |
+|---|---|---|
+| `node tests/notes-tests.mjs` | The rules in `note.js`, also with 3,000 notes made of odd signs that have to stay as they are | anywhere with Node |
+| `node tests/notes-both-tests.mjs` | The rules in `both.js`: 600 stories in which two sides change, throw away and rename notes. No word may be lost. | anywhere with Node |
+| `node tests/notes-worker-tests.mjs` | The helper with real files. A drive goes and comes back, somebody else writes on it, the helper is ended in the middle of its work, and one drive is full, can only be read, or is taken out. | Linux with `gjs` |
+
+A number behind the last two makes another story: `node tests/notes-worker-tests.mjs 7`.
+
+Drives of a Mac, and most memory cards, take "Tower.md" and "tower.md" for the same name. With the
+small program `ciopfs` the drives in the test do that, too:
+
+```
+MIRACLE_DRIVES="ciopfs -o use_ino" node tests/notes-worker-tests.mjs
+```
+
+---
+
+## What isn't done yet
+
+- The window.
+- Recording a voice note.
+- **A real drive on a real Mac.** So far the drives were only pretended, or were files with a real
+  file system in them (Linux's own, and the one of Windows).
+- A picture stays in `Notes/Media` when the last note that shows it is thrown away.
