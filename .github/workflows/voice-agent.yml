@@ -7,9 +7,9 @@
 #
 # try/voice-agent-NAME runs voice-agent/rehearsal/NAME.sh, any other name the
 # one for the hands. NAME-2 runs the same one beside it, and NAME-next runs it with
-# the newest desktop in the place of the one in the image. When `agent` has passed,
-# which is the whole test with all of its sentences, exactly that package goes to
-# the branch voice-agent-package.
+# the newest desktop in the place of the one in the image. When `agent` has passed on
+# either of the two, which is the whole test with all of its sentences, exactly that
+# package goes to the branch voice-agent-package.
 # =============================================================================
 name: Voice agent
 
@@ -109,20 +109,26 @@ jobs:
           GH_TOKEN: ${{ github.token }}
       # Nothing but what has just passed, byte for byte.
       - name: Put the package where a Mac can fetch it
-        if: env.FOLDER == 'agent'
+        if: env.FOLDER == 'agent' || env.FOLDER == 'agent-next'
         run: |
           set -euo pipefail
           from="https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
-          git clone -q --depth=1 --branch voice-agent-package "${from}" package || git init -q -b voice-agent-package package
-          cd package
-          git rm -rqf --ignore-unmatch .
-          cp -r /tmp/agent-package/. .
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -Af .
-          if git diff --cached --quiet; then echo "It is there already, as $(git rev-parse HEAD)"; exit 0; fi
-          git commit -q -m "Voice agent: the package of run ${GITHUB_RUN_ID}, commit ${GITHUB_SHA}"
-          git push -q "${from}" HEAD:voice-agent-package
-          echo "The package is commit $(git rev-parse HEAD)"
+          # Once more when the other one of the two has just put its own there.
+          for _ in $(seq 5); do
+            there="$(mktemp -d)"
+            git clone -q --depth=1 --branch voice-agent-package "${from}" "${there}" || git init -q -b voice-agent-package "${there}"
+            git -C "${there}" rm -rqf --ignore-unmatch .
+            cp -r /tmp/agent-package/. "${there}"
+            git -C "${there}" config user.name "github-actions[bot]"
+            git -C "${there}" config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git -C "${there}" add -Af .
+            if git -C "${there}" diff --cached --quiet; then echo "It is there already, as $(git -C "${there}" rev-parse HEAD)"; exit 0; fi
+            git -C "${there}" commit -q -m "Voice agent: the package of run ${GITHUB_RUN_ID}, commit ${GITHUB_SHA}"
+            if git -C "${there}" push -q "${from}" HEAD:voice-agent-package; then
+              echo "The package is commit $(git -C "${there}" rev-parse HEAD)"; exit 0
+            fi
+            sleep "$((RANDOM % 10 + 3))"
+          done
+          exit 1
         env:
           GH_TOKEN: ${{ github.token }}
