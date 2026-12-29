@@ -43,6 +43,7 @@ const projects = [{ key: "a", name: "A", open: false }, { key: "b", name: "B", o
 const items = [["a", 1], ["", 9], ["c", 2], ["b", 3], ["a", 5], ["gone", 4]].map(([project, at]) => ({ project, at }));
 check("the order", notices.byProject(items, projects).map(g => [g.key, g.items.map(i => i.at)]),
     [["b", [3]], ["a", [5, 1]], ["c", [2]], ["", [9, 4]]]);
+check("in the same minute", notices.byProject([1, 2, 3].map(id => ({ project: "", at: 60, id })), projects)[0].items.map(i => i.id), [3, 2, 1]);
 check("an empty list", notices.byProject([], projects), []);
 
 if (failed > 0)

@@ -36,11 +36,12 @@ function projectFor(projects) {
 }
 
 // The open project first, then the others by their newest message, and the
-// computer itself last. In each, the newest comes first.
+// computer itself last. In each, the newest comes first. `at` only counts minutes, so
+// `items` has to be in the order they came, the oldest first.
 //   items: [{ project, at }]    projects: [{ key, name, open }]
 function byProject(items, projects) {
     var groups = [];
-    items.slice().sort(function (a, b) { return b.at - a.at; }).forEach(function (item) {
+    items.slice().reverse().sort(function (a, b) { return b.at - a.at; }).forEach(function (item) {
         var project = projects.find(function (p) { return p.key === item.project; });
         var key = project ? project.key : "";
         var group = groups.find(function (g) { return g.key === key; });
