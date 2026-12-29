@@ -33,6 +33,7 @@ DriveRoom 1.0 DriveRoom.qml
 FilePanel 1.0 FilePanel.qml
 FileTile 1.0 FileTile.qml
 FirstColor 1.0 FirstColor.qml
+FirstDrive 1.0 FirstDrive.qml
 FirstLanguage 1.0 FirstLanguage.qml
 FirstPage 1.0 FirstPage.qml
 FirstProject 1.0 FirstProject.qml

@@ -33,6 +33,7 @@ FocusScope {
 
     // "in", "new" (an account) or "where" (another Drive). Whoever has asked for an account waits.
     property string page: "in"
+    property string before: "in"
     readonly property string at: root.isAsking ? "waiting" : root.page
     property string email: ""
     property string password: ""
@@ -56,8 +57,11 @@ FocusScope {
             // Signing in is over when the door is gone.
             if (what !== "enter")
                 root.busy = "";
-            root.password = "";
-            if (["find", "join"].includes(what))
+            if (what !== "find")
+                root.password = "";
+            if (what === "find")
+                root.back();
+            else if (what === "join")
                 root.page = "in";
         }
         function onFailed(what: string): void { if (what === root.busy) root.busy = ""; }
@@ -101,8 +105,7 @@ FocusScope {
         : root.at === "waiting" || root.framed && !root.isTyped || root.door.drive !== null && root.email.trim() !== "" && root.password !== "")
     readonly property bool canBack: root.at === "new" || root.at === "where"
     function back(): void {
-        Drive.wrong = "";
-        root.page = "in";
+        root.show(root.at === "where" ? root.before : "in");
     }
     function use(): void {
         if (!root.ready)
@@ -132,7 +135,11 @@ FocusScope {
         Drive.wrong = "";
         if (page === "where") {
             root.address = "";
+            root.before = root.page;
             Drive.tell({ look: true });
+        } else if (root.page !== "where") {
+            // The password for one isn't the password for the other.
+            root.password = "";
         }
         root.page = page;
     }
@@ -256,7 +263,7 @@ FocusScope {
                     text: root.email
                     onTextChanged: { root.email = text; Drive.wrong = ""; }
                     KeyNavigation.tab: password
-                    onAccepted: password.forceActiveFocus()
+                    onAccepted: if (root.ready) root.use(); else password.forceActiveFocus()
                 }
                 Item { width: 1; height: 12 }
                 AskField {
@@ -267,7 +274,7 @@ FocusScope {
                     hint: qsTr("Your password")
                     text: root.password
                     onTextChanged: { root.password = text; Drive.wrong = ""; }
-                    onAccepted: root.isTyped ? root.use() : undefined
+                    onAccepted: root.use()
                 }
                 Found { width: parent.width }
                 Item { visible: !root.framed; width: 1; height: 20 }
@@ -368,7 +375,7 @@ FocusScope {
                     text: root.email
                     onTextChanged: { root.email = text; Drive.wrong = ""; }
                     KeyNavigation.tab: password
-                    onAccepted: password.forceActiveFocus()
+                    onAccepted: if (root.ready) root.use(); else password.forceActiveFocus()
                 }
                 Item { width: 1; height: 12 }
                 AskField {
