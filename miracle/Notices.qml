@@ -94,6 +94,8 @@ Singleton {
             moment.restart();
         root.arrived();
     }
+    // Such as a battery that is almost empty. This has to be seen in the middle of a film, too.
+    readonly property bool urgent: root.shown !== null && root.shown.n.urgency === NotificationUrgency.Critical
     function forget(n: var): void {
         root.items = root.items.filter(item => item.n !== n);
         if (root.shown && root.shown.n === n)
@@ -184,7 +186,7 @@ Singleton {
     Timer {
         id: moment
         interval: 6000
-        running: root.shown !== null && !root.held && root.shown.n.urgency !== NotificationUrgency.Critical
+        running: root.shown !== null && !root.held && !root.urgent
         onTriggered: root.shown = null
     }
 

@@ -46,6 +46,23 @@ is "then a new one only waits in the list" 's["inBar"] == "" and len(s["notices"
 press 1143 145; press 1142 93; sleep 1
 is "Clear all clears all" 'not s["quiet"] and s["notices"] == []'
 AQ_HOLD=2 hands key Escape; sleep 1
+# In the middle of a film only what can't wait is seen.
+bar() { settle; picture "/tmp/bar-$1.ppm" "0,0 1204x46"; }
+bar desktop; gjs -m "${HERE}/plain.js" whole 2> "${OUT}/plain.log" & film=$!
+sleep 6; bar film
+if same /tmp/bar-desktop.ppm /tmp/bar-film.ppm; then bad "the film doesn't cover the bar"; else ok "a film on the whole screen covers the bar"; fi
+notify org.gnome.Nautilus "Copied" "All of it"; sleep 2; bar quiet
+if same /tmp/bar-film.ppm /tmp/bar-quiet.ppm; then ok "and a notification doesn't disturb it"; else bad "a notification disturbs the film"; fi
+sleep 7; one="$(said 0 "The battery is almost empty" "'urgency': <byte 2>")"; sleep 3; bar urgent; shot 4-notice-over-a-film
+if same /tmp/bar-film.ppm /tmp/bar-urgent.ppm; then bad "nobody sees over the film that the battery is almost empty"; else ok "an urgent one is seen over the film"; fi
+press 800 24; sleep 3; bar after
+is "a click on it is an answer" 's["inBar"] == ""'
+if same /tmp/bar-film.ppm /tmp/bar-after.ppm; then ok "and then the film has the whole screen again"; else bad "something stays over the film"; fi
+kill "${film}"; sleep 2
+gdbus call --session --dest org.freedesktop.Notifications --object-path /org/freedesktop/Notifications \
+    --method org.freedesktop.Notifications.CloseNotification "${one}" > /dev/null; sleep 1
+press 1082 24; sleep 2; press 1142 93; sleep 1; AQ_HOLD=2 hands key Escape; sleep 1
+is "nothing of that is left" 's["notices"] == [] and s["panel"] == ""'
 # A click does something, wherever it lands.
 heard="${OUT}/notice-clicks.txt"; gdbus monitor --session --dest org.freedesktop.Notifications > "${heard}" 2>&1 & listener=$!
 wishing() { gdbus call --session --dest org.freedesktop.Notifications --object-path /org/freedesktop/Notifications \

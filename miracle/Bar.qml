@@ -35,7 +35,8 @@ PanelWindow {
     readonly property var whose: Projects.whose(root.screen)
 
     WlrLayershell.namespace: "miracle-bar"
-    WlrLayershell.layer: WlrLayer.Top
+    // A film on the whole screen hides the bar, but not what can't wait.
+    WlrLayershell.layer: Notices.urgent && Projects.isCovered(root.screen) ? WlrLayer.Overlay : WlrLayer.Top
 
     Rectangle {
         anchors.fill: parent

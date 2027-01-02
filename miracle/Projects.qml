@@ -60,6 +60,11 @@ Singleton {
         return root.screens.length < 2 || Array.from(window.screens).some(one => one.name === screen.name);
     }
 
+    // A window that has the whole screen lies over the bar, and over all that stands beside it.
+    function isCovered(screen: var): bool {
+        return ToplevelManager.toplevels.values.some(window => window.fullscreen && !window.minimized && root.windowOn(window, screen));
+    }
+
     readonly property var front: ToplevelManager.activeToplevel
     onFrontChanged: {
         root.tell("in front", root.front ? root.front.title : "nothing");

@@ -39,8 +39,7 @@ PanelWindow {
     exclusiveZone: FileAsk.open ? root.wide + Look.gap : 0
     WlrLayershell.namespace: "miracle-files"
     // A window that has the whole screen lies over the bar, and would lie over this too.
-    readonly property bool covered: ToplevelManager.toplevels.values.some(window => window.fullscreen && !window.minimized && Projects.windowOn(window, root.screen))
-    WlrLayershell.layer: root.covered ? WlrLayer.Overlay : WlrLayer.Top
+    WlrLayershell.layer: Projects.isCovered(root.screen) ? WlrLayer.Overlay : WlrLayer.Top
     // It gets the keys when it opens, and once it has had them for a moment they go where
     // you click. Not after a fixed time: a slow start could take longer than that.
     property bool fresh: true
