@@ -14,6 +14,9 @@ for part in "" -jobs -safe -keep -trash "-trash /dev/shm"; do
     read -r part place <<< "${part}"
     if node "${SHELL_DIR}/tests/files-cloud${part}-tests.mjs" ${place:+"${place}"}; then ok "nor one of Miracle Drive (files-cloud${part}${place:+ ${place}})"; else bad "something went wrong with Miracle Drive"; fi
 done
+if node "${SHELL_DIR}/tests/notes-worker-tests.mjs"; then ok "no note gets lost"; else bad "something went wrong with a note"; fi
+if node "${SHELL_DIR}/tests/notes-typing-tests.mjs"; then ok "whatever somebody types gets into its note"; else bad "something that was typed got lost"; fi
+if node "${SHELL_DIR}/tests/notes-voice-tests.mjs"; then ok "whatever somebody says gets into a note"; else bad "something went wrong with a voice note"; fi
 
 # Files has clips to look into while it is used, and would miss a press of a mouse that
 # was plugged in a moment ago. A real one is always there.

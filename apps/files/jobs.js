@@ -23,7 +23,7 @@
 import Gio from "gi://Gio";
 import GLib from "gi://GLib";
 
-import { complain, later, run, say, wait, within } from "../talk.js";
+import { complain, later, run, say, sleepAgain, stayAwake, wait, within } from "../talk.js";
 import * as Cloud from "./cloud.js";
 import { BIN, HOME, LOOK, awayAt, children, entry, everything, fileOf, isBroken, isGone, isListed, isStopped, kindOf, knock, pathOf, plan } from "./folders.js";
 import * as Unfinished from "./unfinished.js";
@@ -136,7 +136,7 @@ async function carry(job, big, work) {
     tell(job, "waiting");
     await before;
     let end = "done";
-    const awake = big ? await stayAwake() : 0;
+    const awake = big ? await stayAwake("miracleos-files", "Files is copying") : 0;
     try {
         if (job.stop.is_cancelled())
             throw new Stopped();
@@ -174,21 +174,6 @@ export function stop(id) {
     }
 }
 export const stopAll = () => [...jobs.keys()].forEach(stop);
-
-// The computer doesn't fall asleep in the middle of a camera card.
-const session = ["org.gnome.SessionManager", "/org/gnome/SessionManager", "org.gnome.SessionManager"];
-async function stayAwake() {
-    try {
-        const answer = await later(Gio.DBus.session, "call", ...session, "Inhibit", new GLib.Variant("(susu)", ["miracleos-files", 0, "Files is copying", 4]), null, Gio.DBusCallFlags.NO_AUTO_START, 1000, null);
-        return answer.deepUnpack()[0];
-    } catch {
-        return 0;
-    }
-}
-function sleepAgain(awake) {
-    if (awake)
-        Gio.DBus.session.call(...session, "Uninhibit", new GLib.Variant("(u)", [awake]), null, Gio.DBusCallFlags.NONE, 1000, null, null);
-}
 
 // Something has that name already. `rule` keeps an answer that is meant for all. One that
 // was given for files that look the same doesn't count for one that looks different: a

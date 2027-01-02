@@ -64,6 +64,22 @@ export async function run(words, most = 10) {
     }
 }
 
+// The computer doesn't fall asleep in the middle of something long, like a camera card. Gives
+// what sleepAgain() needs.
+const session = ["org.gnome.SessionManager", "/org/gnome/SessionManager", "org.gnome.SessionManager"];
+export async function stayAwake(app, why) {
+    try {
+        const answer = await later(Gio.DBus.session, "call", ...session, "Inhibit", new GLib.Variant("(susu)", [app, 0, why, 4]), null, Gio.DBusCallFlags.NO_AUTO_START, 1000, null);
+        return answer.deepUnpack()[0];
+    } catch {
+        return 0;
+    }
+}
+export function sleepAgain(awake) {
+    if (awake)
+        Gio.DBus.session.call(...session, "Uninhibit", new GLib.Variant("(u)", [awake]), null, Gio.DBusCallFlags.NONE, 1000, null, null);
+}
+
 // The plain JavaScript that the window uses too, with these names from it.
 export function script(url, names) {
     const text = new TextDecoder().decode(Gio.File.new_for_uri(url).load_contents(null)[1]).replace(/^\.pragma library$/m, "");

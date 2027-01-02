@@ -1811,8 +1811,14 @@ if command -v node > /dev/null 2>&1; then
         fail "the browser would mix up what it shares with the phone or the desktop (listed above)."
     fi
 
-    # The part of Files that copies and throws away, with real files. It needs what GNOME
-    # has, also its Trash, so on a Mac it can't run. harness/mac-engine/miracle-apps.sh always does.
+    if node tests/notes-tests.mjs && node tests/notes-both-tests.mjs && node tests/notes-pen-tests.mjs && node tests/notes-keys-tests.mjs; then
+        pass "a note stays as it was written, two versions of one become one, and what is typed gets there"
+    else
+        fail "Notes would spoil a note, or lose words (listed above)."
+    fi
+
+    # The parts of Files and Notes that copy and throw away, with real files. They need what GNOME
+    # has, also its Trash, so on a Mac they can't run. harness/mac-engine/miracle-apps.sh always does.
     if command -v gjs > /dev/null 2>&1 && [ -d /dev/shm ] && dbus-run-session -- gjs -c 'const { Gio } = imports.gi;
         imports.system.exit(Gio.Vfs.get_default().get_supported_uri_schemes().includes("trash") ? 0 : 1);' > /dev/null 2>&1; then
         if node tests/files-worker-tests.mjs /dev/shm; then
@@ -1850,8 +1856,30 @@ if command -v node > /dev/null 2>&1; then
         else
             fail "somebody would stand in front of Miracle Drive and not get in (listed above)."
         fi
+        if node tests/notes-worker-tests.mjs; then
+            pass "no note gets lost, wherever its project's drive is"
+        else
+            fail "Notes would lose or spoil something (listed above)."
+        fi
+        if node tests/notes-typing-tests.mjs 1 4; then
+            pass "what somebody types gets into its note, whatever falls over on the way"
+        else
+            fail "Notes would lose what somebody typed (listed above)."
+        fi
+        # A voice note needs GStreamer as well, with something in it that can write AAC.
+        if command -v ffmpeg > /dev/null 2>&1 && gjs -c 'imports.gi.versions.Gst = "1.0"; const { Gst } = imports.gi; Gst.init(null);
+            const has = name => Gst.ElementFactory.find(name) !== null;
+            imports.system.exit(["audiotestsrc", "level", "valve", "aacparse", "mp4mux"].every(has) && ["fdkaacenc", "avenc_aac", "voaacenc"].some(has) ? 0 : 1);' > /dev/null 2>&1; then
+            if node tests/notes-voice-tests.mjs; then
+                pass "whatever somebody says into a voice note gets into a note"
+            else
+                fail "Notes would lose something that somebody said (listed above)."
+            fi
+        else
+            echo "  SKIP GStreamer or ffmpeg is not installed; nobody records a voice note here."
+        fi
     else
-        echo "  SKIP gjs or gvfs is not installed; what Files, Settings and the panel for opening do with real files isn't tried."
+        echo "  SKIP gjs or gvfs is not installed; what Files, Settings, Notes and the panel for opening do with real files isn't tried."
     fi
 
     if node tests/first-plan-tests.mjs; then
@@ -1922,7 +1950,7 @@ for aq_js in components/search/fuzzy.js components/search/calc.js \
              components/notifications/progress.js \
              components/switcher/switcher-keys.js \
              miracle/sun.js miracle/accent.js miracle/desk.js miracle/notices.js \
-             miracle/first-plan.js miracle/notch.js apps/files/plan.js; do
+             miracle/first-plan.js miracle/notch.js apps/files/plan.js apps/notes/note.js apps/notes/both.js apps/notes/pen.js apps/notes/keys.js; do
     if ! grep -q '^\.pragma library' "${aq_js}"; then
         fail "${aq_js} is missing its '.pragma library' line." \
              "Without it QML gives every importer its own copy, and the" \
