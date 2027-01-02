@@ -1,0 +1,13 @@
+[W][05:41:26.193158] mod.rt       | [     module-rt.c:  331 translate_error()] RTKit error: org.freedesktop.DBus.Error.NoReply
+[W][05:41:26.193226] mod.rt       | [     module-rt.c:  995 do_rtkit_setup()] RTKit does not give us MaxRealtimePriority, using 1
+[W][05:41:26.197603] mod.rt       | [     module-rt.c:  331 translate_error()] RTKit error: org.freedesktop.DBus.Error.NoReply
+[W][05:41:26.197619] mod.rt       | [     module-rt.c: 1000 do_rtkit_setup()] RTKit does not give us MinNiceLevel, using 0
+[W][05:41:26.202022] mod.rt       | [     module-rt.c:  331 translate_error()] RTKit error: org.freedesktop.DBus.Error.NoReply
+[W][05:41:26.202039] mod.rt       | [     module-rt.c: 1005 do_rtkit_setup()] RTKit does not give us RTTimeUSecMax, using -1
+N 05:41:27.241679 wp-internal-comp-l ../lib/wp/private/internal-comp-loader.c:589:on_component_loaded: <WpCore:0xab4b1225ab60> optional component 'support.logind [module: libwireplumber-module-logind]' failed to load: failed to start systemd logind monitor: -2 (No such file or directory)
+N 05:41:27.268213 wp-internal-comp-l ../lib/wp/private/internal-comp-loader.c:641:wp_component_array_load_task_execute_step: <WpCore:0xab4b1225ab60> skipping component 'monitor.bluez.seat-monitoring [virtual]' because some of its dependencies were not loaded
+W 05:41:27.282973         spa.bluez5 ../spa/plugins/bluez5/bluez5-dbus.c:6545:get_managed_objects_reply: BlueZ system service is not available
+N 05:41:27.286132 wp-internal-comp-l ../lib/wp/private/internal-comp-loader.c:641:wp_component_array_load_task_execute_step: <WpCore:0xab4b1225ab60> skipping component 'monitor.camera.seat-monitoring [virtual]' because some of its dependencies were not loaded
+[0:20:23.604312643] [479]  INFO Camera camera_manager.cpp:340 libcamera v0.7.2
+[0:20:23.609267953] [506] ERROR DmaBufAllocator dma_buf_allocator.cpp:119 Could not open any dma-buf provider
+E 05:41:34.267993         spa.bluez5 ../spa/plugins/bluez5/bluez5-dbus.c:6133:reselect_backend: Failed to start HFP/HSP backend native

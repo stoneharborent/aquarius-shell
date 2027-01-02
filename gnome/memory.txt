@@ -1,0 +1,2 @@
+  our shell: 101 MB
+  GNOME Shell: 334 MB

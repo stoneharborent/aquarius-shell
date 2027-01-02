@@ -1,0 +1,38 @@
+2027-01-02 05:40:45.474  INFO: Launching config: "/shell/miracle.qml"
+2027-01-02 05:40:45.474  INFO: Shell ID: "942c29fad6edcf58cd000aa6a043e051" Path ID "942c29fad6edcf58cd000aa6a043e051"
+2027-01-02 05:40:45.514  INFO: Saving logs to "/tmp/aq-run.IAsesn/quickshell/by-id/jexzl0rt/log.qslog"
+2027-01-02 05:40:45.650 ERROR quickshell.network: Network will not work. Could not find an available backend.
+2027-01-02 05:40:45.667  INFO: Configuration Loaded
+2027-01-02 05:40:45.671  WARN scene: QML FileView at @services/FocusState.qml[195:5]: Read of /var/home/tester/.local/state/quickshell/by-shell/942c29fad6edcf58cd000aa6a043e051/focus.json failed: File does not exist.
+2027-01-02 05:40:45.684 ERROR quickshell.wayland.buffer.dmabuf: Failed to query render formats: No GL context.
+2027-01-02 05:40:45.684  WARN quickshell.wayland.buffer: Render format initialization failed. All buffers will fall back to SHM.
+2027-01-02 05:40:45.690  WARN qt.qpa.services: Failed to register with host portal QDBusError("org.freedesktop.portal.Error.Failed", "Could not register app ID: Connection already associated with an application ID")
+2027-01-02 05:41:16.005  INFO: Launching config: "/shell/miracle.qml"
+2027-01-02 05:41:16.005  INFO: Shell ID: "942c29fad6edcf58cd000aa6a043e051" Path ID "942c29fad6edcf58cd000aa6a043e051"
+2027-01-02 05:41:16.046  INFO: Saving logs to "/tmp/aq-run.IAsesn/quickshell/by-id/bjs0m0rt/log.qslog"
+2027-01-02 05:41:16.185 ERROR quickshell.network: Network will not work. Could not find an available backend.
+2027-01-02 05:41:16.205  INFO: Configuration Loaded
+2027-01-02 05:41:16.209  WARN scene: QML FileView at @services/FocusState.qml[195:5]: Read of /var/home/tester/.local/state/quickshell/by-shell/942c29fad6edcf58cd000aa6a043e051/focus.json failed: File does not exist.
+2027-01-02 05:41:16.222 ERROR quickshell.wayland.buffer.dmabuf: Failed to query render formats: No GL context.
+2027-01-02 05:41:16.222  WARN quickshell.wayland.buffer: Render format initialization failed. All buffers will fall back to SHM.
+2027-01-02 05:41:16.255  WARN qt.qpa.services: Failed to register with host portal QDBusError("org.freedesktop.portal.Error.Failed", "Could not register app ID: App info not found for 'miracleos-settings'")
+2027-01-02 05:41:16.255  WARN qt.qpa.services: Failed to register with host portal QDBusError("org.freedesktop.portal.Error.Failed", "Could not register app ID: Connection already associated with an application ID")
+2027-01-02 05:41:57.663  INFO: Launching config: "/shell/miracle.qml"
+2027-01-02 05:41:57.663  INFO: Shell ID: "942c29fad6edcf58cd000aa6a043e051" Path ID "942c29fad6edcf58cd000aa6a043e051"
+2027-01-02 05:41:57.702  INFO: Saving logs to "/tmp/aq-run.IAsesn/quickshell/by-id/grx1m0rt/log.qslog"
+2027-01-02 05:41:57.854  INFO: Configuration Loaded
+2027-01-02 05:41:57.858  WARN scene: QML FileView at @services/FocusState.qml[195:5]: Read of /var/home/tester/.local/state/quickshell/by-shell/942c29fad6edcf58cd000aa6a043e051/focus.json failed: File does not exist.
+2027-01-02 05:41:57.871 ERROR quickshell.wayland.buffer.dmabuf: Failed to query render formats: No GL context.
+2027-01-02 05:41:57.871  WARN quickshell.wayland.buffer: Render format initialization failed. All buffers will fall back to SHM.
+2027-01-02 05:41:57.881  WARN qt.qpa.services: Failed to register with host portal QDBusError("org.freedesktop.portal.Error.Failed", "Could not register app ID: Connection already associated with an application ID")
+2027-01-02 05:42:09.449  WARN: Process failed to start, likely because the binary could not be found. Command: QList("brightnessctl", "-m", "-c", "backlight", "info")
+2027-01-02 05:47:30.217  WARN quickshell.bluetooth.device: Failed to pair with device BluetoothDevice(0xff7ec6d67a00, path="/org/bluez/hci0/dev_02_00_00_00_02_03"): "Authentication Failed"
+2027-01-02 05:47:59.688  INFO: Launching config: "/shell/miracle.qml"
+2027-01-02 05:47:59.688  INFO: Shell ID: "942c29fad6edcf58cd000aa6a043e051" Path ID "942c29fad6edcf58cd000aa6a043e051"
+2027-01-02 05:47:59.728  INFO: Saving logs to "/tmp/aq-run.IAsesn/quickshell/by-id/oc1zbm0rt/log.qslog"
+2027-01-02 05:47:59.880  INFO: Configuration Loaded
+2027-01-02 05:47:59.884  WARN scene: QML FileView at @services/FocusState.qml[195:5]: Read of /var/home/tester/.local/state/quickshell/by-shell/942c29fad6edcf58cd000aa6a043e051/focus.json failed: File does not exist.
+2027-01-02 05:47:59.905 ERROR quickshell.wayland.buffer.dmabuf: Failed to query render formats: No GL context.
+2027-01-02 05:47:59.905  WARN quickshell.wayland.buffer: Render format initialization failed. All buffers will fall back to SHM.
+2027-01-02 05:47:59.920  WARN qt.qpa.services: Failed to register with host portal QDBusError("org.freedesktop.portal.Error.Failed", "Could not register app ID: Connection already associated with an application ID")
+2027-01-02 05:48:11.472  WARN: Process failed to start, likely because the binary could not be found. Command: QList("brightnessctl", "-m", "-c", "backlight", "info")

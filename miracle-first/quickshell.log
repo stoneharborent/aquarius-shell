@@ -1,0 +1,32 @@
+2027-01-02 05:41:38.264  INFO: Launching config: "/shell/miracle.qml"
+2027-01-02 05:41:38.264  INFO: Shell ID: "942c29fad6edcf58cd000aa6a043e051" Path ID "942c29fad6edcf58cd000aa6a043e051"
+2027-01-02 05:41:38.319  INFO: Saving logs to "/tmp/aq-run.GGW4jJ/quickshell/by-id/ehe1m0rt/log.qslog"
+2027-01-02 05:41:38.573  INFO: Configuration Loaded
+2027-01-02 05:41:38.614  WARN scene: QML FileView at @services/FocusState.qml[195:5]: Read of /var/home/tester/.local/state/quickshell/by-shell/942c29fad6edcf58cd000aa6a043e051/focus.json failed: File does not exist.
+2027-01-02 05:41:38.634 ERROR quickshell.wayland.buffer.dmabuf: Failed to query render formats: No GL context.
+2027-01-02 05:41:38.634  WARN quickshell.wayland.buffer: Render format initialization failed. All buffers will fall back to SHM.
+2027-01-02 05:41:38.646  WARN qt.qpa.services: Failed to register with host portal QDBusError("org.freedesktop.portal.Error.Failed", "Could not register app ID: Connection already associated with an application ID")
+2027-01-02 08:44:32.779  INFO: Launching config: "/shell/miracle.qml"
+2027-01-02 08:44:32.779  INFO: Shell ID: "942c29fad6edcf58cd000aa6a043e051" Path ID "942c29fad6edcf58cd000aa6a043e051"
+2027-01-02 08:44:32.831  INFO: Saving logs to "/tmp/aq-run.GGW4jJ/quickshell/by-id/hy86m0rt/log.qslog"
+2027-01-02 08:44:33.062  INFO: Configuration Loaded
+2027-01-02 08:44:33.069  WARN scene: QML FileView at @services/FocusState.qml[195:5]: Read of /var/home/tester/.local/state/quickshell/by-shell/942c29fad6edcf58cd000aa6a043e051/focus.json failed: File does not exist.
+2027-01-02 08:44:33.088 ERROR quickshell.wayland.buffer.dmabuf: Failed to query render formats: No GL context.
+2027-01-02 08:44:33.088  WARN quickshell.wayland.buffer: Render format initialization failed. All buffers will fall back to SHM.
+2027-01-02 08:44:33.098  WARN qt.qpa.services: Failed to register with host portal QDBusError("org.freedesktop.portal.Error.Failed", "Could not register app ID: Connection already associated with an application ID")
+2027-01-02 08:45:01.886  INFO: Launching config: "/shell/miracle.qml"
+2027-01-02 08:45:01.886  INFO: Shell ID: "942c29fad6edcf58cd000aa6a043e051" Path ID "942c29fad6edcf58cd000aa6a043e051"
+2027-01-02 08:45:01.940  INFO: Saving logs to "/tmp/aq-run.GGW4jJ/quickshell/by-id/h2117m0rt/log.qslog"
+2027-01-02 08:45:02.174  INFO: Configuration Loaded
+2027-01-02 08:45:02.192  WARN scene: QML FileView at @services/FocusState.qml[195:5]: Read of /var/home/tester/.local/state/quickshell/by-shell/942c29fad6edcf58cd000aa6a043e051/focus.json failed: File does not exist.
+2027-01-02 08:45:02.210 ERROR quickshell.wayland.buffer.dmabuf: Failed to query render formats: No GL context.
+2027-01-02 08:45:02.210  WARN quickshell.wayland.buffer: Render format initialization failed. All buffers will fall back to SHM.
+2027-01-02 08:45:02.222  WARN qt.qpa.services: Failed to register with host portal QDBusError("org.freedesktop.portal.Error.Failed", "Could not register app ID: Connection already associated with an application ID")
+2027-01-02 08:46:34.892  INFO: Launching config: "/shell/miracle.qml"
+2027-01-02 08:46:34.892  INFO: Shell ID: "942c29fad6edcf58cd000aa6a043e051" Path ID "942c29fad6edcf58cd000aa6a043e051"
+2027-01-02 08:46:34.944  INFO: Saving logs to "/tmp/aq-run.GGW4jJ/quickshell/by-id/v81m9m0rt/log.qslog"
+2027-01-02 08:46:35.175  INFO: Configuration Loaded
+2027-01-02 08:46:35.179  WARN scene: QML FileView at @services/FocusState.qml[195:5]: Read of /var/home/tester/.local/state/quickshell/by-shell/942c29fad6edcf58cd000aa6a043e051/focus.json failed: File does not exist.
+2027-01-02 08:46:35.204 ERROR quickshell.wayland.buffer.dmabuf: Failed to query render formats: No GL context.
+2027-01-02 08:46:35.204  WARN quickshell.wayland.buffer: Render format initialization failed. All buffers will fall back to SHM.
+2027-01-02 08:46:35.215  WARN qt.qpa.services: Failed to register with host portal QDBusError("org.freedesktop.portal.Error.Failed", "Could not register app ID: Connection already associated with an application ID")
