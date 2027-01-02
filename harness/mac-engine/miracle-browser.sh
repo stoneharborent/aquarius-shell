@@ -127,6 +127,25 @@ AQ_HOLD=2 hands chord Super Right; sleep 2; settle
 AQ_HOLD=4 AQ_BEFORE_DROP=2 hands drag 340 420 900 480; sleep 3; shot 21-browser-picture
 if cmp /tmp/site/Still.png "${board}/Still.png"; then ok "a picture lands in a folder, as the site has sent it"; else bad "the folder has: $(ls -A "${board}")"; fi
 
+say "The computer is started anew"
+# Somebody leaves the browser as a half in one project, and it fills the screen in the other. They go back,
+# and switch the computer off. In the morning that half comes, and nothing else is seen on the way: Firefox
+# opened all windows, and ours closed them again (apps/browser/last.mjs). It also counted the rim of that
+# half twice (apps/browser/window/size.mjs).
+in_sight() { python3 "${HERE}/sizes.py" miracleos-browser "$@"; }
+to_project short-film; AQ_HOLD=2 hands chord Super Left; sleep 2; half="$(in_sight)"
+to_project novel; AQ_HOLD=2 hands chord Super Down; sleep 2; AQ_HOLD=2 hands chord Super Up; sleep 2; whole="$(in_sight)"
+to_project short-film; sleep 33      # after 30 seconds Firefox writes down how large the last window was
+if [ "${half}" = "${whole}" ]; then bad "in both projects it is ${half}"; fi
+for morning in first second; do
+    kill "${number}"; sleep 3
+    miracleos-browser >> "${OUT}/browser.log" 2>&1 & seen="$(in_sight 8)"; settle
+    number="$(pgrep -o -f "${MIRACLE_BROWSER}/firefox")"
+    if [ "${seen}" = "${half}" ]; then ok "the ${morning} morning only that half comes (${half})"
+    else bad "it was a half (${half}), and the ${morning} morning somebody sees: ${seen}"; fi
+done
+shot 21-browser-anew
+
 kill "${number}" "${site}" "${stays}"; pkill -f files.qml; sleep 3
 # The desktop started the first one, so its words are among those of the desktop.
 if grep -ah "MiracleOS: " "${OUT}/browser.log" "${OUT}/quickshell.log"; then bad "our part of it complained"; else ok "our part of it had nothing to complain about"; fi

@@ -411,8 +411,39 @@ case "$(lives "${browser}")" in
     app-miracleos*browser*.scope) ok "and it has a place of its own";;
     *) bad "opened from the bar it belongs to: $(lives "${browser}")";;
 esac
+# The computer is started anew. The browser came back hidden once, because GNOME remembers that of every
+# window whose app asks for it. And a half grew by 20 points each time (apps/browser/window/size.mjs). Only
+# here is a Firefox that would do both: it takes the GTK of Fedora. A window that jumps to its size counts, too.
+in_front() { me miracleos-desktop status 2>&1 | tail -n 1 | python3 -c 'import json, sys
+sys.exit(not any(app["id"] == "miracleos-browser" and app["windows"] == 1 and app["front"] for app in json.loads(sys.stdin.read())["apps"]))'; }
+in_sight() { me python3 /harness/sizes.py miracleos-browser "$@"; }
+anew() {
+    me systemctl --user stop 'app-miracleos*browser*.scope'; sleep 3
+    in_sight 6 > "${OUT}/sizes.txt" & local watching=$!
+    me python3 /harness/hands.py click 307 24; wait_for 40 in_front; wait "${watching}"
+}
+me python3 /harness/hands.py chord Super h; sleep 2; anew
+if in_front; then ok "put away and started anew, it is there at the first click"; else bad "put away and started anew, it stays hidden"; fi
+for way in "Left a half" "Up all of the screen"; do
+    # Firefox saves every 15 seconds.
+    me python3 /harness/hands.py chord Super "${way%% *}"; sleep 18; before="$(in_sight)"
+    for morning in first second; do anew; same "it was ${way#* }, and the ${morning} morning nothing else is seen" "$(cat "${OUT}/sizes.txt")" "${before}"; done
+done
 same "all that it complained about is a sign-in that can't be read" "$(me journalctl --user -b -t miracleos-browser --no-pager -o cat | grep "MiracleOS: " | sort -u)" "MiracleOS: the sign-in can't be read: SyntaxError"
 me pkill -f "${browser}"; me systemctl --user stop site; me bash -c 'rm ~/.local/state/aquarius-sync/session.json'; sleep 3
+
+say "The whole screen"
+# A film or a page on the whole screen has nothing over it, our bar neither.
+covered() { me bash -c 'grim -t ppm - | tail -c +20' | python3 -c 'import sys
+picture = sys.stdin.buffer.read(); picture = picture[len(picture) % 3:]
+sys.exit(set(picture[at:at + 3] for at in range(0, len(picture), 3 * 97)) != {b"\xff\x00\xff"})'; }
+me systemd-run --user --quiet --collect --unit=plain gjs -m /harness/plain.js; sleep 6
+if covered; then bad "there is no bar to begin with"; else ok "at first the bar is there"; fi
+press Control Super f; sleep 2; shot 4-whole-screen
+if covered; then ok "Control-Command-F gives a window the whole screen, without the bar"; else bad "something is over a window that has the whole screen"; fi
+press Control Super f; sleep 2; shot 4-not-whole
+if covered; then bad "the same keys don't bring the bar back"; else ok "and the same keys bring the bar back"; fi
+me systemctl --user stop plain; sleep 2
 
 say "Settings stay apart"
 same "it knows what was set in GNOME" "$(setting miracleos get org.gnome.desktop.interface cursor-size)" 33

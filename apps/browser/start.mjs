@@ -9,11 +9,12 @@
 import { complain } from "./complain.mjs";
 import { part } from "./parts.mjs";
 
+const { AppConstants } = part("resource://gre/modules/AppConstants.sys.mjs");
 const { BrowserDOMWindow } = part("resource:///modules/BrowserDOMWindow.sys.mjs");
 const { PrivateBrowsingUtils } = part("resource://gre/modules/PrivateBrowsingUtils.sys.mjs");
 const { SessionStartup } = part("moz-src:///browser/components/sessionstore/SessionStartup.sys.mjs");
 const { setTimeout } = part("resource://gre/modules/Timer.sys.mjs");
-const BACK = "sessionstore-windows-restored";
+const READ = "sessionstore-state-read", BACK = "sessionstore-windows-restored";
 const ours = name => ChromeUtils.importESModule(`resource://miracle/${name}.mjs`);
 
 // Its own name, in every sentence, the words that it says differently (app/words.py), and its own picture.
@@ -58,6 +59,25 @@ BrowserDOMWindow.prototype.createContentWindowInFrame = function (address, ...re
         ours("coming").openedByPage(browser, address);
     return browser;
 };
+
+// Firefox has read what was open the last time, and no window is drawn yet. What stands in this text when
+// we are done is what comes back.
+Services.obs.addObserver(function read(text) {
+    Services.obs.removeObserver(read, READ);
+    try {
+        text.QueryInterface(Ci.nsISupportsString);
+        const state = JSON.parse(text.data || "{}"), project = ours("projects").openProject(), { gather, sizeOf } = ours("last");
+        if (!state.windows?.length)
+            return;
+        if (project && gather(state, project.key))
+            text.data = JSON.stringify(state);
+        // In here Firefox looks how large the first window has to be.
+        for (const [name, value] of Object.entries(sizeOf(state.windows[0])))
+            Services.xulStore.setValue(AppConstants.BROWSER_CHROME_URL, "main-window", name, String(value));
+    } catch (error) {
+        complain(error);
+    }
+}, READ);
 
 const isPrivate = window => PrivateBrowsingUtils.isWindowPrivate(window);
 const heard = (topic, isIt = () => true) => new Promise(done => Services.obs.addObserver(function hear(window) {

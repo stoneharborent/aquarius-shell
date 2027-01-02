@@ -27,6 +27,7 @@ import { Pieces, put } from "./pieces.mjs";
 import { Choices } from "./settings.mjs";
 import { Side } from "./side.mjs";
 import { openSite } from "./site.mjs";
+import { keepSize } from "./size.mjs";
 import { StartPage } from "./start-page.mjs";
 
 const { webrtcUI } = part("resource:///modules/webrtcUI.sys.mjs");
@@ -89,6 +90,8 @@ export class Frame {
             this.parts.unshift(this.layers);
             this.parts.push(new Side(this), new StartPage(this));
             this.addKeys();
+            if (!this.shown.isPrivate)
+                keepSize(window);
             window.delayedStartupPromise.then(() => this.fetch()).catch(complain);
         }
         this.instead = event => this.command(event);

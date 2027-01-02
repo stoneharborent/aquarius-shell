@@ -13,6 +13,8 @@ This folder checks that claim by running it.
 | `check.sh` | Starts GNOME with no screen, starts our shell on top, and takes pictures |
 | `hands.py` | A pretend mouse and keyboard, so the check can click and type |
 | `radios.py` | A pretend Wi-Fi and Bluetooth, for the pages in the quick controls |
+| `plain.js` | A window of one color, to see whether anything lies over it |
+| `sizes.py` | How large the windows of an app are, now or all the time while it starts |
 | `ask.js` | Asks for a password or a permission, the way an app would |
 | `want.js` | A small app that wants to open or save a file, and takes what is dropped on it |
 | `installed.sh` | Starts the whole system with our desktop installed, and logs in. The workflow "Installed session" runs it |
