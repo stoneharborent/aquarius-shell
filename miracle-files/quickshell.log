@@ -1,0 +1,22 @@
+2027-01-02 05:16:37.189  INFO: Launching config: "/shell/miracle.qml"
+2027-01-02 05:16:37.190  INFO: Shell ID: "942c29fad6edcf58cd000aa6a043e051" Path ID "942c29fad6edcf58cd000aa6a043e051"
+2027-01-02 05:16:37.248  INFO: Saving logs to "/tmp/aq-run.XtZBtM/quickshell/by-id/3hpvk0rt/log.qslog"
+2027-01-02 05:16:37.483 ERROR quickshell.network: Network will not work. Could not find an available backend.
+2027-01-02 05:16:37.511  INFO: Configuration Loaded
+2027-01-02 05:16:37.516  WARN scene: QML FileView at @services/FocusState.qml[195:5]: Read of /var/home/tester/.local/state/quickshell/by-shell/942c29fad6edcf58cd000aa6a043e051/focus.json failed: File does not exist.
+2027-01-02 05:16:37.546 ERROR quickshell.wayland.buffer.dmabuf: Failed to query render formats: No GL context.
+2027-01-02 05:16:37.546  WARN quickshell.wayland.buffer: Render format initialization failed. All buffers will fall back to SHM.
+2027-01-02 05:16:37.559  WARN qt.qpa.services: Failed to register with host portal QDBusError("org.freedesktop.portal.Error.Failed", "Could not register app ID: Connection already associated with an application ID")
+2027-01-02 05:16:37.562  WARN qt.qpa.services: Failed to register with host portal QDBusError("org.freedesktop.portal.Error.Failed", "Could not register app ID: Connection already associated with an application ID")
+2027-01-02 05:16:50.197  WARN quickshell.dbus.objectmanager: Failed to create DBusObjectManagerInterface for "org.bluez" "/" : QDBusError("", "")
+2027-01-02 05:21:03.260  WARN: Ignoring sourceSize request for image url that came from grabToImage. Use the targetSize parameter of the grabToImage() function instead.
+2027-01-02 05:29:18.376  INFO: Launching config: "/shell/miracle.qml"
+2027-01-02 05:29:18.376  INFO: Shell ID: "942c29fad6edcf58cd000aa6a043e051" Path ID "942c29fad6edcf58cd000aa6a043e051"
+2027-01-02 05:29:18.429  INFO: Saving logs to "/tmp/aq-run.XtZBtM/quickshell/by-id/5j2ugl0rt/log.qslog"
+2027-01-02 05:29:18.639 ERROR quickshell.network: Network will not work. Could not find an available backend.
+2027-01-02 05:29:18.668  INFO: Configuration Loaded
+2027-01-02 05:29:18.672  WARN scene: QML FileView at @services/FocusState.qml[195:5]: Read of /var/home/tester/.local/state/quickshell/by-shell/942c29fad6edcf58cd000aa6a043e051/focus.json failed: File does not exist.
+2027-01-02 05:29:18.701 ERROR quickshell.wayland.buffer.dmabuf: Failed to query render formats: No GL context.
+2027-01-02 05:29:18.701  WARN quickshell.wayland.buffer: Render format initialization failed. All buffers will fall back to SHM.
+2027-01-02 05:29:18.716  WARN qt.qpa.services: Failed to register with host portal QDBusError("org.freedesktop.portal.Error.Failed", "Could not register app ID: Connection already associated with an application ID")
+2027-01-02 05:29:31.388  WARN quickshell.dbus.objectmanager: Failed to create DBusObjectManagerInterface for "org.bluez" "/" : QDBusError("", "")

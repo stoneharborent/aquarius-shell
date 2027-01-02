@@ -1,0 +1,15 @@
+2027-01-02 05:16:53.680  INFO: Launching config: "/shell/miracle.qml"
+2027-01-02 05:16:53.681  INFO: Shell ID: "942c29fad6edcf58cd000aa6a043e051" Path ID "942c29fad6edcf58cd000aa6a043e051"
+2027-01-02 05:16:53.737  INFO: Saving logs to "/tmp/aq-run.MEKN7d/quickshell/by-id/nh5wk0rt/log.qslog"
+2027-01-02 05:16:53.997  INFO: Configuration Loaded
+2027-01-02 05:16:54.002  WARN scene: QML FileView at @services/FocusState.qml[195:5]: Read of /var/home/tester/.local/state/quickshell/by-shell/942c29fad6edcf58cd000aa6a043e051/focus.json failed: File does not exist.
+2027-01-02 05:16:54.037 ERROR quickshell.wayland.buffer.dmabuf: Failed to query render formats: No GL context.
+2027-01-02 05:16:54.037  WARN quickshell.wayland.buffer: Render format initialization failed. All buffers will fall back to SHM.
+2027-01-02 05:16:54.051  WARN qt.qpa.services: Failed to register with host portal QDBusError("org.freedesktop.portal.Error.Failed", "Could not register app ID: Connection already associated with an application ID")
+2027-01-02 05:18:11.395  WARN: Process failed to start, likely because the binary could not be found. Command: QList("brightnessctl", "-m", "-c", "backlight", "info")
+2027-01-02 05:19:15.459  WARN: Process failed to start, likely because the binary could not be found. Command: QList("brightnessctl", "-m", "-c", "backlight", "info")
+2027-01-02 05:19:44.026  WARN quickshell.dbus: Could not launch service org.freedesktop.UPower.PowerProfiles: QDBusError(org.freedesktop.DBus.Error.Spawn.ChildExited, Launch helper exited with unknown return code 1)
+2027-01-02 05:19:44.026  WARN quickshell.service.powerprofiles: Could not start PowerProfilesDaemon. The PowerProfiles service will not work.
+2027-01-02 05:20:01.644  WARN: Process failed to start, likely because the binary could not be found. Command: QList("brightnessctl", "-m", "-c", "backlight", "info")
+2027-01-02 05:21:59.894  WARN qml: settings, password-old: passwd said no
+2027-01-02 05:25:14.420  WARN qml: Miracle Drive, enter: Wrong email or password.
