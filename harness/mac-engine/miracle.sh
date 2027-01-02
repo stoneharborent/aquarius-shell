@@ -60,12 +60,11 @@ start_at() {        # start_at 2026-12-26T18:40, or start_at "" for the real tim
     fi
 }
 status() { timeout 10 "${QS}" ipc --pid "${shell}" call miracle status 2>&1; }
+holds() { python3 -c 'import json,sys; s=json.loads(sys.argv[1]); apps={a["id"]: a for a in s["apps"]}; sys.exit(not eval(sys.argv[2]))' "$1" "$2" 2> /dev/null; }
 # is "what it should be" 'a question about the status, in Python, as s'
-is() {
-    local now; now="$(status)"
-    if python3 -c 'import json,sys; s=json.loads(sys.argv[1]); apps={a["id"]: a for a in s["apps"]}; sys.exit(not eval(sys.argv[2]))' "${now}" "$2" 2> /dev/null
-    then ok "$1"; else bad "$1. It says: ${now}"; fi
-}
+is() { local now; now="$(status)"; if holds "${now}" "$2"; then ok "$1"; else bad "$1. It says: ${now}"; fi; }
+# soon 'the same kind of question': goes on as soon as the answer is yes, or after ten seconds
+soon() { local turn=0; until holds "$(status)" "$1" || [ "$((turn += 1))" -gt 40 ]; do sleep 0.2; done; }
 scheme() { gsettings get org.gnome.desktop.interface color-scheme | tr -d "'"; }
 told_accent() { local now; now="$(gsettings get org.gnome.desktop.interface accent-color | tr -d "'")"; if [ "${now}" = "$1" ]; then ok "the other apps get the accent $1"; else bad "the other apps have the accent ${now}, not $1"; fi; }
 other_apps() { if [ "$(scheme)" = "$1" ]; then ok "the other apps are told: $1"; else bad "the other apps are told $(scheme), not $1"; fi; }
