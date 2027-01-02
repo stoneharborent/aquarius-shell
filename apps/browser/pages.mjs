@@ -17,6 +17,7 @@
 //     page to and fro.
 //   - An empty page, a page of Firefox itself, or a file of this computer has no record.
 // =============================================================================
+import { GROUP, ID, SEEN, SHOWN, TITLE } from "./last.mjs";
 import { part } from "./parts.mjs";
 import { openProject } from "./projects.mjs";
 import { DEFAULT_GROUP, isWeb, sessionOf, weave } from "./records.mjs";
@@ -24,7 +25,6 @@ import { DEFAULT_GROUP, isWeb, sessionOf, weave } from "./records.mjs";
 const { BrowserWindowTracker } = part("resource:///modules/BrowserWindowTracker.sys.mjs");
 const { setTimeout } = part("resource://gre/modules/Timer.sys.mjs");
 
-const ID = "miracle-id", GROUP = "miracle-group", SEEN = "miracle-seen", SHOWN = "miracle-shown", TITLE = "miracle-title";
 const HOUR = 3600000, SETTLED = 1000;
 const ASLEEP = { createLazyBrowser: true, inBackground: true, skipAnimation: true, skipBackgroundNotify: true };
 
@@ -212,12 +212,14 @@ export class Pages {
     // the window came with.
     greet(window, fresh) {
         this.settled.add(window);
-        const { gBrowser } = window, more = tabsIn(window).filter(tab => !tab.hidden && !fresh.includes(tab));
+        const { gBrowser } = window, more = tabsIn(window).filter(tab => !tab.hidden && !fresh.includes(tab)), close = tab => gBrowser.removeTab(tab, { animate: false });
+        // An empty one was meant to be in front (last.mjs), and now a link is.
+        tabsIn(window).filter(tab => fresh.includes(tab) && isAsleep(tab) && isEmpty(tab)).forEach(close);
         if (more.length === 0 || hasLink(window))
             return;
         if (!more.includes(gBrowser.selectedTab))
             gBrowser.selectedTab = lastSeen(more);
-        tabsIn(window).filter(tab => fresh.includes(tab) && !read(tab, ID) && addressOf(tab) === "").forEach(tab => gBrowser.removeTab(tab, { animate: false }));
+        tabsIn(window).filter(tab => fresh.includes(tab) && !read(tab, ID) && addressOf(tab) === "").forEach(close);
     }
     // Brings the pages of the windows that Firefox kept, asleep and with everything they had. Gives the
     // group that the last of them showed.

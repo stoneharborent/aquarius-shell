@@ -20,9 +20,11 @@
 // =============================================================================
 import { complain } from "./complain.mjs";
 import { readNow } from "./disk.mjs";
+import { PROJECTS } from "./last.mjs";
 import { part } from "./parts.mjs";
 import { DEFAULT_GROUP, joinGroups, noteGroups, sessionOf } from "./records.mjs";
 
+const { SessionStore } = part("moz-src:///browser/components/sessionstore/SessionStore.sys.mjs");
 const { Subprocess } = part("resource://gre/modules/Subprocess.sys.mjs");
 const { setTimeout } = part("resource://gre/modules/Timer.sys.mjs");
 
@@ -46,7 +48,18 @@ export class Projects {
     // `groups` says which group a project has: { key: { id, name } }, with the name the project had
     // the last time. `keep` is given the records that changed here.
     static async start(book, store, keep) {
-        return Object.assign(new Projects(), { book, store, keep, groups: await store.kept("projects") ?? {} });
+        const projects = Object.assign(new Projects(), { book, store, keep, groups: await store.kept("projects") ?? {} });
+        projects.tell();
+        return projects;
+    }
+    write() {
+        this.store.keep("projects", this.groups);
+        this.tell();
+    }
+    // At its next start Firefox opens the windows long before we can read our own file. So it keeps
+    // a note, together with them, which project has which group (last.mjs).
+    tell() {
+        SessionStore.setCustomGlobalValue(PROJECTS, JSON.stringify(Object.fromEntries(Object.entries(this.groups).map(([key, { id }]) => [key, id]))));
     }
     isThere(id) {
         const record = this.book.records.get(id);
@@ -78,7 +91,7 @@ export class Projects {
         if (!this.groups[project.key]) {
             const name = project.names[project.key];
             this.groups[project.key] = { id: this.waitsFor(name) ?? Services.uuid.generateUUID().toString().slice(1, -1), name };
-            this.store.keep("projects", this.groups);
+            this.write();
         }
         return this.groups[project.key].id;
     }
@@ -120,7 +133,7 @@ export class Projects {
             this.keep(noteGroups(this.book, all.map(one => one.id === group.id && plain(one.name) === plain(group.name) ? { ...one, name: names[key] } : one), now()));
             group.name = names[key];
         }
-        this.store.keep("projects", this.groups);
+        this.write();
         return true;
     }
     // Gives [from, to] for every group whose pages are in another one now.
@@ -139,7 +152,7 @@ export class Projects {
             if (!this.isThere(mine.id))
                 moved.push([mine.id, first]);
             mine.id = first;
-            this.store.keep("projects", this.groups);
+            this.write();
         }
         return moved;
     }

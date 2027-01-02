@@ -9,7 +9,7 @@
 //
 //   node tests/browser-projects-tests.mjs /usr/lib64/firefox
 // =============================================================================
-import { mkdirSync, writeFileSync } from "node:fs";
+import { appendFileSync, mkdirSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { join } from "node:path";
 import * as r from "../apps/browser/records.mjs";
@@ -100,6 +100,8 @@ const meet = () => firefox.run(async () => {
     while (here.running)
         await new Promise(over => setTimeout(over, 20));
 });
+// How many windows somebody has seen since the start, also those that are gone again.
+const came = () => firefox.run(() => Services.prefs.getIntPref("miracle.came"));
 const go = address => firefox.run(async address => {
     const browser = gBrowser.selectedBrowser;
     browser.fixupAndLoadURIString(address, { triggeringPrincipal: Services.scriptSecurityManager.createNullPrincipal({}) });
@@ -117,6 +119,8 @@ try {
     });
     await phone.sync();
     ours.make(process.argv[2] ?? "/usr/lib64/firefox");
+    // The door for tests opens too late to see the first windows come. So the browser counts them itself.
+    appendFileSync(join(ours.app, "miracle.cfg"), 'defaultPref("miracle.came", 0);\nServices.obs.addObserver(() => defaultPref("miracle.came", getPref("miracle.came") + 1), "browser-window-before-show");\n');
 
     // --- a project has the pages of its group ------------------------------------------------------------------
     desktop.show("short-film");
@@ -187,11 +191,13 @@ try {
     desktop.show("novel");
     firefox = await start(site("mail"));
     await sees("somebody starts it with a link, and sees that page and the project", ["mail*", "words"], async () => (await screen()).flatMap(([group, pages]) => group === "Novel" ? pages : [group]).map(name => name.replace(/^words\*$/, "words")).sort());
+    await sees("and only that window came", 1, came);
     await sees("and that page is in the history", ["mail"], () => firefox.run(async () => {
         const { here } = ChromeUtils.importESModule("resource://miracle/sync.mjs").Sync;
         return (await here.visits.read("", null, 1)).map(({ title }) => title);
     }));
     await sees("all others are there, asleep", ["Casting", "Location", "letter", "receipt"], async () => (await screen()).flatMap(([, , behind]) => behind).sort());
+    await sees("with what was typed in them", ["Dear Ana, "], () => firefox.run(() => gBrowser.tabs.map(tab => JSON.parse(SessionStore.getTabState(tab)).formdata).flatMap(typed => Object.values({ ...typed?.id, ...typed?.xpath }))));
 
     // --- what somebody does on the phone ---------------------------------------------------------------------------------------
     desktop.show("taxes");
@@ -276,6 +282,24 @@ try {
     await again();
     await sees("and the pages come with the first other one", [["Novel", rest.Novel, [...rest.Tabs, ...rest["Short film"], ...rest["Taxes 2026"]].sort()]], async () => (await screen()).map(([group, pages, behind]) => [group, pages.map(name => name.replace("*", "")), behind]));
     await sees("each of them once", rest, onPhone);
+
+    // --- a morning in a project where it wasn't open -------------------------------------------------------------------------
+    desktop.show("short-film");
+    await again();
+    await sees("again two windows", ["Novel", "Short film"], async () => (await screen()).map(([group]) => group));
+    await firefox.quit();
+    names.podcast = "Podcast";
+    desktop.show("podcast");
+    firefox = await start();
+    await sees("it starts with an empty page, and all others are there, asleep", [["Podcast", ["*"], Object.values(rest).flat().sort()]], screen);
+    await sees("no other window came", 1, came);
+    desktop.show("short-film");
+    await again();
+    await sees("they come back in their project", rest["Short film"], async () => (await screen()).find(([group]) => group === "Short film")?.[1].map(name => name.replace("*", "")));
+    await into("Short film");
+    await firefox.run(() => void (gBrowser.selectedTab = gBrowser.tabs.find(tab => tab.label === "letter")));
+    await sees("and what somebody typed days ago is still in its page", [true, "Dear Ana, "], inFront);
+    await sees("on the phone nothing happened", rest, onPhone);
 } catch (error) {
     fail(`it broke off: ${error.stack}`);
 }

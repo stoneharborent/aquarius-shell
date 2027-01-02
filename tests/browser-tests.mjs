@@ -19,6 +19,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import vm from "node:vm";
+import { gather, GROUP as IN_GROUP, ID, PROJECTS, SEEN, SIZE, sizeOf } from "../apps/browser/last.mjs";
 import * as r from "../apps/browser/records.mjs";
 import { GLYPHS } from "../apps/browser/window/glyphs.mjs";
 import { clockText, dayText, leftText, sizeText } from "../apps/browser/window/words.mjs";
@@ -164,6 +165,56 @@ const lost = new r.Box({ server: "https://box.example", token: "good" }, () => P
 check("without the box it says so", await lost.pull(0, 1).catch(error => error.kind), "away");
 const others = [new Response("<h1>Welcome to our hotel</h1>"), new Response("Bad gateway", { status: 502 }), new Response("{}", { status: 400 })];
 check("and when somebody else answers", await Promise.all(others.map(answer => new r.Box({ server: "https://box.example", token: "good" }, () => Promise.resolve(answer)).pull(0, 1).catch(error => error.kind))), ["away", "away", "refused"]);
+
+// --- the windows of the last time -----------------------------------------------------------------------
+const FILM = "f11e", NOVEL = "0e11", projects = { "short-film": FILM, novel: NOVEL, "my-project": r.DEFAULT_GROUP };
+const page = (name, group, more = {}) => ({ entries: [{ url: "https://before.example/" }, { url: `https://${name}.example/`, title: name }], index: 2, formdata: { id: { note: `typed in ${name}` } }, hidden: false, extData: { [ID]: name, [IN_GROUP]: group }, ...more });
+const asleep = (name, group) => page(name, group, { hidden: true }), blank = { entries: [{ url: "about:newtab" }], extData: { [IN_GROUP]: FILM } };
+const showing = (group, tabs, more = {}) => ({ tabs, selected: 1, sizemode: "normal", width: 820, height: 520, extData: { [IN_GROUP]: group, [SIZE]: "800 500" }, ...more });
+const lastTime = (windows, selectedWindow = 1) => structuredClone({ windows, selectedWindow, global: { [PROJECTS]: JSON.stringify(projects) } });
+// Every window that comes: its group, the pages in it with a star for the one in front, and what sleeps behind them.
+const nameOf = ({ entries }) => entries.at(-1)?.title ?? "";
+const coming = (state, project) => gather(state, project) && state.windows.map(({ tabs, selected, extData }) => [extData[IN_GROUP], tabs.filter(tab => !tab.hidden).map(tab => nameOf(tab) + (tab === tabs[selected - 1] ? "*" : "")), tabs.filter(tab => tab.hidden).map(nameOf)]);
+const film = showing(FILM, [page("location", FILM), page("casting", FILM)], { selected: 2 }), novel = showing(NOVEL, [page("poem", NOVEL), page("words", NOVEL)]);
+check("only the window of the open project comes", [coming(lastTime([film, novel]), "short-film"), coming(lastTime([film, novel]), "novel")], [[[FILM, ["location", "casting*"], ["poem", "words"]]], [[NOVEL, ["poem*", "words"], ["location", "casting"]]]]);
+check("all windows of that project do", coming(lastTime([novel, film, showing(FILM, [page("letter", FILM)])], 3), "short-film"), [[FILM, ["location", "casting*"], ["poem", "words"]], [FILM, ["letter*"], []]]);
+check("where there was none, one of the others becomes it, with an empty page", coming(lastTime([film]), "novel"), [[NOVEL, ["*"], ["location", "casting"]]]);
+const resting = showing(FILM, [page("location", FILM), asleep("poem", NOVEL), page("words", NOVEL, { hidden: true, extData: { [ID]: "words", [IN_GROUP]: NOVEL, [SEEN]: "2026-12-29" } })]);
+check("or with what slept there, and the one seen last in front", coming(lastTime([resting]), "novel"), [[NOVEL, ["poem", "words*"], ["location"]]]);
+check("also in a project where nobody has opened the browser yet", coming(lastTime([film, novel], 2), "taxes"), [["", ["*"], ["location", "casting", "poem", "words"]]]);
+const narrow = { ...novel, extData: { [IN_GROUP]: NOVEL, [SIZE]: "640 480" } }, used = [["taxes", 1], ["taxes", 2], ["novel", 2], ["novel", 1]].map(([project, at]) => {
+    const state = lastTime([film, narrow], at);
+    gather(state, project);
+    return [sizeOf(state.windows[0]).width, state.selectedWindow];
+});
+check("and that is the one that was used last", used, [[800, 1], [640, 1], [640, 1], [640, 0]]);
+check("a window without a group has the first one", coming(lastTime([novel, { ...showing("", [page("weather", r.DEFAULT_GROUP)]), extData: {} }]), "my-project"), [[undefined, ["weather*"], ["poem", "words"]]]);
+check("a small window that a site opened stays, behind the others", coming(lastTime([showing("", [page("pay", "")], { isPopup: true }), novel, film]), "short-film")[1], ["", ["pay*"], []]);
+const typed = { entries: [], userTypedValue: "https://slow.example/", extData: { [IN_GROUP]: FILM } };
+check("an empty page doesn't come along, one that was still on its way does", coming(lastTime([showing(FILM, [blank, typed, page("casting", FILM)]), novel]), "novel"), [[NOVEL, ["poem*", "words"], ["", "casting"]]]);
+const strange = [{ groups: [{ id: "1" }] }, { splitViews: [{ id: 1 }] }, { _maybeDontRestoreTabs: true }, { tabs: [page("mail", FILM, { pinned: true })] }].map(more => lastTime([novel, { ...film, ...more }]));
+const untouched = [...strange, lastTime([film, film]), lastTime([]), { ...lastTime([film, novel]), global: {} }];
+check("what we don't know stays as it is", untouched.map(state => [JSON.stringify(state), gather(state, "short-film"), JSON.stringify(state)]).filter(([before, changed, after]) => changed || before !== after), []);
+
+// The one thing that may never happen: 2000 times some windows with some pages, and every page is there afterwards.
+let seed = 29;
+const dice = sides => (seed = seed * 48271 % 2147483647) % sides, some = (most, make) => Array.from({ length: dice(most + 1) }, (_, at) => make(at));
+const without = ({ hidden, ...rest }) => JSON.stringify(rest), faults = [];
+for (let round = 0; round < 2000; round++) {
+    const GROUPS = [...Object.values(projects), "phone", ""], open = ["short-film", "novel", "my-project", "taxes"][dice(4)];
+    const state = lastTime(some(4, at => {
+        const group = GROUPS[dice(5)], tabs = [page(`${at}`, group), ...some(5, one => { const other = GROUPS[dice(5)]; return page(`${at}-${one}`, other, { hidden: other !== group }); })];
+        return showing(group, tabs, dice(6) ? {} : { isPopup: true });
+    }), dice(5)), pages = state.windows.flatMap(({ tabs }) => tabs).map(without).sort(), group = projects[open] ?? "";
+    if (!gather(state, open))
+        continue;
+    const real = state.windows.filter(({ isPopup }) => !isPopup), after = state.windows.flatMap(({ tabs }) => tabs).filter(tab => tab.extData).map(without).sort();
+    const isRight = ({ tabs, selected, extData }) => extData[IN_GROUP] === group || extData[IN_GROUP] === "" && group === r.DEFAULT_GROUP ? tabs[selected - 1]?.hidden === false || !tabs[selected - 1]?.extData : false;
+    if (JSON.stringify(pages) !== JSON.stringify(after) || !real.every(isRight) || real[0] !== state.windows[0])
+        faults.push(round);
+}
+check("no page gets lost, and none is there twice", faults, []);
+check("the first window has its own size from the start", [film, { ...film, sizemode: "maximized", width: 1000, height: 600 }, { ...film, extData: {} }, { ...film, sizemode: "minimized" }, { tabs: [] }].map(sizeOf), [{ width: 800, height: 500, sizemode: "normal" }, { width: 1000, height: 600, sizemode: "maximized" }, {}, {}, {}]);
 
 // --- the same as the desktop and Files ----------------------------------------------------------------
 const here = path => fileURLToPath(new URL(`../${path}`, import.meta.url)), read = path => readFileSync(here(path), "utf8");
