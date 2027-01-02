@@ -39,4 +39,4 @@ Promise.all(all).then(() => {
     for (const [key, many] of ends)
         print(`     ${many} times ${key}`);
 }).catch(error => print(`  ${what} fell: ${error.message}\n${error.stack}`)).finally(() => loop.quit());
-loop.run();
+loop.runAsync();

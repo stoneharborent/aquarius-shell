@@ -16,10 +16,10 @@ clip "Folds" 25 silk-night 1500:844:300:400
 clip "Walk back" 20 clouds-day 1500:844:500:400
 ls -l "${W}"
 say "The maker by itself"
-python3 "${HERE}/thumbs.py" as-it-is 250 "${W}"/*.mov
-ORC_CODE=backup python3 "${HERE}/thumbs.py" without-orc 250 "${W}"/*.mov
+python3 "${HERE}/thumbs.py" as-it-is 200 "${W}"/*.mov
+ORC_CODE=backup python3 "${HERE}/thumbs.py" without-orc 200 "${W}"/*.mov
 say "Through our helper"
-gjs -m "${HERE}/thumbs.js" single 120 "${W}"/*.mov
-gjs -m "${HERE}/thumbs.js" twice 100 "${W}"/*.mov
-ORC_CODE=backup gjs -m "${HERE}/thumbs.js" without-orc 100 "${W}"/*.mov
+timeout 200 gjs -m "${HERE}/thumbs.js" single 120 "${W}"/*.mov
+timeout 200 gjs -m "${HERE}/thumbs.js" twice 100 "${W}"/*.mov
+ORC_CODE=backup timeout 200 gjs -m "${HERE}/thumbs.js" without-orc 100 "${W}"/*.mov
 ok "counted"
