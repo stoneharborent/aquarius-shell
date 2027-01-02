@@ -1,0 +1,37 @@
+/* SPDX-FileCopyrightText: 2026 Stone Harbor Entertainment */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* =============================================================================
+ * inside.css: the pages that Firefox brings along
+ * =============================================================================
+ * One of them says that a site can't be found, another one lists the add-ons, and what a
+ * site asks is in a small one of its own. look.mjs gives them colors.css, and then this. No
+ * website ever sees any of it.
+ * ============================================================================= */
+*:not(code, pre, .monospace) { font-family: Figtree, sans-serif !important; }
+::selection { background: var(--our-chosen) !important; color: var(--our-chosen-ink) !important; }
+/* What stands there until a page answers has no color of its own. The others have, and keep it. */
+:root { background: var(--our-ground); }
+
+/* Mozilla's help explains another browser. */
+#learnMoreLink, #learn-more-link, p:has(> #error-learn-more-link), [data-l10n-id="neterror-learn-more-link"], [data-l10n-id="about-httpsonly-link-learn-more"], a[support-page]:not(.addon-badge), moz-page-nav-button[support-page],
+/* So does its fox, and no gap stays where it was. */
+img[src*="/kit-"], :has(> img[src*="/kit-"]:only-child),
+/* The rules in policies.json are ours, and there is no organization. */
+#policies-container-content,
+/* An account with Mozilla: ours is the box. */
+setting-group[groupid="accountDisabled"],
+/* This window has its own look, and no other one fits over it. */
+#category-theme,
+/* For those who build add-ons. */
+panel-item[action="debug-addons"] { display: none !important; }
+/* A menu in a page lies on its words. */
+panel-list { background-color: var(--our-pane) !important; }
+menulist > menupopup { --panel-background-color: var(--our-pane) !important; }
+/* The round part of a switch that is on, as in our own. */
+moz-toggle { --toggle-dot-background-color-on-pressed: var(--our-chosen-ink) !important; }
+moz-page-nav-button { --page-nav-button-background-color: transparent !important; }
+/* The long settings are a little wider than they say. */
+.main-content { overflow-x: hidden !important; }
+
+/* The apps that can open a link. */
+#handling #items { padding: 6px !important; border-radius: 14px !important; & > richlistitem { padding: 5px 12px !important; border-radius: 10px !important; } }

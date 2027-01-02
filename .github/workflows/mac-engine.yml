@@ -20,10 +20,75 @@ permissions:
   contents: read
 
 jobs:
+  # All of them, unless the commit message says for example
+  # [only: miracle-first miracle-screens], for repairing what failed.
+  pick:
+    name: Which parts to try
+    runs-on: ubuntu-latest
+    outputs:
+      passes: ${{ steps.pick.outputs.passes }}
+    steps:
+      - id: pick
+        env:
+          MESSAGE: ${{ github.event.head_commit.message }}
+          ALL: |
+            [
+              {"name": "Our shell on GNOME's engine (Mac image)", "key": "aquarius", "passes": "gnome aquarius"},
+              {"name": "The new MiracleOS desktop, the bar and the projects (Mac image)", "key": "miracle-desk", "passes": "miracle-desk"},
+              {"name": "The new MiracleOS desktop, its panels (Mac image)", "key": "miracle-panels", "passes": "miracle-panels"},
+              {"name": "The new MiracleOS desktop, passwords and Wi-Fi (Mac image)", "key": "miracle-computer", "passes": "miracle-computer"},
+              {"name": "The new MiracleOS desktop, pictures and videos (Mac image)", "key": "miracle-record", "passes": "miracle-record"},
+              {"name": "The new MiracleOS desktop, opening and saving files (Mac image)", "key": "miracle-files", "passes": "miracle-files"},
+              {"name": "The new MiracleOS desktop, the first start and the notch (Mac image)", "key": "miracle-first", "passes": "miracle-first"},
+              {"name": "The new MiracleOS desktop, Settings (Mac image)", "key": "miracle-settings", "passes": "miracle-settings"},
+              {"name": "The new MiracleOS desktop, a project on each of two screens (Mac image)", "key": "miracle-screens", "passes": "miracle-screens"},
+              {"name": "The new MiracleOS desktop, our own apps (Mac image)", "key": "miracle-apps", "passes": "miracle-apps"},
+              {"name": "The new MiracleOS desktop, our own browser (Mac image)", "key": "miracle-browser", "passes": "miracle-browser"}
+            ]
+        run: |
+          python3 - >> "${GITHUB_OUTPUT}" <<'PY'
+          import json, os, re, sys
+          every = json.loads(os.environ["ALL"])
+          only = re.search(r"\[only: ([a-z -]+)\]", os.environ["MESSAGE"])
+          wanted = only.group(1).split() if only else [one["key"] for one in every]
+          unknown = set(wanted) - {one["key"] for one in every}
+          if unknown:
+              sys.exit(f"There is no such part: {unknown}")
+          print("passes=" + json.dumps([one for one in every if one["key"] in wanted]))
+          PY
+
+  # Files and a camera card with a bad spot. Linux itself pretends the card reader, and for that
+  # it has to be a whole computer. So this one is not in the Mac image, and takes a minute.
+  card:
+    needs: pick
+    if: contains(needs.pick.outputs.passes, 'miracle-apps')
+    name: Files and a camera card with a bad spot
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Get the code
+        uses: actions/checkout@v4
+
+      - name: Copy from it, and move
+        run: |
+          if ! modinfo scsi_debug vfat exfat > /dev/null; then
+            echo "::warning::GitHub's computers can't pretend a card reader any more, so this wasn't tried."
+            exit 0
+          fi
+          sudo apt-get update -q > /dev/null
+          sudo apt-get install -qy dbus dosfstools exfatprogs gjs gvfs gvfs-daemons > /dev/null
+          LOUD=1 node tests/files-card-tests.mjs
+
   trial:
-    name: Our shell on GNOME's engine (Mac image)
+    needs: pick
+    name: ${{ matrix.name }}
     runs-on: ubuntu-24.04-arm
-    timeout-minutes: 60
+    timeout-minutes: 45
+    # A machine for each at the same time, because each pass takes minutes.
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.pick.outputs.passes) }}
     steps:
       - name: Get the code
         uses: actions/checkout@v4
@@ -39,10 +104,15 @@ jobs:
           set -euo pipefail
           # shellcheck source=harness/mac-engine/quickshell-pin.env
           . ./harness/mac-engine/quickshell-pin.env
-          podman build -f harness/mac-engine/Containerfile \
-            --build-arg "QUICKSHELL_VERSION=${QUICKSHELL_VERSION}" \
-            --build-arg "QUICKSHELL_COMMIT=${QUICKSHELL_COMMIT}" \
-            -t localhost/aquarius-mac-trial .
+          # Ten parts ask for the image at once, and now and then GitHub turns one away.
+          for try in 1 2 3; do
+            podman build -f harness/mac-engine/Containerfile \
+              --build-arg "QUICKSHELL_VERSION=${QUICKSHELL_VERSION}" \
+              --build-arg "QUICKSHELL_COMMIT=${QUICKSHELL_COMMIT}" \
+              -t localhost/aquarius-mac-trial . && break
+            if [ "${try}" = 3 ]; then exit 1; fi
+            sleep 30
+          done
 
       # What a person downloads to try it on a real Mac.
       - name: Pack the folder for a Mac
@@ -58,16 +128,22 @@ jobs:
           ls -lh pack/out
 
       - name: Start GNOME, then our shell on top of it
+        timeout-minutes: 20
         run: |
           mkdir -p results && chmod 777 results
-          podman run --rm --init --user root \
+          # The small pictures of clips are made in a sandbox of their own, and
+          # a sandbox inside a container needs these two. /dev/shm is the second
+          # drive that Files copies to.
+          podman run --rm --init --user root --shm-size=6g \
+            --security-opt seccomp=unconfined --security-opt unmask=ALL \
             -v "${PWD}:/shell:ro" -v "${PWD}/results:/results" \
             -v "${PWD}/pack/out:/trial:ro" \
             --entrypoint /usr/bin/bash localhost/aquarius-mac-trial \
-            /shell/harness/mac-engine/check.sh /results
+            /shell/harness/mac-engine/check.sh /results "${{ matrix.passes }}"
 
       # Only when it all worked.
       - name: Keep the folder for a Mac
+        if: matrix.key == 'aquarius'
         uses: actions/upload-artifact@v4
         with:
           name: aquarius-mac-trial
@@ -78,12 +154,14 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: mac-engine-results
+          name: mac-engine-results-${{ matrix.key }}
           path: results/
 
   # The same pictures and logs as a branch, so they can be looked at in the
   # browser, and by Claude, without downloading a zip. One commit, replaced each
-  # time, with nothing else in it.
+  # time, with nothing else in it. The desktop's own branch has the plain name, and
+  # what is built on top of it doesn't write over that:
+  # mac-engine-results-mac-miracle-apps.
   show:
     name: Put the pictures where they can be seen
     needs: trial
@@ -95,19 +173,22 @@ jobs:
       - name: Fetch the pictures and logs
         uses: actions/download-artifact@v4
         with:
-          name: mac-engine-results
+          pattern: mac-engine-results-*
+          merge-multiple: true
           path: results
       - name: Replace the mac-engine-results branch with them
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
+          branch=mac-engine-results
+          if [ "${GITHUB_REF_NAME}" != feat/mac-miracle-look ]; then branch="${branch}-${GITHUB_REF_NAME##*/}"; fi
           cd results
-          git init -q -b mac-engine-results
+          git init -q -b "${branch}"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
           git commit -q -m "Mac engine: run ${GITHUB_RUN_ID}, commit ${GITHUB_SHA}"
           git push -q --force \
             "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" \
-            mac-engine-results
+            "${branch}"

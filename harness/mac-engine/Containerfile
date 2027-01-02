@@ -24,6 +24,8 @@ RUN dnf install -y --setopt=install_weak_deps=False \
 RUN git clone --depth 1 --branch "${QUICKSHELL_VERSION}" \
         https://github.com/quickshell-mirror/quickshell.git /var/tmp/quickshell \
     && test "$(git -C /var/tmp/quickshell rev-parse HEAD)" = "${QUICKSHELL_COMMIT}"
+COPY session/miracleos/quickshell.patch /var/tmp/quickshell.patch
+RUN git -C /var/tmp/quickshell apply --verbose /var/tmp/quickshell.patch
 # The same switches as .github/workflows/lint.yml, for the same reason.
 RUN cd /var/tmp/quickshell \
     && cmake -GNinja -B build \
@@ -51,14 +53,31 @@ COPY harness/mac-engine/make-bundle.sh harness/mac-engine/qs-from-folder /var/tm
 RUN bash /var/tmp/make-bundle.sh
 
 # -----------------------------------------------------------------------------
+# The image with our desktop really installed, as aquarius-os does it
+# -----------------------------------------------------------------------------
+# For installed.sh, which starts it with systemd and logs somebody in.
+FROM ${BASE} AS installed
+COPY --from=build /var/tmp/stage/ /
+RUN dnf install -y --setopt=install_weak_deps=False \
+        qt6-qtbase qt6-qtbase-gui qt6-qtdeclarative qt6-qtwayland qt6-qtsvg jemalloc \
+        glibc-all-langpacks brightnessctl elfutils grim python3-gobject
+COPY . /var/tmp/shell
+RUN bash /var/tmp/shell/session/miracleos/install.sh /var/tmp/shell \
+    && systemctl set-default multi-user.target \
+    && useradd --create-home tester && echo tester:aquarius-trial | chpasswd
+
+# -----------------------------------------------------------------------------
 # The image as it is, with that folder next to it
 # -----------------------------------------------------------------------------
 # Qt is deliberately NOT installed here. The check has to run our shell the way
 # a Mac will, out of the folder and nothing else.
 FROM ${BASE} AS trial
 COPY --from=bundle /var/tmp/bundle /opt/aquarius-trial
-# These are only for the check: taking pictures, and pretending to be a person.
+# These are only for the check: taking pictures, pretending to be a person, and
+# nodejs for looking after what Files did.
+# The Mac image only speaks English. The first start and Settings offer every
+# language, so the real image needs glibc-all-langpacks too (aquarius-os).
 RUN dnf install -y --setopt=install_weak_deps=False grim wayland-utils python3-gobject \
-        dbus-daemon procps-ng python3 util-linux \
+        dbus-daemon procps-ng python3 util-linux glibc-all-langpacks nodejs \
     && printf 'auth include login\n' > /etc/pam.d/aquarius-lock \
     && useradd --create-home tester

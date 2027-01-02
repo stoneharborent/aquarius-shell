@@ -6,17 +6,23 @@
 # a full GNOME session with no screen attached, starts our shell on top of it,
 # uses it with a pretend mouse and keyboard, and takes a picture at each step.
 #
-#   check.sh OUTPUT_FOLDER
+#   check.sh OUTPUT_FOLDER ["PASS PASS ..."]
 #
 # /trial, if it is there, is the folder a person downloads. The first pass ends
 # by starting it, using it and removing it with its own start.sh.
 #
-# It does that twice:
+# It does that three times:
 #
 #   gnome      GNOME as it is, our bar and dock added on top. What a person sees
 #              when they try our shell without changing anything.
 #   aquarius   GNOME told to draw nothing (session/gnome/). Only our desktop is
 #              on screen, and GNOME is the hidden engine. Stage 1 of the plan.
+#
+#   miracle-desk, miracle-panels, miracle-computer, miracle-record, miracle-files,
+#   miracle-first, miracle-settings, miracle-screens, miracle-apps, miracle-browser
+#              The new MiracleOS desktop (miracle.qml) in place of the old one,
+#              also with GNOME drawing nothing. Ten passes, because there is a
+#              lot to try: each has its own file, and miracle.sh is what they share.
 #
 # WHAT IT SHOWS
 #   Whether GNOME's engine, with Aurora's additions, really lets our bar, dock,
@@ -30,7 +36,7 @@
 set -uo pipefail
 
 OUT="${1:?which folder should the results go in?}"
-PASS="${2:-both}"
+PASS="${2:-gnome aquarius miracle-desk miracle-panels miracle-computer miracle-record miracle-files miracle-first miracle-settings miracle-screens miracle-apps miracle-browser}"
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SHELL_DIR="$(cd "${HERE}/../.." && pwd)"
 SIZE="${AQ_TRIAL_SCREEN:-2408x1506}"   # the MacBook Neo's screen
@@ -42,17 +48,62 @@ cd /tmp || exit 1
 # expects to find, and then carry on as an ordinary person.
 if [ "$(id -u)" = "0" ]; then
     mkdir -p /run/dbus
+    # The real BlueZ only takes orders from whoever sits at the computer. Nobody
+    # does here, so the message bus is told that the pretend person may.
+    mkdir -p /etc/dbus-1/system.d
+    cat > /etc/dbus-1/system.d/zz-pretend-radios.conf <<'BUS'
+<!DOCTYPE busconfig PUBLIC "-//freedesktop//DTD D-BUS Bus Configuration 1.0//EN" "http://www.freedesktop.org/standards/dbus/1.0/busconfig.dtd">
+<busconfig><policy user="tester"><allow send_destination="org.bluez"/></policy></busconfig>
+BUS
+    # Two things of ours that belong to the whole computer, as they will in the real
+    # image: the letters, for the questions the engine asks, and who answers an
+    # app that wants a file.
+    install -Dm644 -t /usr/share/fonts/figtree "${SHELL_DIR}"/miracle/art/fonts/Figtree-*.ttf
+    fc-cache /usr/share/fonts/figtree
+    cp -r "${SHELL_DIR}/session/gnome/xdg-desktop-portal" /usr/share/
     dbus-daemon --system --fork --nopidfile
     echo "tester:${PASSWORD}" | chpasswd
-    exec runuser -l tester -c "bash '${HERE}/check.sh' '${OUT}'"
+    # The new desktop turns dark at sunset, so it needs to be somewhere.
+    ln -sf ../usr/share/zoneinfo/America/Los_Angeles /etc/localtime
+    # A pretend Wi-Fi and Bluetooth, once miracle-computer.sh asks for them. Only the
+    # administrator may answer under those names.
+    ( until [ -e /tmp/radios.please ]; do sleep 1; done
+      exec python3 "${HERE}/radios.py" > /tmp/radios.log 2>&1 ) &
+    # The parts of the computer that the first start talks to, once miracle-first.sh
+    # asks for them. In here nobody sits at the computer, so the pretend person is
+    # allowed everything. The second half is a computer without any account, which
+    # the login screen will have: there it isn't a person who asks for one.
+    ( until [ -e /tmp/first.please ]; do sleep 1; done
+      printf 'polkit.addRule(function(action, subject) { if (subject.user == "tester") return polkit.Result.YES; });\n' \
+          > /etc/polkit-1/rules.d/00-pretend.rules
+      /usr/lib/polkit-1/polkitd --no-debug > /tmp/first.log 2>&1 & sleep 2
+      /usr/libexec/accounts-daemon >> /tmp/first.log 2>&1 &
+      # These two stop when nobody has asked them anything for a while, and in here
+      # there is no systemd to start them again.
+      for service in localed timedated; do
+          while sleep 0.2; do
+              SYSTEMD_LOG_LEVEL=debug SYSTEMD_LOG_TARGET=console "/usr/lib/systemd/systemd-${service}" >> /tmp/first.log 2>&1
+              echo "systemd-${service} stopped, code $?" >> /tmp/first.log
+          done &
+      done; sleep 2
+      touch /tmp/first.ready
+      until [ -e /tmp/account.please ]; do sleep 1; done
+      ( sleep 5; echo '{"make": {"name": "Mara Quinn", "user": "mara", "password": "correct horse", "language": "de_DE.UTF-8"}}'; sleep 8 ) \
+          | dbus-run-session -- gjs -m "${SHELL_DIR}/miracle/first.js" > /tmp/account.txt 2>&1
+      { id -nG mara; getent shadow mara | cut -d: -f2 | cut -c1-3; } > /tmp/account.made 2>&1
+      chmod a+r /tmp/account.* /tmp/first.log ) &
+    exec runuser -l tester -c "bash '${HERE}/check.sh' '${OUT}' '${PASS}'"
 fi
 
-if [ "${PASS}" = "both" ]; then
+if [ -z "${DBUS_SESSION_BUS_ADDRESS:-}" ]; then
     worst=0
-    for pass in gnome aquarius; do
+    for pass in ${PASS}; do
         run="$(mktemp -d /tmp/aq-run.XXXXXX)"
         chmod 700 "${run}"
-        XDG_RUNTIME_DIR="${run}" dbus-run-session -- \
+        # The message bus reads session/gnome/dbus-1 from here, once, now.
+        data="${XDG_DATA_DIRS:-/usr/local/share:/usr/share}"
+        if [ "${pass}" != "gnome" ]; then data="${SHELL_DIR}/session/gnome:${data}"; fi
+        XDG_RUNTIME_DIR="${run}" XDG_DATA_DIRS="${data}" XDG_CURRENT_DESKTOP=GNOME dbus-run-session -- \
             bash "${HERE}/check.sh" "${OUT}/${pass}" "${pass}" || worst=1
     done
     exit "${worst}"
@@ -67,13 +118,18 @@ note() { echo "  note  $*"; }
 
 export LANG=C.UTF-8 XDG_CURRENT_DESKTOP=GNOME XDG_SESSION_TYPE=wayland NO_COLOR=1
 export LIBGL_ALWAYS_SOFTWARE=1 GSK_RENDERER=cairo NO_AT_BRIDGE=1
+# When the engine takes longer than a tenth of a second to show a picture, Qt
+# decides the window is hidden, and paints all of it again once it is shown. A
+# Mac's graphics never take that long. Here every picture does, so our desktop
+# would paint forever, keep the engine at 100% and make clicks arrive too late.
+export QT_WAYLAND_FRAME_CALLBACK_TIMEOUT=0
 engine=""; shell=""
 trap 'kill ${shell} ${engine} 2> /dev/null' EXIT
 
 # -----------------------------------------------------------------------------
 say "GNOME, with no screen attached"
 mode=()
-if [ "${PASS}" = "aquarius" ]; then
+if [ "${PASS}" != "gnome" ]; then
     export XDG_DATA_DIRS="${SHELL_DIR}/session/gnome:/usr/local/share:/usr/share"
     mode=(--mode=aquarius)
     # These add buttons to GNOME's bar, and there isn't one.
@@ -90,8 +146,13 @@ gsettings set org.gnome.desktop.interface enable-hot-corners false
 # A blinking text cursor would count as "something changed on the screen".
 gsettings set org.gnome.desktop.interface cursor-blink false
 export AQ_POINTS=1204x753              # that screen at 200%
+second=()
+if [ "${PASS}" = "miracle-screens" ]; then
+    second=(--virtual-monitor "${SIZE}")
+    export AQ_POINTS=2408x753          # two of them next to each other
+fi
 gnome-shell "${mode[@]}" --headless --wayland --no-x11 --wayland-display aq-0 \
-    --virtual-monitor "${SIZE}" > "${OUT}/gnome-shell.log" 2>&1 &
+    --virtual-monitor "${SIZE}" "${second[@]}" > "${OUT}/gnome-shell.log" 2>&1 &
 engine=$!
 for _ in $(seq 60); do
     [ -S "${XDG_RUNTIME_DIR}/aq-0" ] && break
@@ -99,6 +160,8 @@ for _ in $(seq 60); do
     sleep 1
 done
 export WAYLAND_DISPLAY=aq-0
+# A real session tells the helpers it starts later which desktop and screen this is.
+dbus-update-activation-environment WAYLAND_DISPLAY XDG_CURRENT_DESKTOP XDG_SESSION_TYPE
 sleep 12
 if ! kill -0 "${engine}" 2> /dev/null; then
     bad "GNOME did not stay up"
@@ -108,7 +171,12 @@ fi
 ok "GNOME is running"
 
 # 200%, which is what a person picks on a Mac's screen.
-gdctl set --logical-monitor --primary --monitor Meta-0 --scale 2 2>&1 | sed 's/^/  /'
+screens() {         # screens 1, or screens 2
+    local more=()
+    [ "$1" = 2 ] && more=(--logical-monitor --monitor Meta-1 --scale 2 --right-of Meta-0)
+    gdctl set --logical-monitor --primary --monitor Meta-0 --scale 2 "${more[@]}" 2>&1 | sed 's/^/  /'
+}
+if [ "${PASS}" = "miracle-screens" ]; then screens 2; else screens 1; fi
 # GNOME opens in its overview, and hides every bar and dock but its own there.
 if [ "${PASS}" = "gnome" ]; then
     gdbus call --session --dest org.gnome.Shell --object-path /org/gnome/Shell \
@@ -138,7 +206,39 @@ opens() {
     else ok "${name}: appeared on the screen"; fi
     shot "${name}"
 }
+# How hard the engine and our desktop work while nothing happens, in percent of
+# one processor core. Both have to rest, or a Mac's battery pays for it.
+ticks() { awk '{print $14 + $15}' "/proc/$1/stat"; }
+effort() {          # effort "what is on the screen" SECONDS [the number of an app of ours, instead of our desktop]
+    local ours="${3:-${shell}}" name="our desktop" a=0 b
+    [ -n "${3:-}" ] && name="our app"
+    [ -n "${ours}" ] && a="$(ticks "${ours}")"; b="$(ticks "${engine}")"
+    sleep "$2"
+    [ -n "${ours}" ] && a=$(( ($(ticks "${ours}") - a) / $2 )); b=$(( ($(ticks "${engine}") - b) / $2 ))
+    echo "  at rest, $1: ${name} ${a}%, the engine ${b}%" | tee -a "${OUT}/effort.txt"
+    if [ "${a}" -gt 3 ]; then bad "${name} keeps working while nothing happens"; fi
+    # Once a minute the clock changes, and painting that takes seconds here.
+    if [ "${b}" -gt 20 ]; then bad "the engine keeps working while nothing happens"; fi
+}
 hands() { python3 "${HERE}/hands.py" "$@"; }
+
+# -----------------------------------------------------------------------------
+# How every pass ends.
+finish() {
+    say "What our shell complained about"
+    grep -E 'WARN|ERROR|is not a type|TypeError|ReferenceError' "${OUT}/quickshell.log" \
+        | sed 's/^[^A-Z]*//' | sort | uniq -c | sort -rn | head -40
+    if grep -qE 'Failed to load|is not a type|TypeError|ReferenceError' "${OUT}/quickshell.log"; then
+        bad "part of the shell did not load"
+    fi
+    grep -iE 'JS ERROR|extension|critical' "${OUT}/gnome-shell.log" | head -20
+    if [ "${survived}" = "yes" ]; then ok "our shell survived to the end"; else bad "our shell died along the way"; fi
+    if kill -0 "${engine}" 2> /dev/null; then ok "GNOME survived to the end"; else bad "GNOME died along the way"; fi
+
+    echo ""
+    echo "[${PASS}] ${failures} problem(s)"
+    [ "${failures}" -eq 0 ]
+}
 
 # -----------------------------------------------------------------------------
 say "What the engine offers"
@@ -149,12 +249,26 @@ for protocol in zwlr_layer_shell_v1 zwlr_foreign_toplevel_manager_v1 \
     else bad "${protocol} is missing"; fi
 done
 shot 1-before
+effort "before our desktop starts" 10
+
+if [[ "${PASS}" == miracle-* ]]; then
+    # shellcheck source=harness/mac-engine/miracle.sh
+    . "${HERE}/miracle.sh"
+    finish
+    exit
+fi
 
 # -----------------------------------------------------------------------------
 say "Our shell"
 # Painted by the processor directly. Going through a pretend graphics card also
 # works (run 51857292723), but is so slow here that typing arrives seconds late.
 export QT_QPA_PLATFORM=wayland QT_QUICK_BACKEND=software
+# Always the same five icons, so that the middle one is where the test clicks.
+# Which of our own apps are in the image changes from time to time.
+mkdir -p "${HOME}/.config/aquarius-shell" "${HOME}/.local/share/applications"
+printf '[Desktop Entry]\nType=Application\nName=Stand-in\nExec=true\n' > "${HOME}/.local/share/applications/stand-in.desktop"
+echo '{"pinned": ["org.gnome.Nautilus.desktop", "stand-in.desktop", "org.gnome.Settings.desktop"]}' \
+    > "${HOME}/.config/aquarius-shell/dock.json"
 qs_start() {
     "${QS}" --no-color --log-times -p "${SHELL_DIR}" >> "${OUT}/quickshell.log" 2>&1 &
     shell=$!
@@ -167,6 +281,7 @@ if [ -z "${shell}" ]; then
     tail -60 "${OUT}/quickshell.log"
     exit 1
 fi
+settle; effort "with our bar and dock" 10
 call() { "${QS}" ipc --pid "${shell}" call "$@" 2>&1; }
 
 say "Using it"
@@ -253,17 +368,4 @@ if [ "${PASS}" = "gnome" ] && [ -f /trial/start.sh ]; then
     shell=""
 fi
 
-# -----------------------------------------------------------------------------
-say "What our shell complained about"
-grep -E 'WARN|ERROR|is not a type|TypeError|ReferenceError' "${OUT}/quickshell.log" \
-    | sed 's/^[^A-Z]*//' | sort | uniq -c | sort -rn | head -40
-if grep -qE 'Failed to load|is not a type|TypeError|ReferenceError' "${OUT}/quickshell.log"; then
-    bad "part of the shell did not load"
-fi
-grep -iE 'JS ERROR|extension|critical' "${OUT}/gnome-shell.log" | head -20
-if [ "${survived}" = "yes" ]; then ok "our shell survived to the end"; else bad "our shell died along the way"; fi
-if kill -0 "${engine}" 2> /dev/null; then ok "GNOME survived to the end"; else bad "GNOME died along the way"; fi
-
-echo ""
-echo "[${PASS}] ${failures} problem(s)"
-[ "${failures}" -eq 0 ]
+finish

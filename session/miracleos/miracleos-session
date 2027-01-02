@@ -1,0 +1,27 @@
+#!/bin/sh
+# SPDX-FileCopyrightText: 2026 Stone Harbor Entertainment
+# SPDX-License-Identifier: Apache-2.0
+# =============================================================================
+# miracleos-session: what the login screen starts for "MiracleOS"
+# =============================================================================
+# GNOME's own way of starting a desktop, with our list of parts (miracleos.session)
+# instead of GNOME's.
+#
+# DCONF_PROFILE keeps the settings apart. This desktop sees what you set in GNOME,
+# and what it changes itself goes into a file of its own. GNOME never notices.
+# =============================================================================
+export DCONF_PROFILE=miracleos
+# Older apps only ask our desktop for a file when they are told to.
+export GTK_USE_PORTAL=1
+
+# Everything the desktop starts gets these from systemd, and systemd can
+# outlive the desktop. GNOME, started next, would then use our settings.
+forget() { systemctl --user unset-environment DCONF_PROFILE GTK_USE_PORTAL 2> /dev/null; }
+trap 'forget; exit 0' HUP INT TERM
+
+/usr/bin/gnome-session --session=miracleos "$@" &
+session=$!
+wait "${session}"
+result=$?
+forget
+exit "${result}"

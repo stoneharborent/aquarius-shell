@@ -1,0 +1,9 @@
+# "MiracleOS" in the list at the login screen, next to GNOME.
+[Desktop Entry]
+Name=MiracleOS
+Comment=The MiracleOS desktop
+Exec=/usr/libexec/miracleos-session
+TryExec=/usr/libexec/miracleos-session
+Type=Application
+DesktopNames=MiracleOS;GNOME
+X-GDM-SessionRegisters=true

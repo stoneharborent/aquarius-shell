@@ -1,0 +1,6 @@
+# The parts that every app of our own is made of. The clothes come from miracle/.
+AppFrame 1.0 AppFrame.qml
+AppMenu 1.0 AppMenu.qml
+AppMenuPane 1.0 AppMenuPane.qml
+AppScroll 1.0 AppScroll.qml
+AppWindow 1.0 AppWindow.qml

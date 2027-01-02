@@ -1,0 +1,46 @@
+# What is different on the MiracleOS desktop. It counts over what somebody set in
+# GNOME, and under what they set here.
+
+[org/gnome/shell]
+# These add things to GNOME's bar and dock, and here there are none.
+disabled-extensions=['dash-to-dock@micxgx.gmail.com', 'caffeine@patapon.info', 'gsconnect@andyholmes.github.io', 'appindicatorsupport@rgcjonas.gmail.com', 'aquarius-keys@stoneharborent.github.io']
+
+# The engine paints this before our desktop is there, and again after it has gone:
+# when somebody logs in and out, and behind the lock. Black, like the start of the
+# computer, and never the picture somebody has in GNOME.
+[org/gnome/desktop/background]
+picture-uri=''
+picture-uri-dark=''
+picture-options='none'
+color-shading-type='solid'
+primary-color='#000000'
+secondary-color='#000000'
+
+[org/gnome/desktop/screensaver]
+picture-uri=''
+picture-options='none'
+color-shading-type='solid'
+primary-color='#000000'
+secondary-color='#000000'
+
+[org/gnome/desktop/interface]
+enable-hot-corners=false
+
+# Our own keys take these: keys.js in the session's extension.
+[org/gnome/desktop/wm/keybindings]
+switch-input-source=['XF86Keyboard']
+switch-input-source-backward=['<Shift>XF86Keyboard']
+# Cmd M puts a window away, as on a Mac. Cmd H already did.
+minimize=['<Super>h', '<Super>m']
+# The whole screen for one window, as on a Mac.
+toggle-fullscreen=['<Control><Super>f']
+
+[org/gnome/shell/keybindings]
+show-screenshot-ui=@as []
+screenshot=@as []
+screenshot-window=@as []
+show-screen-recording-ui=@as []
+toggle-overview=@as []
+toggle-application-view=@as []
+toggle-message-tray=@as []
+toggle-quick-settings=@as []

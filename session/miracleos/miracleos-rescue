@@ -1,0 +1,21 @@
+#!/bin/sh
+# SPDX-FileCopyrightText: 2026 Stone Harbor Entertainment
+# SPDX-License-Identifier: Apache-2.0
+# See miracleos-rescue.service.
+# What happened, kept in one place for whoever wants to know. It stays on this Mac.
+report="${XDG_STATE_HOME:-${HOME}/.local/state}/miracleos/last-fall.txt"
+mkdir -p "$(dirname "${report}")"
+{
+    date
+    gdctl show
+    journalctl --user -b --no-pager -n 400 -u miracleos-desktop.service -u org.gnome.Shell@aquarius.service
+    coredumpctl info quickshell --no-pager -1
+} > "${report}" 2>&1
+
+if zenity --question --title="MiracleOS" --width=420 \
+    --text="The desktop stopped, and starting it again didn't help.\n\nYou can log out and choose GNOME with the gear at the login screen. Your files are safe." \
+    --ok-label="Try again" --cancel-label="Log out"; then
+    systemctl --user reset-failed miracleos-desktop.service
+    exec systemctl --user --no-block start miracleos-desktop.service
+fi
+exec gnome-session-quit --logout --no-prompt

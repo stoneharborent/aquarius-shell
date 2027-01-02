@@ -1,0 +1,11 @@
+# Our own Files. Its window belongs to a program of its own (files.qml).
+[Desktop Entry]
+Type=Application
+Name=Files
+Comment=Your footage, your projects and everything else on this computer
+Keywords=folder;footage;clips;documents;downloads;drive;card;trash;
+Exec=miracleos-files %U
+Icon=system-file-manager
+Categories=System;FileTools;FileManager;
+MimeType=inode/directory;
+StartupWMClass=miracleos-files

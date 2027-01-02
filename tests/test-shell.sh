@@ -1364,7 +1364,7 @@ PYTHON
 
     # It must SAY what it did, on stderr, even under --quiet. That channel is
     # the whole reason the bench could not see the refusal.
-    if printf '%s' "${aq_breeze_said}" | grep -q "generate-theme:"; then
+    if grep -q "generate-theme:" <<< "${aq_breeze_said}"; then
         pass "  and it says what it did on stderr, even with --quiet"
     else
         fail "generate-theme said nothing about the GTK files under --quiet." \
@@ -1431,6 +1431,12 @@ if PYTHONDONTWRITEBYTECODE=1 python3 tests/test-gtk-button-layout.py; then
     pass "GTK button placement follows repeated Mac/Windows switches"
 else
     fail "GTK button placement stopped following the one desktop switch"
+fi
+
+if PYTHONDONTWRITEBYTECODE=1 python3 tests/test-browser-words.py; then
+    pass "a new Firefox loses none of its words under the browser's own"
+else
+    fail "the browser would lose words after an update of Firefox"
 fi
 
 # ------------------------------------------------------------------------------
@@ -1763,6 +1769,138 @@ if command -v node > /dev/null 2>&1; then
     # the app switcher has had was a SEQUENCE of key events arriving in a
     # particular order a few milliseconds apart — the one thing reading the code
     # never catches, and the one thing running it always does.
+    if node tests/miracle-js-tests.mjs; then
+        pass "the sun rises and sets when it should"
+    else
+        fail "the sun's sums are wrong (listed above)."
+    fi
+
+    if node tests/desk-js-tests.mjs; then
+        pass "nothing in desktop.json gets lost when the desktop writes to it"
+    else
+        fail "desktop.json would lose something (listed above)."
+    fi
+
+    if node tests/accent-js-tests.mjs; then
+        pass "every accent colour can be seen, day and night"
+    else
+        fail "some accent colours can't be seen (listed above)."
+    fi
+
+    if node tests/record-plan-tests.mjs; then
+        pass "a video of the screen has the camera where it belongs"
+    else
+        fail "a video of the screen would come out wrong (listed above)."
+    fi
+
+    if node tests/places-tests.mjs; then
+        pass "a file is looked for in the right place, and keeps its ending"
+    else
+        fail "opening or saving a file would go wrong (listed above)."
+    fi
+
+    if node tests/files-tests.mjs; then
+        pass "Files knows its way: order, choosing, names, and what a clip says"
+    else
+        fail "Files would show or do something wrong (listed above)."
+    fi
+
+    if node tests/browser-tests.mjs; then
+        pass "the browser and the phone end up with the same, and it speaks and draws like our other apps"
+    else
+        fail "the browser would mix up what it shares with the phone or the desktop (listed above)."
+    fi
+
+    # The part of Files that copies and throws away, with real files. It needs what GNOME
+    # has, also its Trash, so on a Mac it can't run. harness/mac-engine/miracle-apps.sh always does.
+    if command -v gjs > /dev/null 2>&1 && [ -d /dev/shm ] && dbus-run-session -- gjs -c 'const { Gio } = imports.gi;
+        imports.system.exit(Gio.Vfs.get_default().get_supported_uri_schemes().includes("trash") ? 0 : 1);' > /dev/null 2>&1; then
+        if node tests/files-worker-tests.mjs /dev/shm; then
+            pass "no file gets lost while it is copied, moved, thrown away or brought back"
+        else
+            fail "Files would lose or spoil something (listed above)."
+        fi
+        if node tests/files-dying-tests.mjs /dev/shm; then
+            pass "a card or a drive that is dying loses nothing without a word"
+        else
+            fail "something of a dying card would be missing, and nobody would know (listed above)."
+        fi
+        if node tests/pictures-tests.mjs; then
+            pass "a clip that changes while its picture is made still gets one"
+        else
+            fail "a clip would be left without its picture (listed above)."
+        fi
+        if node tests/panel-worker-tests.mjs; then
+            pass "an app gets the file you chose, and saves it where you clicked"
+        else
+            fail "an app would get the wrong file, or none (listed above)."
+        fi
+        # The same with a pretended Miracle Drive, of which some files are not on this computer.
+        # Its Trash is another one if its folder lies on a disk of its own, so that runs twice.
+        for part in "" -jobs -safe -keep -trash "-trash /dev/shm"; do
+            read -r part place <<< "${part}"
+            if node "tests/files-cloud${part}-tests.mjs" ${place:+"${place}"}; then
+                pass "Files and Miracle Drive agree (files-cloud${part}-tests.mjs${place:+ ${place}})"
+            else
+                fail "something of Miracle Drive would get lost, or look wrong (listed above)."
+            fi
+        done
+        if node tests/drive-helper-tests.mjs; then
+            pass "a switch on Miracle Drive's page does what it says, and not before it is meant"
+        else
+            fail "Settings would bring or let go the wrong folders (listed above)."
+        fi
+        if node tests/drive-door-tests.mjs; then
+            pass "whoever wants to sign in to Miracle Drive gets there, whatever comes in between"
+        else
+            fail "somebody would stand in front of Miracle Drive and not get in (listed above)."
+        fi
+    else
+        echo "  SKIP gjs or gvfs is not installed; what Files, Settings and the panel for opening do with real files isn't tried."
+    fi
+
+    if node tests/first-plan-tests.mjs; then
+        pass "the first start understands what people type"
+    else
+        fail "somebody would get stuck in the first start (listed above)."
+    fi
+
+    if node tests/notch-tests.mjs; then
+        pass "nothing in the bar is under the notch"
+    else
+        fail "something in the bar would be under the notch (listed above)."
+    fi
+
+    if node tests/settings-plan-tests.mjs; then
+        pass "Settings finds what is asked for, and only offers sizes that exist"
+    else
+        fail "Settings would offer something wrong (listed above)."
+    fi
+
+    if node tests/drive-plan-tests.mjs; then
+        pass "the bar on Miracle Drive's page adds up, and nothing is let in that doesn't fit"
+    else
+        fail "Miracle Drive's page would show or allow something wrong (listed above)."
+    fi
+
+    if node tests/door-plan-tests.mjs; then
+        pass "an email, a password and an address are taken for what they are"
+    else
+        fail "signing in to Miracle Drive would say something wrong (listed above)."
+    fi
+
+    if node tests/qr-tests.mjs; then
+        pass "a phone can read the code"
+    else
+        fail "a phone couldn't read the code (listed above)."
+    fi
+
+    if node tests/notices-js-tests.mjs; then
+        pass "every notification finds its project"
+    else
+        fail "notifications end up in the wrong place (listed above)."
+    fi
+
     if node tests/switcher-js-tests.mjs; then
         pass "the app switcher's key rules behave"
     else
@@ -1787,7 +1925,9 @@ echo "=== 24. the search JavaScript stays plain JavaScript ==="
 aq_js_ok=1
 for aq_js in components/search/fuzzy.js components/search/calc.js \
              components/notifications/progress.js \
-             components/switcher/switcher-keys.js; do
+             components/switcher/switcher-keys.js \
+             miracle/sun.js miracle/accent.js miracle/desk.js miracle/notices.js \
+             miracle/first-plan.js miracle/notch.js apps/files/plan.js; do
     if ! grep -q '^\.pragma library' "${aq_js}"; then
         fail "${aq_js} is missing its '.pragma library' line." \
              "Without it QML gives every importer its own copy, and the" \
@@ -1986,7 +2126,7 @@ while IFS= read -r aq_qml; do
     done < <(sed -E 's,//.*,,' "${aq_qml}" \
                 | grep -oE '^[[:space:]]*id:[[:space:]]*[A-Za-z_][A-Za-z0-9_]*' \
                 | sed -E 's,.*id:[[:space:]]*,,')
-done < <(find components shell.qml theme services -name '*.qml' 2> /dev/null)
+done < <(find components shell.qml theme services miracle miracle.qml apps files.qml -name '*.qml' 2> /dev/null)
 
 if [ "${aq_ids_ok}" -eq 1 ]; then
     pass "no id collides with a built-in property name"
@@ -2051,7 +2191,7 @@ components/switcher/AppSwitcher.qml"
 while IFS= read -r aq_overlay; do
     aq_code="$(sed -E 's,//.*,,' "${aq_overlay}")"
 
-    if printf '%s' "${aq_code}" | grep -q 'Overlays\.register('; then
+    if grep -q 'Overlays\.register(' <<< "${aq_code}"; then
         pass "${aq_overlay} registers with Overlays"
     else
         fail "${aq_overlay} does not call Overlays.register()." \
@@ -2059,7 +2199,7 @@ while IFS= read -r aq_overlay; do
              "surfaces end up both believing they have the keyboard."
     fi
 
-    if printf '%s' "${aq_code}" | grep -q 'Overlays\.unregister('; then
+    if grep -q 'Overlays\.unregister(' <<< "${aq_code}"; then
         pass "${aq_overlay} unregisters when destroyed"
     else
         fail "${aq_overlay} does not call Overlays.unregister()." \
@@ -2067,7 +2207,7 @@ while IFS= read -r aq_overlay; do
              "a closer left behind would be called on a destroyed object."
     fi
 
-    if printf '%s' "${aq_code}" | grep -q 'Overlays\.claim('; then
+    if grep -q 'Overlays\.claim(' <<< "${aq_code}"; then
         pass "${aq_overlay} claims the keyboard on its open path"
     else
         fail "${aq_overlay} does not call Overlays.claim() when it opens." \
@@ -2075,7 +2215,7 @@ while IFS= read -r aq_overlay; do
              "overlay appears, and every keystroke goes to somebody else's grab."
     fi
 
-    if printf '%s' "${aq_code}" | grep -qE '^\s*import\s+"\.\./\.\./services"'; then
+    if grep -qE '^\s*import\s+"\.\./\.\./services"' <<< "${aq_code}"; then
         pass "${aq_overlay} imports services/"
     else
         fail "${aq_overlay} uses Overlays but does not import \"../../services\"." \
@@ -2087,7 +2227,7 @@ while IFS= read -r aq_overlay; do
     # "Non-existent attached object" and no mention of imports. Found by running
     # it on 2026-09-01; NotificationLayer.qml drew nothing and so had no reason
     # to import QtQuick until it gained a Component.onCompleted.
-    if printf '%s' "${aq_code}" | grep -qE '^\s*import\s+QtQuick'; then
+    if grep -qE '^\s*import\s+QtQuick' <<< "${aq_code}"; then
         pass "${aq_overlay} imports QtQuick, so Component.onCompleted exists"
     else
         fail "${aq_overlay} uses Component.onCompleted without importing QtQuick." \
@@ -2160,19 +2300,26 @@ echo "=== 28. every enum namespace is one the shipped build actually has ==="
 # Quickshell build.
 aq_ns_ours="Theme FocusState Overlays SettingsLauncher SystemAppearance Fuzzy
 Calc Progress GreeterState LockState AppIdentity KeyProfile MountTable
-SwitcherKeys SwitcherTrace"
+Ask SwitcherKeys SwitcherTrace Look Sun SunMath AccentMath DeskFile Desk ProjectApps Panels Projects Notices NoticeText Levels Shots FileAsk RecordPlan First Plan Notch Settings Start StandardPaths
+Drive Names Sizes Qr"
 
 # Names Qt itself provides — globals, value types and attached types.
-aq_ns_qt="Qt Math JSON Date Object Array Locale Accessible Component Keys Easing
-Font Text TextInput Image Canvas Flickable Loader Layout Screen Shape ShapePath"
+aq_ns_qt="GraphicsInfo Binding Qt Math JSON Date Object Array Locale Accessible Component Keys Easing
+Font Text TextInput Image Canvas Flickable Loader ListView Layout Screen Shape ShapePath
+Item FontLoader TapHandler KeyNavigation Grid Drag GridView Window Animation Gradient"
 
 # Quickshell's own. EVERY ONE OF THESE WAS PROBED under 0.2.1 git on 2026-09-02
 # and answered "object". Do not add to this list from the documentation.
-aq_ns_quickshell="Quickshell Networking DeviceType Edges DesktopEntries
+aq_ns_quickshell="Quickshell Mpris Networking DeviceType Edges DesktopEntries
 SystemClock SystemTray Pipewire UPower UPowerDeviceState PowerProfiles
 PowerProfile PerformanceDegradationReason Bluetooth BluetoothAdapterState
 NotificationUrgency ExclusionMode WlrKeyboardFocus WlrLayershell
-ToplevelManager Greetd GreetdState PamResult PamError"
+ToplevelManager Greetd GreetdState PamResult PamError WlrLayer BackgroundEffect
+ConnectionFailReason NetworkConnectivity WifiSecurityType BluetoothDeviceState"
+
+# WlrLayer, BackgroundEffect and the last line are only used by miracle/, which never runs on
+# the 0.2.1 build. load-check.sh starts miracle.qml on 0.3.1 and the Mac engine
+# check on 0.3.2, and both refuse a name that is not there.
 
 # ⚠️ PamResult and PamError were not probed either, and the reason is the same
 # shape as Greetd's below. They belong to the lock screen, and a lock screen
@@ -2238,9 +2385,9 @@ def strip(text):
 member = re.compile(r'(?:^|[^A-Za-z0-9_.$])([A-Z][A-Za-z0-9_]*)\s*\.\s*[A-Za-z_]')
 bad = 0
 
-for root in ('components', 'services', 'theme', 'greeter', 'lock'):
+for root in ('components', 'services', 'theme', 'greeter', 'lock', 'miracle'):
     paths = sorted(pathlib.Path(root).rglob('*.qml'))
-    for path in paths + ([pathlib.Path('shell.qml')] if root == 'components' else []):
+    for path in paths + ([pathlib.Path('shell.qml'), pathlib.Path('miracle.qml')] if root == 'components' else []):
         code = strip(path.read_text(encoding='utf-8'))
         # `import Quickshell.Services.UPower` is not a member access.
         code = '\n'.join(l for l in code.split('\n')
@@ -2251,6 +2398,9 @@ for root in ('components', 'services', 'theme', 'greeter', 'lock'):
             # `typeof ConnectionState !== "undefined" ? ConnectionState : ...` is
             # the whole point — because a bare mention cannot throw and a member
             # access can. So: reaching THROUGH one of these names is the bug.
+            # miracle/ never runs on 0.2.1, so there the 0.3.x name is right.
+            if name == 'ConnectionState' and path.parts[0] == 'miracle':
+                continue
             if name in guarded:
                 print("  FAIL %s reads %s.<variant> directly." % (path, name))
                 print("       That namespace exists on one Quickshell build and"
@@ -2307,7 +2457,7 @@ echo "=== 29. the session can actually SEE the shell fail ==="
 # --- the launcher must RUN qs, not just find it -------------------------------
 aq_launcher_code="$(sed -E 's,^[[:space:]]*#.*,,' session/aquarius-session)"
 
-if printf '%s' "${aq_launcher_code}" | grep -q 'qs --version'; then
+if grep -q 'qs --version' <<< "${aq_launcher_code}"; then
     pass "the launcher runs 'qs --version' rather than only looking for the file"
 else
     fail "session/aquarius-session no longer runs 'qs --version'." \
@@ -2318,7 +2468,7 @@ fi
 
 # The die message is the whole value of the check: a person at a black login
 # screen needs to be told what to do, not just that something failed.
-if printf '%s' "${aq_launcher_code}" | grep -q 'symbol lookup error'; then
+if grep -q 'symbol lookup error' <<< "${aq_launcher_code}"; then
     pass "the launcher's failure message names the Qt-mismatch symptom"
 else
     fail "session/aquarius-session no longer mentions 'symbol lookup error'." \
@@ -2329,7 +2479,7 @@ fi
 # --- the launcher must export the log path ------------------------------------
 # The compositor configs append to \$AQ_LOG by name. If it stops being exported,
 # they fall back to /dev/null and the shell goes silent again — quietly.
-if printf '%s' "${aq_launcher_code}" | grep -qE '^\s*export AQ_LOG'; then
+if grep -qE '^\s*export AQ_LOG' <<< "${aq_launcher_code}"; then
     pass "the launcher exports AQ_LOG for the compositor configs to append to"
 else
     fail "session/aquarius-session does not export AQ_LOG." \
@@ -2354,9 +2504,9 @@ while IFS= read -r aq_row; do
     fi
 
     # The line that starts the shell has to carry a redirect to the log.
-    if printf '%s' "${aq_spawn_code}" | grep -q 'qs' \
-       && printf '%s' "${aq_spawn_code}" | grep -q '>>' \
-       && printf '%s' "${aq_spawn_code}" | grep -q 'AQ_LOG'; then
+    if grep -q 'qs' <<< "${aq_spawn_code}" \
+       && grep -q '>>' <<< "${aq_spawn_code}" \
+       && grep -q 'AQ_LOG' <<< "${aq_spawn_code}"; then
         pass "${aq_spawn_file} appends the shell's output to \$AQ_LOG"
     else
         fail "${aq_spawn_file} starts the shell without capturing its output." \
@@ -2367,7 +2517,7 @@ while IFS= read -r aq_row; do
     fi
 
     # And the lines have to be tellable apart from the compositor's own.
-    if printf '%s' "${aq_spawn_code}" | grep -qF '[shell]'; then
+    if grep -qF '[shell]' <<< "${aq_spawn_code}"; then
         pass "${aq_spawn_file} prefixes the shell's lines with [shell]"
     else
         fail "${aq_spawn_file} does not prefix the shell's log lines." \
@@ -2829,7 +2979,7 @@ done
 aq_logo_code="$(sed -E 's,//.*,,' components/bar/LogoMenu.qml)"
 
 for aq_call in register unregister claim; do
-    if printf '%s' "${aq_logo_code}" | grep -qF "Overlays.${aq_call}("; then
+    if grep -qF "Overlays.${aq_call}(" <<< "${aq_logo_code}"; then
         pass "LogoMenu.qml calls Overlays.${aq_call}()"
     else
         fail "components/bar/LogoMenu.qml does not call Overlays.${aq_call}()." \
@@ -2838,13 +2988,13 @@ for aq_call in register unregister claim; do
     fi
 done
 
-if printf '%s' "${aq_logo_code}" | grep -qE '^\s*import\s+"\.\./\.\./services"'; then
+if grep -qE '^\s*import\s+"\.\./\.\./services"' <<< "${aq_logo_code}"; then
     pass "LogoMenu.qml imports services/"
 else
     fail "components/bar/LogoMenu.qml uses Overlays but does not import services/."
 fi
 
-if printf '%s' "${aq_logo_code}" | grep -qE '^\s*import\s+QtQuick'; then
+if grep -qE '^\s*import\s+QtQuick' <<< "${aq_logo_code}"; then
     pass "LogoMenu.qml imports QtQuick (for Component.onCompleted)"
 else
     fail "components/bar/LogoMenu.qml uses Component.onCompleted without QtQuick."
@@ -3008,7 +3158,7 @@ fi
 aq_launcher_code="$(sed -E 's,//.*,,' services/SettingsLauncher.qml)"
 
 for aq_bit in '"env"' '"XDG_CURRENT_DESKTOP=GNOME"' '"gnome-control-center"'; do
-    if printf '%s' "${aq_launcher_code}" | grep -qF "${aq_bit}"; then
+    if grep -qF "${aq_bit}" <<< "${aq_launcher_code}"; then
         pass "SettingsLauncher.qml's launch argv contains ${aq_bit}"
     else
         fail "services/SettingsLauncher.qml no longer passes ${aq_bit}." \
@@ -3019,21 +3169,21 @@ for aq_bit in '"env"' '"XDG_CURRENT_DESKTOP=GNOME"' '"gnome-control-center"'; do
     fi
 done
 
-if printf '%s' "${aq_launcher_code}" | grep -qF 'argvPrefix'; then
+if grep -qF 'argvPrefix' <<< "${aq_launcher_code}"; then
     pass "SettingsLauncher.qml keeps the prefix as one named property"
 else
     fail "services/SettingsLauncher.qml no longer has an argvPrefix property." \
          "The prefix is the one fact this file holds; keep it named."
 fi
 
-if printf '%s' "${aq_launcher_code}" | grep -qF 'Quickshell.execDetached('; then
+if grep -qF 'Quickshell.execDetached(' <<< "${aq_launcher_code}"; then
     pass "SettingsLauncher.qml launches with execDetached"
 else
     fail "services/SettingsLauncher.qml no longer uses Quickshell.execDetached." \
          "A launched application must outlive a shell reload."
 fi
 
-if printf '%s' "${aq_launcher_code}" | grep -qE 'function\s+open\s*\('; then
+if grep -qE 'function\s+open\s*\(' <<< "${aq_launcher_code}"; then
     pass "SettingsLauncher.qml offers open(panel)"
 else
     fail "services/SettingsLauncher.qml no longer offers an open(panel) function." \
@@ -3070,7 +3220,7 @@ fi
 # checks are what stops the second argument being dropped again — losing it is
 # not a crash, it is a menu item that quietly opens the wrong page.
 
-if printf '%s' "${aq_launcher_code}" | grep -qE 'function\s+open\s*\(\s*panel[^)]*,'; then
+if grep -qE 'function\s+open\s*\(\s*panel[^)]*,' <<< "${aq_launcher_code}"; then
     pass "SettingsLauncher.qml's open() takes parameters as well as a panel"
 else
     fail "services/SettingsLauncher.qml's open() no longer takes a second" \
@@ -3195,9 +3345,9 @@ fi
 # A menu that offers both names for the same action is the fault this guards
 # against coming back.
 aq_drive_code="$(sed -E 's,//.*,,' components/dock/DockDrive.qml)"
-if printf '%s' "${aq_drive_code}" | grep -qF 'qsTr("Unmount")' \
-   && printf '%s' "${aq_drive_code}" | grep -qF 'qsTr("Eject")' \
-   && ! printf '%s' "${aq_drive_code}" | grep -qF 'Eject / Unmount'; then
+if grep -qF 'qsTr("Unmount")' <<< "${aq_drive_code}" \
+   && grep -qF 'qsTr("Eject")' <<< "${aq_drive_code}" \
+   && ! grep -qF 'Eject / Unmount' <<< "${aq_drive_code}"; then
     pass "the drive menu offers Unmount and Eject as two separate items"
 else
     fail "components/dock/DockDrive.qml does not offer Unmount and Eject." \
@@ -3360,7 +3510,7 @@ fi
 # The two lower models are built from Components by Loaders, which is the only
 # way to have a FolderListModel that does not exist yet: the type has no switch
 # for "do not list anything", so not creating it is the switch.
-if printf '%s' "${aq_drives_code}" | grep -qF 'sourceComponent:'; then
+if grep -qF 'sourceComponent:' <<< "${aq_drives_code}"; then
     pass "DockDrives.qml creates its lower models from Components"
 else
     fail "components/dock/DockDrives.qml no longer creates its models from" \
@@ -3384,8 +3534,8 @@ fi
 # Each created model checks, once it is complete, that `folder` reads back as
 # the directory that was asked for. That is a direct question about whether Qt's
 # fallback fired, because the fallback works by writing into that property.
-if printf '%s' "${aq_drives_code}" | grep -qF '.folder' \
-   && printf '%s' "${aq_drives_code}" | grep -qF 'healthy'; then
+if grep -qF '.folder' <<< "${aq_drives_code}" \
+   && grep -qF 'healthy' <<< "${aq_drives_code}"; then
     pass "DockDrives.qml reads its folder back and marks the model healthy or not"
 else
     fail "components/dock/DockDrives.qml no longer reads model.folder back." \
@@ -3393,7 +3543,7 @@ else
          "the working directory, the folder property is where it says so."
 fi
 
-if printf '%s' "${aq_drives_code}" | grep -qF 'console.warn'; then
+if grep -qF 'console.warn' <<< "${aq_drives_code}"; then
     pass "DockDrives.qml says so out loud when the listing is not trusted"
 else
     fail "components/dock/DockDrives.qml no longer warns when its model is" \
@@ -3449,7 +3599,7 @@ done
 #      shows in the mount table as `autofs`
 #   4. the tile offers neither Unmount nor Eject — see below
 
-if printf '%s' "${aq_drives_code}" | grep -qF '/media/aquarius'; then
+if grep -qF '/media/aquarius' <<< "${aq_drives_code}"; then
     pass "DockDrives.qml also watches the remembered-drive folder"
 else
     fail "components/dock/DockDrives.qml no longer watches /media/aquarius." \
@@ -3457,7 +3607,7 @@ else
          "without it those drives are in Files and not in the dock."
 fi
 
-if printf '%s' "${aq_drives_code}" | grep -qF 'AQ_REMEMBERED_ROOT'; then
+if grep -qF 'AQ_REMEMBERED_ROOT' <<< "${aq_drives_code}"; then
     pass "the remembered-drive folder can be pointed at a test folder"
 else
     fail "components/dock/DockDrives.qml no longer reads AQ_REMEMBERED_ROOT." \
@@ -3468,9 +3618,9 @@ fi
 # The chain, not a bare model. Two levels above /media/aquarius must be watched
 # by name, and the top of that chain is "/" — the one directory that is always
 # there, so the model that IS created unguarded cannot fall back.
-if printf '%s' "${aq_drives_code}" | grep -qF 'internalBaseName' \
-   && printf '%s' "${aq_drives_code}" | grep -qF 'internalRootName' \
-   && printf '%s' "${aq_drives_code}" | grep -qF 'internalTopDir'; then
+if grep -qF 'internalBaseName' <<< "${aq_drives_code}" \
+   && grep -qF 'internalRootName' <<< "${aq_drives_code}" \
+   && grep -qF 'internalTopDir' <<< "${aq_drives_code}"; then
     pass "the remembered-drive folder is watched through the same guarded chain"
 else
     fail "components/dock/DockDrives.qml watches /media/aquarius without the" \
@@ -3482,9 +3632,9 @@ fi
 
 # The mount-table filter. Without it, every remembered drive shows a tile from
 # the moment it is remembered, mounted or not.
-if printf '%s' "${aq_drives_code}" | grep -qF 'isReallyMounted' \
-   && printf '%s' "${aq_drives_code}" | grep -qF 'autofs' \
-   && printf '%s' "${aq_drives_code}" | grep -qF 'MountTable.byPath'; then
+if grep -qF 'isReallyMounted' <<< "${aq_drives_code}" \
+   && grep -qF 'autofs' <<< "${aq_drives_code}" \
+   && grep -qF 'MountTable.byPath' <<< "${aq_drives_code}"; then
     pass "a remembered drive draws a tile only when it is really mounted"
 else
     fail "components/dock/DockDrives.qml no longer filters the remembered" \
@@ -3497,7 +3647,7 @@ fi
 # Nothing announces the autofs -> real-mount moment, so the mount table is
 # re-read on a timer — and only while the folder exists, so the timer never runs
 # on a machine with no remembered drives.
-if printf '%s' "${aq_drives_code}" | grep -qF 'Theme.driveMountPollInterval' \
+if grep -qF 'Theme.driveMountPollInterval' <<< "${aq_drives_code}" \
    && printf '%s' "${aq_drives_code}" | grep -A4 'id: mountPoll' \
         | grep -qF 'internalLoader.item'; then
     pass "the mount table is re-read only while there is a folder to watch"
@@ -3519,7 +3669,7 @@ fi
 # way to unmount one of these without an administrator password, and the menu
 # must not offer an item that pops a password box. It must not offer Eject
 # either: the drive is bolted inside the machine.
-if printf '%s' "${aq_drive_code}" | grep -qF 'visible: !root.macDrive && !root.internal' \
+if grep -qF 'visible: !root.macDrive && !root.internal' <<< "${aq_drive_code}" \
    && printf '%s' "${aq_drive_code}" | grep -B1 'qsTr("Eject")' \
         | grep -qF 'visible: !root.internal'; then
     pass "a remembered inside drive is offered neither Unmount nor Eject"
@@ -3534,7 +3684,7 @@ else
 fi
 
 # And it says which kind of drive it is, because the two tiles are the same mark.
-if printf '%s' "${aq_drive_code}" | grep -qF 'qsTr("Internal drive")'; then
+if grep -qF 'qsTr("Internal drive")' <<< "${aq_drive_code}"; then
     pass "the hover label on a remembered drive says 'Internal drive'"
 else
     fail "components/dock/DockDrive.qml no longer says 'Internal drive' on" \
@@ -3723,7 +3873,7 @@ aq_dock_item_code="$(sed -E 's,//.*,,' "${aq_dock_item}")"
 # The right button has to be accepted at all. This is the whole bug in one line:
 # before this change the MouseArea took Left and Middle and nothing else, so the
 # click never reached any code.
-if printf '%s' "${aq_dock_item_code}" | grep -qF 'Qt.RightButton'; then
+if grep -qF 'Qt.RightButton' <<< "${aq_dock_item_code}"; then
     pass "the dock tile accepts a right-click"
 else
     fail "${aq_dock_item} does not accept Qt.RightButton." \
@@ -3735,7 +3885,7 @@ fi
 # Drawn by the shell, in the shell's own menu row, anchored above the tile —
 # the same three decisions DockDrive made.
 for aq_bit in 'HangingWindow' 'above: true' 'MenuRow'; do
-    if printf '%s' "${aq_dock_item_code}" | grep -qF "${aq_bit}"; then
+    if grep -qF "${aq_bit}" <<< "${aq_dock_item_code}"; then
         pass "the dock menu uses: ${aq_bit}"
     else
         fail "${aq_dock_item} no longer has '${aq_bit}'." \
@@ -3773,7 +3923,7 @@ aq_dock_menu_actions=(
 for aq_row in "${aq_dock_menu_actions[@]}"; do
     aq_desc="${aq_row%% : *}"
     aq_needle="${aq_row#* : }"
-    if printf '%s' "${aq_dock_item_code}" | grep -qF "${aq_needle}"; then
+    if grep -qF "${aq_needle}" <<< "${aq_dock_item_code}"; then
         pass "the dock menu's '${aq_desc}' does something"
     else
         fail "${aq_dock_item} has no '${aq_desc}' action." \
@@ -3786,7 +3936,7 @@ done
 # is walking — so iterating the live list skips windows, and a five-window app
 # ends up with two still open. That reads as Quit being unreliable rather than as
 # a bug in a loop, which is the worst kind of bug to have. slice() first.
-if printf '%s' "${aq_dock_item_code}" | grep -qE 'root\.windows\.slice\(\)'; then
+if grep -qE 'root\.windows\.slice\(\)' <<< "${aq_dock_item_code}"; then
     pass "Quit copies the window list before closing anything"
 else
     fail "${aq_dock_item}'s quitAll() walks root.windows directly." \
@@ -3795,7 +3945,7 @@ else
          "const open = root.windows.slice();"
 fi
 
-if printf '%s' "${aq_dock_item_code}" | grep -qE '\.close\(\)'; then
+if grep -qE '\.close\(\)' <<< "${aq_dock_item_code}"; then
     pass "Quit closes through the Wayland toplevel handle"
 else
     fail "${aq_dock_item} does not call close() on its toplevels." \
@@ -3829,7 +3979,7 @@ aq_dock_config="components/dock/DockConfig.qml"
 aq_dock_config_code="$(sed -E 's,//.*,,' "${aq_dock_config}")"
 
 for aq_fn in 'function pin(' 'function unpin(' 'function isPinned('; do
-    if printf '%s' "${aq_dock_config_code}" | grep -qF "${aq_fn}"; then
+    if grep -qF "${aq_fn}" <<< "${aq_dock_config_code}"; then
         pass "DockConfig.qml offers ${aq_fn})"
     else
         fail "${aq_dock_config} no longer offers ${aq_fn})." \
@@ -3840,7 +3990,7 @@ done
 # writeAdapter(), not setText(). The adapter already holds the list in the exact
 # shape the file wants; building JSON by hand here would be a second opinion
 # about the format living three lines from the first.
-if printf '%s' "${aq_dock_config_code}" | grep -qF 'writeAdapter()'; then
+if grep -qF 'writeAdapter()' <<< "${aq_dock_config_code}"; then
     pass "DockConfig.qml saves through the JsonAdapter"
 else
     fail "${aq_dock_config} does not call writeAdapter()." \
@@ -3851,7 +4001,7 @@ fi
 # TRAP 1: reassignment, not push. Pushing onto the adapter's array changes it
 # without the property system noticing, so the dock does not redraw until
 # something unrelated happens to touch the binding.
-if printf '%s' "${aq_dock_config_code}" | grep -qE 'adapter\.pinned\s*='; then
+if grep -qE 'adapter\.pinned\s*=' <<< "${aq_dock_config_code}"; then
     pass "DockConfig.qml reassigns the list rather than mutating it"
 else
     fail "${aq_dock_config} never assigns to adapter.pinned." \
@@ -3863,7 +4013,7 @@ fi
 # folder above it, and ~/.config/aquarius-shell/ does not exist on a machine
 # where nobody has hand-edited the file. So the FIRST pin on a fresh install
 # fails, and it fails silently unless something is listening.
-if printf '%s' "${aq_dock_config_code}" | grep -qF 'onSaveFailed'; then
+if grep -qF 'onSaveFailed' <<< "${aq_dock_config_code}"; then
     pass "DockConfig.qml notices a failed save"
 else
     fail "${aq_dock_config} does not handle onSaveFailed." \
@@ -3871,7 +4021,7 @@ else
          "pin on a fresh machine fails — silently, unless this is here."
 fi
 
-if printf '%s' "${aq_dock_config_code}" | grep -qF '"mkdir", "-p"'; then
+if grep -qF '"mkdir", "-p"' <<< "${aq_dock_config_code}"; then
     pass "a failed save creates the folder and retries"
 else
     fail "${aq_dock_config} does not create ~/.config/aquarius-shell on a" \
@@ -3881,7 +4031,7 @@ fi
 
 # ...but only once. A second failure is a real problem — a read-only home, a full
 # disk — and a retry loop would hide it behind a spinning shell.
-if printf '%s' "${aq_dock_config_code}" | grep -qF 'triedCreatingFolder'; then
+if grep -qF 'triedCreatingFolder' <<< "${aq_dock_config_code}"; then
     pass "the folder is only created once per session"
 else
     fail "${aq_dock_config} retries a failed save without a guard." \
@@ -4250,7 +4400,7 @@ else
     # without rc.xml being changed, the key silently does nothing — Quickshell
     # does not complain about a call to a function that is not there.
     for aq_fn in next prev down up go cancel cycle isOpen; do
-        if printf '%s' "${aq_switcher_code}" | grep -qE "function ${aq_fn}\(\)"; then
+        if grep -qE "function ${aq_fn}\(\)" <<< "${aq_switcher_code}"; then
             pass "AppSwitcher.qml answers 'switcher ${aq_fn}'"
         else
             fail "${aq_switcher} has no IpcHandler function ${aq_fn}()." \
@@ -4259,7 +4409,7 @@ else
         fi
     done
 
-    if printf '%s' "${aq_switcher_code}" | grep -qE 'target:\s*"switcher"'; then
+    if grep -qE 'target:\s*"switcher"' <<< "${aq_switcher_code}"; then
         pass "AppSwitcher.qml's IpcHandler is called 'switcher'"
     else
         fail "${aq_switcher} does not declare 'target: \"switcher\"'." \
@@ -4272,7 +4422,7 @@ else
     # labwc hand this surface the keyboard, and holding the keyboard is the ONLY
     # reason the release of Command ever reaches the shell. Read the top of
     # AppSwitcher.qml, or docs/app-switcher.md, before touching either line.
-    if printf '%s' "${aq_switcher_code}" | grep -q 'WlrKeyboardFocus.Exclusive'; then
+    if grep -q 'WlrKeyboardFocus.Exclusive' <<< "${aq_switcher_code}"; then
         pass "AppSwitcher.qml asks for the keyboard exclusively"
     else
         fail "${aq_switcher} no longer asks for WlrKeyboardFocus.Exclusive." \
@@ -4280,7 +4430,7 @@ else
              "and the panel would never commit — it would just sit there."
     fi
 
-    if printf '%s' "${aq_switcher_code}" | grep -q 'Keys.onReleased'; then
+    if grep -q 'Keys.onReleased' <<< "${aq_switcher_code}"; then
         pass "AppSwitcher.qml watches for the modifier coming up"
     else
         fail "${aq_switcher} has no Keys.onReleased handler." \
@@ -4290,7 +4440,7 @@ else
 
     # Both profiles' modifiers, by every name Qt might report them under.
     for aq_key in Qt.Key_Meta Qt.Key_Super_L Qt.Key_Super_R Qt.Key_Alt; do
-        if printf '%s' "${aq_switcher_code}" | grep -qF "${aq_key}"; then
+        if grep -qF "${aq_key}" <<< "${aq_switcher_code}"; then
             pass "AppSwitcher.qml commits on ${aq_key}"
         else
             fail "${aq_switcher} does not handle ${aq_key} being released." \
@@ -4305,9 +4455,9 @@ else
     # commits on the raw release goes to the app instead of opening its windows
     # (bench, 2026-09-07). So: a grace timer, cancelled by any key press, and
     # Ctrl+End / Ctrl+Home read as Down / Up.
-    if printf '%s' "${aq_switcher_code}" | grep -q 'id: releaseGrace' \
-       && printf '%s' "${aq_switcher_code}" | grep -q 'releaseGrace.restart()' \
-       && printf '%s' "${aq_switcher_code}" | grep -q 'releaseGrace.stop()'; then
+    if grep -q 'id: releaseGrace' <<< "${aq_switcher_code}" \
+       && grep -q 'releaseGrace.restart()' <<< "${aq_switcher_code}" \
+       && grep -q 'releaseGrace.stop()' <<< "${aq_switcher_code}"; then
         pass "AppSwitcher.qml waits a moment after the modifier comes up, and a key press calls it off"
     else
         fail "${aq_switcher} commits on the raw modifier release." \
@@ -4316,7 +4466,7 @@ else
              "called off by a key press, or Down goes to the app."
     fi
     for aq_key in Qt.Key_End Qt.Key_Home; do
-        if printf '%s' "${aq_switcher_code}" | grep -qF "${aq_key}"; then
+        if grep -qF "${aq_key}" <<< "${aq_switcher_code}"; then
             pass "AppSwitcher.qml reads ${aq_key} (what the Mac keys map makes of the arrows)"
         else
             fail "${aq_switcher} does not handle ${aq_key}." \
@@ -4331,7 +4481,7 @@ else
 
     # 1. The flight recorder is wired in. A switcher with no trace calls is a
     #    switcher that will produce another "sometimes" report.
-    if printf '%s' "${aq_switcher_code}" | grep -q 'SwitcherTrace.log'; then
+    if grep -q 'SwitcherTrace.log' <<< "${aq_switcher_code}"; then
         pass "AppSwitcher.qml writes a trace of what it decides"
     else
         fail "${aq_switcher} no longer calls SwitcherTrace.log." \
@@ -4354,7 +4504,7 @@ else
     #    live list under a plain integer index can leave the index pointing past
     #    the end of it — a commit with nothing to commit to, which is a silent
     #    miss with no key event involved at all.
-    if printf '%s' "${aq_switcher_code}" | grep -q 'frozenEntries'; then
+    if grep -q 'frozenEntries' <<< "${aq_switcher_code}"; then
         pass "AppSwitcher.qml freezes the list while the panel is open"
     else
         fail "${aq_switcher} no longer freezes its list (frozenEntries)." \
@@ -4365,8 +4515,8 @@ else
 
     # 4. The activation is checked afterwards. `activate()` is a request with no
     #    reply; the compositor may ignore it and say nothing.
-    if printf '%s' "${aq_switcher_code}" | grep -q 'id: focusCheck' \
-       && printf '%s' "${aq_switcher_code}" | grep -q 'ToplevelManager.activeToplevel'; then
+    if grep -q 'id: focusCheck' <<< "${aq_switcher_code}" \
+       && grep -q 'ToplevelManager.activeToplevel' <<< "${aq_switcher_code}"; then
         pass "AppSwitcher.qml checks that the app it asked for really came forward"
     else
         fail "${aq_switcher} no longer verifies the activation (focusCheck)." \
@@ -4410,7 +4560,7 @@ else
     # -- the profile -----------------------------------------------------------
     # One question, asked once at first login. A second setting just for the
     # switcher would be a second thing to keep in step with the first.
-    if printf '%s' "${aq_switcher_code}" | grep -q 'KeyProfile'; then
+    if grep -q 'KeyProfile' <<< "${aq_switcher_code}"; then
         pass "AppSwitcher.qml takes Mac-or-Windows from KeyProfile"
     else
         fail "${aq_switcher} does not read services/KeyProfile.qml." \
@@ -4814,7 +4964,7 @@ sys.stdout.write(match.group(1) if match else "")
 PY
 )"
 
-    if printf '%s' "${aq_resolve_rule}" | grep -qF 'name="FitToOutput"'; then
+    if grep -qF 'name="FitToOutput"' <<< "${aq_resolve_rule}"; then
         pass "  and it still shrinks Resolve to the screen if it asks for more"
     else
         fail "${aq_rc}'s Resolve rule no longer runs FitToOutput." \
@@ -4823,7 +4973,7 @@ PY
              "the display."
     fi
 
-    if printf '%s' "${aq_resolve_rule}" | grep -qF 'name="Maximize"'; then
+    if grep -qF 'name="Maximize"' <<< "${aq_resolve_rule}"; then
         fail "${aq_rc}'s Resolve rule maximises the window again." \
              "A maximised labwc window cannot be moved or resized until it is" \
              "un-maximised, and the same rule catches Resolve's splash and" \
@@ -5017,6 +5167,151 @@ else
     fi
     rm -f "${TMPDIR:-/tmp}/aq-wallpaper-check.log"
 fi
+
+# ------------------------------------------------------------------------------
+echo ""
+echo "=== 45. the new desktop (miracle/) and its apps (apps/) hold together ==="
+# ------------------------------------------------------------------------------
+# A picture that is missing, or a drawing whose name is misspelt, is not an
+# error in QML. It is just not there.
+
+if python3 - <<'PYTHON'
+import pathlib
+import re
+import sys
+
+bad = []
+folder = pathlib.Path('miracle')
+apps = pathlib.Path('apps')
+texts = {p: re.sub(r'//[^\n]*', '', p.read_text(encoding='utf-8')) for p in sorted([*folder.glob('*.qml'), *apps.rglob('*.qml'), pathlib.Path('files.qml')])}
+
+for path, text in texts.items():
+    if path.name != 'Look.qml' and re.search(r'"#[0-9A-Fa-f]{3,8}"', text):
+        bad.append(f'{path} holds a colour. They live in miracle/Look.qml.')
+    for name in re.findall(r'"(art/[^"]+\.[a-z]+)"', text):
+        if not (folder / name).is_file():
+            bad.append(f'{path} shows {name}, which is not there.')
+
+for path in texts:
+    register = path.parent / 'qmldir'
+    if register.is_file() and not re.search(rf'^(?:singleton )?{path.stem} 1\.0 {path.name}$', register.read_text(), re.M):
+        bad.append(f'{register} does not name {path.stem}.')
+
+# These belong to the desktop, and would do its work a second time in an app.
+desktops = 'Projects ProjectApps Panels Notices Shots FileAsk FileTile FilePanel Settings'.split()
+for path, text in texts.items():
+    if folder not in path.parents:
+        for name in set(re.findall(r'\b([A-Z]\w+)(?=\.| \{)', text)) & set(desktops):
+            bad.append(f'{path} uses {name}, which only the desktop itself may. See apps/AppWindow.qml.')
+
+drawn = set(re.findall(r'^\s*"([a-z-]+)": "M', texts[folder / 'Glyph.qml'], re.M))
+for path, text in texts.items():
+    if path.name.startswith(('Bar', 'Status')) or apps in path.parents:
+        for line in re.findall(r'\b(?:name|glyph): ([^;,\n}]+)', text):
+            for name in re.findall(r'(?<![!=]= )"([a-z-]+)"', line):
+                if name not in drawn:
+                    bad.append(f'{path} wants the drawing "{name}". Glyph.qml has {sorted(drawn)}.')
+
+pictures = re.search(r'pictures: \(\{(.*?)\}\)', texts[folder / 'ProjectApps.qml'], re.S).group(1)
+for name in set(re.findall(r': "([a-z]+)"', pictures)):
+    if not (folder / f'art/icons/{name}.png').is_file():
+        bad.append(f'ProjectApps.qml wants the icon {name}.png.')
+
+look = set(re.findall(r'(?:property \w+|function) (\w+)', texts[folder / 'Look.qml']))
+for path, text in texts.items():
+    for name in set(re.findall(r'\bLook\.(\w+)', text)) - look:
+        bad.append(f'{path} uses Look.{name}, which does not exist.')
+
+for path, text in texts.items():
+    if path.name != 'Tap.qml' and re.search(r'\bTapHandler \{', text):
+        bad.append(f'{path} uses TapHandler, which ignores a slow click. Use Tap.')
+    if re.search(r'^( *)(?:Text|TextInput) \{\n(?:\1 .*\n)*?\1    Tap \{', text, re.M):
+        bad.append(f'{path} has a Tap in a Text, where it does nothing. Use a MouseArea.')
+
+for kind in ('day', 'night'):
+    for hour in range(24):
+        if not (folder / f'art/wallpaper/{kind}-{hour:02d}.jpg').is_file():
+            bad.append(f'the {kind} wallpaper for {hour}:00 is missing.')
+
+for line in bad:
+    print('       ' + line)
+sys.exit(1 if bad or not drawn or not look else 0)
+PYTHON
+then
+    pass "every colour, drawing, icon and hour of the wallpaper is there"
+else
+    fail "the new desktop is missing something (listed above)."
+fi
+
+# What gets a place of its own among the running programs must not go on listening for the
+# memory of the place it came from. When that one is gone, a core stays busy with it. Seen on
+# the Mac image on December 29, 2026: the helper of Files, after "Show in folder".
+while IFS= read -r aq_file; do
+    if grep -q 'unset MEMORY_PRESSURE_WATCH MEMORY_PRESSURE_WRITE' "${aq_file}"; then
+        pass "${aq_file} lets an app listen for its own memory"
+    else
+        fail "${aq_file} hands MEMORY_PRESSURE_WATCH on to an app with a place of its own." \
+             "Unset it before systemd-run, as session/gnome/miracleos-files does."
+    fi
+done < <(grep -rl -e '--user --scope' session miracle apps)
+
+# A click on an icon. The bar gives an app its place, with the number of the program in its name, and
+# our own apps ask for one themselves, because they are also opened from elsewhere. systemd refuses
+# a name that is taken, and so the browser didn't open at all from the bar, the search and the list
+# behind the plus (test versions 8 and 9 of the Mac image). The pretend systemd in here refuses, too.
+aq_try="$(mktemp -d /tmp/aq-XXXXXX)"
+mkdir -p "${aq_try}/bin" "${aq_try}/run/systemd"
+python3 -I -c 'import socket, sys; socket.socket(socket.AF_UNIX).bind(sys.argv[1])' "${aq_try}/run/systemd/private"
+cat > "${aq_try}/bin/systemd-run" <<'SH'
+#!/bin/sh
+while case "$1" in -*) true;; *) false;; esac; do
+    case "$1" in --unit=*) name="${1#--unit=}";; esac
+    shift
+done
+[ ! -e "${AQ_TRY}/full" ] && mkdir "${AQ_TRY}/names/${name}" 2> /dev/null && exec "$@"
+echo "${name}" >> "${AQ_TRY}/refused"
+exit 1
+SH
+cat > "${aq_try}/bin/systemd-cat" <<'SH'
+#!/bin/sh
+shift
+exec "$@"
+SH
+cat > "${aq_try}/bin/firefox" <<'SH'
+#!/bin/sh
+touch "${AQ_TRY}/open"
+SH
+cat > "${aq_try}/bin/qs" <<'SH'
+#!/bin/sh
+case "$*" in *" ipc "*) [ -e "${AQ_TRY}/open" ];; *) touch "${AQ_TRY}/open";; esac
+SH
+chmod +x "${aq_try}"/bin/*
+touch "${aq_try}/bin/stamp"
+aq_in_try() {
+    rm -rf "${aq_try}/names" "${aq_try}/open" "${aq_try}/refused"
+    mkdir "${aq_try}/names"
+    env AQ_TRY="${aq_try}" PATH="${aq_try}/bin:${PATH}" HOME="${aq_try}" XDG_RUNTIME_DIR="${aq_try}/run" XDG_DATA_HOME= XDG_CACHE_HOME= \
+        MIRACLE_BROWSER="${aq_try}/bin" MIRACLE_QS="${aq_try}/bin/qs" "$@" > /dev/null 2>&1
+}
+aq_bar="$(python3 -I -c 'import re, sys; print(re.search(r"string own: \x27(.*?)\x27\n", open(sys.argv[1]).read(), re.S)[1])' miracle/Start.qml)"
+while IFS= read -r aq_file; do
+    aq_in_try sh -c "${aq_bar}" sh "app-$(basename "${aq_file}" | sed 's/-/\\x2d/g')" "${PWD}/${aq_file}"
+    if [ -e "${aq_try}/open" ] && [ ! -e "${aq_try}/refused" ]; then
+        pass "${aq_file} opens from its icon"
+    else
+        fail "${aq_file} doesn't open from its icon, or not in a place of its own." \
+             "The name of that place may not have \$\$ in it: the bar uses that one already."
+    fi
+    touch "${aq_try}/full"
+    aq_in_try "${PWD}/${aq_file}"
+    if [ -e "${aq_try}/open" ]; then
+        pass "and it opens without a place of its own, too"
+    else
+        fail "${aq_file} doesn't open if systemd has no place for it."
+    fi
+    rm "${aq_try}/full"
+done < <(grep -ls -e '--user --scope' session/gnome/*)
+rm -rf "${aq_try}"
 
 # ------------------------------------------------------------------------------
 echo ""

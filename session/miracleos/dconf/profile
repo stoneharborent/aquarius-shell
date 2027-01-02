@@ -1,0 +1,6 @@
+user-db:miracleos
+system-db:miracleos
+user-db:user
+system-db:local
+system-db:site
+system-db:distro

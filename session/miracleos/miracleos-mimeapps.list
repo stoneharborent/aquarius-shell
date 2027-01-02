@@ -1,0 +1,8 @@
+# What opens a folder and a link on our desktop. GNOME has a list of its own, and what
+# somebody chooses in the settings goes before this one.
+[Default Applications]
+inode/directory=miracleos-files.desktop;org.gnome.Nautilus.desktop
+x-scheme-handler/http=miracleos-browser.desktop;org.mozilla.firefox.desktop
+x-scheme-handler/https=miracleos-browser.desktop;org.mozilla.firefox.desktop
+text/html=miracleos-browser.desktop;org.mozilla.firefox.desktop
+application/xhtml+xml=miracleos-browser.desktop;org.mozilla.firefox.desktop

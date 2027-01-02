@@ -1,0 +1,101 @@
+# =============================================================================
+# Can somebody log in to the MiracleOS desktop?
+# =============================================================================
+# Installs our desktop into a throwaway copy of the finished Mac image, starts
+# that with systemd on one of GitHub's ARM machines, and logs in: to MiracleOS,
+# then to GNOME. harness/mac-engine/installed.sh says what it looks at. No Mac is
+# involved and nothing is published.
+# =============================================================================
+name: Installed session
+
+on:
+  push:
+    branches: ['feat/mac-*', 'try/installed-session*']
+  workflow_dispatch:
+
+concurrency:
+  group: installed-session-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  log-in:
+    name: Log in to MiracleOS, then to GNOME (Mac image)
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 45
+    steps:
+      - name: Get the code
+        uses: actions/checkout@v4
+      - name: Make room on the build machine
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc \
+            /usr/local/.ghcup /usr/share/swift /opt/hostedtoolcache
+      - name: Install our desktop in a throwaway copy of the Mac image
+        run: |
+          set -euo pipefail
+          # shellcheck source=harness/mac-engine/quickshell-pin.env
+          . ./harness/mac-engine/quickshell-pin.env
+          # Now and then GitHub turns away who asks for the image.
+          for try in 1 2 3; do
+            sudo podman build -f harness/mac-engine/Containerfile --target installed \
+              --build-arg "QUICKSHELL_VERSION=${QUICKSHELL_VERSION}" \
+              --build-arg "QUICKSHELL_COMMIT=${QUICKSHELL_COMMIT}" \
+              -t localhost/miracleos-installed . && break
+            if [ "${try}" = 3 ]; then exit 1; fi
+            sleep 30
+          done
+      # Only on the try branches, because it can't pass yet: the engine falls over its
+      # own pretend screen. That screen's timing is gone (update_frame_clock_deadline_evasion)
+      # when it wants to paint once more. A real screen keeps its place on the graphics chip.
+      - name: Smaller, Normal and Bigger
+        if: startsWith(github.ref, 'refs/heads/try/') && endsWith(github.ref, '-sizes')
+        timeout-minutes: 12
+        run: |
+          mkdir -p results
+          sudo bash harness/mac-engine/installed.sh localhost/miracleos-installed results sizes
+      - name: No screen for a moment
+        if: startsWith(github.ref, 'refs/heads/try/') && !endsWith(github.ref, '-sizes') && !endsWith(github.ref, '-start')
+        timeout-minutes: 12
+        run: |
+          mkdir -p results
+          sudo bash harness/mac-engine/installed.sh localhost/miracleos-installed results unplugged
+      - name: The first moments
+        if: ${{ !endsWith(github.ref, '-sizes') }}
+        timeout-minutes: 8
+        run: |
+          mkdir -p results/start
+          sudo bash harness/mac-engine/installed.sh localhost/miracleos-installed results/start start
+      - name: Log in
+        if: ${{ !endsWith(github.ref, '-sizes') && !endsWith(github.ref, '-start') }}
+        timeout-minutes: 25
+        run: |
+          mkdir -p results
+          sudo bash harness/mac-engine/installed.sh localhost/miracleos-installed results
+      - name: Keep the pictures and logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: installed-session
+          path: results/
+      # Also as a branch, so that they can be looked at in the browser. What is built on
+      # top of the desktop's own branch has one of its own.
+      - name: Put the pictures where they can be seen
+        if: always()
+        run: |
+          set -euo pipefail
+          branch=installed-session-results
+          case "${GITHUB_REF_NAME}" in feat/mac-miracle-look | try/*) ;; *) branch="${branch}-${GITHUB_REF_NAME##*/}";; esac
+          sudo chown -R "$(id -u)" results; cd results
+          git init -q -b "${branch}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Installed session: run ${GITHUB_RUN_ID}, commit ${GITHUB_SHA}"
+          git push -q --force "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "${branch}"
+        env:
+          GH_TOKEN: ${{ github.token }}
+    # Only for that last step.
+    permissions:
+      contents: write

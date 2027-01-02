@@ -1,0 +1,58 @@
+#!/bin/sh
+# SPDX-FileCopyrightText: 2026 Stone Harbor Entertainment
+# SPDX-License-Identifier: Apache-2.0
+# Opens Files, our own file manager:
+#   miracleos-files [PLACE...]               a window for every folder; without one, the project's
+#   miracleos-files --show FILE...           the folder it is in, with the file chosen
+#   miracleos-files --tell TITLE TEXT FILE   a notification, and a click on it shows the file
+# MIRACLE_SHELL says where our programs are.
+files="${MIRACLE_SHELL:-/usr/share/aquarius-shell}/files.qml"
+qs="${MIRACLE_QS:-qs}"
+
+ask() { "${qs}" -p "${files}" ipc call files "$@" > /dev/null 2>&1; }
+
+# systemd ends whatever an app has started together with the app. Files may be in the
+# middle of a copy then, so it gets a place of its own. "$@" is what puts it there. The time
+# is in its name, because the bar has given this program one with its number already.
+begin() { "$@" "${qs}" --daemonize --no-color -p "${files}" 9>&-; }
+
+# A service hears from systemd where to listen for memory that gets short, and whatever it starts
+# inherits that address. When the service is over, that place answers without end, and whoever still
+# listens there keeps a core busy. Without the address, an app listens at its own place.
+unset MEMORY_PRESSURE_WATCH MEMORY_PRESSURE_WRITE
+
+# One program has all the windows. The lock is for two clicks right after each other.
+window() {
+    exec 9> "${XDG_RUNTIME_DIR:-/tmp}/miracleos-files.lock"
+    flock -w 10 9
+    if ! ask "$1" "$2"; then
+        [ "$1" = reveal ] && export MIRACLE_CHOOSE=yes
+        export MIRACLE_OPEN="$2"
+        begin systemd-run --user --scope --quiet --collect --slice=app.slice --unit="app-miracleos\\x2dfiles-$(date +%s%N).scope" 2> /dev/null || begin env
+        unset MIRACLE_CHOOSE MIRACLE_OPEN
+        turn=0
+        until ask status || [ "$((turn += 1))" -gt 100 ]; do sleep 0.1; done
+    fi
+    flock -u 9
+}
+# What was typed in a terminal may begin at the folder that is open there.
+place() {
+    case "$1" in
+        /* | *:/*) printf '%s' "$1" ;;
+        *) realpath -s -- "$1" ;;
+    esac
+}
+
+case "${1:-}" in
+    --tell)
+        # This waits for as long as the notification is there.
+        [ "$(notify-send --app-name=Files --icon=system-file-manager --hint=string:desktop-entry:miracleos-files --action=default="Show it" -- "$2" "$3")" != default ] \
+            || window reveal "$4"
+        ;;
+    --show)
+        shift
+        for file in "$@"; do window reveal "$(place "${file}")"; done
+        ;;
+    "") window open "" ;;
+    *) for file in "$@"; do window open "$(place "${file}")"; done ;;
+esac
