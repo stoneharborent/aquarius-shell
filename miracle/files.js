@@ -34,6 +34,8 @@
 import Gio from "gi://Gio";
 import GLib from "gi://GLib";
 
+import { inTurn } from "../apps/talk.js";
+
 const NAME = "org.freedesktop.impl.portal.desktop.miracleos";
 const PATH = "/org/freedesktop/portal/desktop";
 const ASKS = ["OpenFile", "SaveFile", "SaveFiles"].map(name => `<method name="${name}">
@@ -303,7 +305,8 @@ async function next() {
     busy++;
     const type = typeOf(path), found = { picture: "", seconds: 0, changed: await changed(path) };
     try {
-        found.picture = await picture(path, type, found.changed);
+        // It can change while that goes on. Two at once would write over each other.
+        found.picture = await inTurn(path, () => picture(path, type, found.changed));
     } catch {
         // Then it keeps the sign of its kind.
     }

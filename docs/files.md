@@ -256,6 +256,7 @@ If something goes wrong, `qs log -p files.qml` shows what it said last.
 | `node tests/files-tests.mjs` | The rules in `plan.js` | anywhere with Node |
 | `node tests/files-worker-tests.mjs /dev/shm` | The helper, with real files: copies that are stopped, cards that are pulled out, names that are taken | Linux with `gjs` |
 | `node tests/files-dying-tests.mjs /dev/shm` | A card or a drive that is dying, with pretended errors, and names that can't be opened | Linux with `gjs` |
+| `node tests/pictures-tests.mjs` | The small pictures, with a pretended maker of them: a clip that changes while its picture is made | Linux with `gjs` |
 | `node tests/files-card-tests.mjs` | The same with a card reader that Linux itself pretends to have, and a card with a bad spot | on GitHub, "Mac engine". It needs `sudo` and the module `scsi_debug` |
 | `MIRACLE_DRIVES="ciopfs -o use_ino" node tests/files-worker-tests.mjs /dev/shm` | The same, and also a drive that falls asleep. `ciopfs` is a small program that pretends to be a drive, and it can be stopped. | the same, as root |
 | `node tests/files-cloud-tests.mjs`, and the same with `-jobs`, `-safe`, `-keep` and `-trash` before `-tests` | The helper with a Miracle Drive that is pretended (`tests/pretend-cloud.mjs`): what is shown, copying and moving what isn't here, what happens when it breaks off, bringing files here or letting them go, and throwing away and Undo. That last one runs a second time with `/dev/shm` behind it, on a disk where GNOME has no Trash | Linux with `gjs` |
