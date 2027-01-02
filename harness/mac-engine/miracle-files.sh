@@ -21,10 +21,10 @@ echo "  small pictures are made by: $(basename -s .thumbnailer -a /usr/share/thu
 echo "not a clip" > "${HOME}/Videos/notes.txt"
 
 app=""
-want() {            # want open, want beside, or want save
+want() {            # want open, want beside, want save, or want save whole
     [ -n "${app}" ] && kill "${app}" 2> /dev/null && sleep 1
     : > /tmp/want.txt
-    gjs -m "${HERE}/want.js" "$1" > /tmp/want.txt 2> "${OUT}/want.log" & app=$!
+    gjs -m "${HERE}/want.js" "$@" > /tmp/want.txt 2> "${OUT}/want.log" & app=$!
     for _ in $(seq 25); do sleep 1; status | grep -q '"files":{"kind"' && break; done
     sleep 3; settle
 }
@@ -103,6 +103,15 @@ want save; AQ_HOLD=2 hands type "Draft 5"; AQ_HOLD=2 hands key Return; sleep 2
 is "Return asks before it replaces" '"Draft 5.pdf" in s["asks"]'
 AQ_HOLD=2 hands key Return; sleep 3
 if grep -q "^files: .*/Draft 5.pdf$" /tmp/want.txt; then ok "and Return again replaces it"; else bad "after Return twice: $(cat /tmp/want.txt)"; fi
+# A window that has the whole screen covers the bar, and there the panel begins where the bar was.
+want save whole; shot 15-save-whole; press 1076 281; sleep 3
+if grep -q "^files: .*/Script.pdf$" /tmp/want.txt; then ok "an app on the whole screen doesn't hide the panel"; else bad "on the whole screen: $(cat /tmp/want.txt)"; fi
+AQ_HOLD=2 hands type "on it goes"; sleep 1
+says "and has the keys again afterwards" "typed: on it goes"
+want save whole; press 1076 281; sleep 2; settle; shot 15-save-whole-replace
+is "it asks there too before it replaces" '"Script.pdf" in s["asks"]'
+AQ_HOLD=2 hands key Return; sleep 3
+if grep -q "^files: .*/Script.pdf$" /tmp/want.txt; then ok "and hears the answer"; else bad "after Return on the whole screen: $(cat /tmp/want.txt)"; fi
 want save
 kill "${app}"; sleep 2
 is "an app that is gone takes its question along" 's["files"] == {}'

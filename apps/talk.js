@@ -45,6 +45,15 @@ export const wait = time => new Promise(done => GLib.timeout_add(GLib.PRIORITY_D
 // The answer, or undefined if it takes longer than that. A drive can be asleep.
 export const within = (answer, time) => Promise.race([answer, wait(time)]);
 
+// What may only be done once at a time: await inTurn(path, () => ...). The next one waits.
+const turns = new Map();
+export function inTurn(name, work) {
+    const mine = (turns.get(name) ?? Promise.resolve()).then(work, work), over = () => turns.get(name) === mine && turns.delete(name);
+    turns.set(name, mine);
+    mine.then(over, over);
+    return mine;
+}
+
 // Runs a program, and gives back what it says. It gets `most` seconds.
 export async function run(words, most = 10) {
     const child = Gio.Subprocess.new(words, Gio.SubprocessFlags.STDOUT_PIPE | Gio.SubprocessFlags.STDERR_SILENCE);

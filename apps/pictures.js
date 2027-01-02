@@ -17,7 +17,7 @@ import Gio from "gi://Gio";
 import GLib from "gi://GLib";
 
 import * as Cloud from "./cloud.js";
-import { complain, later, run } from "./talk.js";
+import { complain, inTurn, later, run } from "./talk.js";
 
 let small = null, Pixbuf = null;
 export let wide = null;
@@ -77,7 +77,10 @@ export async function lengthOf({ from: path, when: changed, id }) {
 // --- a picture of what is in it ------------------------------------------------------------
 // The picture itself will do if nothing makes a small one of it.
 export const PLAIN = /^image\/(png|jpeg|webp|gif|bmp|svg\+xml)$/;
-export async function pictureOf(by, maker = small) {
+// A file that changes while its picture is being made is asked for again. Both lie in the same
+// place and say when the file was changed, so the second one begins when the first is done.
+export const pictureOf = (by, maker = small) => inTurn(by.from, () => madeOf(by, maker));
+async function madeOf(by, maker) {
     const { from: path, type, when: changed, id } = by;
     const plain = PLAIN.test(type) && !id ? path : "";
     if (!maker)

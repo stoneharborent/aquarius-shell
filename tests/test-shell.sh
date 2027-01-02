@@ -1825,6 +1825,11 @@ if command -v node > /dev/null 2>&1; then
         else
             fail "something of a dying card would be missing, and nobody would know (listed above)."
         fi
+        if node tests/pictures-tests.mjs; then
+            pass "a clip that changes while its picture is made still gets one"
+        else
+            fail "a clip would be left without its picture (listed above)."
+        fi
         if node tests/panel-worker-tests.mjs; then
             pass "an app gets the file you chose, and saves it where you clicked"
         else
