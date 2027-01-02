@@ -1,0 +1,28 @@
+2027-01-02 06:34:56.979  INFO: Launching config: "/shell/shell.qml"
+2027-01-02 06:34:56.979  INFO: Shell ID: "483715cb2270226d2afe75fca61d0213" Path ID "483715cb2270226d2afe75fca61d0213"
+2027-01-02 06:34:57.020  INFO: Saving logs to "/tmp/aq-run.rfdz81/quickshell/by-id/5y18io0rt/log.qslog"
+2027-01-02 06:34:57.121 ERROR quickshell.service.pipewire.loop: Failed to connect pipewire context. Errno: 112
+2027-01-02 06:34:57.132  WARN quickshell.dbus.objectmanager: Failed to create DBusObjectManagerInterface for "org.bluez" "/" : QDBusError("org.freedesktop.DBus.Error.Spawn.ChildExited", "Launch helper exited with unknown return code 1")
+2027-01-02 06:34:57.134 ERROR quickshell.network: Network will not work. Could not find an available backend.
+2027-01-02 06:34:57.141  WARN: Cannot create idle monitor as ext-idle-notify-v1 is not supported by the current compositor.
+2027-01-02 06:34:57.141  WARN: Cannot create idle monitor as ext-idle-notify-v1 is not supported by the current compositor.
+2027-01-02 06:34:57.141  WARN: Cannot create idle monitor as ext-idle-notify-v1 is not supported by the current compositor.
+2027-01-02 06:34:57.141  INFO: Configuration Loaded
+2027-01-02 06:34:57.157  WARN scene: QML FileView at @services/FocusState.qml[195:5]: Read of /var/home/tester/.local/state/quickshell/by-shell/483715cb2270226d2afe75fca61d0213/focus.json failed: File does not exist.
+2027-01-02 06:34:57.159  INFO qml: aquarius-shell: no /usr/share/ublue-os/image-info.json; assuming this is not a handheld.
+2027-01-02 06:34:57.160  WARN quickshell.dbus: Could not launch service org.freedesktop.UPower.PowerProfiles: QDBusError(org.freedesktop.DBus.Error.Spawn.ChildExited, Launch helper exited with unknown return code 1)
+2027-01-02 06:34:57.160  WARN quickshell.service.powerprofiles: Could not start PowerProfilesDaemon. The PowerProfiles service will not work.
+2027-01-02 06:34:57.160  WARN: Process failed to start, likely because the binary could not be found. Command: QList("/usr/libexec/aquarius-greeter-info")
+2027-01-02 06:34:57.160  WARN: Process failed to start, likely because the binary could not be found. Command: QList("brightnessctl", "-m", "-c", "backlight", "i")
+2027-01-02 06:34:57.161  WARN qt.qpa.services: Failed to register with host portal QDBusError("org.freedesktop.portal.Error.Failed", "Could not register app ID: Connection already associated with an application ID")
+2027-01-02 06:36:37.295  INFO qml: aquarius-shell: quick settings opened
+2027-01-02 06:36:37.295  WARN: Process failed to start, likely because the binary could not be found. Command: QList("brightnessctl", "-m", "-c", "backlight", "i")
+2027-01-02 06:37:22.131  INFO qml: aquarius-lock: the compositor confirms every screen is covered
+quickshell.service.pam.subprocess: Waiting for parent confirmation...
+quickshell.service.pam.subprocess: Starting pam session for user "tester" with config "aquarius-lock" in dir "/etc/pam.d"
+quickshell.service.pam.subprocess: Relaying pam message: "Password: " echo: 0 error: 0 responseRequired: 1
+quickshell.service.pam.subprocess: Got response for request.quickshell.service.pam.subprocess: Failed to authenticate.
+quickshell.service.pam.subprocess: Waiting for parent confirmation...
+quickshell.service.pam.subprocess: Starting pam session for user "tester" with config "aquarius-lock" in dir "/etc/pam.d"
+quickshell.service.pam.subprocess: Relaying pam message: "Password: " echo: 0 error: 0 responseRequired: 1
+quickshell.service.pam.subprocess: Got response for request.quickshell.service.pam.subprocess: Authenticated successfully.

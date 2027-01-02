@@ -1,0 +1,9 @@
+Unpacking...
+Quickshell 0.3.2 (revision 4f508be500dea6e5732cc3d50382a0048b17e7b1, distributed by AquariusOS Mac trial)
+
+The Aquarius bar and dock should appear in a few seconds.
+To end the trial, click this window and press Ctrl and C together.
+
+ ERROR quickshell.service.pipewire.loop: Failed to connect pipewire context. Errno: 112
+ ERROR quickshell.network: Network will not work. Could not find an available backend.
+Terminated                 QT_QPA_PLATFORM=wayland QS_ICON_THEME="$(gsettings get org.gnome.desktop.interface icon-theme | tr -d "'")" AQ_LOCK=system "${home}/qs-from-folder" --no-color -p "${home}/shell" 2>&1 | tee "${state}/log.txt" | grep --line-buffered -E 'ERROR|FATAL'
