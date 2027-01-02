@@ -9,7 +9,7 @@ name: Mac engine
 
 on:
   push:
-    branches: ['feat/mac-*']
+    branches: ['try/installed-session-proof']
   workflow_dispatch:
 
 concurrency:
@@ -182,7 +182,7 @@ jobs:
         run: |
           set -euo pipefail
           branch=mac-engine-results
-          if [ "${GITHUB_REF_NAME}" != feat/mac-miracle-look ]; then branch="${branch}-${GITHUB_REF_NAME##*/}"; fi
+          branch="${branch}-mac-whole-screen-panel"
           cd results
           git init -q -b "${branch}"
           git config user.name "github-actions[bot]"

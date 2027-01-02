@@ -37,7 +37,12 @@ PanelWindow {
 
     exclusiveZone: FileAsk.open ? root.wide + Look.gap : 0
     WlrLayershell.namespace: "miracle-files"
-    WlrLayershell.layer: WlrLayer.Top
+    // A window that has the whole screen lies over the bar and all that is on a level with it.
+    readonly property bool covered: ToplevelManager.toplevels.values.some(window => window.fullscreen && !window.minimized && Projects.windowOn(window, root.screen))
+    readonly property string way: Quickshell.env("PANEL_WAY") || "new"
+    WlrLayershell.layer: root.way === "over" || root.way === "new" && root.covered ? WlrLayer.Overlay : WlrLayer.Top
+    onCoveredChanged: console.log("PANEL covered", root.covered, root.way, JSON.stringify(ToplevelManager.toplevels.values.map(w => [w.appId, w.title, w.fullscreen, w.minimized, w.maximized, w.screens.length])))
+    onHeightChanged: console.log("PANEL height", root.height, root.width, root.covered)
     // It gets the keys when it opens, and once it has had them for a moment they go where
     // you click. Not after a fixed time: a slow start could take longer than that.
     property bool fresh: true

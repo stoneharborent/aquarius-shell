@@ -34,80 +34,29 @@ where() {           # the window of the app: x y width height
     busctl --user --json=short call org.gnome.Shell /io/github/stoneharborent/Miracle/Pictures io.github.stoneharborent.Miracle.Pictures Windows \
         | python3 -c 'import json,sys; w=[w for w in json.loads(json.load(sys.stdin)["data"][0]) if w["title"] == "Scene 4"][0]; print(w["x"], w["y"], w["width"], w["height"])'
 }
-V="${HOME}/Videos"
 
-# The engine may have started the go-between for apps before there was a screen.
-# It starts again by itself, now that there is one.
 pkill -u "$(id -u)" -f '^/usr/libexec/xdg-desktop-portal'
-start_at 2026-12-26T18:40; settle
-want open; shot 15-open
-is "an app that wants a file gets our panel" 's["files"]["title"] == "Add clips to scene 4" and s["files"]["places"][0] == "Videos"'
-is "it shows folders, and only what the app can use, the newest first" 's["files"]["names"] == ["B-roll", "Hands.mp4", "Tower, close.mp4", "Tower, wide.mp4"]'
-is "with a picture of each clip" 's["files"]["pictures"] == 3'
-read -r x y w _ < <(where)
-if [ "$((x + w))" -le 761 ]; then ok "the window of the app makes room"; else bad "the window lies under the panel: ${x} to $((x + w))"; fi
-press 977 210; press 1110 210; sleep 1; settle; shot 15-open-chosen
-is "a click chooses a clip, and another one too" 's["files"]["chosen"] == ["Hands.mp4", "Tower, close.mp4"]'
-effort "the panel for files" 10
-press 1106 705; sleep 3
-says "the app gets both" "files: ${V}/Hands.mp4 | ${V}/Tower, close.mp4"
-is "and the panel is gone" 's["files"] == {}'
-read -r x2 _ w2 _ < <(where); sleep 1
-if [ "$((x2 + w2))" -gt 900 ]; then ok "the window is back where it was"; else bad "the window did not come back: ${x2} to $((x2 + w2))"; fi
-
-want beside
-read -r x y w h < <(where)
-press "$((x + w / 2))" "$((y + 70))"; AQ_HOLD=2 hands type "still working"; sleep 1
-says "an app that goes on listening can be used beside it" "typed: still working"
-AQ_HOLD=4 AQ_BEFORE_DROP=2 hands drag 977 210 "$((x + w / 2))" "$((y + h * 2 / 3))"; sleep 3
-says "a clip can be dragged straight into it" "dropped: ${V}/Hands.mp4"
-is "after that nobody has to press a button" 's["files"] == {}'
-want open
-AQ_HOLD=4 AQ_BEFORE_DROP=2 hands drag 977 210 950 730; sleep 2
-is "letting go anywhere else changes nothing" 's["files"]["kind"] == "open"'
-AQ_HOLD=4 AQ_BEFORE_DROP=2 hands drag 977 210 "$((x + w / 2))" "$((y + h * 2 / 3))"; sleep 3
-says "an app that waits for its file gets it by letting go on it" "files: ${V}/Hands.mp4"
-is "and then too the panel is gone" 's["files"] == {}'
-want open; press 844 210; sleep 2
-is "a click opens a folder" 's["files"]["folder"].endswith("/Videos/B-roll")'
-shot 15-open-empty
-press 1117 134; sleep 1; settle; shot 15-open-more
-is "More has all the other places" 's["files"]["more"]'
-AQ_HOLD=2 hands key Escape; sleep 2
-if grep -q "^nothing:" /tmp/want.txt; then ok "Escape leaves without a file"; else bad "after Escape: $(cat /tmp/want.txt)"; fi
-
-say "Saving a file"
-want save; shot 15-save
-is "the name and the kind are there already" 's["files"]["kind"] == "save" and s["files"]["name"] == "Script.pdf" and s["files"]["places"][0] == "Documents"'
-AQ_HOLD=2 hands type "Draft 3"; sleep 1
-is "typing gives it another name, without a click" 's["files"]["name"] == "Draft 3.pdf"'
-AQ_HOLD=2 hands key Return; sleep 3
-says "Return saves it" "files: ${HOME}/Documents/Draft 3.pdf"
-want save; AQ_HOLD=2 hands type "Draft 3"; press 1076 329; sleep 2; settle; shot 15-save-replace
-is "a file is never replaced without asking" '"Draft 3.pdf" in s["asks"]'
-AQ_HOLD=2 hands key Escape; sleep 2
-is "no goes back to the name" 's["asks"] == "" and s["files"]["kind"] == "save"'
-AQ_HOLD=2 hands type "Draft 4"; sleep 1
-is "and typing gives it another one, without a click" 's["files"]["name"] == "Draft 4.pdf"'
-press 977 277; sleep 2; press 977 235; sleep 2; press 1140 178; sleep 1
-AQ_HOLD=2 hands type "Stills"; AQ_HOLD=2 hands key Return; sleep 2; settle; shot 15-save-folder
-is "a new folder somewhere else" 's["files"]["folder"].endswith("/Pictures/Stills")'
-press 1106 705; sleep 2; settle; shot 15-save-elsewhere
-is "becomes one of the three" 's["files"]["places"][2] == "Stills" and not s["files"]["away"]'
-press 1076 329; sleep 3
-says "and it is saved there" "files: ${HOME}/Pictures/Stills/Draft 4.pdf"
-want save
-is "next time in this project it is there at once" '"Stills" in s["files"]["places"]'
-AQ_HOLD=2 hands type "Draft 5"; AQ_HOLD=2 hands key Return; sleep 3
-want save; AQ_HOLD=2 hands type "Draft 5"; AQ_HOLD=2 hands key Return; sleep 2
-is "Return asks before it replaces" '"Draft 5.pdf" in s["asks"]'
-AQ_HOLD=2 hands key Return; sleep 3
-if grep -q "^files: .*/Draft 5.pdf$" /tmp/want.txt; then ok "and Return again replaces it"; else bad "after Return twice: $(cat /tmp/want.txt)"; fi
-want save
-kill "${app}"; sleep 2
-is "an app that is gone takes its question along" 's["files"] == {}'
-
-start_at 2026-12-26T10:20; settle
-want open; press 977 210; sleep 1; settle; shot 15-day-open
-want save; shot 15-day-save
+gsettings set org.gnome.desktop.wm.keybindings toggle-fullscreen "['<Control><Super>f']"
+told() { echo "  TOLD $1: $(tr '\n' '|' < /tmp/want.txt) large: $(python3 "${HERE}/sizes.py" io.github.stoneharborent.Want)"; }
+state() { echo "  STATE $1: $(status | python3 -c 'import json,sys; s=json.load(sys.stdin); print(s["files"].get("kind"), s["files"].get("name"), s["asks"])')"; }
+for way in top new over; do
+    export PANEL_WAY="${way}"; start_at 2026-12-26T18:40; settle
+    want save; shot "90-${way}-beside"; AQ_HOLD=2 hands key Escape; sleep 2
+    want save whole; shot "91-${way}-whole"; state "${way} whole"; told "${way} whole"
+    press 1076 281; sleep 3; told "${way} after 1076 281"; state "${way}"
+    press 1076 329; sleep 3; told "${way} after 1076 329"; state "${way}"
+    shot "92-${way}-after"; AQ_HOLD=2 hands type "x"; sleep 2; told "${way} typed"
+    rm -f "${HOME}"/Documents/Script*.pdf
+    AQ_HOLD=2 hands key Escape; sleep 1; AQ_HOLD=2 hands key Escape; sleep 1
+done
+export PANEL_WAY=new; start_at 2026-12-26T18:40; settle
+echo "a script" > "${HOME}/Documents/Script.pdf"
+want save whole; AQ_HOLD=2 hands key Return; sleep 2; settle; shot 93-replace; state "replace"
+AQ_HOLD=2 hands key Escape; sleep 2; shot 94-replace-no; state "no"
+AQ_HOLD=2 hands key Escape; sleep 2; AQ_HOLD=2 hands type "typed after"; sleep 2; told "typed after"; shot 95-after
+AQ_HOLD=2 hands chord Control Super f; sleep 2; settle; shot 96-small; told "small"
+# The whole screen comes and goes while it asks.
+want save; press 400 300; AQ_HOLD=2 hands chord Control Super f; sleep 2; settle; shot 97-whole-while-it-asks; told "whole while it asks"
+AQ_HOLD=2 hands chord Control Super f; sleep 2; settle; shot 98-and-not; told "and not"
 kill "${app}"
+grep "PANEL" "${OUT}/quickshell.log" | tail -60

@@ -3,6 +3,7 @@
 //   gjs -m want.js beside     as open, but it goes on listening while it waits
 // Most apps, like "open", hear nothing until they have their file: GTK sees to that.
 //   gjs -m want.js drop       wants nothing, and only takes what is dropped on it
+//   gjs -m want.js save whole the same as save, while its window has the whole screen
 // Its window has a line to type in, and files can be dropped on it. It says what
 // it got: "files: ...", "dropped: ...", "typed: ...", "nothing: why".
 import Gdk from "gi://Gdk?version=4.0";
@@ -11,7 +12,7 @@ import GLib from "gi://GLib";
 import Gtk from "gi://Gtk?version=4.0";
 import System from "system";
 
-const [what] = System.programArgs;
+const [what, size] = System.programArgs;
 // print() keeps its words to itself for a while when a program is listening.
 const out = Gio.File.new_for_path("/dev/stdout").append_to(Gio.FileCreateFlags.NONE, null);
 const say = words => out.write_all(`${words}\n`, null);
@@ -30,6 +31,8 @@ app.connect("activate", () => {
     box.append(line);
     box.append(drop);
     const window = new Gtk.ApplicationWindow({ application: app, title: "Scene 4", default_width: what === "drop" ? 1180 : 800, default_height: 500, child: box });
+    if (size === "whole")
+        window.fullscreen();
     window.present();
     if (what === "drop")
         return;

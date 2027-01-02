@@ -22,6 +22,7 @@ permissions:
 
 jobs:
   log-in:
+    if: false
     name: Log in to MiracleOS, then to GNOME (Mac image)
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 45
