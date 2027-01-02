@@ -1,0 +1,15 @@
+diff --git a/src/freefall/server/session.py b/src/freefall/server/session.py
+index 4bd2b4e..ebfaecb 100644
+--- a/src/freefall/server/session.py
++++ b/src/freefall/server/session.py
+@@ -1532,6 +1532,10 @@ class Session:
+         self.idle()
+         if not text.strip():
+             raise ValueError("empty task")
++        from .. import miracle  # our own agent (miracle/): it plans, asks and acts in its own way
++
++        if miracle.ours(self):
++            return await miracle.start(self, text)
+         if key is None and (listed := queue.split(text)) is not None:
+             if not listed.items:
+                 raise ValueError(queue.ALL_CHECKED)
