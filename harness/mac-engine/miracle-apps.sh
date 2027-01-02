@@ -20,6 +20,7 @@ done
 python3 "${HERE}/hands.py" stay & stays=$!
 
 gsettings set org.gnome.mutter center-new-windows true
+gsettings set org.gnome.desktop.wm.keybindings toggle-fullscreen "['<Control><Super>f']"
 mkdir -p "${HOME}/.config" "${HOME}"/{Videos,Pictures,Documents,Downloads}
 cat > "${HOME}/.config/user-dirs.dirs" <<'DIRS'
 XDG_VIDEOS_DIR="$HOME/Videos"
@@ -162,6 +163,8 @@ AQ_HOLD=2 hands chord Super Left; sleep 2; settle; is_wide 602 "Super and an arr
 AQ_HOLD=2 hands chord Super Down; sleep 2; settle; is_wide 930 "and Super Down gives it its own size back"
 at 73 26; sleep 3; settle; shot 20-files-filled; is_wide 1204 "the square fills the screen with it"
 press 73 74; sleep 2; settle; is_wide 930 "and makes it small again"
+AQ_HOLD=2 hands chord Control Super f; sleep 2; settle; is_wide 1204 "Control-Command-F gives it the whole screen"
+press 73 26; sleep 2; settle; is_wide 930 "and from there the square makes it small again too"
 
 say "Folders beside each other"
 # The first column begins at 221 and each of them is 221 wide. The first row is at 79, and

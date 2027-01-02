@@ -25,12 +25,14 @@ export class Head {
         this.root = document.documentElement;
 
         const control = (label, glyph, does) => pieces.button("our-control", label, does, pieces.glyph(glyph, 16));
+        // From the whole screen it goes back to how the window was before.
+        const fill = () => window.fullScreen ? BrowserCommands.fullScreen() : window.windowState === window.STATE_MAXIMIZED ? window.restore() : window.maximize();
         this.words = pieces.make("span.our-words");
         this.name = pieces.make("button.our-name", { "aria-haspopup": "menu", tabindex: -1, click: () => frame.pop(nameRows(frame), this.name) }, shown.isPrivate ? pieces.glyph("hand", 16) : null, this.words, pieces.glyph("down", 13));
         this.corner = pieces.make("div.our-corner", {},
             control("Close", "cross", event => BrowserCommands.tryToCloseWindow(event)),
             control("Put away", "minus", () => window.minimize()),
-            control("Fill the screen", "square", () => window.windowState === window.STATE_MAXIMIZED ? window.restore() : window.maximize()),
+            control("Fill the screen", "square", fill),
             frame.isSmall ? null : this.name);
 
         // Firefox knows whether there is a way back, and shows the whole way on a click with the right button.

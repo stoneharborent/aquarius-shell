@@ -28,7 +28,8 @@ FloatingWindow {
         onMoved: root.startSystemMove()
         onSized: edges => root.startSystemResize(edges)
         onHidden: root.minimized = true
-        onFilled: root.maximized = !root.maximized
+        // From the whole screen it goes back to how the window was before.
+        onFilled: if (root.fullscreen) root.fullscreen = false; else root.maximized = !root.maximized
         onClosed: Settings.open = false
     }
 }

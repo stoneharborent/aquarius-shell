@@ -92,7 +92,8 @@ projects, and it forgets everything when you close the last one.
 | Control Cmd F, F11 | The page alone, on the whole screen |
 
 On a keyboard without Cmd it is Ctrl, and Ctrl H for the history. Cmd H puts the window away, as
-on a Mac.
+on a Mac. On the whole screen the bar comes while the mouse is at the top, and the square in it gives
+the window back.
 
 **Every button has a name of its own.** Somebody who has the screen read aloud hears "Allow:
 Camera" and "Close: Night permit", not just "Allow" and "Close". Our own voice agent finds its

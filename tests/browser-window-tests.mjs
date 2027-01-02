@@ -855,6 +855,12 @@ try {
     await sees("the whole screen is for the page", [true, false, false], () => firefox.run(() => [window.fullScreen, ...[".our-side", ".our-corner"].map(name => document.querySelector(name).checkVisibility() && document.querySelector(name).getBoundingClientRect().bottom > 0)]));
     await press(F11);
     await sees("and back", [220, 1, 1, 1, 1], places);
+    await press(F11);
+    await mouse(to([600, 0]));
+    await sees("the mouse at the top brings the bar for a moment", [true, true], () => firefox.run(() => [window.fullScreen, document.querySelector(".our-corner").getBoundingClientRect().top >= 0]));
+    await click(".our-control", "Fill the screen");
+    await sees("and the square there gives the window back as it was", [false, true], () => firefox.run(() => [window.fullScreen, window.windowState === window.STATE_NORMAL]));
+    await sees("with everything in its place", [220, 1, 1, 1, 1], places);
     await firefox.run(() => window.resizeTo(700, 600));
     await sees("in a small window only the pictures of the pages are left", [56, 1, 1, 1, 1], places);
     await firefox.run(() => window.resizeTo(1120, 700));

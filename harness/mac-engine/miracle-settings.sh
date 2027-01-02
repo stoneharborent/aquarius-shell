@@ -9,6 +9,7 @@
 # =============================================================================
 say "Settings"
 gsettings set org.gnome.mutter center-new-windows true
+gsettings set org.gnome.desktop.wm.keybindings toggle-fullscreen "['<Control><Super>f']"
 touch /tmp/first.please /tmp/radios.please
 for _ in $(seq 20); do [ -e /tmp/first.ready ] && break; sleep 1; done
 export MIRACLE_DRIVE_PATIENCE=900000    # this machine is slow: only closing Settings tells Drive what was chosen
@@ -88,6 +89,10 @@ is "not from an app that you hushed" 's["hush"] == ["org.gnome.nautilus"] and s[
 is "but it is in the list" 'any("Copied again" in g["titles"] for g in s["notices"])'
 
 at 73 26; sleep 3; settle; shot 18-filled
+# The whole screen has no bar above the window, so the square is higher up there.
+how_large() { python3 "${HERE}/sizes.py" miracleos-settings; }
+AQ_HOLD=2 hands chord Control Super f; sleep 2; large="$(how_large)"; press 73 26; sleep 2; large="${large}, then $(how_large)"
+if [ "${large}" = "1204x753, then 1204x705" ]; then ok "on the whole screen its square gives the window back"; else bad "on the whole screen its square does something else: ${large}"; fi
 at 460 -40; sleep 1       # the bar, so that the pointer is out of the way
 press 23 74; sleep 2
 is "it closes" 's["settings"] == {} and "miracleos-settings" not in apps'
