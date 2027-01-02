@@ -89,7 +89,7 @@ projects, and it forgets everything when you close the last one.
 | Cmd F | Find something on this page |
 | Cmd Y, Shift Cmd Y, Cmd , | History, Downloads, Settings |
 | Cmd +, Cmd -, Cmd 0 | Larger, smaller, the usual size |
-| F11 | The page alone, on the whole screen |
+| Control Cmd F, F11 | The page alone, on the whole screen |
 
 On a keyboard without Cmd it is Ctrl, and Ctrl H for the history. Cmd H puts the window away, as
 on a Mac.
