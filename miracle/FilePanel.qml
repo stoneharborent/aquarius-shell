@@ -6,6 +6,7 @@
 // It stands at the right and the windows make room: the engine gives the strip
 // back as soon as it closes (session/gnome, beside.js, for those that float).
 // Everything beside it stays usable, and files can be dragged straight into it.
+// An app that has the whole screen keeps it, and then the panel lies over its right side.
 //
 // Return says yes, Escape goes back or leaves. The arrow keys walk through the
 // files and the space bar chooses one.
@@ -37,12 +38,9 @@ PanelWindow {
 
     exclusiveZone: FileAsk.open ? root.wide + Look.gap : 0
     WlrLayershell.namespace: "miracle-files"
-    // A window that has the whole screen lies over the bar and all that is on a level with it.
+    // A window that has the whole screen lies over the bar, and would lie over this too.
     readonly property bool covered: ToplevelManager.toplevels.values.some(window => window.fullscreen && !window.minimized && Projects.windowOn(window, root.screen))
-    readonly property string way: Quickshell.env("PANEL_WAY") || "new"
-    WlrLayershell.layer: root.way === "over" || root.way === "new" && root.covered ? WlrLayer.Overlay : WlrLayer.Top
-    onCoveredChanged: console.log("PANEL covered", root.covered, root.way, JSON.stringify(ToplevelManager.toplevels.values.map(w => [w.appId, w.title, w.fullscreen, w.minimized, w.maximized, w.screens.length])))
-    onHeightChanged: console.log("PANEL height", root.height, root.width, root.covered)
+    WlrLayershell.layer: WlrLayer.Top
     // It gets the keys when it opens, and once it has had them for a moment they go where
     // you click. Not after a fixed time: a slow start could take longer than that.
     property bool fresh: true
